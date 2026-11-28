@@ -571,11 +571,7 @@ Submitting a revision creates a `guide_review_cases` row pointing at a `review_c
 **Why** `guide_revisions.status` **is only** `draft | submitted`**.** A revision only needs to record the part of its lifecycle that *it* owns:
 
 - `draft` — being written, mutable, no case yet.
-- `submitted` — handed off to review, or created at publication from author-accepted reviewer edits.
-
-A reviewed revision has a `guide_review_cases` row.
-A revision created from accepted edits links back through `review_suggestions.applied_revision_id`.
-The original case remains attached to the unchanged revision that the panel reviewed.
+- `submitted` — handed off to review; exactly one `guide_review_cases` row now exists. A revision created at publication from author-accepted reviewer edits is also `submitted` but has no case row: it links back through `review_suggestions.applied_revision_id`, and the case stays on the unchanged revision the panel reviewed.
 
 Adding `in_review`, `accepted`, or `rejected` here would duplicate `review_cases.status`. Two columns describing the same fact means they can possibly disagree/drift (e.g. the case is `approved` but the revision still says `in_review` because an update was missed). So, a revision "reads as accepted" when its case is `approved`, and it is never stamped on the revision row itself. `published` and `archived` are excluded for a different reason: they describe a *node's* disposition, not a single revision's, so they belong to `guides`/`guide_bases`, not here.
 
