@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from "react";
 
 import type { ReviewParticipant } from "@/lib/api/reviewAnnotations";
 import type { PassageAnchor } from "@/lib/reviewAnchors";
-import { GuideMarkdown } from "@/components/GuideReader";
+import { GuideMarkdown } from "@/components/blue_markdown/BlueMarkdown";
 import { formatDate } from "@/lib/guideUtils";
 
 export const cardId = (itemId: string) => `review-card-${itemId}`;

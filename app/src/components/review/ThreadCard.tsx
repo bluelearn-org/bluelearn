@@ -4,7 +4,7 @@ import { REVIEW_COMMENT_MAX_LENGTH } from "@bluelearn/schemas";
 import type { ReactNode, RefObject } from "react";
 
 import type { ReviewReply, ReviewThread } from "@/lib/api/reviewAnnotations";
-import { GuideMarkdown } from "@/components/GuideReader";
+import { GuideMarkdown } from "@/components/blue_markdown/BlueMarkdown";
 import {
   CommentEntry,
   PassageQuote,

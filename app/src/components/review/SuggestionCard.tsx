@@ -4,7 +4,7 @@ import { Check, ChevronUp, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { ReviewSuggestion } from "@/lib/api/reviewAnnotations";
-import { GuideMarkdown } from "@/components/GuideReader";
+import { GuideMarkdown } from "@/components/blue_markdown/BlueMarkdown";
 import { DiffField } from "@/components/RevisionDiff";
 import {
   ReviewerBadge,

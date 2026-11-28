@@ -5,8 +5,8 @@ import {
   REVIEW_PROPOSED_MAX_LENGTH,
 } from "@bluelearn/schemas";
 import type { Draft } from "@/components/review/ReviewAnnotations";
-import type { GuideBlockProps } from "@/components/GuideReader";
-import { GuideMarkdown } from "@/components/GuideReader";
+import type { GuideBlockProps } from "@/components/blue_markdown/BlueMarkdown";
+import { GuideMarkdown } from "@/components/blue_markdown/BlueMarkdown";
 import { PassageQuote } from "@/components/review/AnnotationParts";
 import { CommentComposer } from "@/components/review/CommentComposer";
 import {

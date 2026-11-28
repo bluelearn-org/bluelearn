@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { REVIEW_QUOTE_MAX_LENGTH } from "@bluelearn/schemas";
 
-import type { GuideBlockProps } from "@/components/GuideReader";
-import { GuideMarkdown } from "@/components/GuideReader";
+import type { GuideBlockProps } from "@/components/blue_markdown/BlueMarkdown";
+import { GuideMarkdown } from "@/components/blue_markdown/BlueMarkdown";
 import {
   ANNOTATION_UI_ATTR,
   BLOCK_CONTENT_ATTR,

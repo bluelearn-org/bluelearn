@@ -2,7 +2,7 @@ import { flushSync } from "react-dom";
 import { ChevronDown, MessageSquare, PencilLine } from "lucide-react";
 import type { MouseEvent } from "react";
 
-import type { GuideBlockProps } from "@/components/GuideReader";
+import type { GuideBlockProps } from "@/components/blue_markdown/BlueMarkdown";
 import type { AnnotationItem } from "@/lib/reviewPlacement";
 import {
   ReviewerBadge,
