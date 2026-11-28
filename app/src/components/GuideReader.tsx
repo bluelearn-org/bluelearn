@@ -1,6 +1,8 @@
 import { Calendar, Clock, ShieldCheck, User } from "lucide-react";
+import type { ComponentType } from "react";
 import type { Guide } from "@bluelearn/schemas";
 import type { GuideType } from "@/types/guides";
+import type { GuideBlockProps } from "@/components/blue_markdown/BlueMarkdown";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
@@ -23,6 +25,7 @@ type PropTypes = {
   guideType?: GuideType;
   showToc?: boolean;
   isOfficial?: boolean;
+  BlockWrapper?: ComponentType<GuideBlockProps>;
 };
 
 export const GuideReader = ({
@@ -30,6 +33,7 @@ export const GuideReader = ({
   guideType,
   showToc = false,
   isOfficial = false,
+  BlockWrapper,
 }: PropTypes) => {
   const created = new Date(guide.created_at);
   const createdLabel = Number.isNaN(created.getTime())
@@ -111,7 +115,7 @@ export const GuideReader = ({
 
       <Separator className="mb-8" />
 
-      <BlueMarkdown body={guide.body ?? ""} />
+      <BlueMarkdown body={guide.body ?? ""} BlockWrapper={BlockWrapper} />
     </>
   );
 };

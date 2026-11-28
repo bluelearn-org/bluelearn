@@ -360,7 +360,9 @@ export async function getProfileActivity(
   // Guide contributions.
   const guideRevs = await supabase
     .from("guide_revisions")
-    .select("id, title, change_summary, created_at, status, guide_id")
+    .select(
+      "id, title, change_summary, created_at, status, guide_id, approved_at"
+    )
     .eq("author_id", userId);
   if (guideRevs.error) fail(guideRevs.error);
   const myGuideRevs = guideRevs.data ?? [];
@@ -442,13 +444,16 @@ export async function getProfileActivity(
     for (const rev of myGuideRevs) {
       const guide = guideById.get(rev.guide_id);
       const caseId = caseByRev.get(rev.id) ?? null;
-      const caseStatus =
+      const caseStatus = caseId ? statusByCase.get(caseId) : undefined;
+      // Applying reviewer edits creates an approved revision without its own
+      // case. Its approval timestamp survives later publications.
+      const status =
         rev.status === "draft"
           ? "draft"
-          : caseId
-            ? (statusByCase.get(caseId) ?? "submitted")
-            : "submitted";
-      const status = caseStatus === "approved" ? "published" : caseStatus;
+          : caseStatus === "approved" ||
+              (!caseStatus && rev.approved_at !== null)
+            ? "published"
+            : (caseStatus ?? "submitted");
 
       // It's a variant when its guide base has a canonical guide that isn't itself.
       const canonical = guide ? canonicalByBase.get(guide.guide_base_id) : null;

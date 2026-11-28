@@ -7,8 +7,11 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkDirective from "remark-directive";
 
-import type { ReactNode } from "react";
+import { useMemo } from "react";
+import type { ComponentType, ReactNode } from "react";
 
+import type { ReviewBlockProperties } from "@/lib/rehypeReviewBlocks";
+import { rehypeReviewBlocks } from "@/lib/rehypeReviewBlocks";
 import { remarkCallout } from "@/lib/remarkCallout";
 import { remarkIndentedCodeAsParagraph } from "@/lib/remarkIndentedCodeAsParagraph";
 import { CodeBlock } from "@/components/CodeBlock";
@@ -25,7 +28,19 @@ const sanitizeSchema = {
   tagNames: [...(defaultSchema.tagNames ?? []), "callout", "u"],
 };
 
-type BlueMarkdownProps = {
+export type GuideBlockProps = ReviewBlockProperties & { children?: ReactNode };
+
+type GuideMarkdownProps = {
+  markdown: string;
+  // Comment bodies render inside the guide page, so their headings must not
+  // take the ids that the table of contents links to.
+  anchorHeadings?: boolean;
+  // Wraps each top-level body block. The review page hangs passage comments
+  // under the block they quote.
+  BlockWrapper?: ComponentType<GuideBlockProps>;
+};
+
+type BlueMarkdownProps = Omit<GuideMarkdownProps, "markdown"> & {
   body: string;
   className?: string;
 };
@@ -59,27 +74,66 @@ const components = {
   },
 };
 
-export function BlueMarkdown({ body, className }: BlueMarkdownProps) {
+// The sanitizing renderer for guide bodies and review comments, without the
+// article wrapper.
+export function GuideMarkdown({
+  markdown,
+  anchorHeadings = true,
+  BlockWrapper,
+}: GuideMarkdownProps) {
+  // Keep the wrapper component stable across renders, so blocks stay mounted.
+  const blockComponents = useMemo(
+    () =>
+      BlockWrapper
+        ? {
+            ...components,
+            "review-block": ({
+              node,
+              children,
+            }: {
+              node?: { properties: ReviewBlockProperties };
+              children?: ReactNode;
+            }) => (
+              <BlockWrapper
+                index={node!.properties.index}
+                start={node!.properties.start}
+                end={node!.properties.end}
+              >
+                {children}
+              </BlockWrapper>
+            ),
+          }
+        : components,
+    [BlockWrapper]
+  );
+
+  return (
+    <ReactMarkdown
+      remarkPlugins={[
+        remarkGfm,
+        remarkMath,
+        remarkDirective,
+        remarkCallout,
+        remarkIndentedCodeAsParagraph,
+      ]}
+      rehypePlugins={[
+        rehypeRaw,
+        [rehypeSanitize, sanitizeSchema],
+        rehypeKatex,
+        ...(anchorHeadings ? [rehypeHeadingIds] : []),
+        ...(BlockWrapper ? [rehypeReviewBlocks] : []),
+      ]}
+      components={blockComponents}
+    >
+      {markdown}
+    </ReactMarkdown>
+  );
+}
+
+export function BlueMarkdown({ body, className, ...props }: BlueMarkdownProps) {
   return (
     <article className={className ? `markdown ${className}` : "markdown"}>
-      <ReactMarkdown
-        remarkPlugins={[
-          remarkGfm,
-          remarkMath,
-          remarkDirective,
-          remarkCallout,
-          remarkIndentedCodeAsParagraph,
-        ]}
-        rehypePlugins={[
-          rehypeRaw,
-          [rehypeSanitize, sanitizeSchema],
-          rehypeKatex,
-          rehypeHeadingIds,
-        ]}
-        components={components}
-      >
-        {body}
-      </ReactMarkdown>
+      <GuideMarkdown markdown={body} {...props} />
     </article>
   );
 }
