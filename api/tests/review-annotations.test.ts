@@ -26,6 +26,7 @@ import {
   createGuideRevision,
   createPublishedGuide,
 } from "./factories/guides";
+import { getUsername } from "./factories/identity";
 import { expectToMatchSpec } from "./openapi";
 
 type User = Awaited<ReturnType<typeof makeUser>>;
@@ -494,6 +495,29 @@ describe("verifier edits", () => {
     expect(published.body).toBe(BODY.replace(DEFINITION, proposed));
     expect(published.author_id).toBe(author.userId);
     expect((await revisionBody(revision.id)).body).toBe(BODY);
+
+    const username = await getUsername(author.userId);
+    const profile = await app.request(
+      `/profiles/${username}`,
+      auth(author.token),
+      env
+    );
+    expect(profile.status).toBe(200);
+    const { activity } = (await profile.json()) as { activity: unknown };
+    expect(activity).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          revision_id: liveId,
+          status: "published",
+          review_case_id: null,
+        }),
+        expect.objectContaining({
+          revision_id: revision.id,
+          status: "published",
+          review_case_id: reviewCase.id,
+        }),
+      ])
+    );
 
     const diff = await app.request(
       `/guide-revisions/${revision.id}/diff/${liveId}`,
