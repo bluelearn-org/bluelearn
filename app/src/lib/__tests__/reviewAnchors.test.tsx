@@ -139,6 +139,30 @@ describe("passage anchors", () => {
     expect(tripleClick.quote).toBe(RIGID);
   });
 
+  it("keeps UTF-16 passage offsets when the end touches a discussion badge", () => {
+    const body = "First paragraph.\n\nFinal **🌱 paragraph**.";
+    const { root } = renderGuide(body);
+    const [, final] = paragraphs(root);
+    const start = final.querySelector("strong")!.firstChild!;
+    const badge = screen.getByRole("button", { name: "Reply to block 1" });
+
+    expect(
+      anchorFromSelection(select([start, "🌱 ".length], [badge, 0]), root)
+    ).toEqual({
+      kind: "passage",
+      start_block: 1,
+      start_offset: "Final 🌱 ".length,
+      end_block: 1,
+      end_offset: "Final 🌱 paragraph.".length,
+      quote: "paragraph.",
+      source_start: body.indexOf("Final"),
+      source_end: body.length,
+    });
+    expect(
+      anchorFromSelection(select([start, 0], [badge.firstChild!, 1]), root)
+    ).toBeNull();
+  });
+
   it("maps a repeated passage to the occurrence the reader selected", () => {
     const { root } = renderGuide();
     const [, second, third] = paragraphs(root);

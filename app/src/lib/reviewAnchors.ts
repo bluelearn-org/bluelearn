@@ -7,8 +7,7 @@ import { REVIEW_QUOTE_MAX_LENGTH } from "@bluelearn/schemas";
 export const BLOCK_CONTENT_ATTR = "data-review-block-content";
 export const BLOCK_SOURCE_START_ATTR = "data-source-start";
 export const BLOCK_SOURCE_END_ATTR = "data-source-end";
-// Comment cards, badges, and selection controls of the review page. A
-// selection that starts or ends in this UI makes no passage.
+// Comment cards, badges, and selection controls are not part of guide text.
 export const ANNOTATION_UI_ATTR = "data-review-ui";
 // Controls that a guide component draws inside a block, such as the CodeBlock
 // language label and Copy button. Guide text skips these controls, so a label
@@ -131,11 +130,7 @@ export function anchorFromSelection(
 
   const range = selection.getRangeAt(0);
 
-  if (
-    !insideGuideText(root, range.startContainer) ||
-    !insideGuideText(root, range.endContainer)
-  )
-    return null;
+  if (!insideGuideText(root, range.startContainer)) return null;
 
   const blocks = Array.from(
     root.querySelectorAll<HTMLElement>(`[${BLOCK_CONTENT_ATTR}]`)
@@ -143,10 +138,25 @@ export function anchorFromSelection(
 
   if (blocks.length === 0) return null;
 
+  let last = blocks[blocks.length - 1];
+  if (!insideGuideText(root, range.endContainer)) {
+    // A paragraph triple-click can end at the start of a badge or footer.
+    // Accept that boundary only if the range started in a block and selected
+    // no characters after its last guide block.
+    if (
+      !blocks[0].contains(range.startContainer) ||
+      last.contains(range.endContainer)
+    )
+      return null;
+
+    const tail = range.cloneRange();
+    tail.setStartAfter(last);
+    if (tail.toString() !== "") return null;
+  }
+
   let start = blocks[0].contains(range.startContainer)
     ? textOffset(blocks[0], range.startContainer, range.startOffset)
     : 0;
-  let last = blocks[blocks.length - 1];
   let end = last.contains(range.endContainer)
     ? textOffset(last, range.endContainer, range.endOffset)
     : textOf(last).length;

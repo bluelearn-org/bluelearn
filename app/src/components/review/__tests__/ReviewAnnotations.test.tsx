@@ -302,6 +302,9 @@ function renderCase({ expiresAt = "2099-01-01T00:00:00Z", body = BODY } = {}) {
       <AnnotatedGuide>
         <GuideReader guide={{ ...guide, body }} BlockWrapper={AnnotatedBlock} />
       </AnnotatedGuide>
+      <footer>
+        <span>Powered by</span>
+      </footer>
     </ReviewAnnotationsProvider>
   );
 
@@ -326,16 +329,20 @@ const blockOf = (element: Element) =>
     .previousElementSibling!.querySelector("[data-review-block-content]")!
     .getAttribute("data-review-block-content");
 
-function selectText(node: Node, from: number, to: number) {
+function selectRange(from: [Node, number], to: [Node, number]) {
   const range = document.createRange();
-  range.setStart(node, from);
-  range.setEnd(node, to);
+  range.setStart(...from);
+  range.setEnd(...to);
   const selection = document.getSelection()!;
   selection.removeAllRanges();
   selection.addRange(range);
   act(() => {
     document.dispatchEvent(new Event("selectionchange"));
   });
+}
+
+function selectText(node: Node, from: number, to: number) {
+  selectRange([node, from], [node, to]);
 }
 
 // Writes through the real MDXEditor, so its markdown export reaches the form.
@@ -918,6 +925,59 @@ describe("commenting on a selection", () => {
     );
     expect(reopened.querySelector("figure")?.textContent).toContain(RIGID);
     expect(blockOf(reopened)).toBe("1");
+  });
+
+  it("posts a final-paragraph comment when the browser range ends at the footer boundary", async () => {
+    renderCase();
+    await screen.findByText(/No comments yet/);
+    const final = blockContent(2).querySelector("p")!.firstChild!;
+    const footerText = screen.getByText("Powered by");
+
+    selectRange([final, 0], [footerText, 0]);
+    const toolbar = screen.getByRole("toolbar", {
+      name: "Review selected passage",
+    });
+    press(
+      within(toolbar).getByRole("button", { name: "Comment on selection" })
+    );
+    const draft = screen.getByRole("region", { name: "New comment" });
+    expect(blockOf(draft)).toBe("2");
+    await waitFor(() =>
+      expect(draft.querySelector('[contenteditable="true"]')).not.toBeNull()
+    );
+    typeInto(draft, "Comment on the final paragraph.");
+    press(within(draft).getByRole("button", { name: "Post comment" }));
+
+    const badge = await screen.findByRole("button", { name: /Vera Verifier/ });
+    expect(blockOf(badge)).toBe("2");
+    expect(server.received).toEqual([
+      {
+        body: expect.stringMatching(/^Comment on the final paragraph\.\n*$/),
+        anchor: {
+          kind: "block",
+          start_block: 2,
+          start_offset: 0,
+          end_block: 2,
+          end_offset: RIGID.length,
+          quote: RIGID,
+          source_start: BODY.lastIndexOf(RIGID),
+          source_end: BODY.length,
+          revision_id: REVISION,
+        },
+      },
+    ]);
+  });
+
+  it("refuses a guide selection that includes footer text", async () => {
+    renderCase();
+    await screen.findByText(/No comments yet/);
+    const final = blockContent(2).querySelector("p")!.firstChild!;
+    const footer = screen.getByText("Powered by").firstChild!;
+
+    selectRange([final, 0], [footer, 1]);
+    expect(
+      screen.queryByRole("toolbar", { name: "Review selected passage" })
+    ).toBeNull();
   });
 
   it("anchors the selected repeat, and keeps the draft through a failed save", async () => {
