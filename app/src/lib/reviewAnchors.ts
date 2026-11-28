@@ -141,8 +141,6 @@ export function anchorFromSelection(
   let last = blocks[blocks.length - 1];
   if (!insideGuideText(root, range.endContainer)) {
     // A paragraph triple-click can end at the start of a badge or footer.
-    // Accept that boundary only if the range started in a block and selected
-    // no characters after its last guide block.
     if (
       !blocks[0].contains(range.startContainer) ||
       last.contains(range.endContainer)
@@ -249,9 +247,9 @@ function blockRange(
 }
 
 // True while the guide text still reads the quote at the anchor offsets.
-// enough: a block anchor checks the quoted start of its block and the block
-// length, so an edit past REVIEW_QUOTE_MAX_LENGTH units that keeps the length
-// still holds. Store a digest of the block text to catch that edit.
+// A block anchor checks only the quoted start of its block and the block
+// length, so a same-length edit past REVIEW_QUOTE_MAX_LENGTH units still
+// holds. Store a digest of the block text to catch that edit.
 export function anchorHolds(root: HTMLElement, anchor: PassageAnchor) {
   const blocks = blockRange(root, anchor);
   if (!blocks) return false;

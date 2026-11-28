@@ -48,7 +48,6 @@ export function placeItems(
   const attached: Array<AnnotationItem> = [];
   const detached: Array<AnnotationItem> = [];
 
-  // Exclude empty threads before deriving badges, passage frames and detached entries.
   const threads = data.threads.filter((thread) => liveMessageCount(thread) > 0);
   const items: Array<
     AnnotationItem & { revisionId: string; anchorStatus: string }

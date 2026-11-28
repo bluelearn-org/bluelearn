@@ -931,9 +931,9 @@ describe("commenting on a selection", () => {
     renderCase();
     await screen.findByText(/No comments yet/);
     const final = blockContent(2).querySelector("p")!.firstChild!;
-    const footerText = screen.getByText("Powered by");
+    const footer = screen.getByText("Powered by");
 
-    selectRange([final, 0], [footerText, 0]);
+    selectRange([final, 0], [footer, 0]);
     const toolbar = screen.getByRole("toolbar", {
       name: "Review selected passage",
     });
@@ -972,9 +972,9 @@ describe("commenting on a selection", () => {
     renderCase();
     await screen.findByText(/No comments yet/);
     const final = blockContent(2).querySelector("p")!.firstChild!;
-    const footer = screen.getByText("Powered by").firstChild!;
+    const footerText = screen.getByText("Powered by").firstChild!;
 
-    selectRange([final, 0], [footer, 1]);
+    selectRange([final, 0], [footerText, 1]);
     expect(
       screen.queryByRole("toolbar", { name: "Review selected passage" })
     ).toBeNull();

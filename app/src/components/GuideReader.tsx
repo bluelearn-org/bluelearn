@@ -25,8 +25,6 @@ type PropTypes = {
   guideType?: GuideType;
   showToc?: boolean;
   isOfficial?: boolean;
-  // Wraps each top-level body block. The review page hangs passage comments
-  // under the block they quote.
   BlockWrapper?: ComponentType<GuideBlockProps>;
 };
 

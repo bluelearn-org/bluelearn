@@ -1,5 +1,5 @@
--- Same as 20261107120000_guide_scoped_disclaimers, plus the verifier edits
--- from 20261108120000_review_threads_and_suggestions. A revision made from
+-- Same as 20261107120000_guide_scoped_disclaimers, plus publication of the
+-- edits accepted in review_suggestions (20261108120000). A revision made from
 -- accepted edits keeps the disclaimers of the revision it edits.
 create or replace function public.close_review_panel(p_case_id uuid)
 returns void
