@@ -5,6 +5,7 @@ import type { ReaderGuide } from "@/components/GuideReader";
 import type { RevisionDiffData } from "@/components/RevisionDiff";
 import { GuideReader } from "@/components/GuideReader";
 import { RevisionDiff } from "@/components/RevisionDiff";
+import { DownvoteInspection } from "@/components/DownvoteInspection";
 import { AnnotatedBlock } from "@/components/review/AnnotatedBlock";
 import { AnnotatedGuide } from "@/components/review/AnnotatedGuide";
 import { ReviewAnnotationsProvider } from "@/components/review/ReviewAnnotations";
@@ -157,6 +158,8 @@ function RouteComponent() {
             <DiffPane diff={diff} failed={diffFailed} />
           </div>
         )}
+
+        <DownvoteInspection target={{ caseId }} />
       </main>
     </section>
   );
