@@ -332,13 +332,11 @@ Constraints:
 - One vote per voter per guide, enforced directly by the composite primary key `(voter_id, guide_id)` — no separate surrogate `id` or unique constraint needed.
 - A check that `reason` is present if and only if `direction = 'down'`.
 
-Public users see only the upvote and downvote totals. Row level security lets voters read their own votes. Admins and moderators can read all votes. Notifications give guide authors anonymous downvote reasons and notes. Notifications do not identify downvoters.
+Display rules: public users see upvote/downvote totals only. Row level security lets voters read their own votes. Admins and moderators can read all votes. Notifications give guide authors anonymous downvote reasons and notes. Notifications do not identify downvoters. Guide ordering among siblings is **derived** from net votes, not stored as a rank column.
 
 `inspect_guide_downvotes()` returns current downvotes with voter IDs, usernames, reasons, notes, and update times. Any user with a row in `user_roles` can use it on any guide. Suspended accounts cannot use it.
 
 The API exposes this function through `/variants/:id/downvotes` and `/reviews/cases/:id/downvotes`. The case endpoint shows the downvotes of the guide under that case. Both endpoints require authentication and return paginated results with `Cache-Control: private, no-store`. The guide reader, variant reader, and review page show the inspection panel to staff. The function does not expand direct access to the `votes` table.
-
-The net votes determine the order of sibling guides. The database does not store a rank column.
 
 ### `content_holds`
 
