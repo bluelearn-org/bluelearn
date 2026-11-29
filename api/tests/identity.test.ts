@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import app from "../src/index";
-import { auth, env, insert, jsonAuth, makeUser } from "./helpers";
+import { admin, auth, env, insert, jsonAuth, makeUser } from "./helpers";
 import {
   createGuideReviewCase,
   createPanelMember,
@@ -105,6 +105,62 @@ describe("GET /profiles/{username} activity", () => {
     const row = rows.find((r) => r.revision_id === draft.id);
     expect(row?.base_slug).toBe(base.slug);
     expect(row?.target_slug).toBe("original");
+  });
+
+  it("preserves older publications and the statuses of unpublished revisions", async () => {
+    const { token, userId } = await makeUser();
+    const username = await getUsername(userId);
+    const { guide, revision: older } = await createPublishedGuide({
+      authorId: userId,
+    });
+    const newer = await createGuideRevision(guide.id, {
+      author_id: userId,
+      approved_at: new Date().toISOString(),
+    });
+    await admin
+      .from("guides")
+      .update({ current_revision_id: newer.id })
+      .eq("id", guide.id)
+      .throwOnError();
+
+    const pending = await createGuideRevision(guide.id, { author_id: userId });
+    const pendingCase = await createReviewCase(userId, {
+      case_type: "guide_edit",
+      status: "pending",
+    });
+    await createGuideReviewCase(pendingCase.id, pending.id);
+    const rejected = await createGuideRevision(guide.id, { author_id: userId });
+    const rejectedCase = await createReviewCase(userId, {
+      case_type: "guide_edit",
+      status: "rejected",
+    });
+    await createGuideReviewCase(rejectedCase.id, rejected.id);
+    const submitted = await createGuideRevision(guide.id, {
+      author_id: userId,
+    });
+    const draft = await createGuideRevision(guide.id, {
+      author_id: userId,
+      status: "draft",
+    });
+
+    const res = await app.request(`/profiles/${username}`, auth(token), env);
+
+    expect(res.status).toBe(200);
+    const { activity } = (await res.json()) as { activity: unknown };
+    expect(activity).toEqual(
+      expect.arrayContaining(
+        [
+          [older.id, "published", null],
+          [newer.id, "published", null],
+          [pending.id, "pending", pendingCase.id],
+          [rejected.id, "rejected", rejectedCase.id],
+          [submitted.id, "submitted", null],
+          [draft.id, "draft", null],
+        ].map(([revision_id, status, review_case_id]) =>
+          expect.objectContaining({ revision_id, status, review_case_id })
+        )
+      )
+    );
   });
 
   it("names the guide base on a review the caller voted on", async () => {
