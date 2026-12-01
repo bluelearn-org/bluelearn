@@ -292,15 +292,32 @@ Guide approval or curator publication of an attached objective publishes the sub
 Objective Details checks each proposed subject before adding it. The editor uses shared name limits and slug normalization.
 Invalid names or blank summaries show a field-specific error.
 
+Admins and lead verifiers can edit or merge subjects through `manage_subjects`.
+The function checks the user's role and locks the selected subjects.
+It moves guide and objective tags and user follows in one transaction.
+It includes tags on draft and past revisions.
+It removes duplicate tags and follows without removing guides or objectives.
+A missing subject stops the operation.
+
+The retained subject keeps its ID, slug, status, and creation date.
+A merge that includes a published subject must keep a published subject.
+URLs for removed subjects do not redirect.
+Apply the `lead-verifier` migration before the function migration.
+The migration adds the role and does not assign it to users.
+
 ### `subject_follows`
 
 Private shortcuts to subjects for each user.
 
-- `user_id`: FK to `profiles.id`, cascading on profile deletion.
-- `subject_id`: FK to `subjects.id`, cascading on subject deletion.
-- Primary key `(user_id, subject_id)` prevents duplicates and supports owner lookups. A subject index supports cascading subject deletion.
+- `user_id`: foreign key to `profiles.id`. Profile deletion removes the follow.
+- `subject_id`: foreign key to `subjects.id`. Subject deletion removes the follow.
+- The primary key `(user_id, subject_id)` prevents duplicate follows and supports owner lookups.
+- An index on `subject_id` supports subject deletion.
 
-Authenticated users can select, insert, and delete only their own follows through RLS. Inserts require a published subject with a slug. Anonymous access and updates are not granted. The API derives the user from the authenticated session, and the public profile response omits follows unless the caller owns the profile.
+Authenticated users can read, add, and remove their own follows.
+A follow requires a published subject with a slug.
+The API uses the authenticated user's ID.
+The profile response includes the list only for the profile owner.
 
 ### `guide_revision_subjects`
 
