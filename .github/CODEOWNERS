@@ -7,21 +7,21 @@
 # once they are known.
 
 # Default fallback — everything not matched below.
-*                     @andyrodrigues30
+*                     @andyrodrigues30 @solarisael
 
 # Governance, licensing, and project-wide policy.
-/LICENSE              @andyrodrigues30
-/LICENSE-CONTENT      @andyrodrigues30
-/CODE_OF_CONDUCT.md   @andyrodrigues30
-/CONTRIBUTING.md      @andyrodrigues30
-/GOVERNANCE.md        @andyrodrigues30
-/SECURITY.md          @andyrodrigues30
-/README.md            @andyrodrigues30
+/LICENSE              @andyrodrigues30 @solarisael
+/LICENSE-CONTENT      @andyrodrigues30 @solarisael
+/CODE_OF_CONDUCT.md   @andyrodrigues30 @solarisael
+/CONTRIBUTING.md      @andyrodrigues30 @solarisael
+/GOVERNANCE.md        @andyrodrigues30 @solarisael
+/SECURITY.md          @andyrodrigues30 @solarisael
+/README.md            @andyrodrigues30 @solarisael
 
 # Workspace areas.
-/api/                 @andyrodrigues30
-/app/                 @andyrodrigues30
-/supabase/            @andyrodrigues30
+/api/                 @andyrodrigues30 @solarisael
+/app/                 @andyrodrigues30 @solarisael
+/supabase/            @andyrodrigues30 @solarisael
 
 # CI and repo plumbing.
-/.github/             @andyrodrigues30
+/.github/             @andyrodrigues30 @solarisael
