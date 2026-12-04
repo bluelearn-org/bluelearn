@@ -15,6 +15,7 @@ import {
   contributorsResponseSchema,
   createGuideSchema,
   createVariantSchema,
+  downvoteInspectionResponseSchema,
   guideListResponseSchema,
   guideObjectiveListResponseSchema,
   guideRevisionDetailResponseSchema,
@@ -34,6 +35,7 @@ import {
   walkthroughSchema,
 } from "@bluelearn/schemas";
 import { errorResponses, jsonContent, validate } from "../lib/openapi";
+import { inspectDownvotes } from "../services/vote-inspection.service";
 import {
   addGuideVariant,
   archiveGuide,
@@ -376,6 +378,34 @@ export const variantsRouter = new Hono<HonoEnv>()
     }
   )
 
+  .get(
+    "/:id/downvotes",
+    describeRoute({
+      tags: ["variants"],
+      summary: "Inspect downvotes for moderation or an assigned review",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: jsonContent(
+          downvoteInspectionResponseSchema,
+          "Downvotes with voter identities"
+        ),
+        ...errorResponses(400, 401, 403, 404),
+      },
+    }),
+    requireUser,
+    validate("param", idParamSchema),
+    validate("query", paginationSchema),
+    async (c) => {
+      const result = await inspectDownvotes(
+        c.get("supabase"),
+        { guideId: c.req.valid("param").id },
+        c.req.valid("query")
+      );
+      c.header("Cache-Control", "private, no-store");
+      return c.json(result);
+    }
+  )
+
   // Returns the caller's own vote as { vote }, null when they have not voted.
   .get(
     "/:id/vote",
@@ -688,7 +718,7 @@ export const guideRevisionsRouter = new Hono<HonoEnv>()
     }
   )
 
-  // Returns the diff against the previous approved revision as { from, to, fields }.
+  // Returns the diff against the previous approved revision as { from, to, fields, disclaimers }.
   .get(
     "/:id/diff/prev",
     describeRoute({
@@ -701,15 +731,15 @@ export const guideRevisionsRouter = new Hono<HonoEnv>()
     }),
     validate("param", idParamSchema),
     async (c) => {
-      const { from, to, fields } = await diffWithPrevious(
+      const { from, to, fields, disclaimers } = await diffWithPrevious(
         c.get("supabase"),
         c.req.valid("param").id
       );
-      return c.json({ from, to, fields });
+      return c.json({ from, to, fields, disclaimers });
     }
   )
 
-  // Returns the diff between two revisions as { from, to, fields }.
+  // Returns the diff between two revisions as { from, to, fields, disclaimers }.
   .get(
     "/:id/diff/:otherId",
     describeRoute({
@@ -723,11 +753,11 @@ export const guideRevisionsRouter = new Hono<HonoEnv>()
     validate("param", diffParamSchema),
     async (c) => {
       const { id, otherId } = c.req.valid("param");
-      const { from, to, fields } = await diffRevisions(
+      const { from, to, fields, disclaimers } = await diffRevisions(
         c.get("supabase"),
         id,
         otherId
       );
-      return c.json({ from, to, fields });
+      return c.json({ from, to, fields, disclaimers });
     }
   );

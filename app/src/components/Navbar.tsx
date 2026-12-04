@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { Logo } from "@/components/Logo";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 const navItems: Array<{ label: string; to: string }> = [
   { label: "Browse", to: "/browse" },
@@ -27,7 +28,7 @@ const navItems: Array<{ label: string; to: string }> = [
 const profileItems = [{ label: "Settings", to: "/settings" }];
 
 // `roles`, when set, hides the item from anyone holding none of them.
-const sepcialRoleItems: Array<{
+const specialRoleItems: Array<{
   label: string;
   to: string;
   roles?: Array<string>;
@@ -46,7 +47,7 @@ export function Navbar() {
   const { session, roles, currentProfile } = useAuth();
   const navigate = useNavigate();
 
-  const visibleRoleItems = sepcialRoleItems.filter(
+  const visibleRoleItems = specialRoleItems.filter(
     (item) => !item.roles || item.roles.some((r) => roles.includes(r))
   );
 
@@ -110,7 +111,7 @@ export function Navbar() {
               </Link>
             </div>
 
-            {roles.length > 0 && (
+            {visibleRoleItems.length > 0 && (
               <div className="hidden md:block">
                 <DropdownMenu modal={false}>
                   <DropdownMenuTrigger asChild>
@@ -135,6 +136,8 @@ export function Navbar() {
                 </DropdownMenu>
               </div>
             )}
+
+            {session && <NotificationBell />}
 
             {session ? (
               /* Desktop Profile Dropdown */
@@ -251,7 +254,7 @@ export function Navbar() {
 
                 <Separator />
 
-                {roles.length > 0 && (
+                {visibleRoleItems.length > 0 && (
                   <>
                     {visibleRoleItems.map((item) => (
                       <Link

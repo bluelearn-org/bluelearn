@@ -292,6 +292,33 @@ Guide approval or curator publication of an attached objective publishes the sub
 Objective Details checks each proposed subject before adding it. The editor uses shared name limits and slug normalization.
 Invalid names or blank summaries show a field-specific error.
 
+Admins and lead verifiers can edit or merge subjects through `manage_subjects`.
+The function checks the user's role and locks the selected subjects.
+It moves guide and objective tags and user follows in one transaction.
+It includes tags on draft and past revisions.
+It removes duplicate tags and follows without removing guides or objectives.
+A missing subject stops the operation.
+
+The retained subject keeps its ID, slug, status, and creation date.
+A merge that includes a published subject must keep a published subject.
+URLs for removed subjects do not redirect.
+Apply the `lead-verifier` migration before the function migration.
+The migration adds the role and does not assign it to users.
+
+### `subject_follows`
+
+Private shortcuts to subjects for each user.
+
+- `user_id`: foreign key to `profiles.id`. Profile deletion removes the follow.
+- `subject_id`: foreign key to `subjects.id`. Subject deletion removes the follow.
+- The primary key `(user_id, subject_id)` prevents duplicate follows and supports owner lookups.
+- An index on `subject_id` supports subject deletion.
+
+Authenticated users can read, add, and remove their own follows.
+A follow requires a published subject with a slug.
+The API uses the authenticated user's ID.
+The profile response includes the list only for the profile owner.
+
 ### `guide_revision_subjects`
 
 Many-to-many join table between guide revisions and subjects. Tagging is revision-scoped: each guide revision carries its own tag set, edited while the revision is a draft and frozen once submitted. A variant's live tags are its current revision's, and a guide base's live tags are its canonical variant's current revision's.
@@ -332,7 +359,11 @@ Constraints:
 - One vote per voter per guide, enforced directly by the composite primary key `(voter_id, guide_id)` — no separate surrogate `id` or unique constraint needed.
 - A check that `reason` is present if and only if `direction = 'down'`.
 
-Display rules: public users see upvote/downvote totals only. The rubric breakdown is visible to moderators only, enforced by row level security. Guide ordering among siblings is **derived** from net votes, not stored as a rank column.
+Display rules: public users see upvote/downvote totals only. Row level security lets voters read their own votes. Admins and moderators can read all votes. Notifications give guide authors anonymous downvote reasons and notes. Notifications do not identify downvoters. Guide ordering among siblings is **derived** from net votes, not stored as a rank column.
+
+`inspect_guide_downvotes()` returns current downvotes with voter IDs, usernames, reasons, notes, and update times. Any user with a row in `user_roles` can use it on any guide. Suspended accounts cannot use it.
+
+The API exposes this function through `/variants/:id/downvotes` and `/reviews/cases/:id/downvotes`. The case endpoint shows the downvotes of the guide under that case. Both endpoints require authentication and return paginated results with `Cache-Control: private, no-store`. The guide reader, variant reader, and review page show the inspection panel to staff. The function does not expand direct access to the `votes` table.
 
 ### `content_holds`
 
@@ -372,6 +403,76 @@ The manifest of object-storage assets, so a purge can delete media reliably inst
 
 - `revision_id`: FK to `guide_revisions`.
 - `asset_id`: FK to `media_assets`. The pair `(revision_id, asset_id)` is the primary key.
+
+### `notification_types`, `notifications`, and `notification_preferences`
+
+The function `public.notify()` is the only writer of in-app notifications. Each notification commits or rolls back with its event.
+
+`notification_types` is the registry. It has one row for each type:
+
+- `type`: primary key, for example `guide_upvotes`.
+- `category`: one of `guide_statuses`, `variant_statuses`, `community_engagement`, `review_workflows`. The settings page and the inbox filter use it.
+- `default_enabled`: applies until the user saves a preference.
+
+`notifications`:
+
+- `recipient_id`: FK to `profiles.id`. Only the recipient can read the row.
+- `type`: FK to `notification_types`.
+- `actor_id`: FK to `profiles.id`. It is null for system events, for example a panel outcome. It is also null for downvotes, so the author cannot see who downvoted.
+- `group_key`: events with the same key share one row. A null key gives each event its own row.
+- `group_count`: the number of events in the row. A vote row counts each voter once.
+- `data`: ids, slugs, and titles that the app needs to show and link the row. Store only text that the recipient can already read. A downvote row also gives the guide author the reason and note of each downvote it covers in `feedback`, newest first. A vote row after the live tier also holds the vote `total`.
+- `occurred_at`: the time of the latest event in the row.
+- `read_at`: null while the row is unread.
+
+`notification_preferences`:
+
+- `user_id`, `type`, `channel`: the composite primary key. `channel` is `in_app` now. Email adds a value to the enum.
+- `enabled`: the choice of the user. A missing row means the type default applies.
+
+Constraints:
+
+- A partial unique index on `(recipient_id, type, group_key)` covers rows with a key. `notify()` adds an event to the row with the same key. The event marks the row unread and moves it to the top, so reading a row does not close its group.
+- `notify()` skips a recipient who is also the actor. It also skips a recipient who turned the type off. It raises an error for a type that is not in the registry. It returns the id of the row it writes, or null when it skips.
+- Clients cannot run `notify()`. A recipient can update only `read_at`.
+
+Events:
+
+| Type | Event | Recipient |
+| --- | --- | --- |
+| `guide_review_decision` | A panel approves or rejects a canonical guide revision. | The revision author. |
+| `variant_created` | A variant becomes public for the first time. | The canonical guide author. |
+| `variant_review_decision` | A panel approves or rejects a variant revision. | The revision author. |
+| `variant_edited` | A new revision becomes the public revision of a variant. | The original variant author. |
+| `guide_upvotes` | A vote becomes an upvote. | The guide author. |
+| `guide_downvotes` | A vote becomes a downvote. | The guide author. |
+| `review_assignment` | A reviewer gets a new seat or replaces another reviewer in an existing seat. | The assigned reviewer. |
+| `review_deadline` | An assigned seat has an expiry within the next 48 hours. | The assigned reviewer. |
+
+Draft changes do not send variant notifications. Votes notify the guide author in tiers. The tiers count from the first counted vote in each direction:
+
+- For the first 24 hours, every vote joins one live row. Its group key is the guide id. An upvote row names the latest voter.
+- Until day 7, votes count silently. Each time 5 new voters arrive, a new row shows the new total.
+- After day 7, a new row shows the total each time it reaches double the total of the previous row.
+
+A downvote row lists the reason and note of each downvote since the previous downvote row, newest first. It has no actor, so the author learns why but not who. Rows after the live tier have no actor. The author's own vote counts for nothing. A disabled preference consumes a due row, and enabling the preference later does not replay it.
+
+`notification_vote_tallies` keeps the tiers of each guide author, guide, and direction: `started_at` is the first counted vote, `total` counts distinct voters, `notified_total` is the total at the latest notification, and `feedback` holds the downvote reasons since then. A vote locks its tally row, so concurrent votes on one guide wait for each other.
+
+`notification_voters` records the counted voters of each tally. Its primary key is `(author_id, guide_id, type, voter_id)`. A voter who votes again in the same direction adds nothing, even after a flip. Only the service role can read or change these records and the tallies. The separate `votes` table retains each current vote and its voter identity.
+
+The five-minute worker calls `notify_review_deadlines()`. The function skips expired seats, completed seats, replaced seats, closed panels, and cases outside review.
+
+`review_deadline_notifications` records each processed reminder. Its primary key is `(seat_id, member_id, expires_at)`. Only the service role can read or change these records.
+
+The reminder record and its notification share one transaction. A repeated call cannot send the same reminder after the recipient reads the notification. A new assignee or expiry permits a new reminder. A disabled preference consumes the reminder without a notification. Enabling that preference later does not replay the event.
+
+To add a type:
+
+1. Insert one row into `notification_types`.
+2. Call `notify()` where the event happens. Use a trigger on the table that records the event, or call it from the RPC that owns the event.
+3. Add the type to `notificationTypeSchema` in `packages/schemas`.
+4. Add a renderer in `app/src/lib/notifications.ts`. The settings page enables the toggle of a type when the type has a renderer.
 
 ### `review_cases`, `review_panels`, and `review_decisions`
 
@@ -438,6 +539,77 @@ Links a decision to one or more rubric reasons → a reviewer can cite several a
 
 A `rejected` decision must have at least one row here; an `approved` has none. 
 
+#### Passage comments and suggested edits
+
+`review_threads` stores comments on passages or whole blocks of a guide revision.
+Each thread records its reviewer, quoted text, rendered text offsets, and optional source offsets.
+Source offsets use UTF-16 code units, as JavaScript strings do.
+`review_thread_replies` stores replies from the author and panelists with a live seat.
+The reader checks each quote before it marks a passage.
+If the text changes, the reader shows the original quote separately.
+Comments on changed or missing source text keep their saved quote.
+
+Text selections include the complete blocks that contain the selected text.
+The comment preview uses the guide renderer and preserves block formatting without a line limit.
+Saved quotes use their stored source when available, or their saved plain text when no source remains.
+
+The reader shows a one-pixel outline around the selected blocks.
+Four corner handles and two center handles use three-pixel strokes centered on the outline.
+Each handle has an invisible 44-pixel square target with more padding outside the selection.
+Drag an upper handle to change the start, or a lower handle to change the end.
+Use the arrow keys to adjust a focused handle.
+
+Press Enter or Space on a focused block to open its review toolbar.
+Cancel restores the selected blocks and focuses the toolbar action for the closed draft.
+The draft keeps unsaved text for reopening.
+
+The visible handles respond to hover, keyboard focus, and dragging without changing their target size.
+The toolbar appears in 140 milliseconds, and thread transitions take 180 milliseconds.
+The selection follows the pointer without a position animation.
+Reduced motion removes these animations and keeps the focus and color indicators.
+
+Review comment editors and their link dialogs use the page theme.
+The desktop formatting toolbar is 28 pixels high.
+Touch devices keep 44-pixel formatting buttons.
+Suggestion drafts use a compact guide editor with the same page colors.
+The guide editor keeps its styles inside its own container, including popup controls.
+
+`review_suggestions` stores a reviewer's proposed replacement for a complete source block.
+Each suggestion has a `pending`, `accepted`, or `rejected` status.
+Only the author of the reviewed revision can accept or reject a suggestion while the case remains open.
+The database refuses accepted edits that overlap.
+
+An approving majority waits while any suggestion remains pending.
+The vote tally runs again each time the author accepts or rejects a suggestion.
+If approval can proceed, `close_review_panel` creates one revision that contains all accepted edits.
+The new revision keeps the reviewed revision's author, subject tags, and references to uploaded media.
+The reviewed revision remains unchanged, and each accepted suggestion records the new revision ID.
+A rejecting majority closes the case without publication.
+
+The API provides these operations under `/reviews/cases/:id`.
+Clients have no direct access to the three tables.
+Database functions check live seats, account suspension, and case state before new feedback writes.
+These functions lock the open panel to prevent publication during a concurrent feedback write.
+
+Message owners can edit or delete their comments and replies after the case closes or their seat expires.
+The account must remain active, and the caller must have access to the case.
+The guide author has no additional rights over another person's messages.
+Each edit sets `edited_at`, which the reader shows as an edited marker.
+Deletion clears `body` and sets `deleted_at`.
+The database keeps deleted rows and all replies.
+The reader hides deleted replies and counts only live messages.
+A deleted root with live replies shows an `Original comment deleted` notice above those replies.
+When no live messages remain, the thread disappears from passages and the detached list.
+Its badge and passage marking disappear with it.
+Repeated deletion preserves the original deletion timestamp.
+Deleted messages cannot be edited.
+
+The API accepts `PATCH` and `DELETE` at `/reviews/cases/:id/threads/:threadId`.
+Reply operations use `/reviews/cases/:id/threads/:threadId/replies/:replyId`.
+Each response includes `can_edit` and `can_delete` for the current viewer.
+Database functions enforce message ownership independently of those display permissions.
+These operations do not change votes, suggestions, case outcomes, or published revisions.
+
 #### Specialized case tables
 
 Each attaches type-specific data to a `review_cases` row. `case_id` is both primary key and FK to `review_cases` → one satellite row per case.
@@ -500,7 +672,7 @@ Submitting a revision creates a `guide_review_cases` row pointing at a `review_c
 **Why** `guide_revisions.status` **is only** `draft | submitted`**.** A revision only needs to record the part of its lifecycle that *it* owns:
 
 - `draft` — being written, mutable, no case yet.
-- `submitted` — handed off to review; exactly one `guide_review_cases` row now exists.
+- `submitted` — handed off to review; exactly one `guide_review_cases` row now exists. A revision created at publication from author-accepted reviewer edits is also `submitted` but has no case row: it links back through `review_suggestions.applied_revision_id`, and the case stays on the unchanged revision the panel reviewed.
 
 Adding `in_review`, `accepted`, or `rejected` here would duplicate `review_cases.status`. Two columns describing the same fact means they can possibly disagree/drift (e.g. the case is `approved` but the revision still says `in_review` because an update was missed). So, a revision "reads as accepted" when its case is `approved`, and it is never stamped on the revision row itself. `published` and `archived` are excluded for a different reason: they describe a *node's* disposition, not a single revision's, so they belong to `guides`/`guide_bases`, not here.
 

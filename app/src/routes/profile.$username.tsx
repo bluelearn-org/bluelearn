@@ -1,4 +1,5 @@
 import {
+  Link,
   createFileRoute,
   useNavigate,
   useRouter,
@@ -13,6 +14,7 @@ import { ActivityTable } from "@/components/tables/ActivityTable";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { ProfileTabs } from "@/components/ProfileTabs";
 
 export const Route = createFileRoute("/profile/$username")({
   ssr: false,
@@ -50,12 +52,13 @@ function ProfileMessage({
 }
 
 function ProfilePage() {
-  const { profile, roles, stats, activity } = Route.useLoaderData();
+  const { profile, roles, stats, activity, is_owner, followed_subjects } =
+    Route.useLoaderData();
+  const { session, user } = useAuth();
   const { username } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
-  const { session } = useAuth();
 
   const setFilters = (next: Partial<ProfileActivitySearch>) =>
     navigate({
@@ -79,6 +82,7 @@ function ProfilePage() {
   return (
     <div className="mx-auto max-w-7xl bg-background">
       <section className="border-b px-4 py-8 sm:px-8 sm:py-10 lg:px-16">
+        <ProfileTabs username={profile.username} />
         <div className="mx-auto mb-6 flex w-full max-w-5xl flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-4">
           <div className="flex w-full min-w-0 flex-1 items-center gap-4 sm:gap-5">
             <Avatar className="size-20 shrink-0 bg-muted sm:size-28">
@@ -144,6 +148,33 @@ function ProfilePage() {
         </div>
 
         <Separator className="mb-8 bg-border" />
+
+        {is_owner && user?.id === profile.id && (
+          <section aria-labelledby="followed-subjects-heading" className="mb-8">
+            <h2 id="followed-subjects-heading" className="data-label mb-4">
+              Followed Subjects
+            </h2>
+            {followed_subjects?.length ? (
+              <ul className="flex flex-wrap gap-3">
+                {followed_subjects.map((subject) => (
+                  <li key={subject.slug} className="max-w-full min-w-0">
+                    <Link
+                      to="/subjects/$slug"
+                      params={{ slug: subject.slug }}
+                      className="text-sm break-words underline underline-offset-4 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                      {subject.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                You aren't following any subjects yet.
+              </p>
+            )}
+          </section>
+        )}
 
         <ActivityTable
           key={profile.id}

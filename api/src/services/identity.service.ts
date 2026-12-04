@@ -1,9 +1,41 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { DeleteDraftsInput, UpdateProfileInput } from "@bluelearn/schemas";
+import type {
+  DeleteDraftsInput,
+  SubjectReference,
+  UpdateProfileInput,
+} from "@bluelearn/schemas";
 import type { Database } from "../database.types";
 import { ServiceError } from "../lib/service-error";
 
 type DB = SupabaseClient<Database>;
+
+async function listFollowedSubjects(supabase: DB, userId: string) {
+  const subjects: SubjectReference[] = [];
+  // Page through PostgREST's row limit so a large follow list isn't truncated.
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase
+      .from("subject_follows")
+      .select("subject_id, subjects!inner(slug, name)")
+      .eq("user_id", userId)
+      .eq("subjects.status", "published")
+      .not("subjects.slug", "is", null)
+      .order("subject_id")
+      .range(from, from + pageSize - 1);
+    if (error) {
+      console.error(error);
+      throw new ServiceError("Failed to load followed subjects", 500);
+    }
+    for (const row of data) {
+      if (row.subjects.slug !== null)
+        subjects.push({ slug: row.subjects.slug, name: row.subjects.name });
+    }
+    if (data.length < pageSize) break;
+  }
+  return subjects.sort(
+    (a, b) => a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug)
+  );
+}
 
 export async function deleteMyDrafts(supabase: DB, input: DeleteDraftsInput) {
   const { error } = await supabase.rpc("delete_own_drafts", {
@@ -15,6 +47,12 @@ export async function deleteMyDrafts(supabase: DB, input: DeleteDraftsInput) {
     throw new ServiceError(
       "One or more drafts are no longer available. Refresh your profile and try again. No drafts were deleted.",
       404
+    );
+  }
+  if (error.code === "23503") {
+    throw new ServiceError(
+      "One or more drafts are linked to review history and cannot be deleted. No drafts were deleted.",
+      409
     );
   }
   console.error(error);
@@ -225,12 +263,13 @@ export async function getProfilePage(
   if (!profile) throw new ServiceError("Profile not found", 404);
 
   const isOwner = callerId === profile.id;
-  const [roles, stats, activity] = await Promise.all([
+  const [roles, stats, activity, followedSubjects] = await Promise.all([
     isOwner
       ? fetchRoles(supabase, profile.id)
       : fetchPublicBadges(service, profile.id),
     getProfileStats(supabase, profile.id),
     getProfileActivity(supabase, profile.id),
+    isOwner ? listFollowedSubjects(supabase, profile.id) : undefined,
   ]);
 
   return {
@@ -241,6 +280,7 @@ export async function getProfilePage(
       ? activity
       : activity.filter((row) => PUBLIC_ACTIVITY_STATUSES.has(row.status)),
     is_owner: isOwner,
+    ...(isOwner ? { followed_subjects: followedSubjects } : {}),
   };
 }
 
@@ -379,7 +419,9 @@ export async function getProfileActivity(
   // Guide contributions.
   const guideRevs = await supabase
     .from("guide_revisions")
-    .select("id, title, change_summary, created_at, status, guide_id")
+    .select(
+      "id, title, change_summary, created_at, status, guide_id, approved_at"
+    )
     .eq("author_id", userId);
   if (guideRevs.error) fail(guideRevs.error);
   const myGuideRevs = guideRevs.data ?? [];
@@ -461,13 +503,16 @@ export async function getProfileActivity(
     for (const rev of myGuideRevs) {
       const guide = guideById.get(rev.guide_id);
       const caseId = caseByRev.get(rev.id) ?? null;
-      const caseStatus =
+      const caseStatus = caseId ? statusByCase.get(caseId) : undefined;
+      // Applying reviewer edits creates an approved revision without its own
+      // case. Its approval timestamp survives later publications.
+      const status =
         rev.status === "draft"
           ? "draft"
-          : caseId
-            ? (statusByCase.get(caseId) ?? "submitted")
-            : "submitted";
-      const status = caseStatus === "approved" ? "published" : caseStatus;
+          : caseStatus === "approved" ||
+              (!caseStatus && rev.approved_at !== null)
+            ? "published"
+            : (caseStatus ?? "submitted");
 
       // It's a variant when its guide base has a canonical guide that isn't itself.
       const canonical = guide ? canonicalByBase.get(guide.guide_base_id) : null;

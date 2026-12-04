@@ -85,7 +85,7 @@ export const meRouter = new Hono<HonoEnv>()
       security: [{ bearerAuth: [] }],
       responses: {
         204: { description: "All selected drafts were deleted" },
-        ...errorResponses(400, 401, 404, 429),
+        ...errorResponses(400, 401, 404, 409, 429),
       },
     }),
     requireUser,
@@ -170,6 +170,7 @@ export const profilesRouter = new Hono<HonoEnv>()
         c.req.valid("param").username,
         user?.id ?? null
       );
+      c.header("Cache-Control", "no-store");
       return c.json(page);
     }
   );
