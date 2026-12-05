@@ -20,7 +20,10 @@ import {
 import { claimTodos } from "./todo.service";
 import { readingMinutes } from "../lib/reading";
 import { loadUsernames } from "./identity.service";
-import { loadDisclaimers, replaceDisclaimers } from "./disclaimer.service";
+import {
+  loadDisclaimers,
+  replaceRevisionDisclaimers,
+} from "./disclaimer.service";
 import { getContentAccess, getReaderMetadata } from "./mature-content.service";
 
 type DB = SupabaseClient<Database>;
@@ -182,6 +185,7 @@ export async function listPublishedGuides(
     .from("published_guides")
     .select(PUBLISHED_GUIDE_SELECT, { count: "exact" })
     .order("title")
+    .order("id")
     .range(from, to);
 
   if (error) {
@@ -235,9 +239,9 @@ export async function createGuide(
     requests,
   });
 
+  // Proposed on the draft; approval copies them onto the new guide base.
   if (disclaimers.length > 0) {
-    const base = await resolveRevisionBase(supabase, revision_id);
-    await replaceDisclaimers(supabase, base.id, disclaimers);
+    await replaceRevisionDisclaimers(supabase, revision_id, disclaimers);
   }
 
   if (requestClaims.length > 0) {
@@ -373,7 +377,7 @@ export async function getGuideBySlug(
       loadPrerequisites(supabase, guide.id),
       loadRequests(supabase, guide.id),
       loadFollowUps(supabase, guide.id),
-      loadDisclaimers(supabase, guide.id),
+      loadDisclaimers(supabase, canonical?.id ?? null),
     ]);
   const authorId = canonical?.author_id ?? null;
   const contentAccess = await getContentAccess(
@@ -594,6 +598,13 @@ export async function addGuideVariant(
     newSubjects: input.newSubjects,
   });
 
+  // The draft starts from the canonical guide's disclaimers; only an explicit
+  // set replaces them. Either way the variant gets its own set, so approving it
+  // never changes the other guides under this base.
+  if (input.disclaimers !== undefined) {
+    await replaceRevisionDisclaimers(supabase, revision_id, input.disclaimers);
+  }
+
   return { revision_id };
 }
 
@@ -627,6 +638,10 @@ export async function getVariantBySlug(
     throw new ServiceError("Variant not found", 404);
   }
 
+  const { author_id, current: visibleCurrent, base, ...rest } = variant;
+  const current =
+    visibleCurrent ?? (await getReaderMetadata(supabase, variant.id));
+
   const [{ data: tally, error: tallyError }, tags, usernames, disclaimers] =
     await Promise.all([
       supabase
@@ -634,9 +649,9 @@ export async function getVariantBySlug(
         .select("upvotes, downvotes")
         .eq("guide_id", variant.id)
         .maybeSingle(),
-      loadCanonicalTags(supabase, variant.current?.id ?? null),
+      loadCanonicalTags(supabase, current?.id ?? null),
       loadUsernames(supabase, [variant.author_id]),
-      loadDisclaimers(supabase, variant.guide_base_id),
+      loadDisclaimers(supabase, variant.id),
     ]);
 
   if (tallyError) {
@@ -644,9 +659,6 @@ export async function getVariantBySlug(
     throw new ServiceError("Failed to load vote tally", 500);
   }
 
-  const { author_id, current: visibleCurrent, base, ...rest } = variant;
-  const current =
-    visibleCurrent ?? (await getReaderMetadata(supabase, variant.id));
   const contentAccess = await getContentAccess(
     supabase,
     disclaimers,

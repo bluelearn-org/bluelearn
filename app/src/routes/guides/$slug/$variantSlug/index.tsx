@@ -24,7 +24,7 @@ import "katex/dist/katex.min.css";
 import { GuideSidebar } from "@/components/sidebar/GuideSidebar";
 import { useMatureContent } from "@/lib/useMatureContent";
 import { GuideReader } from "@/components/GuideReader";
-import { DisclaimerBanner } from "@/components/DisclaimerBanner";
+import { DownvoteInspection } from "@/components/DownvoteInspection";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -247,10 +247,6 @@ function RouteComponent() {
 
           <Separator className="mb-8" />
 
-          {variant.disclaimers.length > 0 && (
-            <DisclaimerBanner disclaimers={variant.disclaimers} />
-          )}
-
           <GuideReader
             guide={{ ...guide, body: reader.body }}
             contentNotice={reader.contentNotice}
@@ -258,6 +254,8 @@ function RouteComponent() {
             showToc
             isOfficial={variant.is_official}
           />
+
+          <DownvoteInspection target={{ guideId: variant.id }} />
         </main>
       </section>
     </div>

@@ -1,3 +1,4 @@
+import type { DeleteDraftsInput } from "@bluelearn/schemas";
 import { client } from "@/lib/api/apiClient";
 import { assertOk } from "@/lib/api/apiHelpers";
 
@@ -29,6 +30,11 @@ export async function deleteMyAccount() {
   await assertOk(res);
 }
 
+export async function deleteMyDrafts(input: DeleteDraftsInput) {
+  const res = await me.drafts.$delete({ json: input });
+  await assertOk(res);
+}
+
 export async function isUsernameAvailable(username: string) {
   try {
     const res = await client.profiles[":username"].$get({
@@ -47,7 +53,7 @@ export async function getProfilePage(
 ) {
   const res = await client.profiles[":username"].$get(
     { param: { username } },
-    { init: { signal } }
+    { init: { signal, cache: "no-store" } }
   );
   await assertOk(res);
 

@@ -35,10 +35,34 @@ export type Database = {
   public: {
     Tables: {
       account_details: {
-        Row: { user_id: string; date_of_birth: string | null }
-        Insert: { user_id: string; date_of_birth?: string | null }
-        Update: { user_id?: string; date_of_birth?: string | null }
-        Relationships: [{ foreignKeyName: "account_details_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] }]
+        Row: {
+          date_of_birth: string | null
+          user_id: string
+        }
+        Insert: {
+          date_of_birth?: string | null
+          user_id: string
+        }
+        Update: {
+          date_of_birth?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       disclaimers: {
         Row: {
@@ -122,15 +146,15 @@ export type Database = {
       guide_disclaimers: {
         Row: {
           disclaimer_id: string
-          guide_base_id: string
+          guide_id: string
         }
         Insert: {
           disclaimer_id: string
-          guide_base_id: string
+          guide_id: string
         }
         Update: {
           disclaimer_id?: string
-          guide_base_id?: string
+          guide_id?: string
         }
         Relationships: [
           {
@@ -141,18 +165,18 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "guide_disclaimers_guide_base_id_fkey"
-            columns: ["guide_base_id"]
+            foreignKeyName: "guide_disclaimers_guide_id_fkey"
+            columns: ["guide_id"]
             isOneToOne: false
-            referencedRelation: "guide_bases"
+            referencedRelation: "guides"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "guide_disclaimers_guide_base_id_fkey"
-            columns: ["guide_base_id"]
+            foreignKeyName: "guide_disclaimers_guide_id_fkey"
+            columns: ["guide_id"]
             isOneToOne: false
             referencedRelation: "published_guides"
-            referencedColumns: ["id"]
+            referencedColumns: ["guide_id"]
           },
         ]
       }
@@ -243,12 +267,35 @@ export type Database = {
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      guide_revision_disclaimers: {
+        Row: {
+          disclaimer_id: string
+          guide_revision_id: string
+        }
+        Insert: {
+          disclaimer_id: string
+          guide_revision_id: string
+        }
+        Update: {
+          disclaimer_id?: string
+          guide_revision_id?: string
+        }
+        Relationships: [
           {
-            foreignKeyName: "guide_review_cases_guide_revision_id_fkey"
+            foreignKeyName: "guide_revision_disclaimers_disclaimer_id_fkey"
+            columns: ["disclaimer_id"]
+            isOneToOne: false
+            referencedRelation: "disclaimers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guide_revision_disclaimers_guide_revision_id_fkey"
             columns: ["guide_revision_id"]
             isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
+            referencedRelation: "guide_revisions"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -272,13 +319,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "guide_revision_subjects_guide_revision_id_fkey"
-            columns: ["guide_revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
           },
           {
             foreignKeyName: "guide_revision_subjects_subject_id_fkey"
@@ -373,13 +413,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "guide_revisions_revised_from_revision_id_fkey"
-            columns: ["revised_from_revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
           },
         ]
       }
@@ -485,6 +518,248 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          channel: Database["public"]["Enums"]["notification_channel"]
+          enabled: boolean
+          type: string
+          user_id: string
+        }
+        Insert: {
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          enabled: boolean
+          type: string
+          user_id: string
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          enabled?: boolean
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_type_fkey"
+            columns: ["type"]
+            isOneToOne: false
+            referencedRelation: "notification_types"
+            referencedColumns: ["type"]
+          },
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_types: {
+        Row: {
+          category: Database["public"]["Enums"]["notification_category"]
+          default_enabled: boolean
+          type: string
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["notification_category"]
+          default_enabled: boolean
+          type: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["notification_category"]
+          default_enabled?: boolean
+          type?: string
+        }
+        Relationships: []
+      }
+      notification_vote_tallies: {
+        Row: {
+          author_id: string
+          feedback: Json
+          guide_id: string
+          notified_total: number
+          started_at: string
+          total: number
+          type: string
+        }
+        Insert: {
+          author_id: string
+          feedback?: Json
+          guide_id: string
+          notified_total?: number
+          started_at?: string
+          total?: number
+          type: string
+        }
+        Update: {
+          author_id?: string
+          feedback?: Json
+          guide_id?: string
+          notified_total?: number
+          started_at?: string
+          total?: number
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_vote_tallies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_vote_tallies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_vote_tallies_guide_id_fkey"
+            columns: ["guide_id"]
+            isOneToOne: false
+            referencedRelation: "guides"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_vote_tallies_guide_id_fkey"
+            columns: ["guide_id"]
+            isOneToOne: false
+            referencedRelation: "published_guides"
+            referencedColumns: ["guide_id"]
+          },
+          {
+            foreignKeyName: "notification_vote_tallies_type_fkey"
+            columns: ["type"]
+            isOneToOne: false
+            referencedRelation: "notification_types"
+            referencedColumns: ["type"]
+          },
+        ]
+      }
+      notification_voters: {
+        Row: {
+          author_id: string
+          guide_id: string
+          type: string
+          voter_id: string
+        }
+        Insert: {
+          author_id: string
+          guide_id: string
+          type: string
+          voter_id: string
+        }
+        Update: {
+          author_id?: string
+          guide_id?: string
+          type?: string
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_voters_author_id_guide_id_type_fkey"
+            columns: ["author_id", "guide_id", "type"]
+            isOneToOne: false
+            referencedRelation: "notification_vote_tallies"
+            referencedColumns: ["author_id", "guide_id", "type"]
+          },
+          {
+            foreignKeyName: "notification_voters_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_voters_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          data: Json
+          group_count: number
+          group_key: string | null
+          id: string
+          occurred_at: string
+          read_at: string | null
+          recipient_id: string
+          type: string
+        }
+        Insert: {
+          actor_id?: string | null
+          data?: Json
+          group_count?: number
+          group_key?: string | null
+          id?: string
+          occurred_at?: string
+          read_at?: string | null
+          recipient_id: string
+          type: string
+        }
+        Update: {
+          actor_id?: string | null
+          data?: Json
+          group_count?: number
+          group_key?: string | null
+          id?: string
+          occurred_at?: string
+          read_at?: string | null
+          recipient_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_type_fkey"
+            columns: ["type"]
+            isOneToOne: false
+            referencedRelation: "notification_types"
+            referencedColumns: ["type"]
           },
         ]
       }
@@ -1017,6 +1292,46 @@ export type Database = {
           },
         ]
       }
+      review_deadline_notifications: {
+        Row: {
+          expires_at: string
+          member_id: string
+          seat_id: string
+        }
+        Insert: {
+          expires_at: string
+          member_id: string
+          seat_id: string
+        }
+        Update: {
+          expires_at?: string
+          member_id?: string
+          seat_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_deadline_notifications_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_deadline_notifications_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_deadline_notifications_seat_id_fkey"
+            columns: ["seat_id"]
+            isOneToOne: false
+            referencedRelation: "panel_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       review_decision_reasons: {
         Row: {
           decision_id: string
@@ -1107,6 +1422,257 @@ export type Database = {
           },
         ]
       }
+      review_suggestions: {
+        Row: {
+          applied_revision_id: string | null
+          author_id: string | null
+          block_index: number
+          block_length: number
+          case_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          note: string | null
+          proposed: string
+          quote: string
+          revision_id: string
+          source_end: number
+          source_start: number
+          source_text: string
+          status: Database["public"]["Enums"]["review_suggestion_status"]
+        }
+        Insert: {
+          applied_revision_id?: string | null
+          author_id?: string | null
+          block_index: number
+          block_length: number
+          case_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          note?: string | null
+          proposed: string
+          quote: string
+          revision_id: string
+          source_end: number
+          source_start: number
+          source_text: string
+          status?: Database["public"]["Enums"]["review_suggestion_status"]
+        }
+        Update: {
+          applied_revision_id?: string | null
+          author_id?: string | null
+          block_index?: number
+          block_length?: number
+          case_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          note?: string | null
+          proposed?: string
+          quote?: string
+          revision_id?: string
+          source_end?: number
+          source_start?: number
+          source_text?: string
+          status?: Database["public"]["Enums"]["review_suggestion_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_suggestions_applied_revision_id_fkey"
+            columns: ["applied_revision_id"]
+            isOneToOne: false
+            referencedRelation: "guide_revisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_suggestions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_suggestions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_suggestions_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "review_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_suggestions_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_suggestions_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_suggestions_revision_id_fkey"
+            columns: ["revision_id"]
+            isOneToOne: false
+            referencedRelation: "guide_revisions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_thread_replies: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          id: string
+          thread_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          thread_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_thread_replies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_thread_replies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_thread_replies_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "review_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_threads: {
+        Row: {
+          anchor_kind: Database["public"]["Enums"]["review_anchor_kind"]
+          author_id: string | null
+          body: string
+          case_id: string
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          end_block: number
+          end_offset: number
+          id: string
+          quote: string
+          revision_id: string
+          source_end: number | null
+          source_start: number | null
+          source_text: string | null
+          start_block: number
+          start_offset: number
+        }
+        Insert: {
+          anchor_kind: Database["public"]["Enums"]["review_anchor_kind"]
+          author_id?: string | null
+          body: string
+          case_id: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          end_block: number
+          end_offset: number
+          id?: string
+          quote: string
+          revision_id: string
+          source_end?: number | null
+          source_start?: number | null
+          source_text?: string | null
+          start_block: number
+          start_offset: number
+        }
+        Update: {
+          anchor_kind?: Database["public"]["Enums"]["review_anchor_kind"]
+          author_id?: string | null
+          body?: string
+          case_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          end_block?: number
+          end_offset?: number
+          id?: string
+          quote?: string
+          revision_id?: string
+          source_end?: number | null
+          source_start?: number | null
+          source_text?: string | null
+          start_block?: number
+          start_offset?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_threads_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_threads_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_threads_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "review_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_threads_revision_id_fkey"
+            columns: ["revision_id"]
+            isOneToOne: false
+            referencedRelation: "guide_revisions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       revision_assets: {
         Row: {
           asset_id: string
@@ -1135,12 +1701,42 @@ export type Database = {
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      subject_follows: {
+        Row: {
+          subject_id: string
+          user_id: string
+        }
+        Insert: {
+          subject_id: string
+          user_id: string
+        }
+        Update: {
+          subject_id?: string
+          user_id?: string
+        }
+        Relationships: [
           {
-            foreignKeyName: "revision_assets_revision_id_fkey"
-            columns: ["revision_id"]
+            foreignKeyName: "subject_follows_subject_id_fkey"
+            columns: ["subject_id"]
             isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subject_follows_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subject_follows_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1415,14 +2011,7 @@ export type Database = {
         Args: { p_case_id: string; p_policy_default: number }
         Returns: string
       }
-      can_read_mature_guide: {
-        Args: { p_guide_id: string }
-        Returns: boolean
-      }
-      get_guide_reader_metadata: {
-        Args: { p_guide_id: string }
-        Returns: { id: string; title: string; summary: string | null; word_count: number; created_at: string }[]
-      }
+      can_read_mature_guide: { Args: { p_guide_id: string }; Returns: boolean }
       cast_review_decision: {
         Args: {
           p_case_id: string
@@ -1450,6 +2039,36 @@ export type Database = {
         Args: { p_summary?: string; p_targets: string[]; p_title?: string }
         Returns: string
       }
+      create_review_suggestion: {
+        Args: {
+          p_block_index: number
+          p_block_length: number
+          p_case_id: string
+          p_note?: string
+          p_proposed: string
+          p_quote: string
+          p_revision_id: string
+          p_source_end: number
+          p_source_start: number
+        }
+        Returns: string
+      }
+      create_review_thread: {
+        Args: {
+          p_anchor_kind: Database["public"]["Enums"]["review_anchor_kind"]
+          p_body: string
+          p_case_id: string
+          p_end_block: number
+          p_end_offset: number
+          p_quote: string
+          p_revision_id: string
+          p_source_end?: number
+          p_source_start?: number
+          p_start_block: number
+          p_start_offset: number
+        }
+        Returns: string
+      }
       create_variant: {
         Args: {
           p_body?: string
@@ -1458,6 +2077,42 @@ export type Database = {
           p_title?: string
         }
         Returns: string
+      }
+      decide_review_suggestion: {
+        Args: {
+          p_case_id: string
+          p_decision: Database["public"]["Enums"]["review_suggestion_status"]
+          p_suggestion_id: string
+        }
+        Returns: Database["public"]["Enums"]["case_status"]
+      }
+      delete_own_drafts: {
+        Args: {
+          p_guide_revision_ids: string[]
+          p_objective_revision_ids: string[]
+        }
+        Returns: undefined
+      }
+      delete_review_reply: {
+        Args: { p_case_id: string; p_reply_id: string; p_thread_id: string }
+        Returns: undefined
+      }
+      delete_review_thread: {
+        Args: { p_case_id: string; p_thread_id: string }
+        Returns: undefined
+      }
+      edit_review_reply: {
+        Args: {
+          p_body: string
+          p_case_id: string
+          p_reply_id: string
+          p_thread_id: string
+        }
+        Returns: undefined
+      }
+      edit_review_thread: {
+        Args: { p_body: string; p_case_id: string; p_thread_id: string }
+        Returns: undefined
       }
       eligible_panel_admins: {
         Args: { p_created_by: string; p_panel_id?: string }
@@ -1471,9 +2126,32 @@ export type Database = {
           id: string
         }[]
       }
+      get_guide_reader_metadata: {
+        Args: { p_guide_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          summary: string
+          title: string
+          word_count: number
+        }[]
+      }
+      has_live_review_seat: {
+        Args: { p_panel_id: string; p_user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: { check_role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
+      }
+      inspect_guide_downvotes: {
+        Args: {
+          p_case_id?: string
+          p_guide_id?: string
+          p_limit?: number
+          p_page?: number
+        }
+        Returns: Json
       }
       is_active_guide_author: { Args: never; Returns: boolean }
       list_guide_variants_by_score: {
@@ -1485,6 +2163,35 @@ export type Database = {
           title: string
         }[]
       }
+      lock_open_review_case: {
+        Args: { p_case_id: string }
+        Returns: {
+          body: string
+          panel_id: string
+          revision_author_id: string
+          revision_id: string
+        }[]
+      }
+      manage_subjects: {
+        Args: {
+          p_name: string
+          p_subject_ids: string[]
+          p_summary: string
+          p_target_id: string
+        }
+        Returns: undefined
+      }
+      notify: {
+        Args: {
+          p_actor_id?: string
+          p_data?: Json
+          p_group_key?: string
+          p_recipient_id: string
+          p_type: string
+        }
+        Returns: string
+      }
+      notify_review_deadlines: { Args: never; Returns: undefined }
       objective_closure: {
         Args: { p_targets: string[] }
         Returns: {
@@ -1524,6 +2231,14 @@ export type Database = {
         Args: { p_member_id: string; p_panel_id: string }
         Returns: string
       }
+      reply_review_thread: {
+        Args: { p_body: string; p_case_id: string; p_thread_id: string }
+        Returns: string
+      }
+      review_anchor_source: {
+        Args: { p_body: string; p_end: number; p_start: number }
+        Returns: string
+      }
       revise_guide_revision: {
         Args: { p_revision_id: string }
         Returns: string
@@ -1541,13 +2256,23 @@ export type Database = {
         Args: { p_exclude_base_id?: string; p_todo_ids: string[] }
         Returns: boolean
       }
+      utf16_char_offset: {
+        Args: { p_text: string; p_units: number }
+        Returns: number
+      }
       wilson_lower_bound: {
         Args: { downvotes: number; upvotes: number; z?: number }
         Returns: number
       }
     }
     Enums: {
-      app_role: "verifier" | "moderator" | "curator" | "admin" | "official"
+      app_role:
+        | "verifier"
+        | "moderator"
+        | "curator"
+        | "admin"
+        | "official"
+        | "lead-verifier"
       case_status: "pending" | "in_review" | "approved" | "rejected"
       case_type:
         | "guide_publish"
@@ -1573,8 +2298,16 @@ export type Database = {
       edge_type: "prerequisite" | "related"
       knowledge_type: "theoretical" | "practical"
       node_status: "draft" | "published" | "archived"
+      notification_category:
+        | "guide_statuses"
+        | "variant_statuses"
+        | "community_engagement"
+        | "review_workflows"
+      notification_channel: "in_app"
       objective_revision_status: "draft" | "published"
+      review_anchor_kind: "passage" | "block"
       review_outcome: "approved" | "rejected"
+      review_suggestion_status: "pending" | "accepted" | "rejected"
       revision_status: "draft" | "submitted"
       seat_status: "assigned" | "recused" | "replaced" | "completed"
       subject_status: "draft" | "published"
@@ -1596,12 +2329,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1625,11 +2358,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1650,11 +2383,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1675,11 +2408,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1692,11 +2425,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1711,7 +2444,14 @@ export const Constants = {
   },
   public: {
     Enums: {
-      app_role: ["verifier", "moderator", "curator", "admin", "official"],
+      app_role: [
+        "verifier",
+        "moderator",
+        "curator",
+        "admin",
+        "official",
+        "lead-verifier",
+      ],
       case_status: ["pending", "in_review", "approved", "rejected"],
       case_type: [
         "guide_publish",
@@ -1740,8 +2480,17 @@ export const Constants = {
       edge_type: ["prerequisite", "related"],
       knowledge_type: ["theoretical", "practical"],
       node_status: ["draft", "published", "archived"],
+      notification_category: [
+        "guide_statuses",
+        "variant_statuses",
+        "community_engagement",
+        "review_workflows",
+      ],
+      notification_channel: ["in_app"],
       objective_revision_status: ["draft", "published"],
+      review_anchor_kind: ["passage", "block"],
       review_outcome: ["approved", "rejected"],
+      review_suggestion_status: ["pending", "accepted", "rejected"],
       revision_status: ["draft", "submitted"],
       seat_status: ["assigned", "recused", "replaced", "completed"],
       subject_status: ["draft", "published"],

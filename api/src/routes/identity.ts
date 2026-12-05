@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import { z } from "zod";
 import {
+  deleteDraftsSchema,
   meResponseSchema,
   myDraftsResponseSchema,
   profilePageResponseSchema,
@@ -19,6 +20,7 @@ import { CONTRIBUTION, DESTRUCTIVE } from "../middleware/rateLimits";
 import type { HonoEnv } from "../types";
 import {
   deleteMyAccount,
+  deleteMyDrafts,
   getMyDrafts,
   getMyIdentity,
   getProfilePage,
@@ -102,6 +104,26 @@ export const meRouter = new Hono<HonoEnv>()
     }
   )
 
+  .delete(
+    "/drafts",
+    describeRoute({
+      tags: ["identity"],
+      summary: "Delete the caller's selected drafts",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        204: { description: "All selected drafts were deleted" },
+        ...errorResponses(400, 401, 404, 409, 429),
+      },
+    }),
+    requireUser,
+    rateLimitMiddleware({ ...DESTRUCTIVE, bucket: "draft-delete" }),
+    validate("json", deleteDraftsSchema),
+    async (c) => {
+      await deleteMyDrafts(c.get("supabase"), c.req.valid("json"));
+      return c.body(null, 204);
+    }
+  )
+
   // Updates the caller's profile. 409 if the username is taken.
   .patch(
     "/",
@@ -175,6 +197,7 @@ export const profilesRouter = new Hono<HonoEnv>()
         c.req.valid("param").username,
         user?.id ?? null
       );
+      c.header("Cache-Control", "no-store");
       return c.json(page);
     }
   );
