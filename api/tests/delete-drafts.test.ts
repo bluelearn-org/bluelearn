@@ -92,76 +92,83 @@ describe("DELETE /me/drafts", () => {
     "review_threads",
     "review_suggestions.revision_id",
     "review_suggestions.applied_revision_id",
-  ] as const)("preserves the batch when %s references a draft", async (child) => {
-    const user = await makeUser();
-    const mine = await drafts(user.userId);
-    const revisionId = mine.guideRevision.id;
-    const reviewCase = await createReviewCase(user.userId);
+  ] as const)(
+    "preserves the batch when %s references a draft",
+    async (child) => {
+      const user = await makeUser();
+      const mine = await drafts(user.userId);
+      const revisionId = mine.guideRevision.id;
+      const reviewCase = await createReviewCase(user.userId);
 
-    if (child === "guide_review_cases") {
-      await createGuideReviewCase(reviewCase.id, revisionId);
-    } else {
-      // Link the case to a different revision so its FK cannot mask the one under test.
-      const reviewed = await createGuideRevision(mine.guide.id, {
-        author_id: user.userId,
-        status: "submitted",
-      });
-      await createGuideReviewCase(reviewCase.id, reviewed.id);
-
-      if (child === "review_threads") {
-        await insert("review_threads", {
-          case_id: reviewCase.id,
-          revision_id: revisionId,
-          anchor_kind: "block",
-          start_block: 0,
-          start_offset: 0,
-          end_block: 0,
-          end_offset: 0,
-          quote: "",
-          body: "Please clarify this block.",
-        });
+      if (child === "guide_review_cases") {
+        await createGuideReviewCase(reviewCase.id, revisionId);
       } else {
-        const isApplied = child === "review_suggestions.applied_revision_id";
-        await insert("review_suggestions", {
-          case_id: reviewCase.id,
-          revision_id: isApplied ? reviewed.id : revisionId,
-          block_index: 0,
-          block_length: 1,
-          quote: "a",
-          source_start: 0,
-          source_end: 1,
-          source_text: "a",
-          proposed: "b",
-          ...(isApplied && {
-            status: "accepted",
-            decided_at: reviewed.created_at,
-            applied_revision_id: revisionId,
-          }),
+        // Link the case to a different revision so its FK cannot mask the one under test.
+        const reviewed = await createGuideRevision(mine.guide.id, {
+          author_id: user.userId,
+          status: "submitted",
         });
+        await createGuideReviewCase(reviewCase.id, reviewed.id);
+
+        if (child === "review_threads") {
+          await insert("review_threads", {
+            case_id: reviewCase.id,
+            revision_id: revisionId,
+            anchor_kind: "block",
+            start_block: 0,
+            start_offset: 0,
+            end_block: 0,
+            end_offset: 0,
+            quote: "",
+            body: "Please clarify this block.",
+          });
+        } else {
+          const isApplied = child === "review_suggestions.applied_revision_id";
+          await insert("review_suggestions", {
+            case_id: reviewCase.id,
+            revision_id: isApplied ? reviewed.id : revisionId,
+            block_index: 0,
+            block_length: 1,
+            quote: "a",
+            source_start: 0,
+            source_end: 1,
+            source_text: "a",
+            proposed: "b",
+            ...(isApplied && {
+              status: "accepted",
+              decided_at: reviewed.created_at,
+              applied_revision_id: revisionId,
+            }),
+          });
+        }
       }
+
+      const res = await remove(
+        user.token,
+        [revisionId],
+        [mine.objectiveRevision.id]
+      );
+      expect(res.status).toBe(409);
+      await expectToMatchSpec(res, "DELETE", "/me/drafts");
+      expect(await res.json()).toMatchObject({
+        error: expect.stringContaining("linked to review history"),
+      });
+      expect(await exists("guide_revisions", revisionId)).toBe(true);
+      expect(
+        await exists("objective_revisions", mine.objectiveRevision.id)
+      ).toBe(true);
+
+      const unblocked = await remove(
+        user.token,
+        [],
+        [mine.objectiveRevision.id]
+      );
+      expect(unblocked.status).toBe(204);
+      expect(
+        await exists("objective_revisions", mine.objectiveRevision.id)
+      ).toBe(false);
     }
-
-    const res = await remove(
-      user.token,
-      [revisionId],
-      [mine.objectiveRevision.id]
-    );
-    expect(res.status).toBe(409);
-    await expectToMatchSpec(res, "DELETE", "/me/drafts");
-    expect(await res.json()).toMatchObject({
-      error: expect.stringContaining("linked to review history"),
-    });
-    expect(await exists("guide_revisions", revisionId)).toBe(true);
-    expect(await exists("objective_revisions", mine.objectiveRevision.id)).toBe(
-      true
-    );
-
-    const unblocked = await remove(user.token, [], [mine.objectiveRevision.id]);
-    expect(unblocked.status).toBe(204);
-    expect(await exists("objective_revisions", mine.objectiveRevision.id)).toBe(
-      false
-    );
-  });
+  );
 
   it.each(["guide", "objective"] as const)(
     "rejects another author's %s and rolls back the entire batch",
