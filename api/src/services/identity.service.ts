@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { SubjectReference, UpdateProfileInput } from "@bluelearn/schemas";
+import type {
+  DeleteDraftsInput,
+  SubjectReference,
+  UpdateProfileInput,
+} from "@bluelearn/schemas";
 import type { Database } from "../database.types";
 import { ServiceError } from "../lib/service-error";
 
@@ -30,6 +34,31 @@ async function listFollowedSubjects(supabase: DB, userId: string) {
   }
   return subjects.sort(
     (a, b) => a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug)
+  );
+}
+
+export async function deleteMyDrafts(supabase: DB, input: DeleteDraftsInput) {
+  const { error } = await supabase.rpc("delete_own_drafts", {
+    p_guide_revision_ids: input.guide_revision_ids,
+    p_objective_revision_ids: input.objective_revision_ids,
+  });
+  if (!error) return;
+  if (error.code === "P0002") {
+    throw new ServiceError(
+      "One or more drafts are no longer available. Refresh your profile and try again. No drafts were deleted.",
+      404
+    );
+  }
+  if (error.code === "23503") {
+    throw new ServiceError(
+      "One or more drafts are linked to review history and cannot be deleted. No drafts were deleted.",
+      409
+    );
+  }
+  console.error(error);
+  throw new ServiceError(
+    "Unable to confirm draft deletion. Refresh your profile before trying again.",
+    500
   );
 }
 

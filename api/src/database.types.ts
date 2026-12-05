@@ -2111,6 +2111,13 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["case_status"]
       }
+      delete_own_drafts: {
+        Args: {
+          p_guide_revision_ids: string[]
+          p_objective_revision_ids: string[]
+        }
+        Returns: undefined
+      }
       delete_review_reply: {
         Args: { p_case_id: string; p_reply_id: string; p_thread_id: string }
         Returns: undefined
@@ -2180,6 +2187,15 @@ export type Database = {
           revision_id: string
         }[]
       }
+      manage_subjects: {
+        Args: {
+          p_name: string
+          p_subject_ids: string[]
+          p_summary: string
+          p_target_id: string
+        }
+        Returns: undefined
+      }
       notify: {
         Args: {
           p_actor_id?: string
@@ -2191,15 +2207,6 @@ export type Database = {
         Returns: string
       }
       notify_review_deadlines: { Args: never; Returns: undefined }
-      manage_subjects: {
-        Args: {
-          p_name: string
-          p_subject_ids: string[]
-          p_summary: string
-          p_target_id: string
-        }
-        Returns: undefined
-      }
       objective_closure: {
         Args: { p_targets: string[] }
         Returns: {

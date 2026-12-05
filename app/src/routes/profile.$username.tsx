@@ -1,6 +1,12 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  Link,
+  createFileRoute,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { profileActivitySearchSchema } from "@bluelearn/schemas";
 import type { ProfileActivitySearch } from "@bluelearn/schemas";
+import { useAuth } from "@/lib/authContext";
 import { getAvatarUrl, getInitials } from "@/lib/profile";
 import { getProfilePage } from "@/lib/api/identity";
 import { cn } from "@/lib/utils";
@@ -9,7 +15,6 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ProfileTabs } from "@/components/ProfileTabs";
-import { useAuth } from "@/lib/authContext";
 
 export const Route = createFileRoute("/profile/$username")({
   ssr: false,
@@ -49,10 +54,11 @@ function ProfileMessage({
 function ProfilePage() {
   const { profile, roles, stats, activity, is_owner, followed_subjects } =
     Route.useLoaderData();
-  const { user } = useAuth();
+  const { session, user } = useAuth();
   const { username } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate();
+  const router = useRouter();
 
   const setFilters = (next: Partial<ProfileActivitySearch>) =>
     navigate({
@@ -171,6 +177,9 @@ function ProfilePage() {
         )}
 
         <ActivityTable
+          key={profile.id}
+          canDeleteDrafts={session?.user.id === profile.id}
+          onDeleted={() => router.invalidate()}
           activity={activity}
           search={search}
           setFilters={setFilters}
