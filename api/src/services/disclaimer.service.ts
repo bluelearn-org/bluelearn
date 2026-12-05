@@ -45,6 +45,19 @@ export async function loadRevisionDisclaimers(
     .filter((s): s is DisclaimerSlug => s != null);
 }
 
+export async function loadReaderDisclaimers(
+  supabase: DB,
+  guideId: string | null,
+  revisionId: string | null
+) {
+  const live = await loadDisclaimers(supabase, guideId);
+  if (!revisionId || live.includes("mature")) return live;
+
+  const proposed = await loadRevisionDisclaimers(supabase, revisionId);
+  if (proposed.includes("mature")) live.push("mature");
+  return live;
+}
+
 // Resolve slugs to disclaimer ids, rejecting any the table doesn't know.
 async function resolveDisclaimerIds(supabase: DB, slugs: DisclaimerSlug[]) {
   if (slugs.length === 0) return [];

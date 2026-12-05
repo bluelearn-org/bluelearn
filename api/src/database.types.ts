@@ -2011,7 +2011,10 @@ export type Database = {
         Args: { p_case_id: string; p_policy_default: number }
         Returns: string
       }
-      can_read_mature_guide: { Args: { p_guide_id: string }; Returns: boolean }
+      can_read_mature_revision: {
+        Args: { p_guide_id: string; p_revision_id: string }
+        Returns: boolean
+      }
       cast_review_decision: {
         Args: {
           p_case_id: string
@@ -2025,6 +2028,21 @@ export type Database = {
       compute_walkthrough: {
         Args: { p_follow_up_depth?: number; p_guide_base_id: string }
         Returns: Json
+      }
+      copy_guide_revision: {
+        Args: {
+          p_guide_id: string
+          p_rollback?: boolean
+          p_source_revision_id: string
+        }
+        Returns: string
+      }
+      count_published_guides_by_subject: {
+        Args: { p_subject_ids: string[] }
+        Returns: {
+          guides_total: number
+          subject_id: string
+        }[]
       }
       create_guide: {
         Args: {
@@ -2126,6 +2144,7 @@ export type Database = {
           id: string
         }[]
       }
+      finalize_review_panel: { Args: { p_case_id: string }; Returns: undefined }
       get_guide_reader_metadata: {
         Args: { p_guide_id: string }
         Returns: {
@@ -2238,6 +2257,12 @@ export type Database = {
       review_anchor_source: {
         Args: { p_body: string; p_end: number; p_start: number }
         Returns: string
+      }
+      review_thread_anchor_is_current: {
+        Args: {
+          p_thread: Database["public"]["Tables"]["review_threads"]["Row"]
+        }
+        Returns: boolean
       }
       revise_guide_revision: {
         Args: { p_revision_id: string }

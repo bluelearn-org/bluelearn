@@ -21,7 +21,7 @@ import { claimTodos } from "./todo.service";
 import { readingMinutes } from "../lib/reading";
 import { loadUsernames } from "./identity.service";
 import {
-  loadDisclaimers,
+  loadReaderDisclaimers,
   replaceRevisionDisclaimers,
 } from "./disclaimer.service";
 import { getContentAccess, getReaderMetadata } from "./mature-content.service";
@@ -377,7 +377,11 @@ export async function getGuideBySlug(
       loadPrerequisites(supabase, guide.id),
       loadRequests(supabase, guide.id),
       loadFollowUps(supabase, guide.id),
-      loadDisclaimers(supabase, canonical?.id ?? null),
+      loadReaderDisclaimers(
+        supabase,
+        canonical?.id ?? null,
+        current?.id ?? null
+      ),
     ]);
   const authorId = canonical?.author_id ?? null;
   const contentAccess = await getContentAccess(
@@ -651,7 +655,7 @@ export async function getVariantBySlug(
         .maybeSingle(),
       loadCanonicalTags(supabase, current?.id ?? null),
       loadUsernames(supabase, [variant.author_id]),
-      loadDisclaimers(supabase, variant.id),
+      loadReaderDisclaimers(supabase, variant.id, current?.id ?? null),
     ]);
 
   if (tallyError) {

@@ -87,6 +87,45 @@ describe("DELETE /me/drafts", () => {
     });
   });
 
+  it("lets an author with no birth date discard a draft without deleting the live mature revision", async ({
+    onTestFinished,
+  }) => {
+    const author = await makeUser();
+    const { base, guide, revision } = await createPublishedGuide({
+      authorId: author.userId,
+    });
+    onTestFinished(async () => {
+      await admin.from("guide_bases").delete().eq("id", base.id).throwOnError();
+      await admin
+        .from("profiles")
+        .delete()
+        .eq("id", author.userId)
+        .throwOnError();
+      const { error } = await admin.auth.admin.deleteUser(author.userId);
+      if (error) throw error;
+    });
+
+    const { data: warning } = await admin
+      .from("disclaimers")
+      .select("id")
+      .eq("slug", "mature")
+      .single()
+      .throwOnError();
+    await insert("guide_disclaimers", {
+      guide_id: guide.id,
+      disclaimer_id: warning.id,
+    });
+    const draft = await createGuideRevision(guide.id, {
+      author_id: author.userId,
+      status: "draft",
+    });
+
+    const removed = await remove(author.token, [draft.id], []);
+    expect(removed.status).toBe(204);
+    expect(await exists("guide_revisions", draft.id)).toBe(false);
+    expect(await exists("guide_revisions", revision.id)).toBe(true);
+  });
+
   it.each([
     "guide_review_cases",
     "review_threads",

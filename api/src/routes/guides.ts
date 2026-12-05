@@ -561,7 +561,6 @@ export const variantsRouter = new Hono<HonoEnv>()
     async (c) => {
       const { revision_id } = await createVariantRevision(
         c.get("supabase"),
-        c.get("user").id,
         c.req.valid("param").id
       );
       return c.json({ revision_id }, 201);
@@ -588,7 +587,6 @@ export const variantsRouter = new Hono<HonoEnv>()
     async (c) => {
       const { revision_id } = await rollbackVariant(
         c.get("supabase"),
-        c.get("user").id,
         c.req.valid("param").id,
         c.req.valid("json").revision_id
       );

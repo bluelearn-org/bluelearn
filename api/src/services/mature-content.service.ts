@@ -5,6 +5,8 @@ import { ServiceError } from "../lib/service-error";
 
 type DB = SupabaseClient<Database>;
 
+export const MATURE_DISCLAIMER_CONFLICT = "BL001";
+
 export async function getDateOfBirth(supabase: DB, userId: string) {
   const { data, error } = await supabase
     .from("account_details")

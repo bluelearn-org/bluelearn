@@ -174,7 +174,7 @@ export const reviewsRouter = new Hono<HonoEnv>()
       security: [{ bearerAuth: [] }],
       responses: {
         200: jsonContent(reviewDecisionResponseSchema, "The recorded decision"),
-        ...errorResponses(400, 401, 404, 429),
+        ...errorResponses(400, 401, 403, 404, 409, 429),
       },
     }),
     requireUser,
@@ -215,6 +215,7 @@ export const reviewsRouter = new Hono<HonoEnv>()
     async (c) => {
       const { user } = await getAuthenticatedUser(c);
       const result = await getReviewAnnotations(
+        c.get("supabase"),
         getServiceSupabase(c),
         c.req.valid("param").id,
         user?.id ?? null

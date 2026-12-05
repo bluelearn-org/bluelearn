@@ -11,6 +11,7 @@ import type {
 import type { Database } from "../database.types";
 import { diffField } from "../lib/diff";
 import { ServiceError } from "../lib/service-error";
+import { MATURE_DISCLAIMER_CONFLICT } from "./mature-content.service";
 
 type DB = SupabaseClient<Database>;
 type Tables = Database["public"]["Tables"];
@@ -30,8 +31,7 @@ type Seat = {
   expires_at: string | null;
 };
 
-// The case as feedback sees it: who may read or write, and the exact revision
-// text every anchor is checked against.
+// Case and seat metadata comes from the service client, not the revision body.
 type CaseContext = {
   id: string;
   status: CaseStatus;
@@ -54,7 +54,6 @@ type CaseContextRow = {
     guide_revisions: {
       id: string;
       author_id: string | null;
-      body: string | null;
     } | null;
   } | null;
 };
@@ -67,6 +66,7 @@ const RAISED_STATUS: Record<string, ContentfulStatusCode> = {
   P0002: 404,
   "42501": 403,
   "55000": 409,
+  [MATURE_DISCLAIMER_CONFLICT]: 409,
   "22000": 422,
 };
 
@@ -77,8 +77,6 @@ function rpcFailure(error: PostgrestError, fallback: string) {
   return new ServiceError(fallback, 500);
 }
 
-// The feedback tables have no client policies, so reads here use the service
-// role. getReviewAnnotations applies the case's visibility rule first.
 async function loadCaseContext(
   service: DB,
   caseId: string
@@ -88,7 +86,7 @@ async function loadCaseContext(
     .select(
       `id, status,
        review_panels(id, closed_at, panel_members(member_id, status, expires_at)),
-       guide_review_cases(guide_revisions(id, author_id, body))`
+       guide_review_cases(guide_revisions(id, author_id))`
     )
     .eq("id", caseId)
     .maybeSingle();
@@ -102,17 +100,41 @@ async function loadCaseContext(
   const row = data as unknown as CaseContextRow;
   const revision = row.guide_review_cases?.guide_revisions ?? null;
   const openPanel = row.review_panels.find((p) => p.closed_at === null);
+
   return {
     id: row.id,
     status: row.status,
     revisionId: revision?.id ?? null,
     authorId: revision?.author_id ?? null,
-    body: revision?.body ?? null,
+    body: null,
     openPanelId: openPanel?.id ?? null,
     seats: row.review_panels.flatMap((p) =>
       p.panel_members.map((pm) => ({ ...pm, panel_id: p.id }))
     ),
   };
+}
+
+// Quotes are visible only if the caller's revision policies admit the row.
+async function loadReadableRevision(
+  supabase: DB,
+  context: CaseContext,
+  columns: "id" | "body"
+) {
+  if (!context.revisionId) return;
+
+  const { data, error } = await supabase
+    .from("guide_revisions")
+    .select(columns)
+    .eq("id", context.revisionId)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    throw new ServiceError("Failed to load review revision", 500);
+  }
+  if (!data) throw new ServiceError("You cannot view this revision", 403);
+
+  if ("body" in data) context.body = data.body;
 }
 
 // Mirrors has_live_review_seat, which enforces the same rule on every write.
@@ -248,7 +270,7 @@ function toReply(row: ReplyRow, people: People, activeViewerId: string | null) {
 
 function toThread(
   row: ThreadRow,
-  context: CaseContext,
+  anchor: "current" | "outdated",
   people: People,
   activeViewerId: string | null
 ) {
@@ -266,7 +288,7 @@ function toThread(
       source_end: row.source_end,
       source_text: row.source_text,
     },
-    anchor_status: anchorStatus(context, row),
+    anchor_status: anchor,
     author: row.author_id ? (people.get(row.author_id) ?? null) : null,
     body: row.body,
     created_at: row.created_at,
@@ -356,11 +378,13 @@ async function loadVisibleCase(
 }
 
 export async function getReviewAnnotations(
+  supabase: DB,
   service: DB,
   caseId: string,
   viewerId: string | null
 ) {
   const { context, viewer } = await loadVisibleCase(service, caseId, viewerId);
+  await loadReadableRevision(supabase, context, "body");
 
   const [threadsRes, suggestions, activeViewerId] = await Promise.all([
     service
@@ -393,7 +417,9 @@ export async function getReviewAnnotations(
     viewer_role: viewer.role,
     permissions: permissionsFor(context, activeViewerId),
     publication: publicationOf(context, suggestions),
-    threads: threads.map((t) => toThread(t, context, people, activeViewerId)),
+    threads: threads.map((t) =>
+      toThread(t, anchorStatus(context, t), people, activeViewerId)
+    ),
     suggestions: suggestions.map((s) => toSuggestion(s, context, people)),
   };
 }
@@ -408,22 +434,26 @@ async function loadThread(
 ) {
   const { data, error } = await service
     .from("review_threads")
-    .select(THREAD_COLUMNS)
+    .select(`${THREAD_COLUMNS}, review_thread_anchor_is_current`)
     .eq("id", threadId)
-    .single();
+    .single()
+    .overrideTypes<
+      ThreadRow & { review_thread_anchor_is_current: boolean },
+      { merge: false }
+    >();
 
   if (error) {
     console.error(error);
     throw new ServiceError("Failed to load comment", 500);
   }
 
-  const row = data as ThreadRow;
   const people = await loadPeople(service, context, [
-    row.author_id,
-    ...row.review_thread_replies.map((r) => r.author_id),
+    data.author_id,
+    ...data.review_thread_replies.map((r) => r.author_id),
   ]);
 
-  return toThread(row, context, people, callerId);
+  const anchor = data.review_thread_anchor_is_current ? "current" : "outdated";
+  return toThread(data, anchor, people, callerId);
 }
 
 async function loadReply(
@@ -457,6 +487,9 @@ export async function createReviewThread(
   caseId: string,
   { anchor, body }: CreateReviewThreadInput
 ) {
+  const context = await loadCaseContext(service, caseId);
+  await loadReadableRevision(supabase, context, "id");
+
   const { data: id, error } = await supabase.rpc("create_review_thread", {
     p_case_id: caseId,
     p_revision_id: anchor.revision_id,
@@ -473,8 +506,6 @@ export async function createReviewThread(
 
   if (error) throw rpcFailure(error, "Failed to add comment");
 
-  const context = await loadCaseContext(service, caseId);
-
   return loadThread(service, context, id, userId);
 }
 
@@ -486,6 +517,9 @@ export async function replyToReviewThread(
   threadId: string,
   { body }: CreateReviewReplyInput
 ) {
+  const context = await loadCaseContext(service, caseId);
+  await loadReadableRevision(supabase, context, "id");
+
   const { data: id, error } = await supabase.rpc("reply_review_thread", {
     p_case_id: caseId,
     p_thread_id: threadId,
@@ -493,8 +527,6 @@ export async function replyToReviewThread(
   });
 
   if (error) throw rpcFailure(error, "Failed to add reply");
-
-  const context = await loadCaseContext(service, caseId);
 
   return loadReply(service, context, id, userId);
 }
@@ -512,6 +544,7 @@ export async function editReviewThread(
   { body }: UpdateReviewCommentInput
 ) {
   const { context } = await loadVisibleCase(service, caseId, userId);
+  await loadReadableRevision(supabase, context, "id");
 
   const { error } = await supabase.rpc("edit_review_thread", {
     p_case_id: caseId,
@@ -532,6 +565,7 @@ export async function deleteReviewThread(
   threadId: string
 ) {
   const { context } = await loadVisibleCase(service, caseId, userId);
+  await loadReadableRevision(supabase, context, "id");
 
   const { error } = await supabase.rpc("delete_review_thread", {
     p_case_id: caseId,
@@ -593,6 +627,9 @@ export async function createReviewSuggestion(
   caseId: string,
   { anchor, proposed, note }: CreateReviewSuggestionInput
 ) {
+  const context = await loadCaseContext(service, caseId);
+  await loadReadableRevision(supabase, context, "body");
+
   const { data: id, error } = await supabase.rpc("create_review_suggestion", {
     p_case_id: caseId,
     p_revision_id: anchor.revision_id,
@@ -607,7 +644,6 @@ export async function createReviewSuggestion(
 
   if (error) throw rpcFailure(error, "Failed to suggest edit");
 
-  const context = await loadCaseContext(service, caseId);
   const suggestion = (await loadSuggestions(service, caseId)).find(
     (s) => s.id === id
   );
@@ -628,15 +664,21 @@ export async function decideReviewSuggestion(
   suggestionId: string,
   { decision }: DecideReviewSuggestionInput
 ) {
-  const { error } = await supabase.rpc("decide_review_suggestion", {
-    p_case_id: caseId,
-    p_suggestion_id: suggestionId,
-    p_decision: decision,
-  });
+  const context = await loadCaseContext(service, caseId);
+  await loadReadableRevision(supabase, context, "body");
+
+  const { data: status, error } = await supabase.rpc(
+    "decide_review_suggestion",
+    {
+      p_case_id: caseId,
+      p_suggestion_id: suggestionId,
+      p_decision: decision,
+    }
+  );
 
   if (error) throw rpcFailure(error, "Failed to record your answer");
 
-  const context = await loadCaseContext(service, caseId);
+  context.status = status;
   const suggestions = await loadSuggestions(service, caseId);
   const suggestion = suggestions.find((s) => s.id === suggestionId);
 

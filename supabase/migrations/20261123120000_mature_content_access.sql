@@ -4,15 +4,20 @@ create table public.account_details (
   date_of_birth date,
   constraint date_of_birth_not_future check (date_of_birth <= current_date)
 );
+
 alter table public.account_details enable row level security;
+
 revoke all on public.account_details from anon, authenticated;
 grant select, insert, update on public.account_details to authenticated;
+
 create policy "Users can read their account details"
   on public.account_details for select to authenticated
   using (user_id = (select auth.uid()));
+
 create policy "Users can insert their account details"
   on public.account_details for insert to authenticated
   with check (user_id = (select auth.uid()));
+
 create policy "Users can update their account details"
   on public.account_details for update to authenticated
   using (user_id = (select auth.uid()))
@@ -20,29 +25,54 @@ create policy "Users can update their account details"
 
 -- Protect history, diffs and direct PostgREST reads as well as the reader.
 -- Existing permissive policies still determine publication/ownership.
-create function public.can_read_mature_guide(p_guide_id uuid)
-returns boolean language sql stable security definer set search_path = ''
+create or replace function public.can_read_mature_revision(p_guide_id uuid, p_revision_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
 as $$
   select not exists (
     select 1 from public.guide_disclaimers gd
     join public.disclaimers d on d.id = gd.disclaimer_id
     where gd.guide_id = p_guide_id and d.slug = 'mature'
+    union all
+    select 1 from public.guide_revision_disclaimers grd
+    join public.disclaimers d on d.id = grd.disclaimer_id
+    where grd.guide_revision_id = p_revision_id and d.slug = 'mature'
   ) or exists (
     select 1 from public.account_details a
     where a.user_id = auth.uid() and a.date_of_birth is not null
       and extract(year from age((now() at time zone 'UTC')::date, a.date_of_birth)) >= 18
+  ) or exists (
+    select 1
+    from public.guide_review_cases grc
+    join public.guide_revisions gr on gr.id = grc.guide_revision_id
+    join public.review_cases rc on rc.id = grc.case_id
+    join public.review_panels rp on rp.case_id = rc.id
+    where grc.guide_revision_id = p_revision_id
+      and rc.created_by is not distinct from gr.author_id
+      and public.has_live_review_seat(rp.id, (select auth.uid()))
   );
 $$;
-revoke all on function public.can_read_mature_guide(uuid) from public;
-grant execute on function public.can_read_mature_guide(uuid) to anon, authenticated;
+
+revoke all on function public.can_read_mature_revision(uuid, uuid) from public;
+grant execute on function public.can_read_mature_revision(uuid, uuid) to anon, authenticated;
+
 create policy "Mature revisions require an adult account"
   on public.guide_revisions as restrictive for select to anon, authenticated
-  using (public.can_read_mature_guide(guide_id));
+  using (
+    author_id = (select auth.uid())
+    or public.can_read_mature_revision(guide_id, id)
+  );
 
 -- Expose only the current published header when RLS withholds the revision.
 create function public.get_guide_reader_metadata(p_guide_id uuid)
 returns table (id uuid, title text, summary text, word_count integer, created_at timestamptz)
-language sql stable security definer set search_path = ''
+language sql
+stable
+security definer
+set search_path = ''
 as $$
   select r.id, r.title, r.summary, r.word_count, r.created_at
   from public.guides g
@@ -52,26 +82,40 @@ as $$
     and b.status = 'published' and r.status = 'submitted'
     and r.approved_at is not null;
 $$;
+
 revoke all on function public.get_guide_reader_metadata(uuid) from public;
 grant execute on function public.get_guide_reader_metadata(uuid) to anon, authenticated;
+
+drop policy if exists "Authenticated users can manage guide disclaimers" on public.guide_disclaimers;
+
+create policy "Moderators and admins can manage guide disclaimers"
+  on public.guide_disclaimers for all to authenticated
+  using ((select public.has_role('moderator')) or (select public.has_role('admin')));
+
+revoke truncate on public.guide_disclaimers from public, anon, authenticated;
 
 -- A reader must not be able to remove the flag to bypass the age gate. Once
 -- published, removing/reassigning a mature warning is a moderation action.
 create function public.protect_mature_disclaimer()
-returns trigger language plpgsql security definer set search_path = ''
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
 as $$
 begin
   if auth.role() = 'authenticated'
      and exists (select 1 from public.disclaimers where id = old.disclaimer_id and slug = 'mature')
      and exists (select 1 from public.guides where id = old.guide_id and status <> 'draft')
      and not (public.has_role('moderator') or public.has_role('admin')) then
-    raise exception 'Only moderators can remove a published mature disclaimer' using errcode = '42501';
+    raise exception 'Only moderators can remove a published mature disclaimer' using errcode = 'BL001';
   end if;
   if tg_op = 'DELETE' then return old; end if;
   return new;
 end;
 $$;
+
 revoke all on function public.protect_mature_disclaimer() from public;
+
 create trigger protect_mature_disclaimer
   before delete or update on public.guide_disclaimers
   for each row execute function public.protect_mature_disclaimer();
@@ -89,7 +133,16 @@ join public.guides g on g.id = gb.canonical_guide_id
 cross join lateral public.get_guide_reader_metadata(g.id) r
 where gb.status = 'published';
 
-create or replace function public.close_review_panel(p_case_id uuid)
+-- An author's last suggestion decision can release an approval without a seat.
+do $$
+begin
+  if to_regprocedure('public.finalize_review_panel(uuid)') is null then
+    alter function public.close_review_panel(uuid) rename to finalize_review_panel;
+  end if;
+end;
+$$;
+
+create or replace function public.finalize_review_panel(p_case_id uuid)
 returns void
 language plpgsql
 security definer
@@ -369,3 +422,206 @@ begin
       and s.status <> 'published';
 end;
 $$;
+
+revoke all on function public.finalize_review_panel(uuid) from public, anon, authenticated, service_role;
+
+-- Only the vote transaction can mark the caller's live seat completed.
+alter function public.cast_review_decision(uuid, public.review_outcome, text, public.decision_reason[])
+  security definer;
+
+revoke execute on function public.cast_review_decision(uuid, public.review_outcome, text, public.decision_reason[])
+  from public, anon;
+
+drop policy if exists "Panelists can complete their own seat" on public.panel_members;
+
+revoke update on public.panel_members from public, anon, authenticated;
+
+create or replace function public.review_thread_anchor_is_current(p_thread public.review_threads)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.guide_review_cases grc
+    join public.guide_revisions gr on gr.id = grc.guide_revision_id
+    where grc.case_id = p_thread.case_id
+      and gr.id = p_thread.revision_id
+      and gr.body is not null
+      and case
+        when p_thread.source_start is null then true
+        else public.review_anchor_source(gr.body, p_thread.source_start, p_thread.source_end)
+          = p_thread.source_text
+      end
+  );
+$$;
+
+revoke all on function public.review_thread_anchor_is_current(public.review_threads)
+  from public, anon, authenticated;
+grant execute on function public.review_thread_anchor_is_current(public.review_threads)
+  to service_role;
+
+create or replace function public.close_review_panel(p_case_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_panel_id uuid;
+  v_closed_at timestamptz;
+begin
+  select rp.id, rp.closed_at into v_panel_id, v_closed_at
+    from public.review_panels rp
+    where rp.case_id = p_case_id
+    order by rp.closed_at desc nulls first
+    limit 1
+    for update;
+
+  if auth.role() is distinct from 'service_role'
+     and not public.has_live_review_seat(v_panel_id, (select auth.uid())) then
+    raise insufficient_privilege using message = 'Only panel members can close this review panel';
+  end if;
+
+  if v_panel_id is not null and v_closed_at is null then
+    perform public.finalize_review_panel(p_case_id);
+  end if;
+end;
+$$;
+
+revoke all on function public.close_review_panel(uuid) from public, anon;
+grant execute on function public.close_review_panel(uuid) to authenticated, service_role;
+
+create or replace function public.decide_review_suggestion(
+  p_case_id uuid,
+  p_suggestion_id uuid,
+  p_decision public.review_suggestion_status
+)
+returns public.case_status
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_case record;
+  v_suggestion record;
+  v_status public.case_status;
+begin
+  if p_decision is null or p_decision = 'pending' then
+    raise exception 'A suggestion can only be accepted or rejected'
+      using errcode = 'invalid_parameter_value';
+  end if;
+
+  perform 1
+    from public.review_suggestions s
+    where s.id = p_suggestion_id and s.case_id = p_case_id;
+
+  if not found then
+    raise exception 'Suggestion not found' using errcode = 'no_data_found';
+  end if;
+
+  select * into v_case from public.lock_open_review_case(p_case_id);
+
+  if v_case.revision_author_id is distinct from (select auth.uid()) then
+    raise exception 'Only the guide author can accept or reject suggested edits'
+      using errcode = 'insufficient_privilege';
+  end if;
+  if not public.is_active_guide_author() then
+    raise exception 'Suspended users cannot take part in reviews'
+      using errcode = 'insufficient_privilege';
+  end if;
+
+  select s.status, s.source_start, s.source_end
+    into v_suggestion
+    from public.review_suggestions s
+    where s.id = p_suggestion_id
+    for update;
+
+  if v_suggestion.status <> 'pending' then
+    raise exception 'This suggestion was already decided'
+      using errcode = 'object_not_in_prerequisite_state';
+  end if;
+
+  -- Reject overlapping edits before they reach the publication splice.
+  if p_decision = 'accepted' and exists (
+    select 1
+      from public.review_suggestions s
+      where s.case_id = p_case_id
+        and s.status = 'accepted'
+        and s.source_start < v_suggestion.source_end
+        and v_suggestion.source_start < s.source_end
+  ) then
+    raise exception 'This edit overlaps an edit that was already accepted'
+      using errcode = 'object_not_in_prerequisite_state';
+  end if;
+
+  update public.review_suggestions
+    set status = p_decision,
+        decided_by = (select auth.uid()),
+        decided_at = now()
+    where id = p_suggestion_id;
+
+  perform public.finalize_review_panel(p_case_id);
+
+  select rc.status into v_status from public.review_cases rc where rc.id = p_case_id;
+
+  return v_status;
+end;
+$$;
+
+create or replace function public.count_published_guides_by_subject(p_subject_ids uuid[])
+returns table (subject_id uuid, guides_total bigint)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select tag.subject_id, count(*)
+  from public.published_guides g
+  cross join lateral unnest(g.subject_ids) as tag(subject_id)
+  where tag.subject_id = any(p_subject_ids)
+  group by tag.subject_id;
+$$;
+
+revoke execute on function public.count_published_guides_by_subject(uuid[]) from public;
+grant execute on function public.count_published_guides_by_subject(uuid[]) to anon, authenticated;
+
+create or replace function public.copy_guide_revision(
+  p_guide_id uuid, p_source_revision_id uuid, p_rollback boolean default false
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_draft_id uuid;
+begin
+  insert into public.guide_revisions (guide_id, title, summary, body, change_summary, author_id, status)
+    select r.guide_id, r.title, r.summary, r.body,
+      case when p_rollback then
+        'Rolled back to revision from ' || to_char(r.created_at at time zone 'UTC', 'YYYY-MM-DD')
+      end,
+      (select auth.uid()), 'draft'
+    from public.guide_revisions r
+    where r.guide_id = p_guide_id and r.id = p_source_revision_id
+    returning id into v_draft_id;
+
+  if not found then return null; end if;
+
+  -- The insert trigger seeds the live warnings. Keep a mature warning that
+  -- belongs to the copied text even if the guide's live set does not have it.
+  insert into public.guide_revision_disclaimers (guide_revision_id, disclaimer_id)
+    select v_draft_id, grd.disclaimer_id
+    from public.guide_revision_disclaimers grd
+    join public.disclaimers d on d.id = grd.disclaimer_id
+    where grd.guide_revision_id = p_source_revision_id and d.slug = 'mature'
+  on conflict do nothing;
+
+  return v_draft_id;
+end;
+$$;
+
+revoke execute on function public.copy_guide_revision(uuid, uuid, boolean) from public, anon;
+grant execute on function public.copy_guide_revision(uuid, uuid, boolean) to authenticated;
