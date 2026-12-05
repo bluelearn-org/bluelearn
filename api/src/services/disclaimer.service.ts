@@ -45,6 +45,19 @@ export async function loadRevisionDisclaimers(
     .filter((s): s is DisclaimerSlug => s != null);
 }
 
+export async function loadReaderDisclaimers(
+  supabase: DB,
+  guideId: string | null,
+  revisionId: string | null
+) {
+  const live = await loadDisclaimers(supabase, guideId);
+  if (!revisionId || live.includes("mature")) return live;
+
+  const proposed = await loadRevisionDisclaimers(supabase, revisionId);
+  if (proposed.includes("mature")) live.push("mature");
+  return live;
+}
+
 // Resolve slugs to disclaimer ids, rejecting any the table doesn't know.
 async function resolveDisclaimerIds(supabase: DB, slugs: DisclaimerSlug[]) {
   if (slugs.length === 0) return [];
@@ -71,10 +84,16 @@ export async function replaceDisclaimers(
 ) {
   const ids = await resolveDisclaimerIds(supabase, [...new Set(slugs)]);
 
-  const { error: delError } = await supabase
+  // Keep retained warnings in place so their restrictions stay active.
+  let remove = supabase
     .from("guide_disclaimers")
     .delete()
     .eq("guide_id", guideId);
+  if (ids.length > 0) {
+    remove = remove.not("disclaimer_id", "in", `(${ids.join(",")})`);
+  }
+
+  const { error: delError } = await remove;
   if (delError) {
     console.error(delError);
     throw new ServiceError("Unable to update disclaimers", 400);
@@ -82,11 +101,9 @@ export async function replaceDisclaimers(
 
   if (ids.length === 0) return;
 
-  const { error: insError } = await supabase.from("guide_disclaimers").insert(
-    ids.map((id) => ({
-      guide_id: guideId,
-      disclaimer_id: id,
-    }))
+  const { error: insError } = await supabase.from("guide_disclaimers").upsert(
+    ids.map((id) => ({ guide_id: guideId, disclaimer_id: id })),
+    { onConflict: "guide_id,disclaimer_id", ignoreDuplicates: true }
   );
   if (insError) {
     console.error(insError);

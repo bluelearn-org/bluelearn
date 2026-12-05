@@ -21,9 +21,10 @@ import { claimTodos } from "./todo.service";
 import { readingMinutes } from "../lib/reading";
 import { loadUsernames } from "./identity.service";
 import {
-  loadDisclaimers,
+  loadReaderDisclaimers,
   replaceRevisionDisclaimers,
 } from "./disclaimer.service";
+import { getContentAccess, getReaderMetadata } from "./mature-content.service";
 
 type DB = SupabaseClient<Database>;
 
@@ -344,7 +345,11 @@ async function loadRequests(
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
-export async function getGuideBySlug(supabase: DB, rawSlug: string) {
+export async function getGuideBySlug(
+  supabase: DB,
+  rawSlug: string,
+  confirmed = false
+) {
   const slug = rawSlug.toLowerCase();
 
   const { data: guide, error } = await supabase
@@ -362,7 +367,9 @@ export async function getGuideBySlug(supabase: DB, rawSlug: string) {
   if (!guide) throw new ServiceError("Guide not found", 404);
 
   const canonical = guide.canonical;
-  const current = canonical?.current ?? null;
+  const current =
+    canonical?.current ??
+    (canonical ? await getReaderMetadata(supabase, canonical.id) : null);
 
   const [subjects, prerequisites, requests, follow_ups, disclaimers] =
     await Promise.all([
@@ -370,9 +377,18 @@ export async function getGuideBySlug(supabase: DB, rawSlug: string) {
       loadPrerequisites(supabase, guide.id),
       loadRequests(supabase, guide.id),
       loadFollowUps(supabase, guide.id),
-      loadDisclaimers(supabase, canonical?.id ?? null),
+      loadReaderDisclaimers(
+        supabase,
+        canonical?.id ?? null,
+        current?.id ?? null
+      ),
     ]);
   const authorId = canonical?.author_id ?? null;
+  const contentAccess = await getContentAccess(
+    supabase,
+    disclaimers,
+    confirmed
+  );
   const usernames = await loadUsernames(supabase, [authorId]);
 
   const detail: Guide = {
@@ -383,7 +399,8 @@ export async function getGuideBySlug(supabase: DB, rawSlug: string) {
     author: authorId ? (usernames.get(authorId) ?? "") : "",
     knowledge_type: guide.knowledge_type,
     summary: current?.summary ?? null,
-    body: current?.body ?? null,
+    body: contentAccess === "allowed" ? (current?.body ?? null) : null,
+    content_access: contentAccess,
     duration_minutes: readingMinutes(current?.word_count ?? 0),
     created_at: guide.created_at,
     tags: subjects.map((s) => ({ slug: s.slug, name: s.name })),
@@ -600,7 +617,8 @@ export async function addGuideVariant(
 export async function getVariantBySlug(
   supabase: DB,
   rawSlug: string,
-  rawVariantSlug: string
+  rawVariantSlug: string,
+  confirmed = false
 ) {
   const baseId = await resolveBaseId(supabase, rawSlug);
 
@@ -624,6 +642,10 @@ export async function getVariantBySlug(
     throw new ServiceError("Variant not found", 404);
   }
 
+  const { author_id, current: visibleCurrent, base, ...rest } = variant;
+  const current =
+    visibleCurrent ?? (await getReaderMetadata(supabase, variant.id));
+
   const [{ data: tally, error: tallyError }, tags, usernames, disclaimers] =
     await Promise.all([
       supabase
@@ -631,9 +653,9 @@ export async function getVariantBySlug(
         .select("upvotes, downvotes")
         .eq("guide_id", variant.id)
         .maybeSingle(),
-      loadCanonicalTags(supabase, variant.current?.id ?? null),
+      loadCanonicalTags(supabase, current?.id ?? null),
       loadUsernames(supabase, [variant.author_id]),
-      loadDisclaimers(supabase, variant.id),
+      loadReaderDisclaimers(supabase, variant.id, current?.id ?? null),
     ]);
 
   if (tallyError) {
@@ -641,17 +663,22 @@ export async function getVariantBySlug(
     throw new ServiceError("Failed to load vote tally", 500);
   }
 
-  const { author_id, current, base, ...rest } = variant;
+  const contentAccess = await getContentAccess(
+    supabase,
+    disclaimers,
+    confirmed
+  );
 
   return {
     variant: {
       ...rest,
+      content_access: contentAccess,
       current: current
         ? {
             id: current.id,
             title: current.title,
             summary: current.summary,
-            body: current.body,
+            body: contentAccess === "allowed" ? current.body : null,
             created_at: current.created_at,
           }
         : null,

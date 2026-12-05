@@ -9,6 +9,7 @@ import { ServiceError } from "../lib/service-error";
 import { PANEL_POLICY_DEFAULTS } from "../lib/review-policy";
 import { readingMinutes } from "../lib/reading";
 import { loadUsernames } from "./identity.service";
+import { MATURE_DISCLAIMER_CONFLICT } from "./mature-content.service";
 
 type DB = SupabaseClient<Database>;
 type ReviewOutcome = Database["public"]["Enums"]["review_outcome"];
@@ -630,6 +631,12 @@ export async function castDecision(
   });
 
   if (closeError) {
+    if (closeError.code === MATURE_DISCLAIMER_CONFLICT) {
+      throw new ServiceError(closeError.message, 409);
+    }
+    if (closeError.code === "42501") {
+      throw new ServiceError(closeError.message, 403);
+    }
     console.error(closeError);
     throw new ServiceError("Failed to record decision", 500);
   }

@@ -84,6 +84,9 @@ const createVariantBody = createVariantSchema.extend({
 });
 
 const slugParamSchema = z.object({ slug: z.string() });
+const readerQuerySchema = z.object({
+  mature: z.literal("confirmed").optional(),
+});
 const variantSlugParamSchema = z.object({
   slug: z.string(),
   variantSlug: z.string(),
@@ -163,10 +166,13 @@ export const guidesRouter = new Hono<HonoEnv>()
       },
     }),
     validate("param", slugParamSchema),
+    validate("query", readerQuerySchema),
     async (c) => {
+      c.header("Cache-Control", "private, no-store");
       const guide = await getGuideBySlug(
         c.get("supabase"),
-        c.req.valid("param").slug
+        c.req.valid("param").slug,
+        c.req.valid("query").mature === "confirmed"
       );
       return c.json(guide);
     }
@@ -320,12 +326,15 @@ export const guidesRouter = new Hono<HonoEnv>()
       },
     }),
     validate("param", variantSlugParamSchema),
+    validate("query", readerQuerySchema),
     async (c) => {
+      c.header("Cache-Control", "private, no-store");
       const { slug, variantSlug } = c.req.valid("param");
       const { variant } = await getVariantBySlug(
         c.get("supabase"),
         slug,
-        variantSlug
+        variantSlug,
+        c.req.valid("query").mature === "confirmed"
       );
       return c.json({ variant });
     }
@@ -552,7 +561,6 @@ export const variantsRouter = new Hono<HonoEnv>()
     async (c) => {
       const { revision_id } = await createVariantRevision(
         c.get("supabase"),
-        c.get("user").id,
         c.req.valid("param").id
       );
       return c.json({ revision_id }, 201);
@@ -579,7 +587,6 @@ export const variantsRouter = new Hono<HonoEnv>()
     async (c) => {
       const { revision_id } = await rollbackVariant(
         c.get("supabase"),
-        c.get("user").id,
         c.req.valid("param").id,
         c.req.valid("json").revision_id
       );

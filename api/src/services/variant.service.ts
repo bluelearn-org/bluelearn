@@ -273,11 +273,7 @@ export async function listVariantContributors(supabase: DB, id: string) {
 // live content. Pre-publish work (the draft create_variant made) and a returned-for-edit
 // attempt (a rejected revision the review routes reopened to 'draft') are both edited
 // in place, not through here, so a live current_revision_id is always present.
-export async function createVariantRevision(
-  supabase: DB,
-  authorId: string,
-  id: string
-) {
+export async function createVariantRevision(supabase: DB, id: string) {
   const variant = await requireVariant(supabase, id);
 
   // Verify that the variant points at a published revision
@@ -285,78 +281,45 @@ export async function createVariantRevision(
     throw new ServiceError("Variant has no published revision to revise", 409);
   }
 
-  const { data: source, error: sourceError } = await supabase
-    .from("guide_revisions")
-    .select("title, summary, body")
-    .eq("id", variant.current_revision_id)
-    .maybeSingle();
-
-  if (sourceError) {
-    console.error(sourceError);
-    throw new ServiceError("Failed to load variant", 500);
-  }
-
-  const { data, error } = await supabase
-    .from("guide_revisions")
-    .insert({
-      guide_id: id,
-      title: source?.title ?? null,
-      summary: source?.summary ?? null,
-      body: source?.body ?? null,
-      author_id: authorId,
-      status: "draft",
-    })
-    .select("id")
-    .single();
-
-  if (error) {
-    console.error(error);
-    throw new ServiceError("Failed to create revision", 500);
-  }
-  return { revision_id: data.id };
+  return copyGuideRevision(supabase, id, variant.current_revision_id, false);
 }
 
 // Roll an older revision forward as a new draft: copy its snapshot into a fresh
 // draft row. The source must belong to this variant; never destructive.
 export async function rollbackVariant(
   supabase: DB,
-  authorId: string,
   id: string,
   sourceRevisionId: string
 ) {
   await requireVariant(supabase, id);
 
-  const { data: source, error: sourceError } = await supabase
-    .from("guide_revisions")
-    .select("title, summary, body, created_at")
-    .eq("id", sourceRevisionId)
-    .eq("guide_id", id)
-    .maybeSingle();
+  return copyGuideRevision(supabase, id, sourceRevisionId, true);
+}
 
-  if (sourceError) {
-    console.error(sourceError);
-    throw new ServiceError("Failed to load revision", 500);
-  }
-  if (!source)
-    throw new ServiceError("Revision not found for this variant", 404);
-
-  const { data, error } = await supabase
-    .from("guide_revisions")
-    .insert({
-      guide_id: id,
-      title: source.title,
-      summary: source.summary,
-      body: source.body,
-      change_summary: `Rolled back to revision from ${source.created_at.slice(0, 10)}`,
-      author_id: authorId,
-      status: "draft",
-    })
-    .select("id")
-    .single();
+async function copyGuideRevision(
+  supabase: DB,
+  guideId: string,
+  sourceRevisionId: string,
+  rollback: boolean
+) {
+  const { data, error } = await supabase.rpc("copy_guide_revision", {
+    p_guide_id: guideId,
+    p_source_revision_id: sourceRevisionId,
+    p_rollback: rollback,
+  });
 
   if (error) {
     console.error(error);
     throw new ServiceError("Failed to create revision", 500);
   }
-  return { revision_id: data.id };
+  if (!data) {
+    throw new ServiceError(
+      rollback
+        ? "Revision not found for this variant"
+        : "Published revision not found",
+      404
+    );
+  }
+
+  return { revision_id: data };
 }

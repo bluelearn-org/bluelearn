@@ -114,7 +114,10 @@ export async function listSubjects(
   // Counts mirror the filters listSubjectGuides/listSubjectObjectives apply, so
   // a total here matches the length of the list those endpoints return.
   const [guideCounts, objectiveCounts] = await Promise.all([
-    countGuidesBySubject(supabase),
+    countGuidesBySubject(
+      supabase,
+      (data ?? []).map(({ id }) => id)
+    ),
     countObjectivesBySubject(supabase),
   ]);
 
@@ -153,7 +156,10 @@ export async function listGroupedSubjects(
   }
 
   const [guideCounts, objectiveCounts] = await Promise.all([
-    countGuidesBySubject(supabase),
+    countGuidesBySubject(
+      supabase,
+      (data ?? []).map(({ id }) => id)
+    ),
     countObjectivesBySubject(supabase),
   ]);
 
@@ -185,14 +191,13 @@ export async function listGroupedSubjects(
     .map(([char, subjects]) => ({ char, subjects }));
 }
 
-async function countGuidesBySubject(supabase: DB) {
-  const { data, error } = await supabase.from("guide_bases").select(
-    `id,
-       canonical:guides!guide_bases_canonical_guide_id_fkey!inner(
-         current:guide_revisions!guides_current_revision_id_fkey!inner(
-           guide_revision_subjects!inner(subject_id)
-         )
-       )`
+async function countGuidesBySubject(supabase: DB, subjectIds: string[]) {
+  const counts = new Map<string, number>();
+  if (subjectIds.length === 0) return counts;
+
+  const { data, error } = await supabase.rpc(
+    "count_published_guides_by_subject",
+    { p_subject_ids: subjectIds }
   );
 
   if (error) {
@@ -200,9 +205,11 @@ async function countGuidesBySubject(supabase: DB) {
     throw new ServiceError("Failed to load subjects", 500);
   }
 
-  return tallyBySubject(
-    (data ?? []).map((base) => base.canonical.current.guide_revision_subjects)
-  );
+  for (const { subject_id, guides_total } of data) {
+    counts.set(subject_id, guides_total);
+  }
+
+  return counts;
 }
 
 async function countObjectivesBySubject(supabase: DB) {

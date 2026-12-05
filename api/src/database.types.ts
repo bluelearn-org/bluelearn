@@ -34,6 +34,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_details: {
+        Row: {
+          date_of_birth: string | null
+          user_id: string
+        }
+        Insert: {
+          date_of_birth?: string | null
+          user_id: string
+        }
+        Update: {
+          date_of_birth?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "dashboard_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       disclaimers: {
         Row: {
           description: string | null
@@ -237,13 +267,6 @@ export type Database = {
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "guide_review_cases_guide_revision_id_fkey"
-            columns: ["guide_revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
-          },
         ]
       }
       guide_revision_disclaimers: {
@@ -274,13 +297,6 @@ export type Database = {
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "guide_revision_disclaimers_guide_revision_id_fkey"
-            columns: ["guide_revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
-          },
         ]
       }
       guide_revision_subjects: {
@@ -303,13 +319,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "guide_revision_subjects_guide_revision_id_fkey"
-            columns: ["guide_revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
           },
           {
             foreignKeyName: "guide_revision_subjects_subject_id_fkey"
@@ -404,13 +413,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "guide_revisions_revised_from_revision_id_fkey"
-            columns: ["revised_from_revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
           },
         ]
       }
@@ -1487,13 +1489,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "review_suggestions_applied_revision_id_fkey"
-            columns: ["applied_revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
-          },
-          {
             foreignKeyName: "review_suggestions_author_id_fkey"
             columns: ["author_id"]
             isOneToOne: false
@@ -1534,13 +1529,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "review_suggestions_revision_id_fkey"
-            columns: ["revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
           },
         ]
       }
@@ -1683,13 +1671,6 @@ export type Database = {
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "review_threads_revision_id_fkey"
-            columns: ["revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
-          },
         ]
       }
       revision_assets: {
@@ -1719,13 +1700,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "guide_revisions"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "revision_assets_revision_id_fkey"
-            columns: ["revision_id"]
-            isOneToOne: false
-            referencedRelation: "published_guides"
-            referencedColumns: ["revision_id"]
           },
         ]
       }
@@ -2037,6 +2011,10 @@ export type Database = {
         Args: { p_case_id: string; p_policy_default: number }
         Returns: string
       }
+      can_read_mature_revision: {
+        Args: { p_guide_id: string; p_revision_id: string }
+        Returns: boolean
+      }
       cast_review_decision: {
         Args: {
           p_case_id: string
@@ -2050,6 +2028,21 @@ export type Database = {
       compute_walkthrough: {
         Args: { p_follow_up_depth?: number; p_guide_base_id: string }
         Returns: Json
+      }
+      copy_guide_revision: {
+        Args: {
+          p_guide_id: string
+          p_rollback?: boolean
+          p_source_revision_id: string
+        }
+        Returns: string
+      }
+      count_published_guides_by_subject: {
+        Args: { p_subject_ids: string[] }
+        Returns: {
+          guides_total: number
+          subject_id: string
+        }[]
       }
       create_guide: {
         Args: {
@@ -2149,6 +2142,17 @@ export type Database = {
         Args: { p_created_by: string; p_panel_id?: string }
         Returns: {
           id: string
+        }[]
+      }
+      finalize_review_panel: { Args: { p_case_id: string }; Returns: undefined }
+      get_guide_reader_metadata: {
+        Args: { p_guide_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          summary: string
+          title: string
+          word_count: number
         }[]
       }
       has_live_review_seat: {
@@ -2253,6 +2257,12 @@ export type Database = {
       review_anchor_source: {
         Args: { p_body: string; p_end: number; p_start: number }
         Returns: string
+      }
+      review_thread_anchor_is_current: {
+        Args: {
+          p_thread: Database["public"]["Tables"]["review_threads"]["Row"]
+        }
+        Returns: boolean
       }
       revise_guide_revision: {
         Args: { p_revision_id: string }

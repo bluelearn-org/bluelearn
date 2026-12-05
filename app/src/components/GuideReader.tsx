@@ -1,5 +1,5 @@
 import { Calendar, Clock, ShieldCheck, User } from "lucide-react";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { Guide } from "@bluelearn/schemas";
 import type { GuideType } from "@/types/guides";
 import type { GuideBlockProps } from "@/components/blue_markdown/BlueMarkdown";
@@ -8,6 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { GuideToc } from "@/components/GuideToc";
 import { BlueMarkdown } from "@/components/blue_markdown/BlueMarkdown";
+import {
+  MatureContentIcon,
+  matureContentColor,
+} from "@/components/MatureContentNotice";
 
 import { formatDate, formatDuration } from "@/lib/guideUtils";
 
@@ -26,6 +30,7 @@ type PropTypes = {
   showToc?: boolean;
   isOfficial?: boolean;
   BlockWrapper?: ComponentType<GuideBlockProps>;
+  contentNotice?: ReactNode;
 };
 
 export const GuideReader = ({
@@ -34,6 +39,7 @@ export const GuideReader = ({
   showToc = false,
   isOfficial = false,
   BlockWrapper,
+  contentNotice,
 }: PropTypes) => {
   const created = new Date(guide.created_at);
   const createdLabel = Number.isNaN(created.getTime())
@@ -49,7 +55,7 @@ export const GuideReader = ({
       <header className="mb-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-2">
-            {showToc && <GuideToc body={guide.body ?? ""} />}
+            {showToc && !contentNotice && <GuideToc body={guide.body ?? ""} />}
             <h1 className="text-3xl font-bold">{guide.title}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -90,6 +96,14 @@ export const GuideReader = ({
             <Clock className="h-3 w-3 text-muted-foreground/75" />
             {formatDuration(guide.duration_minutes)}
           </span>
+          {guide.disclaimers.includes("mature") && (
+            <span
+              className={`flex items-center gap-1 font-bold ${matureContentColor}`}
+            >
+              <MatureContentIcon className="size-5 border-[1.5px] text-[9px]" />
+              Mature content
+            </span>
+          )}
         </div>
 
         {guide.tags.length > 0 && (
@@ -115,7 +129,9 @@ export const GuideReader = ({
 
       <Separator className="mb-8" />
 
-      <BlueMarkdown body={guide.body ?? ""} BlockWrapper={BlockWrapper} />
+      {contentNotice ?? (
+        <BlueMarkdown body={guide.body ?? ""} BlockWrapper={BlockWrapper} />
+      )}
     </>
   );
 };
