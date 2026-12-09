@@ -1,0 +1,49 @@
+name: Deploy beta
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-beta
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy · beta
+    runs-on: ubuntu-latest
+    environment: beta
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build app
+        run: pnpm --filter app build
+        env:
+          NITRO_PRESET: cloudflare-pages
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_API_BASE: ${{ vars.API_BASE }}
+          VITE_BLUELEARN_OFFICIAL: "true"
+      - name: Apply migrations
+        run: pnpm exec supabase db push --yes --db-url "$SUPABASE_DB_URL"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Deploy API
+        run: pnpm --filter api exec wrangler deploy --env beta --keep-vars
+      - name: Deploy app
+        run: pnpm exec wrangler pages deploy app/dist --project-name "$PAGES_PROJECT" --branch "$PAGES_BRANCH"
+        env:
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          PAGES_BRANCH: ${{ vars.PAGES_BRANCH }}
