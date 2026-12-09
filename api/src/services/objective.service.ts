@@ -39,6 +39,9 @@ const CURRENT_META = `
   )
 `;
 
+export const PUBLISHED_OBJECTIVE_SELECT =
+  `id, slug, created_by, created_at, current_revision_id, ${CURRENT_META}` as const;
+
 // Resolve a objective slug to its id + live revision, or 404. RLS hides drafts, so an
 // unseen objective reads as missing. A published objective always carries a slug and a
 // current_revision_id, so this only resolves live objectives.
@@ -284,10 +287,7 @@ export async function listPublishedObjectives(
 
   const { data, count, error } = await supabase
     .from("objectives")
-    .select(
-      `id, slug, created_by, created_at, current_revision_id, ${CURRENT_META}`,
-      { count: "exact" }
-    )
+    .select(PUBLISHED_OBJECTIVE_SELECT, { count: "exact" })
     .eq("status", "published")
     .not("slug", "is", null)
     .order("created_at", { ascending: false })

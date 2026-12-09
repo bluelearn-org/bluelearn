@@ -2272,6 +2272,19 @@ export type Database = {
         Args: { p_revision_id: string; p_source_revision_id: string }
         Returns: string
       }
+      search_published_content: {
+        Args: {
+          p_collection: string
+          p_knowledge_type?: string
+          p_page: number
+          p_per_page: number
+          p_query: string
+        }
+        Returns: {
+          found: number
+          ids: string[]
+        }[]
+      }
       submit_guide_revision: {
         Args: { p_revision_id: string }
         Returns: string

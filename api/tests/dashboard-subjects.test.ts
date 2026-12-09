@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { describe, expect, it, vi } from "vitest";
-import { subjectsTableResponseSchema } from "@bluelearn/schemas";
+import { describe, expect, it } from "vitest";
+import {
+  searchResponseSchema,
+  subjectsTableResponseSchema,
+} from "@bluelearn/schemas";
 import app from "../src/index";
 import { admin, auth, env, jsonAuth, makeUser } from "./helpers";
 import { getUsername, grantRole } from "./factories/identity";
@@ -89,61 +92,37 @@ describe("dashboard subject management", () => {
     }
   });
 
-  it("refreshes the retained subject's guide search cards after an edit", async () => {
+  it("finds the retained subject's guide by its new name, not its old name", async () => {
     const author = await manager();
-    const row = await createSubject({ name: "Original search subject" });
+    const oldName = `Original${crypto.randomUUID().replaceAll("-", "")}`;
+    const newName = `Updated${crypto.randomUUID().replaceAll("-", "")}`;
+    const row = await createSubject({ name: oldName });
     const guide = await createPublishedGuide({ authorId: author.userId });
     await tagGuideRevision(guide.revision.id, row.id);
-    const backgroundTasks: Array<Promise<unknown>> = [];
-    const originalFetch = globalThis.fetch;
-    const documents: Array<{ tags?: Array<{ name: string; slug: string }> }> =
-      [];
-    const fakeFetch = vi
-      .spyOn(globalThis, "fetch")
-      .mockImplementation(async (input, init) => {
-        if (
-          typeof input === "string" &&
-          input.startsWith("http://subject-search.test:80/")
-        ) {
-          documents.push(JSON.parse(String(init?.body)));
-          return new Response("{}", { status: 200 });
-        }
-        return originalFetch(input, init);
-      });
-    try {
-      const response = await app.request(
-        `${path}/manage`,
-        jsonAuth(author.token, "POST", {
-          subject_ids: [row.id],
-          target_id: row.id,
-          name: "Updated search subject",
-          summary: "",
-        }),
-        {
-          ...env,
-          TYPESENSE_HOST: "subject-search.test",
-          TYPESENSE_PORT: "80",
-          TYPESENSE_PROTOCOL: "http",
-        },
-        {
-          waitUntil: (task) => {
-            backgroundTasks.push(task);
-          },
-          passThroughOnException: () => {},
-          props: {},
-        }
-      );
-      expect(response.status).toBe(200);
-      expect(backgroundTasks).toHaveLength(1);
-      await Promise.all(backgroundTasks);
-      expect(documents).toHaveLength(1);
-      expect(documents[0].tags).toContainEqual({
-        name: "Updated search subject",
-        slug: row.slug,
-      });
-    } finally {
-      fakeFetch.mockRestore();
+
+    async function guidesMatching(q: string) {
+      const params = new URLSearchParams({ q, collections: "guides" });
+      const res = await app.request(`/search?${params}`, {}, env);
+      expect(res.status).toBe(200);
+      return searchResponseSchema.parse(await res.json()).results.guides;
     }
+
+    expect((await guidesMatching(oldName)).found).toBe(1);
+    const response = await manage(author.token, [row.id], row.id, newName, "");
+    expect(response.status).toBe(200);
+
+    expect(await guidesMatching(newName)).toMatchObject({
+      found: 1,
+      hits: [
+        {
+          document: {
+            slug: guide.base.slug,
+            tags: [{ name: newName, slug: row.slug }],
+          },
+        },
+      ],
+    });
+    expect(await guidesMatching(oldName)).toMatchObject({ found: 0, hits: [] });
   });
   it("requires authentication for listing and mutations", async () => {
     expect((await app.request(path, {}, env)).status).toBe(401);

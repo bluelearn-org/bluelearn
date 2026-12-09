@@ -40,11 +40,6 @@ import {
   updateObjectiveRevision,
   updateObjectiveNode,
 } from "../services/objective-revision.service";
-import {
-  scheduleSearchSync,
-  syncObjectiveDocument,
-  syncObjectiveForRevision,
-} from "../services/search.service";
 
 const slugParamSchema = z.object({ slug: z.string() });
 const idParamSchema = z.object({ id: z.uuid() });
@@ -148,11 +143,6 @@ export const objectivesRouter = new Hono<HonoEnv>()
       const objective = await archiveObjective(
         c.get("supabase"),
         c.req.valid("param").slug
-      );
-      // Drop the archived objective from the search index (best-effort).
-      scheduleSearchSync(
-        c,
-        syncObjectiveDocument(c.env, c.get("supabase"), objective.id)
       );
       return c.json({ objective });
     }
@@ -341,11 +331,6 @@ export const objectiveRevisionsRouter = new Hono<HonoEnv>()
     async (c) => {
       const id = c.req.valid("param").id;
       const { slug } = await publishObjectiveRevision(c.get("supabase"), id);
-      // The objective just went (or stayed) live — refresh its search document.
-      scheduleSearchSync(
-        c,
-        syncObjectiveForRevision(c.env, c.get("supabase"), id)
-      );
       return c.json({ slug });
     }
   )

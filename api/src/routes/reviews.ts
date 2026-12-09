@@ -47,10 +47,6 @@ import {
   getReviewAnnotations,
   replyToReviewThread,
 } from "../services/review-annotation.service";
-import {
-  scheduleSearchSync,
-  syncGuideForReviewCase,
-} from "../services/search.service";
 
 const idParamSchema = z.object({ id: z.uuid() });
 const threadParamSchema = z.object({ id: z.uuid(), threadId: z.uuid() });
@@ -186,12 +182,6 @@ export const reviewsRouter = new Hono<HonoEnv>()
       const id = c.req.valid("param").id;
 
       const result = await castDecision(c.get("supabase"), id, input);
-      // This vote may have published the revision — refresh the search index
-      // for the guide behind this case (best-effort).
-      scheduleSearchSync(
-        c,
-        syncGuideForReviewCase(c.env, c.get("supabase"), id)
-      );
       return c.json({ decision: result }, 200);
     }
   )
@@ -466,11 +456,6 @@ export const reviewsRouter = new Hono<HonoEnv>()
         id,
         suggestionId,
         c.req.valid("json")
-      );
-      // The last answer may have published the guide.
-      scheduleSearchSync(
-        c,
-        syncGuideForReviewCase(c.env, c.get("supabase"), id)
       );
       return c.json(result, 200);
     }

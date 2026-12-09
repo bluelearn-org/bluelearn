@@ -66,10 +66,6 @@ import {
   submitRevision,
   updateRevision,
 } from "../services/guide-revision.service";
-import {
-  scheduleSearchSync,
-  syncGuideDocument,
-} from "../services/search.service";
 
 // Normalize a blank summary to NULL to match the create_guide RPC defaults.
 const createGuideBody = createGuideSchema.transform((guide) => ({
@@ -198,11 +194,6 @@ export const guidesRouter = new Hono<HonoEnv>()
       const guide = await archiveGuide(
         c.get("supabase"),
         c.req.valid("param").slug
-      );
-      // Drop the archived guide from the search index (best-effort).
-      scheduleSearchSync(
-        c,
-        syncGuideDocument(c.env, c.get("supabase"), guide.id)
       );
       return c.json({ guide });
     }
