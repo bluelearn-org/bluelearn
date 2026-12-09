@@ -4,9 +4,6 @@
 --
 -- Login for the seed author: seed@bluelearn.org / password123
 -- Verifiers: verifier{1,2,3}@bluelearn.dev / password123
---
--- After seeding, rebuild the search index:
---   bun api/scripts/typesense-sync.ts --force
 
 -- ---------------------------------------------------------------------------
 -- Auth user (profile row is created by the on_auth_user_created trigger)

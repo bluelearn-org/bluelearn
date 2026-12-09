@@ -9,9 +9,7 @@ export type Collection = "guides" | "objectives";
 export type KnowledgeType = "theoretical" | "practical";
 
 // The filter selection the UI carries in state / the URL. `scope` narrows the
-// collections; `knowledgeType` is a guide-only facet, so it only takes effect
-// when scope is "guides" (objectives have no such field and Typesense would
-// reject the filter_by on that collection).
+// collections; `knowledgeType` only applies to guides.
 export type SearchFilters = {
   scope?: Collection;
   knowledgeType?: KnowledgeType;
@@ -33,15 +31,14 @@ export function filtersToParams(
 
 export type SearchParams = {
   q: string;
-  // Which indexes to search. Defaults to both.
+  // Which collections to search. Defaults to both.
   collections?: Array<Collection>;
   page?: number;
   per_page?: number;
   filter_by?: string;
 };
 
-// Typesense hits come back as Record<string, unknown>; the indexed documents
-// are exactly GuideListItem/ObjectiveListItem, so cast per collection.
+// The document has the same shape as a card from the collection's list route.
 function hitsOf<T>(collection?: {
   found: number;
   hits?: Array<{ document: Record<string, unknown> }>;

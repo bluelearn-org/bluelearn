@@ -5,10 +5,6 @@ import { requireUser } from "../middleware/auth.middleware";
 import { rateLimitMiddleware } from "../middleware/rate-limit.middleware";
 import { MODERATION } from "../middleware/rateLimits";
 import {
-  scheduleSearchSync,
-  syncGuidesForSubject,
-} from "../services/search.service";
-import {
   getUserStatus,
   markUserStatus,
   suspendUser,
@@ -78,14 +74,6 @@ export const dashboardRouter = new Hono<HonoEnv>()
     validate("json", manageSubjectsSchema),
     async (c) => {
       await manageSubjects(c.get("supabase"), c.req.valid("json"));
-      scheduleSearchSync(
-        c,
-        syncGuidesForSubject(
-          c.env,
-          c.get("supabase"),
-          c.req.valid("json").target_id
-        )
-      );
       return c.json({ success: true }, 200);
     }
   )
