@@ -209,13 +209,11 @@ async function createRevisionEdge(
   newEdgeId: string,
   newEdgeType: "prereq" | "follow-up"
 ) {
-  const { error } = await supabase
-    .from("guide_revision_edges")
-    .insert({
-      guide_revision_id: revisionId,
-      new_edge_id: newEdgeId,
-      edge_type: newEdgeType,
-    });
+  const { error } = await supabase.from("guide_revision_edges").insert({
+    guide_revision_id: revisionId,
+    new_edge_id: newEdgeId,
+    edge_type: newEdgeType,
+  });
 
   if (error) {
     console.error(error);
@@ -227,7 +225,7 @@ async function createRevisionEdge(
 async function replaceRevisionPrereqs(
   supabase: DB,
   revisionId: string,
-  slugs: string[] // TODO: replace this with map of slugs and edge type
+  slugs: string[]
 ) {
   const unique = [...new Set(slugs.map((s) => s.toLowerCase()))];
 
@@ -251,7 +249,8 @@ async function replaceRevisionPrereqs(
   const { error: delError } = await supabase
     .from("guide_revision_edges")
     .delete()
-    .eq("guide_revision_id", revisionId);
+    .eq("guide_revision_id", revisionId)
+    .eq("edge_type", "prereq");
 
   if (delError) {
     console.error(delError);
@@ -286,6 +285,16 @@ async function replaceRevisionFollowUps(
       throw new ServiceError("Unknown follow-up guide");
     }
     followUpIds = (data ?? []).map((b) => b.id);
+  }
+
+  const { error: delError } = await supabase
+    .from("guide_revision_edges")
+    .delete()
+    .eq("guide_revision_id", revisionId)
+    .eq("edge_type", "follow-up");
+  if (delError) {
+    console.error(delError);
+    throw new ServiceError("Unable to update draft follow-ups", 400);
   }
 
   for (const followUp of followUpIds) {

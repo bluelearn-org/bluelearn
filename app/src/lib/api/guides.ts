@@ -74,6 +74,12 @@ export async function addGuideVariant(
   slug: string,
   body: InferRequestType<(typeof guides)[":slug"]["variants"]["$post"]>["json"]
 ) {
+  console.log("this is from the app api service");
+  console.log("CAN ANYBODY HEAR ME?");
+  console.log("ITS ME FIONA");
+  console.log(body.prerequisites);
+  console.log(body.follow_ups);
+  console.log(body.requests);
   const res = await guides[":slug"].variants.$post({
     param: { slug },
     json: body,

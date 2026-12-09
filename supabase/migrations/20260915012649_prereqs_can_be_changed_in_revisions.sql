@@ -104,7 +104,13 @@ begin
   insert into public.guide_edges (from_guide_base_id, to_guide_base_id, edge_type)
   select new_edge_id, p_base_id, 'prerequisite'
   from public.guide_revision_edges
-  where guide_revision_id = p_revision_id;
+  where guide_revision_id = p_revision_id and edge_type = 'prereq';
+
+  insert into public.guide_edges (from_guide_base_id, to_guide_base_id, edge_type)
+  select p_base_id, new_edge_id, 'prerequisite'
+  from public.guide_revision_edges
+  where guide_revision_id = p_revision_id and edge_type = 'follow-up'
+  on conflict do nothing;
 
   delete from public.requests
   where dependent_guide_base_id = p_base_id

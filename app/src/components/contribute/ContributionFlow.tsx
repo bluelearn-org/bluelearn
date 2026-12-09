@@ -613,6 +613,9 @@ function Inner({
     serverRevisionId: string | null,
     draftStep?: string
   ) => {
+    console.log("storeContributionDraft called!");
+    // console.log("prereqs: ", data.prereqs);
+    // console.log("todos: ", data.prereqs);
     setStoredDraft({
       localDraftId,
       type: draftType,
@@ -887,6 +890,9 @@ function Inner({
       ...existingTagIds(variantContData.newSubjects),
     ],
     newSubjects: unsavedSubjects(variantContData.newSubjects),
+    prerequisites: variantContData.prereqs,
+    requests: variantContData.requests,
+    follow_ups: variantContData.followUps,
   });
 
   const objectiveTagFields = () => ({

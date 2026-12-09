@@ -60,6 +60,11 @@ export async function updateRevision(
   const res = await revisions[":id"].$patch({ param: { id }, json: body });
   await assertOk(res);
 
+  console.log("UPDATE REVISION CALLED LFG!");
+  console.log("prereqs (update revision): ", body.prerequisites);
+  console.log("follow_ups (update revision): ", body.follow_ups);
+  console.log("requests (update revision): ", body.requests);
+
   return res.json();
 }
 

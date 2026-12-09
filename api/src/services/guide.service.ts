@@ -580,6 +580,9 @@ export async function addGuideVariant(
   await syncDraftTagsAndEdges(supabase, userId, revision_id, {
     tags: input.tags,
     newSubjects: input.newSubjects,
+    prerequisites: input.prerequisites,
+    follow_ups: input.follow_ups,
+    requests: input.todoPrereqs,
   });
 
   return { revision_id };
