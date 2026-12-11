@@ -48,9 +48,15 @@ export function Footer() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <footer className="border-t bg-background">
-      <div className="mx-auto flex max-w-[1280px] flex-col-reverse items-center gap-4 px-4 py-6 sm:flex-row sm:flex-wrap sm:justify-between sm:px-8 lg:px-16">
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-light text-muted-foreground sm:justify-start">
+    <footer data-demo-footer className="border-t bg-background">
+      <div
+        data-demo-footer-inner
+        className="mx-auto flex max-w-[1280px] flex-col-reverse items-center gap-4 px-4 py-6 sm:flex-row sm:flex-wrap sm:justify-between sm:px-8 lg:px-16"
+      >
+        <div
+          data-demo-footer-legal
+          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-light text-muted-foreground sm:justify-start"
+        >
           {BLUELEARN_OFFICIAL == "true" ? (
             <span>&copy; {new Date().getFullYear()} Bluelearn</span>
           ) : (
@@ -77,8 +83,11 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-1">
-          <div className="flex items-center space-x-2">
+        <div
+          data-demo-footer-tools
+          className="flex items-center gap-2 sm:gap-1"
+        >
+          <div data-demo-footer-theme className="flex items-center space-x-2">
             <Switch
               id="theme-switch"
               checked={theme === "dark"}

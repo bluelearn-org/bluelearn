@@ -195,7 +195,14 @@ function guideCards(items: Array<GuideListItem>) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-[1280px] bg-background">{children}</div>;
+  return (
+    <div
+      data-demo-page="browse"
+      className="mx-auto max-w-[1280px] bg-background"
+    >
+      {children}
+    </div>
+  );
 }
 
 function SectionPager({
@@ -211,7 +218,7 @@ function SectionPager({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="mt-8 mb-4">
+    <div data-demo-pagination className="mt-8 mb-4">
       <Pagination
         activePageNo={page}
         onPageSelect={onSelect}
@@ -267,9 +274,18 @@ function RouteComponent() {
 
   return (
     <Shell>
-      <section className="border-b px-8 py-10 lg:px-16">
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
+      <section
+        data-demo-listing-header
+        className="border-b px-8 py-10 lg:px-16"
+      >
+        <div
+          data-demo-heading-row
+          className="mb-4 flex items-center justify-between"
+        >
+          <h1
+            data-demo-page-title
+            className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase"
+          >
             Browse
           </h1>
         </div>
@@ -294,16 +310,24 @@ function RouteComponent() {
       </section>
 
       {error && (
-        <p className="px-8 py-10 text-sm text-destructive lg:px-16">{error}</p>
+        <p
+          data-demo-state
+          className="px-8 py-10 text-sm text-destructive lg:px-16"
+        >
+          {error}
+        </p>
       )}
 
       {!error && (
-        <section className="px-8 py-10 lg:px-16">
+        <section data-demo-results className="px-8 py-10 lg:px-16">
           {/* Objectives */}
           {objectives && (
             <CollapsibleSection
               title={
-                <h2 className={sectionHeadingCommonClassNames}>
+                <h2
+                  data-demo-section-title
+                  className={sectionHeadingCommonClassNames}
+                >
                   Learning Objectives ({objectives.found})
                 </h2>
               }
@@ -311,11 +335,14 @@ function RouteComponent() {
             >
               <Separator className="mb-8 h-[0.5px]! bg-border" />
               {objectives.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p data-demo-state className="text-sm text-muted-foreground">
                   {q ? "No objectives found." : "No objectives yet."}
                 </p>
               ) : (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div
+                  data-demo-grid="objectives"
+                  className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+                >
                   {objectiveCards(objectives.items).map((objective) => (
                     <ObjectiveCard
                       key={objective.slug}
@@ -342,7 +369,10 @@ function RouteComponent() {
           {guides && (
             <CollapsibleSection
               title={
-                <h2 className={sectionHeadingCommonClassNames}>
+                <h2
+                  data-demo-section-title
+                  className={sectionHeadingCommonClassNames}
+                >
                   Guides ({guides.found})
                 </h2>
               }
@@ -350,18 +380,24 @@ function RouteComponent() {
             >
               <Separator className="mb-8 bg-border" />
               {guides.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p data-demo-state className="text-sm text-muted-foreground">
                   {q ? "No guides found." : "No guides yet."}
                 </p>
               ) : (
-                <div className="grid gap-6 md:grid-cols-2">
+                <div
+                  data-demo-grid="guides"
+                  className="grid gap-6 md:grid-cols-2"
+                >
                   {guideCards(guides.items).map((guide) => (
                     <GuideCard
                       key={guide.slug}
                       guide={{
                         ...guide,
                         actionBtns: (
-                          <div className="col-span-2 col-start-3 mt-5 flex items-center justify-around border-t-1 p-4 pt-8 lg:mt-0 lg:border-none lg:pt-4">
+                          <div
+                            data-demo-card-actions
+                            className="col-span-2 col-start-3 mt-5 flex items-center justify-around border-t-1 p-4 pt-8 lg:mt-0 lg:border-none lg:pt-4"
+                          >
                             <Button
                               variant="outline"
                               className="btn-sec"

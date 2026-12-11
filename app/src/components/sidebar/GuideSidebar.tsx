@@ -38,7 +38,10 @@ export const GuideSidebar = ({
   const prerequisiteCount = guide.prerequisites.length + requests.length;
 
   return (
-    <aside className="hidden px-6 py-6 md:sticky md:top-[65px] md:block md:h-[calc(100vh-65px)] md:self-start md:overflow-y-auto md:border-r">
+    <aside
+      data-demo-sidebar="guide"
+      className="hidden px-6 py-6 md:sticky md:top-[65px] md:block md:h-[calc(100vh-65px)] md:self-start md:overflow-y-auto md:border-r"
+    >
       {sidebarActions}
 
       {/* TOC */}

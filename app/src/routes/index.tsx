@@ -59,29 +59,44 @@ function RouteComponent() {
   const [filters, setFilters] = useState<SearchFilters>({});
 
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
+    <div data-demo-page="home" className="mx-auto max-w-[1280px] bg-background">
       {/* Hero */}
-      <section>
-        <div className="grid items-center gap-12 px-8 py-16 lg:grid-cols-[1fr_320px] lg:px-16">
+      <section data-demo-home-hero>
+        <div
+          data-demo-hero-grid
+          className="grid items-center gap-12 px-8 py-16 lg:grid-cols-[1fr_320px] lg:px-16"
+        >
           {/* Left */}
-          <div>
-            <p className="mb-3 font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase">
+          <div data-demo-hero-copy>
+            <p
+              data-demo-label
+              className="mb-3 font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
+            >
               Browse Knowledge
             </p>
-            <h1 className="max-w-3xl text-4xl font-bold tracking-[-0.04em] lg:text-6xl">
+            <h1
+              data-demo-hero-title
+              className="max-w-3xl text-4xl font-bold tracking-[-0.04em] lg:text-6xl"
+            >
               Welcome to{" "}
               <span className="text-brand-bright-blue italic">Bluelearn</span>,
               <br />
               have a look around...
             </h1>
-            <p className="mt-6 max-w-xl font-mono text-sm text-muted-foreground">
+            <p
+              data-demo-hero-lead
+              className="mt-6 max-w-xl font-mono text-sm text-muted-foreground"
+            >
               anything and everything you think of can be found
               <span className="font font-bold text-brand-bright-blue">*</span>
             </p>
           </div>
           {/* Right */}
-          <div className="flex flex-col items-end">
-            <div className="aspect-[4/3] w-full overflow-hidden">
+          <div data-demo-hero-media className="flex flex-col items-end">
+            <div
+              data-demo-media-frame
+              className="aspect-[4/3] w-full overflow-hidden"
+            >
               <img
                 src="/assets/adam/adam-sphere-smile.png"
                 alt="Bluelearn"
@@ -89,7 +104,10 @@ function RouteComponent() {
               />
             </div>
 
-            <p className="mt-3 text-right font-mono text-xs tracking-[0.08em] text-muted-foreground">
+            <p
+              data-demo-media-caption
+              className="mt-3 text-right font-mono text-xs tracking-[0.08em] text-muted-foreground"
+            >
               <span className="font-bold text-brand-bright-blue">*</span>can't
               find your subject area?
               <br />
@@ -101,7 +119,7 @@ function RouteComponent() {
 
       <Separator className="bg-border" />
 
-      <section className="px-8 py-10 lg:px-16">
+      <section data-demo-home-search className="px-8 py-10 lg:px-16">
         <SearchBar
           value={query}
           onChange={setQuery}
@@ -123,26 +141,34 @@ function RouteComponent() {
 
       <Separator className="bg-border" />
 
-      <section className="px-8 py-8 lg:px-16">
-        <div className="mb-6">
-          <p className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase">
+      <section data-demo-home-section="subjects" className="px-8 py-8 lg:px-16">
+        <div data-demo-section-heading className="mb-6">
+          <h2
+            data-demo-label
+            className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
+          >
             Browse Subjects
-          </p>
+          </h2>
         </div>
 
         <Separator className="mb-4 bg-border" />
 
         {subjectsFailed && (
-          <p className="text-sm text-muted-foreground">
+          <p data-demo-state className="text-sm text-muted-foreground">
             Subjects could not be loaded. Try again shortly.
           </p>
         )}
 
         {!subjectsFailed && subjects.length === 0 && (
-          <p className="text-sm text-muted-foreground">No subjects yet.</p>
+          <p data-demo-state className="text-sm text-muted-foreground">
+            No subjects yet.
+          </p>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          data-demo-home-grid="subjects"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {[...subjects]
             .sort((a, b) => a.name.localeCompare(b.name))
             .slice(0, 6)
@@ -151,13 +177,20 @@ function RouteComponent() {
                 to={SubjectRoute.to}
                 params={{ slug: subject.slug }}
                 key={subject.slug}
+                data-demo-home-card="subject"
                 className="group flex flex-col gap-1.5 rounded-lg border p-4 transition-colors hover:bg-muted"
               >
-                <span className="text-[15px] font-semibold tracking-[-0.01em]">
+                <h3
+                  data-demo-card-title
+                  className="text-[15px] font-semibold tracking-[-0.01em]"
+                >
                   {subject.name}
-                </span>
+                </h3>
                 {subject.summary && (
-                  <span className="text-[13px] leading-snug text-muted-foreground">
+                  <span
+                    data-demo-card-summary
+                    className="text-[13px] leading-snug text-muted-foreground"
+                  >
                     {subject.summary}
                   </span>
                 )}
@@ -166,7 +199,7 @@ function RouteComponent() {
         </div>
 
         {subjects.length > 6 && (
-          <div className="mt-1 flex justify-center">
+          <div data-demo-section-action className="mt-1 flex justify-center">
             <Link
               to="/subjects"
               className="mono-micro inline-flex items-center gap-1 rounded-md p-4 tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:bg-muted hover:text-foreground"
@@ -181,30 +214,46 @@ function RouteComponent() {
       <Separator className="bg-border" />
 
       {/* Learn about Bluelearn */}
-      <section className="px-8 py-8 lg:px-16">
-        <div className="mb-6">
-          <p className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase">
+      <section data-demo-home-section="concepts" className="px-8 py-8 lg:px-16">
+        <div data-demo-section-heading className="mb-6">
+          <h2
+            data-demo-label
+            className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
+          >
             Learn About Bluelearn
-          </p>
+          </h2>
         </div>
 
         <Separator className="mb-4 bg-border" />
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          data-demo-home-grid="concepts"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {BLUE_CONCEPTS.map((concept) => (
             <Link
               to="/guides/$slug"
               params={{ slug: concept.slug }}
               key={concept.slug}
+              data-demo-home-card="concept"
               className="group flex flex-col gap-2 rounded-lg border p-[18px] transition-colors hover:bg-muted"
             >
-              <p className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+              <h3
+                data-demo-card-title
+                className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase"
+              >
                 {concept.label}
-              </p>
-              <p className="text-[13px] leading-normal text-muted-foreground">
+              </h3>
+              <p
+                data-demo-card-summary
+                className="text-[13px] leading-normal text-muted-foreground"
+              >
                 {concept.blurb}
               </p>
-              <span className="mono-micro mt-auto inline-flex items-center tracking-[0.08em] text-muted-foreground uppercase group-hover:text-brand-bright-blue">
+              <span
+                data-demo-card-action
+                className="mono-micro mt-auto inline-flex items-center tracking-[0.08em] text-muted-foreground uppercase group-hover:text-brand-bright-blue"
+              >
                 Read
                 <ChevronRight className="h-3.5 w-3.5" />
               </span>

@@ -10,7 +10,10 @@ export const Route = createFileRoute("/settings")({
 
 function RouteComponent() {
   return (
-    <div className="mx-auto min-h-[calc(100svh_-_65px)] max-w-[1280px] bg-background px-4 py-8 sm:px-8 lg:px-16">
+    <div
+      data-demo-workspace="settings"
+      className="mx-auto min-h-[calc(100svh_-_65px)] max-w-[1280px] bg-background px-4 py-8 sm:px-8 lg:px-16"
+    >
       <SettingsTabs />
       <Outlet />
     </div>

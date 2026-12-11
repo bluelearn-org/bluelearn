@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ThemeSelector } from "@/components/theme/ThemeSelector";
+import { StyleSelector } from "@/components/theme/StyleSelector";
 
 export const Route = createFileRoute("/settings/appearance")({
   component: RouteComponent,
@@ -21,6 +22,14 @@ function RouteComponent() {
         </h2>
 
         <ThemeSelector />
+      </section>
+
+      <section className="space-y-lead">
+        <h2 className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase">
+          Choose Style
+        </h2>
+
+        <StyleSelector />
       </section>
     </div>
   );

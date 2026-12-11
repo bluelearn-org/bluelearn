@@ -29,10 +29,16 @@ type PropTypes = {
 
 export const GuideCard = ({ guide, to, origin, search }: PropTypes) => {
   const card = (
-    <Card className="group h-full rounded-md bg-background shadow-none transition-colors hover:bg-muted">
+    <Card
+      data-demo-card="guide"
+      className="group h-full rounded-md bg-background shadow-none transition-colors hover:bg-muted"
+    >
       <CardHeader className="relative p-4">
-        <div className="flex items-center justify-between">
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <div data-demo-card-meta className="flex items-center justify-between">
+          <p
+            data-demo-label
+            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+          >
             {guide.isRequest ? "Guide request" : "Guide"}
           </p>
           {guide.status && (
@@ -44,11 +50,17 @@ export const GuideCard = ({ guide, to, origin, search }: PropTypes) => {
             </Badge>
           )}
         </div>
-        <h3 className="line-clamp-2 text-xl font-semibold tracking-tight">
+        <h3
+          data-demo-card-title
+          className="line-clamp-2 text-xl font-semibold tracking-tight"
+        >
           {guide.title}
         </h3>
         {!guide.isRequest && (
-          <div className="flex items-center justify-between text-sm">
+          <div
+            data-demo-card-byline
+            className="flex items-center justify-between text-sm"
+          >
             <p className="mono-micro text-muted-foreground">
               @{guide.author ?? "deleted_user"} | {guide.created_at}
             </p>
@@ -56,10 +68,13 @@ export const GuideCard = ({ guide, to, origin, search }: PropTypes) => {
         )}
       </CardHeader>
       <CardContent className="border-t p-4">
-        <p className="max-w-2xl text-sm text-muted-foreground">
+        <p
+          data-demo-card-summary
+          className="max-w-2xl text-sm text-muted-foreground"
+        >
           {guide.summary}
         </p>
-        <div className="flex flex-wrap gap-2 pt-4">
+        <div data-demo-card-tags className="flex flex-wrap gap-2 pt-4">
           {(guide.tags ?? []).map((tag) => {
             const slug = typeof tag === "string" ? tag : tag.slug;
             const name = typeof tag === "string" ? tag : tag.name;
@@ -89,6 +104,7 @@ export const GuideCard = ({ guide, to, origin, search }: PropTypes) => {
       params={{ slug: guide.slug }}
       search={search}
       state={{ breadcrumbOrigin: origin }}
+      data-demo-card-link
     >
       {card}
     </Link>

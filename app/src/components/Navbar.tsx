@@ -68,13 +68,22 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50">
-      <div className="relative border-b border-border/60 bg-background/20 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6">
+    <header data-demo-navbar className="sticky top-0 z-50">
+      <div
+        data-demo-navbar-surface
+        className="relative border-b border-border/60 bg-background/20 backdrop-blur-xl"
+      >
+        <div
+          data-demo-navbar-inner
+          className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6"
+        >
           {/* LEFT */}
-          <div className="flex items-center gap-10">
+          <div data-demo-navbar-brand className="flex items-center gap-10">
             <Logo />
-            <nav className="hidden items-center gap-6 md:flex">
+            <nav
+              data-demo-navbar-nav
+              className="hidden items-center gap-6 md:flex"
+            >
               {navItems.map((item) => (
                 <Link
                   key={item.to}
@@ -88,10 +97,11 @@ export function Navbar() {
           </div>
 
           {/* RIGHT */}
-          <div className="flex items-center gap-3">
+          <div data-demo-navbar-actions className="flex items-center gap-3">
             {/* Desktop search */}
             <form
               onSubmit={handleSearch}
+              data-demo-navbar-search
               className="relative hidden w-[280px] lg:block"
             >
               <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -124,7 +134,11 @@ export function Navbar() {
                     </Button>
                   </DropdownMenuTrigger>
 
-                  <DropdownMenuContent align="end" className="w-48 font-mono">
+                  <DropdownMenuContent
+                    data-demo-shell-menu
+                    align="end"
+                    className="w-48 font-mono"
+                  >
                     {visibleRoleItems.map((item) => (
                       <DropdownMenuItem key={item.to} asChild>
                         <Link to={item.to} className="text-xs">
@@ -153,7 +167,11 @@ export function Navbar() {
                     </Button>
                   </DropdownMenuTrigger>
 
-                  <DropdownMenuContent align="end" className="w-48 font-mono">
+                  <DropdownMenuContent
+                    data-demo-shell-menu
+                    align="end"
+                    className="w-48 font-mono"
+                  >
                     {currentProfile && (
                       <DropdownMenuItem asChild>
                         <Link
@@ -196,7 +214,7 @@ export function Navbar() {
 
           {/* MOBILE */}
           {/* Mobile Menu Button */}
-          <div className="relative md:hidden">
+          <div data-demo-navbar-menu-toggle className="relative md:hidden">
             <Button
               variant="ghost"
               size="icon"
@@ -214,7 +232,10 @@ export function Navbar() {
 
         {/* Mobile Dropdown */}
         {mobileOpen && (
-          <div className="absolute top-[65px] right-0 left-0 z-50 animate-in rounded-b-md border bg-popover p-5 text-popover-foreground shadow-md fade-in slide-in-from-top-2 md:hidden">
+          <div
+            data-demo-navbar-mobile
+            className="absolute top-[65px] right-0 left-0 z-50 animate-in rounded-b-md border bg-popover p-5 text-popover-foreground shadow-md fade-in slide-in-from-top-2 md:hidden"
+          >
             <div className="flex flex-col gap-y-4">
               {/* Search */}
               <form onSubmit={handleSearch} className="relative">

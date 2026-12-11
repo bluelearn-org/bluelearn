@@ -87,6 +87,7 @@ export const VariantsModal = ({
         return (
           <Link
             key={variant.id || variant.slug}
+            data-demo-choice
             to="/guides/$slug/$variantSlug"
             params={{ slug, variantSlug: variant.slug }}
             onClick={() => onOpenChange(false)}
@@ -116,7 +117,10 @@ export const VariantsModal = ({
               </p>
             )}
 
-            <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+            <div
+              data-demo-choice-metadata
+              className="mt-1 flex items-center gap-2 text-xs text-muted-foreground"
+            >
               {variant.author && <span>by @{variant.author}</span>}
               {variant.author && variant.updated_at && <span>·</span>}
               {variant.updated_at && (

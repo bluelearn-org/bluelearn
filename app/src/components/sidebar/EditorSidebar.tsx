@@ -53,6 +53,8 @@ export const EditorSidebar = ({
 
   return (
     <aside
+      data-demo-sidebar="editor"
+      data-collapsed={collapsed}
       className={cn(
         "sticky top-[65px] hidden max-h-[calc(100vh-65px)] shrink-0 self-start overflow-y-auto transition-[width] duration-200 md:block",
         collapsed ? "w-16" : "w-64"
@@ -60,6 +62,7 @@ export const EditorSidebar = ({
     >
       {/* Header */}
       <div
+        data-demo-sidebar-toolbar
         className={cn(
           "flex min-h-16 items-center",
           collapsed
@@ -166,6 +169,7 @@ export const DraftActions = ({
           </Tooltip>
 
           <DropdownMenuContent
+            data-demo-shell-menu
             align="start"
             className="w-48 font-mono uppercase"
           >

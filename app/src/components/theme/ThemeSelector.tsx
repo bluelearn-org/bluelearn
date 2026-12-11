@@ -19,6 +19,8 @@ export function ThemeSelector() {
         return (
           <button
             key={t.id}
+            data-demo-theme-option
+            aria-pressed={selected}
             onClick={() => setTheme(t.id)}
             className={cn(
               "group relative overflow-hidden rounded-md border bg-card p-3 text-left transition-all duration-200",

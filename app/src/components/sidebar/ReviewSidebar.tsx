@@ -47,7 +47,10 @@ const DetailRow = ({
   label: string;
   value: React.ReactNode;
 }) => (
-  <div className="flex items-center justify-between gap-2 text-xs">
+  <div
+    data-demo-review-detail
+    className="flex items-center justify-between gap-2 text-xs"
+  >
     <span className="text-muted-foreground">{label}</span>
     {value}
   </div>
@@ -213,7 +216,10 @@ export const ReviewSidebar = ({
   ];
 
   return (
-    <aside className="border-b md:border-r md:border-b-0">
+    <aside
+      data-demo-sidebar="review"
+      className="border-b md:border-r md:border-b-0"
+    >
       <button
         type="button"
         aria-expanded={detailsOpen}
@@ -233,6 +239,7 @@ export const ReviewSidebar = ({
 
       <div
         id="review-sidebar-details"
+        data-demo-review-panel
         className={cn(
           "sticky top-[65px] max-h-[calc(100vh-65px)] space-y-4 overflow-y-auto px-6 py-6",
           !detailsOpen && "max-md:hidden"
@@ -364,7 +371,7 @@ export const ReviewSidebar = ({
                     Vote
                   </FieldLabel>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div data-demo-review-vote className="grid grid-cols-2 gap-2">
                     <Button
                       variant="outline"
                       className={cn(

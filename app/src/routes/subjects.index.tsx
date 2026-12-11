@@ -23,7 +23,11 @@ export const Route = createFileRoute("/subjects/")({
   }),
   loader: ({ abortController }) =>
     listGroupedSubjects({ signal: abortController.signal }),
-  errorComponent: SubjectsLoadError,
+  errorComponent: () => (
+    <div data-demo-page="subjects" data-demo-state className="contents">
+      <SubjectsLoadError />
+    </div>
+  ),
   component: RouteComponent,
 });
 
@@ -33,10 +37,19 @@ type SubjectsPageProps = {
 
 export const SubjectsPage = ({ children }: SubjectsPageProps) => {
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
-      <div className="border-b px-8 py-8 lg:px-16">
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
+    <div
+      data-demo-page="subjects"
+      className="mx-auto max-w-[1280px] bg-background"
+    >
+      <div data-demo-listing-section className="border-b px-8 py-8 lg:px-16">
+        <div
+          data-demo-heading-row
+          className="mb-4 flex items-center justify-between"
+        >
+          <h1
+            data-demo-page-title
+            className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase"
+          >
             Browse By Subjects
           </h1>
         </div>
@@ -77,16 +90,19 @@ function RouteComponent() {
 
   return (
     <SubjectsPage>
-      <section>
+      <section data-demo-subjects>
         {/* Desktop */}
-        <div className="hidden md:grid md:grid-cols-[320px_1fr] md:items-start">
+        <div
+          data-demo-subjects-desktop
+          className="hidden md:grid md:grid-cols-[320px_1fr] md:items-start"
+        >
           <SubjectSidebar groups={groups} />
 
           <SubjectsGrid subjects={subjects} />
         </div>
 
         {/* Mobile */}
-        <div className="md:hidden">
+        <div data-demo-subjects-mobile className="md:hidden">
           <Tabs value={selectedLetter} onValueChange={setSelectedLetter}>
             <TabsList className="flex h-auto min-h-10 w-full justify-start gap-2 overflow-x-auto overflow-y-hidden bg-transparent p-0">
               {letters.map((letter) => (

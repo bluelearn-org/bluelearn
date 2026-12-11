@@ -54,6 +54,7 @@ export const SettingsTabs = () => {
   return (
     <nav
       ref={navRef}
+      data-demo-workspace-tabs
       aria-label="Settings"
       className="-mx-4 mb-6 overflow-x-auto border-b px-4 sm:-mx-8 sm:px-8 lg:-mx-16 lg:px-16"
     >

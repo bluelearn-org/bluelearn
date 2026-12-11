@@ -157,7 +157,7 @@ function RouteComponent() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl bg-background">
+    <div data-demo="reader" className="mx-auto max-w-7xl bg-background">
       <section className="flex flex-col border-b md:grid md:grid-cols-[320px_1fr]">
         <GuideSidebar
           sidebarActions={
