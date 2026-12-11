@@ -474,10 +474,8 @@ html[data-style="alternate"] .reading-header > * + .mono-micro {
 }
 
 html[data-style="alternate"] .reading-header > p {
-  max-width: var(--type-body-measure);
-
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-leading);
+  font-size: var(--type-small-size);
+  line-height: 1.5;
 }
 
 html[data-style="alternate"] .reading-header + [data-slot="separator"] {
