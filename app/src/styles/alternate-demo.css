@@ -616,7 +616,7 @@ html[data-style="alternate"] [data-demo="reader"] > main {
     height: auto;
     max-height: calc(100svh - 65px);
 
-    border-right: 0;
+    border-right: 1px solid color-mix(in oklab, var(--border) 50%, transparent);
 
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
