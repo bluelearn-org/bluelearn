@@ -70,7 +70,7 @@ export function StyleSelector() {
         ))}
       </div>
       {style === "alternate" && (
-        <fieldset className="mt-flow">
+        <fieldset className="mt-item">
           <legend className="mb-1 text-sm font-medium">
             Alternate demo base
           </legend>

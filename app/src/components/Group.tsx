@@ -21,7 +21,7 @@ export function Group({
 
   return (
     <section aria-labelledby={headingId} className={className}>
-      <div className="mb-lead space-y-1">
+      <div className="mb-flow space-y-1">
         <Heading
           id={headingId}
           className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
@@ -33,7 +33,7 @@ export function Group({
         )}
       </div>
 
-      <div className="space-y-flow">{children}</div>
+      <div className="space-y-item">{children}</div>
     </section>
   );
 }

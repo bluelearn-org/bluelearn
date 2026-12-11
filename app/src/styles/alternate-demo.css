@@ -15,15 +15,15 @@ html[data-style="alternate"] {
   --type-display-leading: 1.04;
   --type-display-tracking: -0.045em;
   --type-display-weight: 400;
-  --type-title-size: 1.625rem;
+  --type-title-size: 1.375rem;
   --type-title-leading: 1.2;
   --type-title-tracking: -0.015em;
   --type-title-weight: 600;
-  --type-heading-size: 1.25rem;
+  --type-heading-size: 1.125rem;
   --type-heading-leading: 1.3;
   --type-heading-tracking: -0.01em;
   --type-heading-weight: 600;
-  --type-subheading-size: 1.125rem;
+  --type-subheading-size: 1rem;
   --type-subheading-leading: 1.35;
   --type-subheading-tracking: 0;
   --type-subheading-weight: 600;

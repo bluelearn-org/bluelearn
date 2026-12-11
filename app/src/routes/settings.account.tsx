@@ -219,7 +219,7 @@ function RouteComponent() {
               Change password
             </Button>
           ) : (
-            <form className="space-y-flow" onSubmit={handleUpdate}>
+            <form className="space-y-item" onSubmit={handleUpdate}>
               <div className="space-y-2">
                 <FieldLabel htmlFor="old-password" className="type-label">
                   Old Password
