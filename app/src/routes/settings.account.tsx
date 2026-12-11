@@ -154,27 +154,27 @@ function RouteComponent() {
   };
 
   return (
-    <div className="max-w-2xl space-y-5">
-      <header className="space-y-1.5 border-b border-border pb-5">
+    <div className="max-w-2xl space-y-section">
+      <header className="space-y-lead border-b border-border pb-5">
         <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
           Account
         </h1>
       </header>
 
-      <section className="space-y-3">
+      <section className="space-y-lead">
         <h2 className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase">
           Account details
         </h2>
         <DateOfBirthForm initialValue={date_of_birth} />
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-lead">
         <h2 className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase">
           Authentication
         </h2>
 
-        <div className="border-t border-border">
-          <form className="space-y-3 py-3" onSubmit={handleSave}>
+        <div className="space-y-flow">
+          <form className="space-y-lead" onSubmit={handleSave}>
             <div className="space-y-1">
               <FieldLabel
                 htmlFor="email"
@@ -211,7 +211,7 @@ function RouteComponent() {
             </div>
           </form>
 
-          <div className="space-y-3 py-3">
+          <div className="space-y-lead">
             <div className="space-y-1">
               <FieldLabel className="font-mono tracking-[0.08em] uppercase">
                 Password
@@ -231,7 +231,7 @@ function RouteComponent() {
                 Change password
               </Button>
             ) : (
-              <form className="space-y-4" onSubmit={handleUpdate}>
+              <form className="space-y-flow" onSubmit={handleUpdate}>
                 <div className="space-y-2">
                   <FieldLabel
                     htmlFor="old-password"
@@ -385,12 +385,12 @@ function RouteComponent() {
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-lead">
         <h2 className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase">
           Delete account
         </h2>
 
-        <div className="space-y-4 border-t py-5">
+        <div className="space-y-flow">
           <p className="text-xs text-muted-foreground">
             Deleting your account is permanent and cannot be undone.
             Contributions you authored stay published but are no longer

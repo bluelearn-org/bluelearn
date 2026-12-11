@@ -10,7 +10,6 @@ import {
   isNotificationTypeLive,
   notificationSections,
 } from "@/lib/notifications";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/settings/notifications")({
@@ -64,13 +63,11 @@ function RouteComponent() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <header className="mb-section space-y-lead border-b border-border pb-5">
         <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
           Notifications
         </h1>
-      </div>
-
-      <Separator className="mb-8 bg-border" />
+      </header>
 
       {error && (
         <p role="alert" className="mb-6 text-sm text-destructive">
@@ -78,12 +75,12 @@ function RouteComponent() {
         </p>
       )}
 
-      <div className="max-w-3xl space-y-10">
+      <div className="max-w-3xl space-y-section">
         {notificationSections.map((section) => (
           <section key={section.category} aria-labelledby={section.category}>
             <h2
               id={section.category}
-              className="mb-4 font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
+              className="mb-lead font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
             >
               {section.label}
             </h2>

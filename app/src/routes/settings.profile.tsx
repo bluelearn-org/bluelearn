@@ -74,9 +74,9 @@ function RouteComponent() {
   };
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="max-w-2xl space-y-section">
       <header className="flex items-center justify-between gap-3 border-b border-border pb-5 sm:gap-6">
-        <div className="space-y-1.5">
+        <div className="space-y-lead">
           <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
             Public Profile
           </h1>
@@ -93,8 +93,8 @@ function RouteComponent() {
         </Button>
       </header>
 
-      <section>
-        <div className="space-y-3 py-5 first:pt-0">
+      <section className="space-y-flow">
+        <div className="space-y-lead">
           <div className="space-y-1">
             <FieldLabel className="font-mono tracking-[0.08em] uppercase">
               Profile Picture
@@ -133,7 +133,7 @@ function RouteComponent() {
           </div>
         </div>
 
-        <div className="space-y-3 py-5 first:pt-0">
+        <div className="space-y-lead">
           <div className="space-y-1">
             <FieldLabel
               htmlFor="display-name"
@@ -162,7 +162,7 @@ function RouteComponent() {
           />
         </div>
 
-        <div className="space-y-3 py-5 first:pt-0">
+        <div className="space-y-lead">
           <div className="space-y-1">
             <FieldLabel
               required
@@ -193,7 +193,7 @@ function RouteComponent() {
           />
         </div>
 
-        <div className="space-y-3 py-5 first:pt-0">
+        <div className="space-y-lead">
           <div className="space-y-1">
             <FieldLabel
               htmlFor="bio"

@@ -38,7 +38,7 @@ export function DateOfBirthForm({
     }
   };
   return (
-    <form className="space-y-3 border-t border-border py-3" onSubmit={submit}>
+    <form className="space-y-lead" onSubmit={submit}>
       <div className="space-y-1">
         <FieldLabel
           htmlFor="date-of-birth"
