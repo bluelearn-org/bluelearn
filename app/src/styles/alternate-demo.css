@@ -600,7 +600,9 @@ html[data-style="alternate"] [data-demo="reader"] > main {
 
 @media (min-width: 48rem) {
   html[data-style="alternate"] [data-demo="reader-page"] {
-    grid-template-columns: var(--demo-sidebar) minmax(0, 1fr);
+    grid-template-columns:
+      max(var(--demo-sidebar), (100% - var(--demo-canvas)) / 2)
+      minmax(0, var(--demo-canvas));
 
     max-width: none;
   }
@@ -608,6 +610,9 @@ html[data-style="alternate"] [data-demo="reader"] > main {
   html[data-style="alternate"]
     [data-demo="reader-page"]
     > [data-demo-sidebar="guide"] {
+    justify-self: end;
+
+    width: var(--demo-sidebar);
     height: auto;
     max-height: calc(100svh - 65px);
 
