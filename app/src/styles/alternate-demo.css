@@ -44,7 +44,7 @@ html[data-style="alternate"] {
   --demo-space-editorial: calc(var(--demo-unit) * 48);
   --demo-gutter: clamp(18px, 3vw, 32px);
   --demo-canvas: 1440px;
-  --demo-reader-rail: 16rem;
+  --demo-sidebar: 16rem;
   --demo-measure: 60ch;
   --demo-control: 44px;
   --demo-fast: 160ms;
@@ -589,22 +589,38 @@ html[data-style="alternate"]
   max-width: var(--demo-canvas);
 }
 
-html[data-style="alternate"] [data-demo="reader"] > section > main {
+html[data-style="alternate"] [data-demo="reader"] {
+  width: 100%;
+  margin-inline: auto;
+}
+
+html[data-style="alternate"] [data-demo="reader"] > main {
   padding: var(--demo-space-block) var(--demo-gutter) var(--demo-space-section);
 }
 
 @media (min-width: 48rem) {
-  html[data-style="alternate"] [data-demo="reader"] > section {
-    grid-template-columns: var(--demo-reader-rail) minmax(0, 1fr);
+  html[data-style="alternate"] [data-demo="reader-page"] {
+    grid-template-columns: var(--demo-sidebar) minmax(0, 1fr);
+
+    max-width: none;
   }
 
   html[data-style="alternate"]
-    [data-demo="reader"]
-    [data-demo-sidebar="guide"] {
+    [data-demo="reader-page"]
+    > [data-demo-sidebar="guide"] {
     height: auto;
     max-height: calc(100svh - 65px);
 
     border-right: 0;
+
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  html[data-style="alternate"]
+    [data-demo="reader-page"]
+    > [data-demo-sidebar="guide"]:is(:hover, :focus-within) {
+    scrollbar-color: var(--border) transparent;
   }
 }
 

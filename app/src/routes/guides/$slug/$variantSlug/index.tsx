@@ -107,24 +107,26 @@ function RouteComponent() {
   const breadcrumbs = buildBreadcrumbs(guide.title, breadcrumbOrigin);
 
   return (
-    <div data-demo="reader" className="mx-auto max-w-7xl bg-background">
-      <section className="flex flex-col border-b md:grid md:grid-cols-[320px_1fr]">
-        <GuideSidebar
-          sidebarActions={
-            <GuideSidebarActions
-              slug={slug}
-              currentVariantSlug={variant.slug}
-              variantId={variant.id}
-              isOfficial={variant.is_official}
-            />
-          }
-          guide={{ ...guide, body: reader.body }}
-          slug={slug}
-          showPrerequisites={false}
-          showFollowUps={false}
-        />
+    <div
+      data-demo="reader-page"
+      className="mx-auto flex max-w-7xl flex-col border-b bg-background md:grid md:grid-cols-[320px_1fr]"
+    >
+      <GuideSidebar
+        sidebarActions={
+          <GuideSidebarActions
+            slug={slug}
+            currentVariantSlug={variant.slug}
+            variantId={variant.id}
+            isOfficial={variant.is_official}
+          />
+        }
+        guide={{ ...guide, body: reader.body }}
+        slug={slug}
+        showPrerequisites={false}
+        showFollowUps={false}
+      />
 
-        {/* MAIN */}
+      <div data-demo="reader" className="min-w-0">
         <main className="min-w-0 px-4 px-10 lg:px-16">
           {/* Breadcrumbs */}
           <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -257,7 +259,7 @@ function RouteComponent() {
 
           <DownvoteInspection target={{ guideId: variant.id }} />
         </main>
-      </section>
+      </div>
     </div>
   );
 }

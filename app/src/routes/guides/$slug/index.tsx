@@ -157,22 +157,24 @@ function RouteComponent() {
   );
 
   return (
-    <div data-demo="reader" className="mx-auto max-w-7xl bg-background">
-      <section className="flex flex-col border-b md:grid md:grid-cols-[320px_1fr]">
-        <GuideSidebar
-          sidebarActions={
-            <GuideSidebarActions
-              slug={slug}
-              currentVariantSlug={guide.variant_slug}
-              variantId={guide.variant_id}
-              isOfficial={guide.is_official}
-            />
-          }
-          guide={{ ...guide, body: reader.body }}
-          slug={slug}
-        />
+    <div
+      data-demo="reader-page"
+      className="mx-auto flex max-w-7xl flex-col border-b bg-background md:grid md:grid-cols-[320px_1fr]"
+    >
+      <GuideSidebar
+        sidebarActions={
+          <GuideSidebarActions
+            slug={slug}
+            currentVariantSlug={guide.variant_slug}
+            variantId={guide.variant_id}
+            isOfficial={guide.is_official}
+          />
+        }
+        guide={{ ...guide, body: reader.body }}
+        slug={slug}
+      />
 
-        {/* MAIN */}
+      <div data-demo="reader" className="min-w-0">
         <main className="min-w-0 px-4 py-4 md:px-10 lg:px-16">
           {/* Breadcrumbs */}
           <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -362,7 +364,7 @@ function RouteComponent() {
             </nav>
           )}
         </main>
-      </section>
+      </div>
     </div>
   );
 }
