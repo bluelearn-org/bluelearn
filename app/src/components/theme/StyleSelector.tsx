@@ -46,13 +46,13 @@ export function StyleSelector() {
   }
 
   return (
-    <fieldset data-demo-design-selector className="space-y-4">
-      <legend className="text-sm font-medium">Design version</legend>
+    <fieldset data-demo-design-selector>
+      <legend className="mb-1 text-sm font-medium">Design version</legend>
       <p className="text-sm text-muted-foreground">
         Compare Original with the Alternate demo: adjustable type, editorial
         layouts, flat surfaces, and shared controls.
       </p>
-      <div className="flex flex-wrap gap-4">
+      <div className="mt-lead flex flex-wrap gap-4">
         {styles.map((option) => (
           <label
             key={option.id}
@@ -70,13 +70,15 @@ export function StyleSelector() {
         ))}
       </div>
       {style === "alternate" && (
-        <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Alternate demo base</legend>
+        <fieldset className="mt-flow">
+          <legend className="mb-1 text-sm font-medium">
+            Alternate demo base
+          </legend>
           <p className="text-sm text-muted-foreground">
             Type and spacing follow this base. Touch targets keep their minimum
             size.
           </p>
-          <div className="flex flex-wrap gap-4">
+          <div className="mt-lead flex flex-wrap gap-4">
             {bases.map((size) => (
               <label
                 key={size}
@@ -96,7 +98,7 @@ export function StyleSelector() {
         </fieldset>
       )}
       {storageError && (
-        <p role="status">
+        <p role="status" className="mt-lead">
           This choice applies now. Your browser could not save it for next time.
         </p>
       )}
