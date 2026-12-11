@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signIn } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -14,13 +13,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { FieldDescription, FieldGroup, FormField } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export function LoginForm({
   className,
@@ -29,7 +24,6 @@ export function LoginForm({
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -79,63 +73,36 @@ export function LoginForm({
               {/* Form Fields */}
               <div className="flex-1 border-t p-6">
                 <FieldGroup className="space-y-5">
-                  <Field className="space-y-2">
-                    <FieldLabel required className="mono-micro">
-                      Email
-                    </FieldLabel>
-
+                  <FormField label="Email" htmlFor="email" required>
                     <Input
                       id="email"
                       type="email"
                       placeholder="me@example.com"
                       autoComplete="email"
-                      className="h-10 rounded-md"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                     />
-                  </Field>
+                  </FormField>
 
-                  <Field className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <FieldLabel required className="mono-micro">
-                        Password
-                      </FieldLabel>
-
-                      <Link
-                        to="/forgot-password"
-                        className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        Forgot password?
-                      </Link>
-                    </div>
-
-                    <div className="relative w-full">
-                      <Input
+                  <div className="space-y-lead">
+                    <FormField label="Password" htmlFor="password" required>
+                      <PasswordInput
                         id="password"
-                        type={showPassword ? "text" : "password"}
                         autoComplete="current-password"
-                        className="h-10 rounded-md pr-10"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={
-                          showPassword ? "Hide password" : "Show password"
-                        }
-                        className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                      >
-                        {showPassword ? (
-                          <EyeOff size={20} />
-                        ) : (
-                          <Eye size={20} />
-                        )}
-                      </button>
-                    </div>
-                  </Field>
+                    </FormField>
+
+                    <Link
+                      to="/forgot-password"
+                      className="block w-fit text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                 </FieldGroup>
               </div>
 

@@ -234,7 +234,47 @@ function FieldError({
   );
 }
 
+function FormField({
+  label,
+  description,
+  error,
+  required,
+  htmlFor,
+  children,
+}: {
+  label: React.ReactNode;
+  description?: React.ReactNode;
+  error?: React.ReactNode;
+  required?: boolean;
+  htmlFor?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div data-slot="form-field" className="space-y-lead">
+      <div className="space-y-1">
+        <FieldLabel
+          htmlFor={htmlFor}
+          required={required}
+          className="type-label"
+        >
+          {label}
+        </FieldLabel>
+        {description && (
+          <FieldDescription id={htmlFor && `${htmlFor}-description`}>
+            {description}
+          </FieldDescription>
+        )}
+      </div>
+      {children}
+      {error && (
+        <FieldError id={htmlFor && `${htmlFor}-error`}>{error}</FieldError>
+      )}
+    </div>
+  );
+}
+
 export {
+  FormField,
   Field,
   FieldLabel,
   FieldDescription,

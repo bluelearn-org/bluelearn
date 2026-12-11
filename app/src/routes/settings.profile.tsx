@@ -6,7 +6,8 @@ import { getMyIdentity } from "@/lib/api/identity";
 import { Button } from "@/components/ui/button";
 import { Group } from "@/components/Group";
 import { Input } from "@/components/ui/input";
-import { FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/ui/field";
 import { client } from "@/lib/api/apiClient";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -107,22 +108,16 @@ function RouteComponent() {
       </Group>
 
       <Group title="Name and bio">
-        <div className="space-y-lead">
-          <div className="space-y-1">
-            <FieldLabel htmlFor="display-name" className="type-label">
-              Display Name
-            </FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              Publicly visible. Defaults to your username when blank.
-            </p>
-          </div>
-
+        <FormField
+          label="Display Name"
+          htmlFor="display-name"
+          description="Publicly visible. Defaults to your username when blank."
+        >
           <Input
             id="display-name"
             name="display-name"
             type="text"
             maxLength={MAX_DISPLAY_NAME_LENGTH}
-            className="h-10 rounded-md"
             value={profile.displayName}
             onChange={(e) => {
               setProfile({
@@ -131,24 +126,19 @@ function RouteComponent() {
               });
             }}
           />
-        </div>
+        </FormField>
 
-        <div className="space-y-lead">
-          <div className="space-y-1">
-            <FieldLabel required htmlFor="username" className="type-label">
-              Username
-            </FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              Your unique handle across Bluelearn.
-            </p>
-          </div>
-
+        <FormField
+          label="Username"
+          htmlFor="username"
+          required
+          description="Your unique handle across Bluelearn."
+        >
           <Input
             id="username"
             name="username"
             type="text"
             maxLength={MAX_USERNAME_LENGTH}
-            className="h-10 rounded-md"
             required
             value={profile.username}
             onChange={(e) => {
@@ -158,24 +148,18 @@ function RouteComponent() {
               });
             }}
           />
-        </div>
+        </FormField>
 
-        <div className="space-y-lead">
-          <div className="space-y-1">
-            <FieldLabel htmlFor="bio" className="type-label">
-              Bio
-            </FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              Short bio, visible on your profile.
-            </p>
-          </div>
-
-          <textarea
+        <FormField
+          label="Bio"
+          htmlFor="bio"
+          description="Short bio, visible on your profile."
+        >
+          <Textarea
             id="bio"
             name="bio"
             maxLength={MAX_BIO_LENGTH}
-            className="block h-32 w-full min-w-0 resize-none rounded-md border border-input bg-input/20 p-2 text-sm transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-xs/relaxed file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-xs/relaxed dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
-            rows={3}
+            className="h-32"
             value={profile.bio}
             onChange={(e) => {
               setProfile({
@@ -184,7 +168,7 @@ function RouteComponent() {
               });
             }}
           />
-        </div>
+        </FormField>
 
         <Button
           variant="default"

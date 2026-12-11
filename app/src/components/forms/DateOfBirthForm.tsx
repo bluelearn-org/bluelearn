@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { updateMyDateOfBirth } from "@/lib/api/identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FieldLabel } from "@/components/ui/field";
+import { FormField } from "@/components/ui/field";
 
 export function DateOfBirthForm({
   initialValue,
@@ -38,70 +38,61 @@ export function DateOfBirthForm({
     }
   };
   return (
-    <form className="space-y-lead" onSubmit={submit}>
-      <div className="space-y-1">
-        <FieldLabel htmlFor="date-of-birth" className="type-label">
-          Date of birth{" "}
-          {onComplete && (
-            <span className="text-muted-foreground">(optional)</span>
-          )}
-        </FieldLabel>
-        <p
-          id="date-of-birth-description"
-          className="text-xs text-muted-foreground"
-        >
-          Used to confirm your age for mature content. Only visible to you.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          id="date-of-birth"
-          name="date-of-birth"
-          type="date"
-          autoComplete="bday"
-          aria-describedby={
-            error
-              ? "date-of-birth-description date-of-birth-error"
-              : "date-of-birth-description"
-          }
-          aria-invalid={Boolean(error)}
-          max={new Date().toISOString().slice(0, 10)}
-          className="h-10 min-w-0 flex-1 rounded-md dark:[color-scheme:dark]"
-          value={value}
-          disabled={saving}
-          onChange={(event) => {
-            setValue(event.target.value);
-            setError(null);
-          }}
-        />
-        <Button
-          type="submit"
-          className="btn-pri h-10"
-          disabled={saving || (!onComplete && value === saved)}
-        >
-          {saving ? "Saving..." : onComplete ? "Continue" : "Save"}
-        </Button>
-        {onComplete && (
-          <Button
-            type="button"
-            variant="outline"
-            className="btn-sec h-10"
-            onClick={onComplete}
+    <form onSubmit={submit}>
+      <FormField
+        htmlFor="date-of-birth"
+        label={
+          <>
+            Date of birth{" "}
+            {onComplete && (
+              <span className="text-muted-foreground">(optional)</span>
+            )}
+          </>
+        }
+        description="Used to confirm your age for mature content. Only visible to you."
+        error={error}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            id="date-of-birth"
+            name="date-of-birth"
+            type="date"
+            autoComplete="bday"
+            aria-describedby={
+              error
+                ? "date-of-birth-description date-of-birth-error"
+                : "date-of-birth-description"
+            }
+            aria-invalid={Boolean(error)}
+            max={new Date().toISOString().slice(0, 10)}
+            className="flex-1 dark:[color-scheme:dark]"
+            value={value}
             disabled={saving}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setError(null);
+            }}
+          />
+          <Button
+            type="submit"
+            className="btn-pri h-10"
+            disabled={saving || (!onComplete && value === saved)}
           >
-            Skip for now
+            {saving ? "Saving..." : onComplete ? "Continue" : "Save"}
           </Button>
-        )}
-      </div>
-      {error && (
-        <p
-          id="date-of-birth-error"
-          role="alert"
-          className="text-sm text-destructive"
-        >
-          {error}
-        </p>
-      )}
+          {onComplete && (
+            <Button
+              type="button"
+              variant="outline"
+              className="btn-sec h-10"
+              onClick={onComplete}
+              disabled={saving}
+            >
+              Skip for now
+            </Button>
+          )}
+        </div>
+      </FormField>
     </form>
   );
 }

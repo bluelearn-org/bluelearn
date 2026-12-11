@@ -2,7 +2,6 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { Eye, EyeOff } from "lucide-react";
 import { signIn, signOut, updateEmail, updatePassword } from "@/lib/auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/authValidation";
 import {
@@ -14,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Group } from "@/components/Group";
 import { DateOfBirthForm } from "@/components/forms/DateOfBirthForm";
 import { Input } from "@/components/ui/input";
-import { FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+import { FormField } from "@/components/ui/field";
 import {
   Dialog,
   DialogClose,
@@ -49,10 +49,6 @@ function RouteComponent() {
     new: "",
     confirmNew: "",
   });
-  const [showOldPassword, setShowOldPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
-
   const [saving, setSaving] = useState(false);
   const [updating, setUpdating] = useState(false);
 
@@ -163,48 +159,39 @@ function RouteComponent() {
       </Group>
 
       <Group title="Authentication">
-        <form className="space-y-lead" onSubmit={handleSave}>
-          <div className="space-y-1">
-            <FieldLabel htmlFor="email" className="type-label">
-              Email
-            </FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              Used to sign in. Changing it sends a confirmation link to both the
-              old and new address.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              className="h-10 rounded-md"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <Button
-              type="submit"
-              variant="default"
-              size="lg"
-              className="btn-pri h-10"
-              disabled={!canSaveEmail}
-            >
-              {saving ? "Saving..." : "Save"}
-            </Button>
-          </div>
+        <form onSubmit={handleSave}>
+          <FormField
+            label="Email"
+            htmlFor="email"
+            description="Used to sign in. Changing it sends a confirmation link to both the old and new address."
+          >
+            <div className="flex items-center gap-2">
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <Button
+                type="submit"
+                variant="default"
+                size="lg"
+                className="btn-pri h-10"
+                disabled={!canSaveEmail}
+              >
+                {saving ? "Saving..." : "Save"}
+              </Button>
+            </div>
+          </FormField>
         </form>
 
-        <div className="space-y-lead">
-          <div className="space-y-1">
-            <FieldLabel className="type-label">Password</FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              At least {MIN_PASSWORD_LENGTH} characters.
-            </p>
-          </div>
-
+        <FormField
+          label="Password"
+          description={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+        >
           {!isPasswordEditing ? (
             <Button
               variant="outline"
@@ -216,112 +203,54 @@ function RouteComponent() {
             </Button>
           ) : (
             <form className="space-y-item" onSubmit={handleUpdate}>
-              <div className="space-y-2">
-                <FieldLabel htmlFor="old-password" className="type-label">
-                  Old Password
-                </FieldLabel>
-                <div className="relative w-full">
-                  <Input
-                    autoFocus
-                    id="old-password"
-                    name="current-password"
-                    type={showOldPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    className="h-10 rounded-md pr-10"
-                    value={password.old}
-                    onChange={(e) => {
-                      setPassword({
-                        ...password,
-                        old: e.target.value,
-                      });
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowOldPassword((prev) => !prev)}
-                    aria-label={
-                      showOldPassword
-                        ? "Hide old password"
-                        : "Show old password"
-                    }
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                  >
-                    {showOldPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-              </div>
+              <FormField label="Old Password" htmlFor="old-password">
+                <PasswordInput
+                  autoFocus
+                  id="old-password"
+                  name="current-password"
+                  autoComplete="current-password"
+                  value={password.old}
+                  onChange={(e) => {
+                    setPassword({
+                      ...password,
+                      old: e.target.value,
+                    });
+                  }}
+                />
+              </FormField>
 
-              <div className="space-y-2">
-                <FieldLabel htmlFor="new-password" className="type-label">
-                  New Password
-                </FieldLabel>
-                <div className="relative w-full">
-                  <Input
-                    id="new-password"
-                    name="new-password"
-                    type={showNewPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    className="h-10 rounded-md pr-10"
-                    value={password.new}
-                    onChange={(e) => {
-                      setPassword({
-                        ...password,
-                        new: e.target.value,
-                      });
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword((prev) => !prev)}
-                    aria-label={
-                      showNewPassword
-                        ? "Hide new password"
-                        : "Show new password"
-                    }
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                  >
-                    {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-              </div>
+              <FormField label="New Password" htmlFor="new-password">
+                <PasswordInput
+                  id="new-password"
+                  name="new-password"
+                  autoComplete="new-password"
+                  value={password.new}
+                  onChange={(e) => {
+                    setPassword({
+                      ...password,
+                      new: e.target.value,
+                    });
+                  }}
+                />
+              </FormField>
 
-              <div className="space-y-2">
-                <FieldLabel htmlFor="confirm-password" className="type-label">
-                  Confirm New Password
-                </FieldLabel>
-                <div className="relative w-full">
-                  <Input
-                    id="confirm-password"
-                    name="confirm-password"
-                    type={showConfirmNewPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    className="h-10 rounded-md pr-10"
-                    value={password.confirmNew}
-                    onChange={(e) => {
-                      setPassword({
-                        ...password,
-                        confirmNew: e.target.value,
-                      });
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmNewPassword((prev) => !prev)}
-                    aria-label={
-                      showConfirmNewPassword
-                        ? "Hide confirm new password"
-                        : "Show confirm new password"
-                    }
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                  >
-                    {showConfirmNewPassword ? (
-                      <EyeOff size={20} />
-                    ) : (
-                      <Eye size={20} />
-                    )}
-                  </button>
-                </div>
-              </div>
+              <FormField
+                label="Confirm New Password"
+                htmlFor="confirm-password"
+              >
+                <PasswordInput
+                  id="confirm-password"
+                  name="confirm-password"
+                  autoComplete="new-password"
+                  value={password.confirmNew}
+                  onChange={(e) => {
+                    setPassword({
+                      ...password,
+                      confirmNew: e.target.value,
+                    });
+                  }}
+                />
+              </FormField>
 
               <div className="flex items-center justify-end gap-2 pt-1">
                 <Button
@@ -348,7 +277,7 @@ function RouteComponent() {
               </div>
             </form>
           )}
-        </div>
+        </FormField>
       </Group>
 
       <Group title="Delete account">
@@ -377,28 +306,32 @@ function RouteComponent() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-2 p-5">
-              <FieldLabel
+            <div className="p-5">
+              <FormField
                 htmlFor="delete-confirm"
-                className="mono-micro text-muted-foreground"
-              >
-                Type{" "}
-                <span className="text-foreground normal-case">
-                  "{username}"
-                </span>{" "}
-                to confirm
-              </FieldLabel>
-              <Input
-                id="delete-confirm"
-                className="h-10 rounded-md font-mono placeholder:text-muted-foreground/50"
-                autoComplete="off"
-                aria-invalid={
-                  deleteConfirmText.length > 0 && deleteConfirmText !== username
+                label={
+                  <>
+                    Type{" "}
+                    <span className="text-foreground normal-case">
+                      "{username}"
+                    </span>{" "}
+                    to confirm
+                  </>
                 }
-                value={deleteConfirmText}
-                onChange={(e) => setDeleteConfirmText(e.target.value)}
-                placeholder={username}
-              />
+              >
+                <Input
+                  id="delete-confirm"
+                  className="font-mono placeholder:text-muted-foreground/50"
+                  autoComplete="off"
+                  aria-invalid={
+                    deleteConfirmText.length > 0 &&
+                    deleteConfirmText !== username
+                  }
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder={username}
+                />
+              </FormField>
             </div>
 
             <DialogFooter className="p-5 pt-0">
