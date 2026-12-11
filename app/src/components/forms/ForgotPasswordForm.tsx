@@ -43,7 +43,7 @@ export function ForgotPasswordForm({
     <div className={cn("mx-auto w-full max-w-md", className)} {...props}>
       <Card className="rounded-md bg-background shadow-none">
         <CardHeader className="space-y-4 p-6">
-          <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+          <p className="type-label font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
             Password reset
           </p>
 

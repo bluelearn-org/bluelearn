@@ -260,12 +260,6 @@ html[data-style="alternate"] [data-demo-sidebar="workspace"] > div:first-child {
 }
 
 html[data-style="alternate"] [data-demo-sidebar="workspace"] h2 {
-  font-family: inherit;
-  font-size: var(--demo-subheading);
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  text-transform: none;
   color: var(--foreground);
 }
 

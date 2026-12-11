@@ -11,6 +11,27 @@ html[data-style="alternate"] {
   --demo-heading: calc(var(--demo-unit) * 13);
   --demo-title: calc(var(--demo-unit) * 21);
   --demo-display: calc(var(--demo-unit) * 32);
+  --type-display-size: clamp(var(--demo-title), 5.56vw, var(--demo-display));
+  --type-display-leading: 1.04;
+  --type-display-tracking: -0.045em;
+  --type-display-weight: 400;
+  --type-title-size: clamp(var(--demo-heading), 4vw, var(--demo-title));
+  --type-title-leading: 1.08;
+  --type-title-tracking: -0.035em;
+  --type-title-weight: 400;
+  --type-heading-size: var(--demo-heading);
+  --type-heading-leading: 1.18;
+  --type-heading-tracking: -0.025em;
+  --type-heading-weight: 400;
+  --type-subheading-size: var(--demo-subheading);
+  --type-subheading-leading: 1.2;
+  --type-subheading-tracking: -0.015em;
+  --type-subheading-weight: 400;
+  --type-label-size: var(--demo-small);
+  --type-label-leading: 1.4;
+  --type-label-tracking: 0.05em;
+  --type-label-weight: 500;
+  --type-label-case: uppercase;
   --demo-space-control: calc(var(--demo-unit) * 4);
   --demo-space-sibling: calc(var(--demo-unit) * 8);
   --demo-space-card: calc(var(--demo-unit) * 12);
@@ -51,33 +72,75 @@ html[data-style="alternate"] body {
   letter-spacing: 0;
 }
 
-html[data-style="alternate"] :is(h1, .section-title) {
-  font-size: clamp(var(--demo-heading), 4vw, var(--demo-title));
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-}
-
-html[data-style="alternate"] h2 {
-  font-size: var(--demo-heading);
-  font-weight: 400;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-}
-
-html[data-style="alternate"] h3 {
-  font-size: var(--demo-subheading);
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-
-html[data-style="alternate"] :is(.mono-micro, .data-label) {
+html[data-style="alternate"]
+  :is(.mono-micro, .data-label):not(:is(h1, h2, h3, h4, h5, h6, .type-label)) {
   font-family: var(--font-sans);
   font-size: var(--demo-micro);
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.05em;
+}
+
+html[data-style="alternate"]
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .type-display,
+    .type-title,
+    .type-heading,
+    .type-subheading,
+    .type-label,
+    [data-slot="field-legend"]
+  ) {
+  font-family: var(--font-sans);
+}
+
+html[data-style="alternate"] .type-display {
+  font-size: var(--type-display-size);
+  font-weight: var(--type-display-weight);
+  line-height: var(--type-display-leading);
+  letter-spacing: var(--type-display-tracking);
+  text-transform: none;
+}
+
+html[data-style="alternate"] h1,
+html[data-style="alternate"] .type-title {
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+  line-height: var(--type-title-leading);
+  letter-spacing: var(--type-title-tracking);
+  text-transform: none;
+}
+
+html[data-style="alternate"] h2,
+html[data-style="alternate"] .type-heading {
+  font-size: var(--type-heading-size);
+  font-weight: var(--type-heading-weight);
+  line-height: var(--type-heading-leading);
+  letter-spacing: var(--type-heading-tracking);
+  text-transform: none;
+}
+
+html[data-style="alternate"] h3,
+html[data-style="alternate"] .type-subheading {
+  font-size: var(--type-subheading-size);
+  font-weight: var(--type-subheading-weight);
+  line-height: var(--type-subheading-leading);
+  letter-spacing: var(--type-subheading-tracking);
+  text-transform: none;
+}
+
+html[data-style="alternate"] :is(h4, h5, h6),
+html[data-style="alternate"] :is(.type-label, [data-slot="field-legend"]) {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-leading);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: var(--type-label-case);
 }
 
 html[data-style="alternate"]
@@ -178,10 +241,10 @@ html[data-style="alternate"]
 }
 
 html[data-style="alternate"] [data-slot="card-title"] {
-  font-size: var(--demo-subheading);
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-size: var(--type-subheading-size);
+  font-weight: var(--type-subheading-weight);
+  line-height: var(--type-subheading-leading);
+  letter-spacing: var(--type-subheading-tracking);
 }
 
 html[data-style="alternate"] [data-slot="card-description"] {
@@ -231,9 +294,10 @@ html[data-style="alternate"]
 html[data-style="alternate"]
   :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]) {
   padding-right: var(--demo-space-card);
-  font-size: var(--demo-subheading);
-  font-weight: 400;
-  line-height: 1.2;
+  font-size: var(--type-subheading-size);
+  font-weight: var(--type-subheading-weight);
+  line-height: var(--type-subheading-leading);
+  letter-spacing: var(--type-subheading-tracking);
 }
 
 html[data-style="alternate"]
@@ -370,14 +434,6 @@ html[data-style="alternate"] [data-demo="analytics"] > section {
   margin-top: var(--demo-space-section);
 }
 
-html[data-style="alternate"] [data-demo="analytics"] > section > h2 {
-  font-family: var(--font-sans);
-  font-size: var(--demo-secondary);
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 html[data-style="alternate"] [data-demo="analytics"] dl > div {
   border-radius: var(--radius);
   padding: var(--demo-space-card);
@@ -405,17 +461,8 @@ html[data-style="alternate"] [data-demo="analytics"] dd > p {
   }
 }
 
-html[data-style="alternate"] :is(h1, h2, h3) {
-  font-family: var(--font-sans);
-  text-transform: none;
-}
-
 html[data-style="alternate"]
-  :is(
-    [data-slot="label"],
-    [data-slot="field-label"],
-    [data-slot="field-legend"]
-  ) {
+  :is([data-slot="label"], [data-slot="field-label"]):not(.type-label) {
   font-family: var(--font-sans);
   font-size: var(--demo-secondary);
   line-height: 1.4;
@@ -481,8 +528,10 @@ html[data-style="alternate"] [data-slot="empty"] {
 }
 
 html[data-style="alternate"] [data-slot="empty-title"] {
-  font-size: var(--demo-subheading);
-  font-weight: 400;
+  font-size: var(--type-subheading-size);
+  font-weight: var(--type-subheading-weight);
+  line-height: var(--type-subheading-leading);
+  letter-spacing: var(--type-subheading-tracking);
 }
 
 html[data-style="alternate"]
@@ -517,12 +566,6 @@ html[data-style="alternate"] [data-demo="personal-page"] > ul > li {
 
 html[data-style="alternate"] [data-demo="preferences"] > div {
   padding-block: var(--demo-space-card);
-}
-
-html[data-style="alternate"]
-  :is([data-demo="personal-page"], [data-demo="preferences"])
-  h2 {
-  font-size: var(--demo-subheading);
 }
 
 @media (max-width: 767px) {
@@ -584,11 +627,6 @@ html[data-style="alternate"] [data-demo-choice] {
   border-radius: var(--radius);
   padding: var(--demo-space-sibling);
   gap: var(--demo-space-control);
-}
-
-html[data-style="alternate"] [data-demo-choice] h4 {
-  font-size: var(--demo-body);
-  font-weight: 400;
 }
 
 html[data-style="alternate"] [data-demo-choice] > div:first-child {

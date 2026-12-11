@@ -176,10 +176,7 @@ function RouteComponent() {
         <div className="space-y-flow">
           <form className="space-y-lead" onSubmit={handleSave}>
             <div className="space-y-1">
-              <FieldLabel
-                htmlFor="email"
-                className="font-mono tracking-[0.08em] uppercase"
-              >
+              <FieldLabel htmlFor="email" className="type-label">
                 Email
               </FieldLabel>
               <p className="text-xs text-muted-foreground">
@@ -213,9 +210,7 @@ function RouteComponent() {
 
           <div className="space-y-lead">
             <div className="space-y-1">
-              <FieldLabel className="font-mono tracking-[0.08em] uppercase">
-                Password
-              </FieldLabel>
+              <FieldLabel className="type-label">Password</FieldLabel>
               <p className="text-xs text-muted-foreground">
                 At least {MIN_PASSWORD_LENGTH} characters.
               </p>
@@ -233,10 +228,7 @@ function RouteComponent() {
             ) : (
               <form className="space-y-flow" onSubmit={handleUpdate}>
                 <div className="space-y-2">
-                  <FieldLabel
-                    htmlFor="old-password"
-                    className="font-mono text-xs tracking-[0.08em] uppercase"
-                  >
+                  <FieldLabel htmlFor="old-password" className="type-label">
                     Old Password
                   </FieldLabel>
                   <div className="relative w-full">
@@ -275,10 +267,7 @@ function RouteComponent() {
                 </div>
 
                 <div className="space-y-2">
-                  <FieldLabel
-                    htmlFor="new-password"
-                    className="font-mono text-xs tracking-[0.08em] uppercase"
-                  >
+                  <FieldLabel htmlFor="new-password" className="type-label">
                     New Password
                   </FieldLabel>
                   <div className="relative w-full">
@@ -316,10 +305,7 @@ function RouteComponent() {
                 </div>
 
                 <div className="space-y-2">
-                  <FieldLabel
-                    htmlFor="confirm-password"
-                    className="font-mono text-xs tracking-[0.08em] uppercase"
-                  >
+                  <FieldLabel htmlFor="confirm-password" className="type-label">
                     Confirm New Password
                   </FieldLabel>
                   <div className="relative w-full">

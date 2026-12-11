@@ -70,13 +70,13 @@ function RouteComponent() {
           <div data-demo-hero-copy>
             <p
               data-demo-label
-              className="mb-3 font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
+              className="type-label mb-3 font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
             >
               Browse Knowledge
             </p>
             <h1
               data-demo-hero-title
-              className="max-w-3xl text-4xl font-bold tracking-[-0.04em] lg:text-6xl"
+              className="type-display max-w-3xl text-4xl font-bold tracking-[-0.04em] lg:text-6xl"
             >
               Welcome to{" "}
               <span className="text-brand-bright-blue italic">Bluelearn</span>,

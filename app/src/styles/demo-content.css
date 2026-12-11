@@ -9,12 +9,6 @@ html[data-style="alternate"] [data-demo-page] {
 
 html[data-style="alternate"] [data-demo-label] {
   margin: 0;
-  font-family: inherit;
-  font-size: var(--demo-micro);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 html[data-style="alternate"] [data-demo-hero-grid] {
@@ -34,10 +28,6 @@ html[data-style="alternate"] [data-demo-hero-copy] {
 html[data-style="alternate"] [data-demo-hero-title] {
   max-width: none;
   margin: 0;
-  font-size: clamp(var(--demo-title), 5.56vw, var(--demo-display));
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 
@@ -103,11 +93,8 @@ html[data-style="alternate"] [data-demo-section-heading] {
   margin: 0;
 }
 
-html[data-style="alternate"] [data-demo-section-heading] [data-demo-label] {
-  font-size: var(--demo-heading);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-transform: none;
+html[data-style="alternate"] [data-demo-section-heading] > h2 {
+  margin: 0;
   color: var(--foreground);
 }
 
@@ -200,12 +187,6 @@ html[data-style="alternate"] [data-demo-heading-row] {
 html[data-style="alternate"] [data-demo-page-title] {
   max-width: 28ch;
   margin: 0;
-  font-family: inherit;
-  font-size: clamp(var(--demo-heading), 3.47vw, var(--demo-title));
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  text-transform: none;
   color: var(--foreground);
   overflow-wrap: anywhere;
 }
@@ -233,12 +214,6 @@ html[data-style="alternate"] [data-demo-results] > [data-slot="collapsible"] {
 
 html[data-style="alternate"] [data-demo-section-title] {
   margin: 0;
-  font-family: inherit;
-  font-size: var(--demo-heading);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-transform: none;
   color: var(--foreground);
 }
 
@@ -307,12 +282,6 @@ html[data-style="alternate"] [data-demo-card-title] {
   max-width: 28ch;
   margin: 0;
   overflow: visible;
-  font-family: inherit;
-  font-size: var(--demo-subheading);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  text-transform: none;
   overflow-wrap: anywhere;
   -webkit-line-clamp: unset;
 }
@@ -545,8 +514,11 @@ html[data-style="alternate"] [data-demo-subjects-mobile] {
     padding: var(--demo-space-block) var(--demo-gutter) 0;
   }
 
+  html[data-style="alternate"] {
+    --type-display-size: clamp(var(--demo-heading), 8vw, var(--demo-title));
+  }
+
   html[data-style="alternate"] [data-demo-hero-title] {
-    font-size: clamp(var(--demo-heading), 8vw, var(--demo-title));
     text-wrap: balance;
   }
 

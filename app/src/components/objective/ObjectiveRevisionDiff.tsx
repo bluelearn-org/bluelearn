@@ -118,7 +118,7 @@ function TargetSection({ target }: { target: ObjectiveTargetDiff }) {
   return (
     <div className="overflow-hidden rounded-md border">
       <div className="flex items-center justify-between gap-3 border-b bg-muted/60 px-3 py-2">
-        <p className="min-w-0 font-mono text-[11px] font-bold tracking-[0.08em] break-words uppercase">
+        <p className="type-label min-w-0 font-mono text-[11px] font-bold tracking-[0.08em] break-words uppercase">
           {nodeLabel(target)}
         </p>
         <span
@@ -158,10 +158,10 @@ export function ObjectiveRevisionDiff({
     <div className="space-y-6">
       <div className="overflow-hidden rounded-md border">
         <div className="grid grid-cols-2 divide-x border-b bg-muted/60">
-          <p className="px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+          <p className="type-label px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
             {fromLabel}
           </p>
-          <p className="px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+          <p className="type-label px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
             {toLabel}
           </p>
         </div>

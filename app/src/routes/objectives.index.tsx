@@ -137,6 +137,7 @@ function ObjectivesIndex() {
             key={objective.slug}
             objective={objective}
             to={ObjectiveRoute.to}
+            headingLevel={2}
           />
         ))}
       </div>

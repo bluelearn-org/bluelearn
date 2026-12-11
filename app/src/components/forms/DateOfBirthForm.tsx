@@ -40,10 +40,7 @@ export function DateOfBirthForm({
   return (
     <form className="space-y-lead" onSubmit={submit}>
       <div className="space-y-1">
-        <FieldLabel
-          htmlFor="date-of-birth"
-          className="font-mono tracking-[0.08em] uppercase"
-        >
+        <FieldLabel htmlFor="date-of-birth" className="type-label">
           Date of birth{" "}
           {onComplete && (
             <span className="text-muted-foreground">(optional)</span>

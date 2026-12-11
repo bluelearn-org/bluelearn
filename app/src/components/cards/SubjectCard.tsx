@@ -34,7 +34,7 @@ export const SubjectCard = ({ subject, to }: PropTypes) => {
           >
             <p
               data-demo-label
-              className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+              className="type-label font-mono text-xs tracking-wide text-muted-foreground uppercase"
             >
               Subject
             </p>
@@ -50,7 +50,7 @@ export const SubjectCard = ({ subject, to }: PropTypes) => {
 
           <h2
             data-demo-card-title
-            className="line-clamp-2 text-xl font-semibold tracking-tight"
+            className="type-subheading line-clamp-2 text-xl font-semibold tracking-tight"
           >
             {subject.name}
           </h2>

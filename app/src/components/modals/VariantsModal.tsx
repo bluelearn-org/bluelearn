@@ -98,9 +98,9 @@ export const VariantsModal = ({
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <h4 className="text-xs font-bold text-foreground">
+              <h3 className="text-xs font-bold text-foreground">
                 {variant.title}
-              </h4>
+              </h3>
               {variant.is_canonical && (
                 <Badge
                   variant="outline"

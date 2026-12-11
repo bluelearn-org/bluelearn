@@ -96,9 +96,7 @@ function RouteComponent() {
       <section className="space-y-flow">
         <div className="space-y-lead">
           <div className="space-y-1">
-            <FieldLabel className="font-mono tracking-[0.08em] uppercase">
-              Profile Picture
-            </FieldLabel>
+            <FieldLabel className="type-label">Profile Picture</FieldLabel>
           </div>
 
           <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
@@ -135,10 +133,7 @@ function RouteComponent() {
 
         <div className="space-y-lead">
           <div className="space-y-1">
-            <FieldLabel
-              htmlFor="display-name"
-              className="font-mono tracking-[0.08em] uppercase"
-            >
+            <FieldLabel htmlFor="display-name" className="type-label">
               Display Name
             </FieldLabel>
             <p className="text-xs text-muted-foreground">
@@ -164,11 +159,7 @@ function RouteComponent() {
 
         <div className="space-y-lead">
           <div className="space-y-1">
-            <FieldLabel
-              required
-              htmlFor="username"
-              className="font-mono tracking-[0.08em] uppercase"
-            >
+            <FieldLabel required htmlFor="username" className="type-label">
               Username
             </FieldLabel>
             <p className="text-xs text-muted-foreground">
@@ -195,10 +186,7 @@ function RouteComponent() {
 
         <div className="space-y-lead">
           <div className="space-y-1">
-            <FieldLabel
-              htmlFor="bio"
-              className="font-mono tracking-[0.08em] uppercase"
-            >
+            <FieldLabel htmlFor="bio" className="type-label">
               Bio
             </FieldLabel>
             <p className="text-xs text-muted-foreground">

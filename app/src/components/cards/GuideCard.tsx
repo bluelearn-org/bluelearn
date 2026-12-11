@@ -37,7 +37,7 @@ export const GuideCard = ({ guide, to, origin, search }: PropTypes) => {
         <div data-demo-card-meta className="flex items-center justify-between">
           <p
             data-demo-label
-            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            className="type-label font-mono text-xs tracking-wide text-muted-foreground uppercase"
           >
             {guide.isRequest ? "Guide request" : "Guide"}
           </p>
@@ -52,7 +52,7 @@ export const GuideCard = ({ guide, to, origin, search }: PropTypes) => {
         </div>
         <h3
           data-demo-card-title
-          className="line-clamp-2 text-xl font-semibold tracking-tight"
+          className="type-subheading line-clamp-2 text-xl font-semibold tracking-tight"
         >
           {guide.title}
         </h3>

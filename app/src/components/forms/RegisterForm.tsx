@@ -83,7 +83,7 @@ export function RegisterForm({
             <div className="flex flex-col border-r">
               {/* Header */}
               <CardHeader className="space-y-4 p-6">
-                <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+                <p className="type-label font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
                   Authentication
                 </p>
 
