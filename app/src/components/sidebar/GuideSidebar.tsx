@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronUp, ListTree } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   Guide,
   GuideReference,
@@ -14,7 +14,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { extractHeadings } from "@/lib/guideUtils";
 
 type PropTypes = {
   guide: Omit<Guide, "variant_id" | "is_official" | "requests"> & {
@@ -35,12 +34,7 @@ export const GuideSidebar = ({
   showPrerequisites = true,
   showFollowUps = true,
 }: PropTypes) => {
-  const headings = useMemo(
-    () => extractHeadings(guide.body ?? ""),
-    [guide.body]
-  );
-
-  const current = useReadingPosition(headings);
+  const { headings, current } = useReadingPosition(guide.body);
   const [open, setOpen] = useState(false);
   const rail = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -237,7 +231,10 @@ export const GuideSidebar = ({
             <SheetTrigger className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
               <ListTree className="size-5 shrink-0 text-primary" />
               <span className="min-w-0">
-                <span className="block text-xs text-muted-foreground tabular-nums">
+                <span
+                  data-guide-position
+                  className="block text-xs text-muted-foreground tabular-nums"
+                >
                   Contents · {position}
                 </span>
                 <span className="block truncate text-sm font-semibold">
@@ -304,7 +301,10 @@ export const GuideSidebar = ({
 
 const indents = ["pl-3", "pl-6", "pl-9", "pl-12", "pl-15", "pl-18"];
 
-function useReadingPosition(headings: ReturnType<typeof extractHeadings>) {
+type Section = { id: string; text: string; level: number };
+
+function useReadingPosition(body: Guide["body"]) {
+  const [headings, setHeadings] = useState<Array<Section>>([]);
   const [current, setCurrent] = useState(-1);
 
   useEffect(() => {
@@ -312,13 +312,23 @@ function useReadingPosition(headings: ReturnType<typeof extractHeadings>) {
       '[data-demo="reader"] article.markdown'
     );
 
-    if (!article || !headings.length) return;
+    if (!body || !article) {
+      setHeadings([]);
+      setCurrent(-1);
+      return;
+    }
 
-    const targets = headings.flatMap(({ id }, index) => {
-      const element = document.getElementById(id);
-
-      return element && article.contains(element) ? [{ element, index }] : [];
-    });
+    // The renderer resolves math, embedded HTML and duplicate IDs before we build links.
+    const targets = article.querySelectorAll<HTMLElement>(
+      ':is(h1, h2, h3, h4, h5, h6)[id]:not([id=""])'
+    );
+    setHeadings(
+      Array.from(targets, (heading) => ({
+        id: heading.id,
+        text: heading.textContent.trim(),
+        level: Number(heading.tagName[1]),
+      }))
+    );
 
     if (!targets.length) return;
 
@@ -330,11 +340,13 @@ function useReadingPosition(headings: ReturnType<typeof extractHeadings>) {
       let high = targets.length;
 
       while (low < high) {
-        const mid = (low + high) >>> 1;
+        const mid = Math.floor((low + high) / 2);
 
-        if (targets[mid].element.getBoundingClientRect().top <= line)
+        if (targets[mid].getBoundingClientRect().top <= line) {
           low = mid + 1;
-        else high = mid;
+        } else {
+          high = mid;
+        }
       }
 
       // Short final sections can reach the end of the page before the anchor line.
@@ -342,9 +354,7 @@ function useReadingPosition(headings: ReturnType<typeof extractHeadings>) {
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >=
           document.documentElement.scrollHeight - 1;
-      const index = atEnd
-        ? targets[targets.length - 1].index
-        : (targets[low - 1]?.index ?? -1);
+      const index = atEnd ? targets.length - 1 : low - 1;
 
       if (index !== previous) {
         previous = index;
@@ -353,8 +363,7 @@ function useReadingPosition(headings: ReturnType<typeof extractHeadings>) {
     };
 
     const resize = () => {
-      line =
-        parseFloat(getComputedStyle(targets[0].element).scrollMarginTop) + 1;
+      line = parseFloat(getComputedStyle(targets[0]).scrollMarginTop) + 1;
       update();
     };
 
@@ -369,7 +378,7 @@ function useReadingPosition(headings: ReturnType<typeof extractHeadings>) {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", resize);
     };
-  }, [headings]);
+  }, [body]);
 
-  return current;
+  return { headings, current };
 }

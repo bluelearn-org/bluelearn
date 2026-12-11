@@ -631,7 +631,7 @@ html[data-style="alternate"] [data-guide-toolbar] .btn-outline {
 }
 
 html[data-style="alternate"] [data-guide-toolbar] button[aria-pressed] svg {
-  color: currentColor;
+  stroke: currentColor;
   fill: none;
 }
 
@@ -707,7 +707,8 @@ html[data-style="alternate"]
 
 html[data-style="alternate"]
   :is([data-demo-sidebar="guide"], [data-guide-sheet])
-  [data-slot="collapsible-trigger"] {
+  > [data-slot="collapsible"]
+  > [data-slot="collapsible-trigger"] {
   min-height: 0;
   padding: var(--spacing-lead) var(--outline-inset);
 
@@ -840,21 +841,19 @@ html[data-style="alternate"] [data-guide-dock] > a {
   min-height: var(--demo-control);
 }
 
-html[data-style="alternate"]
-  [data-guide-dock]
-  button
-  > span
-  > span:first-child {
+html[data-style="alternate"] [data-guide-dock] [data-guide-position] {
   color: color-mix(in oklab, var(--primary) 72%, var(--foreground));
   font-size: max(0.75rem, 12px);
 }
 
 html[data-style="alternate"] [data-guide-sheet] {
   --outline-inset: var(--demo-gutter);
+  scroll-padding-block: var(--spacing-flow);
 }
 
 html[data-style="alternate"]
   [data-guide-sheet]
+  [data-slot="collapsible"]
   :is([data-slot="collapsible-trigger"], li > a) {
   display: flex;
   align-items: center;
