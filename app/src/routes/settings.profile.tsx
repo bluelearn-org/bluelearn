@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { getMyIdentity } from "@/lib/api/identity";
 
 import { Button } from "@/components/ui/button";
+import { Group } from "@/components/Group";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/field";
 import { client } from "@/lib/api/apiClient";
@@ -74,13 +75,11 @@ function RouteComponent() {
   };
 
   return (
-    <div className="max-w-2xl space-y-section">
-      <header className="flex items-center justify-between gap-3 border-b border-border pb-5 sm:gap-6">
-        <div className="space-y-lead">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-            Public Profile
-          </h1>
-        </div>
+    <div className="max-w-2xl space-y-group">
+      <header className="flex items-center justify-between gap-3 sm:gap-6">
+        <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
+          Public Profile
+        </h1>
 
         <Button
           variant="default"
@@ -93,44 +92,35 @@ function RouteComponent() {
         </Button>
       </header>
 
-      <section className="space-y-flow">
-        <div className="space-y-lead">
-          <div className="space-y-1">
-            <FieldLabel className="type-label">Profile Picture</FieldLabel>
-          </div>
+      <Group title="Profile picture">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          <Avatar className="size-24 shrink-0 bg-secondary">
+            <AvatarImage
+              src={getAvatarUrl(initialProfile.id)}
+              alt={profile.displayName || profile.username}
+            />
+            <AvatarFallback className="bg-secondary text-2xl font-bold">
+              {getInitials(profile.displayName || profile.username)}
+            </AvatarFallback>
+          </Avatar>
 
-          <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-            <Avatar className="size-24 shrink-0 bg-secondary">
-              <AvatarImage
-                src={getAvatarUrl(initialProfile.id)}
-                alt={profile.displayName || profile.username}
-              />
-              <AvatarFallback className="bg-secondary text-2xl font-bold">
-                {getInitials(profile.displayName || profile.username)}
-              </AvatarFallback>
-            </Avatar>
-
-            <div className="flex flex-col items-start gap-2">
-              <Badge
-                variant="default"
-                className="mono-micro h-auto rounded-full border border-badge-border bg-badge py-1 tracking-[0.08em] whitespace-normal text-badge-foreground"
-              >
-                Custom profile photos coming soon!
-              </Badge>
-              <div className="cursor-not-allowed">
-                <Button
-                  variant="outline"
-                  disabled
-                  className="btn-sec"
-                  size="lg"
-                >
-                  Upload
-                </Button>
-              </div>
+          <div className="flex flex-col items-start gap-2">
+            <Badge
+              variant="default"
+              className="mono-micro h-auto rounded-full border border-badge-border bg-badge py-1 tracking-[0.08em] whitespace-normal text-badge-foreground"
+            >
+              Custom profile photos coming soon!
+            </Badge>
+            <div className="cursor-not-allowed">
+              <Button variant="outline" disabled className="btn-sec" size="lg">
+                Upload
+              </Button>
             </div>
           </div>
         </div>
+      </Group>
 
+      <Group title="Name and bio">
         <div className="space-y-lead">
           <div className="space-y-1">
             <FieldLabel htmlFor="display-name" className="type-label">
@@ -209,7 +199,7 @@ function RouteComponent() {
             }}
           />
         </div>
-      </section>
+      </Group>
     </div>
   );
 }

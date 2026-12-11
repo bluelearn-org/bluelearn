@@ -11,11 +11,11 @@
 @custom-variant dark (&:is(.dark *));
 
 /* Vertical rhythm of inner pages: a heading sits nearer its own text than
-   anything above it, and sections get more room than their contents. */
+   anything above it, and groups get more room than their contents. */
 @theme {
   --spacing-lead: 0.375rem;
   --spacing-flow: 1rem;
-  --spacing-section: 2.5rem;
+  --spacing-group: 2rem;
 }
 
 /* == BRAND COLORS == */

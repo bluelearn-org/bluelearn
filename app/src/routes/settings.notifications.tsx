@@ -10,6 +10,7 @@ import {
   isNotificationTypeLive,
   notificationSections,
 } from "@/lib/notifications";
+import { Group } from "@/components/Group";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/settings/notifications")({
@@ -62,60 +63,51 @@ function RouteComponent() {
   };
 
   return (
-    <div>
-      <header className="mb-section space-y-lead border-b border-border pb-5">
+    <div className="max-w-3xl space-y-group">
+      <header>
         <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
           Notifications
         </h1>
       </header>
 
       {error && (
-        <p role="alert" className="mb-6 text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
 
-      <div className="max-w-3xl space-y-section">
-        {notificationSections.map((section) => (
-          <section key={section.category} aria-labelledby={section.category}>
-            <h2
-              id={section.category}
-              className="mb-lead font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
-            >
-              {section.label}
-            </h2>
+      {notificationSections.map((section) => (
+        <Group key={section.category} title={section.label}>
+          <ul className="divide-y rounded-lg border">
+            {section.types.map(({ type, label }) => {
+              const live = isNotificationTypeLive(type);
+              const id = `notification-${type}`;
 
-            <ul className="divide-y rounded-lg border">
-              {section.types.map(({ type, label }) => {
-                const live = isNotificationTypeLive(type);
-                const id = `notification-${type}`;
-
-                return (
-                  <li
-                    key={type}
-                    className="flex items-center justify-between gap-4 px-6 py-4"
-                  >
-                    <label htmlFor={id} className="text-sm">
-                      {label}
-                      {!live && (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          Coming soon
-                        </span>
-                      )}
-                    </label>
-                    <Switch
-                      id={id}
-                      checked={enabled?.[type] ?? false}
-                      disabled={!live || enabled === null || saving.has(type)}
-                      onCheckedChange={(next) => toggle(type, next)}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+              return (
+                <li
+                  key={type}
+                  className="flex items-center justify-between gap-4 px-6 py-4"
+                >
+                  <label htmlFor={id} className="text-sm">
+                    {label}
+                    {!live && (
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        Coming soon
+                      </span>
+                    )}
+                  </label>
+                  <Switch
+                    id={id}
+                    checked={enabled?.[type] ?? false}
+                    disabled={!live || enabled === null || saving.has(type)}
+                    onCheckedChange={(next) => toggle(type, next)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </Group>
+      ))}
     </div>
   );
 }
