@@ -73,7 +73,9 @@ html[data-style="alternate"] body {
 }
 
 html[data-style="alternate"]
-  :is(.mono-micro, .data-label):not(:is(h1, h2, h3, h4, h5, h6, .type-label)) {
+  :is(.mono-micro, .data-label):not(
+    :where(h1, h2, h3, h4, h5, h6, .type-label)
+  ) {
   font-family: var(--font-sans);
   font-size: var(--demo-micro);
   font-weight: 400;
@@ -530,8 +532,6 @@ html[data-style="alternate"] [data-slot="empty"] {
 html[data-style="alternate"] [data-slot="empty-title"] {
   font-size: var(--type-subheading-size);
   font-weight: var(--type-subheading-weight);
-  line-height: var(--type-subheading-leading);
-  letter-spacing: var(--type-subheading-tracking);
 }
 
 html[data-style="alternate"]
