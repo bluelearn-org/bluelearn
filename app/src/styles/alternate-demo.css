@@ -1,6 +1,7 @@
 /* The selected base drives roles expressed as ninths. The default is 18px. */
 html[data-style="alternate"] {
   --site-sans: "Instrument Sans Variable", sans-serif;
+  --site-mono: "JetBrains Mono Variable", monospace;
   --demo-base: 18px;
   --demo-unit: calc(var(--demo-base) / 9);
   --demo-micro: calc(var(--demo-unit) * 6);
@@ -644,4 +645,16 @@ html[data-style="alternate"][data-demo-base="14"] {
 
 html[data-style="alternate"][data-demo-base="16"] {
   --demo-base: 16px;
+}
+
+html[data-style="alternate"][data-demo-font="mona"] {
+  --site-sans: "Mona Sans Variable", sans-serif;
+}
+
+html[data-style="alternate"][data-demo-font="schibsted"] {
+  --site-sans: "Schibsted Grotesk Variable", sans-serif;
+}
+
+html[data-style="alternate"][data-demo-font="hanken"] {
+  --site-sans: "Hanken Grotesk Variable", sans-serif;
 }

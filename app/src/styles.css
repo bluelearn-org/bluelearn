@@ -7,6 +7,10 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/mona-sans";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -601,7 +605,7 @@
 @theme inline {
   --font-sans: var(--site-sans, "Geist", sans-serif);
   --font-heading: var(--site-sans, "Geist", sans-serif);
-  --font-mono: "Geist Mono", monospace;
+  --font-mono: var(--site-mono, "Geist Mono", monospace);
 
   --color-foreground: var(--foreground);
   --color-background: var(--background);
