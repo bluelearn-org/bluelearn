@@ -35,7 +35,6 @@ html[data-style="alternate"] {
   --type-label-case: uppercase;
   --type-body-size: 1rem;
   --type-body-leading: 1.6;
-  --type-body-measure: 45ch;
   --type-small-size: 0.875rem;
   --demo-space-control: calc(var(--demo-unit) * 4);
   --demo-space-sibling: calc(var(--demo-unit) * 8);
@@ -45,6 +44,7 @@ html[data-style="alternate"] {
   --demo-space-editorial: calc(var(--demo-unit) * 48);
   --demo-gutter: clamp(18px, 3vw, 32px);
   --demo-canvas: 1440px;
+  --demo-reader-rail: 16rem;
   --demo-measure: 60ch;
   --demo-control: 44px;
   --demo-fast: 160ms;
@@ -385,8 +385,8 @@ html[data-style="alternate"] [data-demo="reader"] .markdown {
 html[data-style="alternate"]
   [data-demo="reader"]
   .markdown
-  > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
-  max-width: var(--type-body-measure);
+  :is(p, ul, ol, blockquote) {
+  max-width: none;
 }
 
 html[data-style="alternate"] .markdown > * {
@@ -591,6 +591,21 @@ html[data-style="alternate"]
 
 html[data-style="alternate"] [data-demo="reader"] > section > main {
   padding: var(--demo-space-block) var(--demo-gutter) var(--demo-space-section);
+}
+
+@media (min-width: 48rem) {
+  html[data-style="alternate"] [data-demo="reader"] > section {
+    grid-template-columns: var(--demo-reader-rail) minmax(0, 1fr);
+  }
+
+  html[data-style="alternate"]
+    [data-demo="reader"]
+    [data-demo-sidebar="guide"] {
+    height: auto;
+    max-height: calc(100svh - 65px);
+
+    border-right: 0;
+  }
 }
 
 html[data-style="alternate"] [data-demo="objective-page"] > section {
