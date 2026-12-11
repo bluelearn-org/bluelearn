@@ -33,6 +33,10 @@ html[data-style="alternate"] {
   --type-label-tracking: 0.05em;
   --type-label-weight: 500;
   --type-label-case: uppercase;
+  --type-body-size: 1rem;
+  --type-body-leading: 1.6;
+  --type-body-measure: 45ch;
+  --type-small-size: 0.875rem;
   --demo-space-control: calc(var(--demo-unit) * 4);
   --demo-space-sibling: calc(var(--demo-unit) * 8);
   --demo-space-card: calc(var(--demo-unit) * 12);
@@ -364,14 +368,9 @@ html[data-style="alternate"] [data-slot="table-cell"] {
 
 html[data-style="alternate"] .markdown {
   max-width: var(--demo-measure);
-  font-size: var(--demo-body);
-  line-height: 1.5;
-  letter-spacing: 0;
-}
 
-html[data-style="alternate"] .markdown :is(p, li, blockquote) {
-  font-size: inherit;
-  line-height: 1.5;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
   letter-spacing: 0;
 }
 
@@ -379,28 +378,63 @@ html[data-style="alternate"] .markdown :is(p, ul, ol, blockquote) {
   max-width: var(--demo-measure);
 }
 
-html[data-style="alternate"] .markdown :is(h1, h2, h3, h4, h5, h6) {
-  font-weight: 400;
-  margin-top: var(--demo-space-section);
-  margin-bottom: var(--demo-space-sibling);
+html[data-style="alternate"] [data-demo="reader"] .markdown {
+  max-width: none;
 }
 
-html[data-style="alternate"] .markdown h1 {
-  font-size: var(--demo-title);
+html[data-style="alternate"]
+  [data-demo="reader"]
+  .markdown
+  > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+  max-width: var(--type-body-measure);
 }
 
-html[data-style="alternate"] .markdown h2 {
-  font-size: var(--demo-heading);
+html[data-style="alternate"] .markdown > * {
+  margin-block: 0;
+}
+
+html[data-style="alternate"] .markdown > * + * {
+  margin-top: var(--spacing-flow);
+}
+
+html[data-style="alternate"] .markdown > * + :is(h1, h2) {
+  margin-top: var(--spacing-group);
+}
+
+html[data-style="alternate"] .markdown > * + :is(h3, h4, h5, h6) {
+  margin-top: var(--spacing-item);
+}
+
+html[data-style="alternate"] .markdown :is(p, li, blockquote) {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  letter-spacing: 0;
+}
+
+html[data-style="alternate"] .markdown :is(th, td, pre, code, figcaption) {
+  font-size: var(--type-small-size);
+}
+
+html[data-style="alternate"] .markdown :is(h1, h2) {
+  font-size: var(--type-heading-size);
+  font-weight: var(--type-heading-weight);
+  line-height: var(--type-heading-leading);
+  letter-spacing: var(--type-heading-tracking);
 }
 
 html[data-style="alternate"] .markdown h3 {
-  font-size: var(--demo-subheading);
+  font-size: var(--type-subheading-size);
+  font-weight: var(--type-subheading-weight);
+  line-height: var(--type-subheading-leading);
+  letter-spacing: var(--type-subheading-tracking);
 }
 
 html[data-style="alternate"] .markdown :is(h4, h5, h6) {
-  font-size: var(--demo-body);
-  line-height: 1.3;
-  letter-spacing: 0;
+  font-size: var(--type-label-size);
+  font-weight: var(--type-subheading-weight);
+  line-height: var(--type-label-leading);
+  letter-spacing: var(--type-subheading-tracking);
+  text-transform: none;
 }
 
 html[data-style="alternate"] .markdown :is(pre, table) {
@@ -424,13 +458,30 @@ html[data-style="alternate"] .markdown a {
 }
 
 html[data-style="alternate"] .reading-header {
-  margin-bottom: var(--demo-space-block);
+  margin-bottom: var(--spacing-flow);
+}
+
+html[data-style="alternate"] .reading-header > * {
+  margin-block: 0;
+}
+
+html[data-style="alternate"] .reading-header > * + * {
+  margin-top: var(--spacing-flow);
+}
+
+html[data-style="alternate"] .reading-header > * + .mono-micro {
+  margin-top: var(--spacing-lead);
 }
 
 html[data-style="alternate"] .reading-header > p {
-  max-width: var(--demo-measure);
-  font-size: var(--demo-body);
-  line-height: 1.5;
+  max-width: var(--type-body-measure);
+
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+}
+
+html[data-style="alternate"] .reading-header + [data-slot="separator"] {
+  margin-block: 0 var(--spacing-item);
 }
 
 html[data-style="alternate"] [data-demo="analytics"] > section {
