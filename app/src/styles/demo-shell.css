@@ -319,6 +319,12 @@ html[data-style="alternate"] [data-demo-workspace-tabs] {
   border-color: var(--border);
 }
 
+html[data-style="alternate"]
+  [data-demo-workspace="settings"]
+  > [data-demo-workspace-tabs] {
+  margin-bottom: var(--spacing-group);
+}
+
 html[data-style="alternate"] [data-demo-workspace-tabs] ul {
   gap: var(--demo-space-sibling);
 }

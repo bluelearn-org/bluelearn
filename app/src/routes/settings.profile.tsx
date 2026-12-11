@@ -76,21 +76,7 @@ function RouteComponent() {
 
   return (
     <div className="max-w-2xl space-y-group">
-      <header className="flex items-center justify-between gap-3 sm:gap-6">
-        <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-          Public Profile
-        </h1>
-
-        <Button
-          variant="default"
-          className="btn-pri shrink-0"
-          size="lg"
-          disabled={saving}
-          onClick={handleSave}
-        >
-          {saving ? "Saving..." : "Save"}
-        </Button>
-      </header>
+      <h1 className="sr-only">Public Profile</h1>
 
       <Group title="Profile picture">
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
@@ -188,7 +174,7 @@ function RouteComponent() {
             id="bio"
             name="bio"
             maxLength={MAX_BIO_LENGTH}
-            className="h-32 w-full min-w-0 resize-none rounded-md border border-input bg-input/20 p-2 text-sm transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-xs/relaxed file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-xs/relaxed dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+            className="block h-32 w-full min-w-0 resize-none rounded-md border border-input bg-input/20 p-2 text-sm transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-xs/relaxed file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-xs/relaxed dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
             rows={3}
             value={profile.bio}
             onChange={(e) => {
@@ -199,6 +185,16 @@ function RouteComponent() {
             }}
           />
         </div>
+
+        <Button
+          variant="default"
+          className="btn-pri"
+          size="lg"
+          disabled={saving}
+          onClick={handleSave}
+        >
+          {saving ? "Saving..." : "Save"}
+        </Button>
       </Group>
     </div>
   );

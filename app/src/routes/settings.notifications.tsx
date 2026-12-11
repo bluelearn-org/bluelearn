@@ -64,11 +64,7 @@ function RouteComponent() {
 
   return (
     <div className="max-w-3xl space-y-group">
-      <header>
-        <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-          Notifications
-        </h1>
-      </header>
+      <h1 className="sr-only">Notifications</h1>
 
       {error && (
         <p role="alert" className="text-sm text-destructive">
