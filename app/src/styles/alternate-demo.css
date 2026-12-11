@@ -664,7 +664,83 @@ html[data-style="alternate"] [data-demo="reader"] > main {
     > [data-demo-sidebar="guide"]
     > [data-slot="collapsible"]
     > [data-slot="collapsible-content"] {
-    padding-bottom: calc(var(--spacing) * 4);
+    margin-top: 0;
+    padding-block: var(--spacing-flow);
+  }
+
+  html[data-style="alternate"]
+    [data-demo="reader-page"]
+    > [data-demo-sidebar="guide"]
+    [data-level] {
+    margin-block: 0;
+  }
+
+  html[data-style="alternate"]
+    [data-demo="reader-page"]
+    > [data-demo-sidebar="guide"]
+    [data-level]
+    + [data-level] {
+    margin-top: 0.25rem;
+  }
+
+  html[data-style="alternate"]
+    [data-demo="reader-page"]
+    > [data-demo-sidebar="guide"]
+    :is(
+      [data-level] + [data-level="1"],
+      ul:not(:has(> [data-level="1"])) > [data-level] + [data-level="2"],
+      ul:not(:has(> :is([data-level="1"], [data-level="2"])))
+        > [data-level]
+        + [data-level="3"],
+      ul:not(:has(> :is([data-level="1"], [data-level="2"], [data-level="3"])))
+        > [data-level]
+        + [data-level="4"],
+      ul:not(
+          :has(
+            > :is(
+              [data-level="1"],
+              [data-level="2"],
+              [data-level="3"],
+              [data-level="4"]
+            )
+          )
+        )
+        > [data-level]
+        + [data-level="5"],
+      ul:not(
+          :has(
+            > :is(
+              [data-level="1"],
+              [data-level="2"],
+              [data-level="3"],
+              [data-level="4"],
+              [data-level="5"]
+            )
+          )
+        )
+        > [data-level]
+        + [data-level="6"],
+      :is(
+          [data-level="3"],
+          [data-level="4"],
+          [data-level="5"],
+          [data-level="6"]
+        )
+        + [data-level="2"],
+      :is([data-level="4"], [data-level="5"], [data-level="6"])
+        + [data-level="3"],
+      :is([data-level="5"], [data-level="6"]) + [data-level="4"],
+      [data-level="6"] + [data-level="5"]
+    ) {
+    margin-top: calc(var(--spacing-lead) * 2);
+  }
+
+  html[data-style="alternate"]
+    [data-demo="reader-page"]
+    > [data-demo-sidebar="guide"]
+    [data-level]
+    > a {
+    padding-block: 0;
   }
 
   html[data-style="alternate"]

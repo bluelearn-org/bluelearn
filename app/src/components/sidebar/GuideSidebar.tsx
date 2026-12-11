@@ -50,6 +50,7 @@ export const GuideSidebar = ({
           {headings.map((h, idx) => (
             <li
               key={idx}
+              data-level={h.level}
               className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"
               style={{
                 paddingLeft:
