@@ -48,7 +48,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
         <ScriptOnce>
-          {`(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.dataset.style=localStorage.getItem("bluelearn-style")==="alternate"?"alternate":"original";var b=localStorage.getItem("bluelearn-demo-base");document.documentElement.dataset.demoBase=b==="14"||b==="16"?b:"18";var f=localStorage.getItem("bluelearn-demo-font");document.documentElement.dataset.demoFont=f==="mona"||f==="schibsted"||f==="hanken"?f:"instrument"}catch(e){console.warn("Appearance preferences could not be restored",e)}})()`}
+          {`(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.classList.toggle("dark",t==="dark");var b=localStorage.getItem("bluelearn-demo-base");document.documentElement.dataset.demoBase=b==="14"||b==="16"?b:"18";var f=localStorage.getItem("bluelearn-demo-font");document.documentElement.dataset.demoFont=f==="mona"||f==="schibsted"||f==="hanken"?f:"instrument"}catch(e){console.warn("Appearance preferences could not be restored",e)}})()`}
         </ScriptOnce>
       </head>
       <body>

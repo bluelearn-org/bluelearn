@@ -17,7 +17,7 @@ function RouteComponent() {
         <ThemeSelector />
       </Group>
 
-      <Group title="Choose Style">
+      <Group title="Typography">
         <StyleSelector />
       </Group>
     </div>

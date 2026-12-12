@@ -1,10 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "./styles/alternate-demo.css";
-@import "./styles/demo-shell.css";
-@import "./styles/demo-content.css";
-@import "@fontsource-variable/geist";
+@import "./styles/foundation.css";
+@import "./styles/shell.css";
+@import "./styles/content.css";
 @import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/mona-sans";
@@ -603,9 +602,9 @@
 
 /* == TAILWIND THEME MAPPING == */
 @theme inline {
-  --font-sans: var(--site-sans, "Geist", sans-serif);
-  --font-heading: var(--site-sans, "Geist", sans-serif);
-  --font-mono: var(--site-mono, "Geist Mono", monospace);
+  --font-sans: var(--site-sans);
+  --font-heading: var(--site-sans);
+  --font-mono: var(--site-mono);
 
   --color-foreground: var(--foreground);
   --color-background: var(--background);

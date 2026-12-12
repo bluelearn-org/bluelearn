@@ -86,7 +86,6 @@ export function Navbar() {
 
     if (!openMenu || !toggle) return;
 
-    // The two styles switch to desktop navigation at different widths.
     const observer = new ResizeObserver(([entry]) => {
       const mobile = entry.contentRect.width > 0;
 
@@ -129,7 +128,7 @@ export function Navbar() {
             <nav
               data-demo-navbar-nav
               aria-label="Explore"
-              className="hidden items-center md:flex"
+              className="hidden items-center"
             >
               {navItems.map(({ label, to, icon: Icon }) => (
                 <Link key={to} to={to} activeOptions={{ includeSearch: false }}>
@@ -140,10 +139,7 @@ export function Navbar() {
             </nav>
           </div>
 
-          <div
-            data-demo-navbar-actions
-            className="hidden items-center gap-2 md:flex"
-          >
+          <div data-demo-navbar-actions className="hidden items-center gap-2">
             <form
               onSubmit={handleSearch}
               role="search"
@@ -249,11 +245,7 @@ export function Navbar() {
             )}
           </div>
 
-          <div
-            data-demo-navbar-menu-toggle
-            className="md:hidden"
-            ref={menuToggle}
-          >
+          <div data-demo-navbar-menu-toggle ref={menuToggle}>
             <Sheet
               open={openMenu === "mobile"}
               onOpenChange={(open) => setOpenMenu(open ? "mobile" : null)}
