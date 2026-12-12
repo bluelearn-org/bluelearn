@@ -63,6 +63,18 @@ export async function getSubjectBySlug(
   return subject;
 }
 
+export async function getSubjectGuideCounts(
+  slug: string,
+  { signal }: FetchOptions = {}
+) {
+  const res = await subjects[":slug"]["guide-counts"].$get(
+    { param: { slug } },
+    { init: { signal } }
+  );
+  await assertOk(res);
+  return res.json();
+}
+
 export async function listSubjectGuides(
   slug: string,
   { signal }: FetchOptions = {}

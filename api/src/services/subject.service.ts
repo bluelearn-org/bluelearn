@@ -290,6 +290,35 @@ export async function getSubjectBySlug(supabase: DB, rawSlug: string) {
   return data;
 }
 
+export async function getSubjectGuideCounts(supabase: DB, rawSlug: string) {
+  const { id } = await resolveSubjectId(supabase, rawSlug);
+
+  const countGuides = (
+    knowledgeType: Database["public"]["Enums"]["knowledge_type"]
+  ) =>
+    supabase
+      .from("published_guides")
+      .select("id", { count: "exact", head: true })
+      .contains("subject_ids", [id])
+      .eq("knowledge_type", knowledgeType);
+
+  const [practical, theoretical] = await Promise.all([
+    countGuides("practical"),
+    countGuides("theoretical"),
+  ]);
+  const error = practical.error ?? theoretical.error;
+
+  if (error) {
+    console.error(error);
+    throw new ServiceError("Failed to load subject guide counts", 500);
+  }
+
+  return {
+    practical: practical.count ?? 0,
+    theoretical: theoretical.count ?? 0,
+  };
+}
+
 export async function listSubjectGuides(
   supabase: DB,
   rawSlug: string,

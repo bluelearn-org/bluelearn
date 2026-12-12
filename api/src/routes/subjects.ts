@@ -23,6 +23,7 @@ import { CONTRIBUTION } from "../middleware/rateLimits";
 import {
   getSubjectBySlug,
   getSubjectFollow,
+  getSubjectGuideCounts,
   setSubjectFollow,
   listGroupedSubjects,
   listSubjectGuides,
@@ -177,6 +178,33 @@ export const subjectsRouter = new Hono<HonoEnv>()
         c.req.valid("param").slug
       );
       return c.json({ subject }, 200);
+    }
+  )
+
+  .get(
+    "/:slug/guide-counts",
+    describeRoute({
+      tags: ["subjects"],
+      summary:
+        "Count published guides tagged with this subject by knowledge type",
+      responses: {
+        200: jsonContent(
+          z.object({
+            practical: z.number().int().nonnegative(),
+            theoretical: z.number().int().nonnegative(),
+          }),
+          "Published guide counts"
+        ),
+        ...errorResponses(400, 404),
+      },
+    }),
+    validate("param", slugParamSchema),
+    async (c) => {
+      const counts = await getSubjectGuideCounts(
+        c.get("supabase"),
+        c.req.valid("param").slug
+      );
+      return c.json(counts, 200);
     }
   )
 

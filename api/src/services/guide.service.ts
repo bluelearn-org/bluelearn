@@ -173,20 +173,25 @@ export async function buildGuideListItems(
   }));
 }
 
-// List published guides as cards, alphabetical by title.
 export async function listPublishedGuides(
   supabase: DB,
-  { page, limit }: Pagination = { page: 1, limit: 20 }
+  { page, limit, sort }: Pagination & { sort?: "newest" } = {
+    page: 1,
+    limit: 20,
+  }
 ): Promise<{ data: GuideListItem[]; total: number }> {
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
-  const { data, count, error } = await supabase
+  const query = supabase
     .from("published_guides")
-    .select(PUBLISHED_GUIDE_SELECT, { count: "exact" })
-    .order("title")
-    .order("id")
-    .range(from, to);
+    .select(PUBLISHED_GUIDE_SELECT, { count: "exact" });
+  const ordered =
+    sort === "newest"
+      ? query.order("created_at", { ascending: false })
+      : query.order("title");
+
+  const { data, count, error } = await ordered.order("id").range(from, to);
 
   if (error) {
     console.error(error);
