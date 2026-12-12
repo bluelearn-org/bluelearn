@@ -148,7 +148,13 @@ html[data-style="alternate"] [data-demo-label] {
   background: var(--primary);
 }
 
-[data-home-path] button {
+[data-path-controls] {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+[data-path-controls] button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -158,15 +164,17 @@ html[data-style="alternate"] [data-demo-label] {
   cursor: pointer;
 }
 
-[data-home-path] button:is(:hover, :focus-visible) {
-  background: var(--background);
+[data-path-controls] button:is(:hover, :focus-visible) {
+  background: var(--secondary);
 }
 
-[data-home-subjects] [data-slot="collapsible-trigger"] {
+[data-demo-page="home"] [data-home-subjects] [data-slot="collapsible-trigger"] {
   gap: 0.75rem;
   min-height: 3.25rem;
   padding-block: var(--spacing-lead);
-  font: inherit;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
   font-weight: 500;
   letter-spacing: normal;
   text-transform: none;

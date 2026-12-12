@@ -184,9 +184,32 @@ function LearningPaths() {
           <PathIcon aria-hidden />
           Learning paths
         </h2>
-        <Link to="/objectives" search={{ page: 1 }}>
-          All objectives <ArrowRight aria-hidden />
-        </Link>
+        {path && paths.length > 1 && (
+          <div data-path-controls>
+            <button
+              type="button"
+              aria-label="Previous path"
+              onClick={() => move(-1)}
+            >
+              <ChevronLeft aria-hidden />
+            </button>
+            <span
+              role="status"
+              aria-atomic="true"
+              className="text-sm tabular-nums"
+            >
+              {current + 1} / {paths.length}
+              <span className="sr-only">: {path.title}</span>
+            </span>
+            <button
+              type="button"
+              aria-label="Next path"
+              onClick={() => move(1)}
+            >
+              <ChevronRight aria-hidden />
+            </button>
+          </div>
+        )}
       </div>
       {path ? (
         <div
@@ -197,39 +220,26 @@ function LearningPaths() {
           }}
           onTouchEnd={swipe}
         >
-          <div className="grid">
-            {paths.map((item) => (
-              <div
-                key={item.slug}
-                className="col-start-1 row-start-1 min-w-0"
-                style={{ visibility: item === path ? "visible" : "hidden" }}
-                inert={item !== path}
-              >
-                <h3 className="type-title text-xl font-semibold">
-                  {item.title}
-                </h3>
-                <p className="mt-lead text-sm text-muted-foreground">
-                  {item.count} {item.count === 1 ? "guide" : "guides"}
-                  {item.minutes > 0 && ` · ${formatDuration(item.minutes)}`}
-                </p>
-                {item.summary && (
-                  <p className="mt-flow line-clamp-3 text-sm">{item.summary}</p>
-                )}
-                {item.steps.length > 0 && (
-                  <ol className="mt-flow">
-                    {item.steps.map((step) => (
-                      <li key={step.position}>
-                        <Link to="/guides/$slug" params={{ slug: step.slug }}>
-                          <span>{step.position}</span>
-                          {step.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            ))}
-          </div>
+          <h3 className="type-title text-xl font-semibold">{path.title}</h3>
+          <p className="mt-lead text-sm text-muted-foreground">
+            {path.count} {path.count === 1 ? "guide" : "guides"}
+            {path.minutes > 0 && ` · ${formatDuration(path.minutes)}`}
+          </p>
+          {path.summary && (
+            <p className="mt-flow line-clamp-3 text-sm">{path.summary}</p>
+          )}
+          {path.steps.length > 0 && (
+            <ol className="mt-flow">
+              {path.steps.map((step) => (
+                <li key={step.position}>
+                  <Link to="/guides/$slug" params={{ slug: step.slug }}>
+                    <span>{step.position}</span>
+                    {step.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
           <div className="mt-flow flex flex-wrap items-center justify-between gap-x-2">
             <Link
               to="/objectives/$slug"
@@ -238,37 +248,25 @@ function LearningPaths() {
             >
               View full path <ArrowRight size={18} aria-hidden />
             </Link>
-            {paths.length > 1 && (
-              <div className="ml-auto flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-label="Previous path"
-                  onClick={() => move(-1)}
-                >
-                  <ChevronLeft aria-hidden />
-                </button>
-                <span
-                  role="status"
-                  aria-atomic="true"
-                  className="text-sm tabular-nums"
-                >
-                  {current + 1} / {paths.length}
-                  <span className="sr-only">: {path.title}</span>
-                </span>
-                <button
-                  type="button"
-                  aria-label="Next path"
-                  onClick={() => move(1)}
-                >
-                  <ChevronRight aria-hidden />
-                </button>
-              </div>
-            )}
+            <Link
+              to="/objectives"
+              search={{ page: 1 }}
+              className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground hover:underline"
+            >
+              All objectives
+            </Link>
           </div>
         </div>
       ) : (
         <p className="text-muted-foreground">
-          An objective connects guides in reading order. You can also{" "}
+          <Link
+            to="/objectives"
+            search={{ page: 1 }}
+            className="text-primary underline"
+          >
+            Explore objectives
+          </Link>{" "}
+          to follow guides in reading order, or{" "}
           <Link
             to="/browse"
             search={{ scope: "guides" }}
