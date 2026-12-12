@@ -1,8 +1,10 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { paginationSchema } from "@bluelearn/schemas";
 
 import { Separator } from "@/components/ui/separator";
 import { ObjectiveCard } from "@/components/cards/ObjectiveCard";
+import { SearchBar } from "@/components/SearchBar";
 import { Pagination } from "@/components/Pagination";
 
 import { Route as ObjectiveRoute } from "@/routes/objectives/$slug/index";
@@ -32,18 +34,53 @@ export const Route = createFileRoute("/objectives/")({
   component: ObjectivesIndex,
 });
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({
+  children,
+  total,
+}: {
+  children: React.ReactNode;
+  total?: number;
+}) {
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
-      <section className="border-b px-8 py-8 lg:px-16">
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
+    <div
+      data-demo-page="objectives"
+      className="mx-auto max-w-[1280px] bg-background"
+    >
+      <section
+        data-demo-listing-section
+        className="border-b px-8 py-8 lg:px-16"
+      >
+        <div
+          data-demo-heading-row
+          className="mb-4 flex items-center justify-between"
+        >
+          <h1
+            data-demo-page-title
+            className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase"
+          >
             Objectives
           </h1>
+          {total != null && (
+            <span data-listing-total>
+              {total} {total === 1 ? "path" : "paths"}
+            </span>
+          )}
         </div>
-
+        <SearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder="Search objectives"
+          onSubmit={() =>
+            navigate({
+              to: "/browse",
+              search: { scope: "objectives", q: query.trim() },
+            })
+          }
+        />
         <Separator className="mb-4 bg-border" />
-
         {children}
       </section>
     </div>
@@ -53,7 +90,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 function ObjectivesPending() {
   return (
     <Shell>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div
+        data-demo-grid="objectives"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+      >
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
@@ -129,9 +169,11 @@ function ObjectivesIndex() {
   }
 
   return (
-    <Shell>
-      {/* Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <Shell total={total}>
+      <div
+        data-demo-grid="objectives"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+      >
         {cards.map((objective) => (
           <ObjectiveCard
             key={objective.slug}
@@ -143,7 +185,7 @@ function ObjectivesIndex() {
       </div>
 
       {totalPages > 1 && (
-        <div className="mt-8 mb-4">
+        <div data-demo-pagination className="mt-8 mb-4">
           <Pagination
             activePageNo={page}
             onPageSelect={goToPage}

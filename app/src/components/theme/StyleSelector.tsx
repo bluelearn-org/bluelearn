@@ -89,90 +89,105 @@ export function StyleSelector() {
   }
 
   return (
-    <fieldset data-demo-design-selector>
-      <legend className="mb-1 text-sm font-medium">Design version</legend>
-      <p className="text-sm text-muted-foreground">
-        Compare Original with the Alternate demo: adjustable type, editorial
-        layouts, flat surfaces, and shared controls.
-      </p>
-      <div className="mt-lead flex flex-wrap gap-4">
-        {styles.map((option) => (
-          <label
-            key={option.id}
-            className="flex cursor-pointer items-center gap-2"
-          >
-            <input
-              type="radio"
-              name="design-version"
-              value={option.id}
-              checked={style === option.id}
-              onChange={() => selectStyle(option.id)}
-            />
-            {option.name}
-          </label>
-        ))}
-      </div>
-      {style === "alternate" && (
-        <fieldset className="mt-item">
-          <legend className="mb-1 text-sm font-medium">
-            Alternate demo base
-          </legend>
-          <p className="text-sm text-muted-foreground">
-            Type and spacing follow this base. Touch targets keep their minimum
-            size.
-          </p>
-          <div className="mt-lead flex flex-wrap gap-4">
-            {bases.map((size) => (
+    <div data-demo-design-selector>
+      <div className="space-y-item">
+        <fieldset>
+          <legend className="text-sm font-medium">Design version</legend>
+          <div data-style-options className="mt-lead flex flex-wrap gap-2">
+            {styles.map((option) => (
               <label
-                key={size}
+                key={option.id}
                 className="flex cursor-pointer items-center gap-2"
               >
                 <input
                   type="radio"
-                  name="demo-base"
-                  value={size}
-                  checked={base === size}
-                  onChange={() => selectBase(size)}
-                />
-                {size}px
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
-      {style === "alternate" && (
-        <fieldset className="mt-item">
-          <legend className="mb-1 text-sm font-medium">Typeface</legend>
-          <p className="text-sm text-muted-foreground">
-            Headings and body text use this face. Code stays in JetBrains Mono.
-          </p>
-          <div className="mt-lead flex flex-wrap gap-4">
-            {faces.map((option) => (
-              <label
-                key={option.id}
-                className={cn(
-                  "flex cursor-pointer items-center gap-2",
-                  option.className
-                )}
-              >
-                <input
-                  type="radio"
-                  name="demo-font"
+                  name="design-version"
                   value={option.id}
-                  checked={face === option.id}
-                  onChange={() => selectFace(option.id)}
+                  checked={style === option.id}
+                  onChange={() => selectStyle(option.id)}
                 />
                 {option.name}
               </label>
             ))}
           </div>
         </fieldset>
+        {style === "alternate" && (
+          <>
+            <fieldset>
+              <legend className="text-sm font-medium">Text size</legend>
+              <div data-style-options className="mt-lead flex gap-2">
+                {bases.map((size) => (
+                  <label
+                    key={size}
+                    className="flex cursor-pointer items-center gap-2"
+                  >
+                    <input
+                      type="radio"
+                      name="demo-base"
+                      value={size}
+                      checked={base === size}
+                      onChange={() => selectBase(size)}
+                    />
+                    {size}px
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="text-sm font-medium">Typeface</legend>
+              <div data-typefaces className="mt-lead grid grid-cols-2 gap-2">
+                {faces.map((option) => (
+                  <label
+                    key={option.id}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-2",
+                      option.className
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="demo-font"
+                      value={option.id}
+                      checked={face === option.id}
+                      onChange={() => selectFace(option.id)}
+                    />
+                    <span>
+                      <span
+                        aria-hidden="true"
+                        className="block text-xl font-semibold"
+                      >
+                        Aa
+                      </span>
+                      {option.name}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
+        {storageError && (
+          <p role="status" className="text-sm text-muted-foreground">
+            This choice applies now. Your browser could not save it for next
+            time.
+          </p>
+        )}
+      </div>
+      {style === "alternate" && (
+        <section data-reading-sample aria-label="Reading preview">
+          <p className="type-label">Reading preview</p>
+          <h3 className="type-heading">Why do stars twinkle?</h3>
+          <p>
+            Light from a star passes through layers of air at different
+            temperatures. As the air moves, it bends the light just enough to
+            make the star appear to flicker.
+          </p>
+          <p>Above the atmosphere, the same star shines steadily.</p>
+          <footer>
+            {faces.find((option) => option.id === face)?.name} · {base}px
+          </footer>
+        </section>
       )}
-      {storageError && (
-        <p role="status" className="mt-lead">
-          This choice applies now. Your browser could not save it for next time.
-        </p>
-      )}
-    </fieldset>
+    </div>
   );
 }

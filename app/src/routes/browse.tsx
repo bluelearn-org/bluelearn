@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 
+import { ArrowRight, BookOpen, Route as PathIcon } from "lucide-react";
 import type { GuideListItem, ObjectiveListItem } from "@bluelearn/schemas";
 import type {
   Collection,
   KnowledgeType,
   SearchFilters,
 } from "@/lib/api/search";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ObjectiveCard } from "@/components/cards/ObjectiveCard";
 
@@ -18,7 +18,6 @@ import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { Pagination } from "@/components/Pagination";
 import { SearchBar } from "@/components/SearchBar";
-import { SearchFilterMenu } from "@/components/SearchFilterMenu";
 import { ApiError } from "@/lib/api/apiHelpers";
 import { filtersToParams, search } from "@/lib/api/search";
 import { listGuidesPage } from "@/lib/api/guides";
@@ -27,6 +26,16 @@ import { formatDate, formatDuration } from "@/lib/guideUtils";
 import { buildPageMeta } from "@/lib/seo";
 
 const PAGE_SIZE = 10;
+const collections = [
+  { value: undefined, label: "All" },
+  { value: "guides", label: "Guides" },
+  { value: "objectives", label: "Objectives" },
+] as const;
+const kinds = [
+  { value: undefined, label: "Any type" },
+  { value: "practical", label: "Practical" },
+  { value: "theoretical", label: "Theoretical" },
+] as const;
 
 type BrowseSearch = {
   q?: string;
@@ -290,9 +299,8 @@ function RouteComponent() {
           </h1>
         </div>
 
-        <Separator className="mb-8 bg-border" />
-
         <SearchBar
+          placeholder={scope ? `Search ${scope}` : "Search the library"}
           value={query}
           onChange={setQuery}
           onSubmit={() => submit(query)}
@@ -300,13 +308,45 @@ function RouteComponent() {
             setQuery("");
             submit("");
           }}
-          filter={
-            <SearchFilterMenu
-              value={{ scope, knowledgeType: kind }}
-              onChange={setFilters}
-            />
-          }
         />
+        <div
+          data-catalog-switch
+          role="group"
+          aria-label="Show results"
+          className="flex gap-2"
+        >
+          {collections.map(({ value, label }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={scope === value}
+              onClick={() => {
+                if (scope !== value) setFilters({ scope: value });
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {scope === "guides" && q && (
+          <div
+            data-catalog-switch
+            role="group"
+            aria-label="Knowledge type"
+            className="flex flex-wrap gap-2"
+          >
+            {kinds.map(({ value, label }) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={kind === value}
+                onClick={() => setFilters({ scope, knowledgeType: value })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {error && (
@@ -328,7 +368,8 @@ function RouteComponent() {
                   data-demo-section-title
                   className={sectionHeadingCommonClassNames}
                 >
-                  Learning Objectives ({objectives.found})
+                  <PathIcon aria-hidden="true" /> Learning Objectives{" "}
+                  <span data-listing-total>{objectives.found}</span>
                 </h2>
               }
               defaultOpen={true}
@@ -373,7 +414,8 @@ function RouteComponent() {
                   data-demo-section-title
                   className={sectionHeadingCommonClassNames}
                 >
-                  Guides ({guides.found})
+                  <BookOpen aria-hidden="true" /> Guides{" "}
+                  <span data-listing-total>{guides.found}</span>
                 </h2>
               }
               defaultOpen={true}
@@ -396,31 +438,31 @@ function RouteComponent() {
                         actionBtns: (
                           <div
                             data-demo-card-actions
-                            className="col-span-2 col-start-3 mt-5 flex items-center justify-around border-t-1 p-4 pt-8 lg:mt-0 lg:border-none lg:pt-4"
+                            className="col-span-2 flex items-center justify-end gap-2 p-3"
                           >
-                            <Button
-                              variant="outline"
-                              className="btn-sec"
-                              size="lg"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                navigate({
-                                  to: "/guides/$slug/walkthrough",
-                                  params: { slug: guide.slug },
-                                });
-                              }}
+                            <Link
+                              to="/guides/$slug/walkthrough"
+                              params={{ slug: guide.slug }}
+                              className="btn-outline"
+                              aria-label={`View walkthrough: ${guide.title}`}
                             >
-                              View Walkthrough
-                            </Button>
-
-                            <Button className="btn-pri" size="lg">
-                              Read
-                            </Button>
+                              Walkthrough
+                            </Link>
+                            <Link
+                              to={GuideRoute.to}
+                              params={{ slug: guide.slug }}
+                              className="btn-pri"
+                              aria-label={`Read ${guide.title}`}
+                            >
+                              Read{" "}
+                              <ArrowRight
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                            </Link>
                           </div>
                         ),
                       }}
-                      to={GuideRoute.to}
                     />
                   ))}
                 </div>
