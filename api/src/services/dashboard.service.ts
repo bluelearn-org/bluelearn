@@ -435,7 +435,7 @@ export async function reassignPanelMember(
   userId: string,
   panelId: string
 ) {
-  const { error } = await supabase.rpc("reassign_panel_member", {
+  const { data, error } = await supabase.rpc("reassign_panel_member", {
     p_panel_id: panelId,
     p_member_id: userId,
   });
@@ -443,5 +443,12 @@ export async function reassignPanelMember(
   if (error) {
     console.error(error);
     throw new ServiceError("Failed to reassign panel member", 500);
+  }
+
+  if (data === null) {
+    throw new ServiceError(
+      "Reassignment requires an open panel, a verifier who has not voted, and an eligible replacement.",
+      409
+    );
   }
 }

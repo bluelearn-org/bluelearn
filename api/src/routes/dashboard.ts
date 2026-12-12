@@ -281,7 +281,7 @@ export const dashboardRouter = new Hono<HonoEnv>()
           successResponseSchema,
           "Panel member successfully reassigned"
         ),
-        ...errorResponses(400, 401, 404),
+        ...errorResponses(400, 401, 404, 409),
       },
     }),
     requireUser,

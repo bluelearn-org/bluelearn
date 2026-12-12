@@ -543,40 +543,59 @@ async function castApprove(token: string, caseId: string) {
 }
 
 describe("assemblePendingPanels", () => {
-  it("seats an odd panel and moves the case to in_review", async () => {
+  it("seats both eligible verifiers and moves the case to in_review", async () => {
+    await suspendAllVerifiers();
     const author = await makeUser();
-    await createVerifier();
-    await createVerifier();
-    await createVerifier();
+    const first = await createVerifier();
+    const second = await createVerifier();
     const { reviewCase } = await seedPendingReviewCase(author.userId);
 
     await assemblePendingPanels(admin);
 
     const panels = await panelsFor(reviewCase.id);
     expect(panels).toHaveLength(1);
-    expect(panels[0].target_seat_count % 2).toBe(1);
+    expect(panels[0].target_seat_count).toBe(2);
     expect(await caseStatus(reviewCase.id)).toBe("in_review");
 
     const { data: seats } = await admin
       .from("panel_members")
-      .select("id")
-      .eq("panel_id", panels[0].id);
-    expect(seats).toHaveLength(panels[0].target_seat_count);
+      .select("member_id")
+      .eq("panel_id", panels[0].id)
+      .eq("status", "assigned")
+      .throwOnError();
+    expect(seats?.map((seat) => seat.member_id).sort()).toEqual(
+      [first.userId, second.userId].sort()
+    );
   });
 
-  it("leaves the case pending when the verifier pool is too small", async () => {
+  it("waits for an eligible verifier, then seats a one-member panel", async () => {
     await suspendAllVerifiers();
     const author = await makeUser();
-    await createVerifier(); // one eligible verifier, below the minimum panel
     const { reviewCase } = await seedPendingReviewCase(author.userId);
 
     await assemblePendingPanels(admin);
 
     expect(await panelsFor(reviewCase.id)).toHaveLength(0);
     expect(await caseStatus(reviewCase.id)).toBe("pending");
+
+    const verifier = await createVerifier();
+    await assemblePendingPanels(admin);
+
+    const panels = await panelsFor(reviewCase.id);
+    expect(panels).toHaveLength(1);
+    expect(panels[0].target_seat_count).toBe(1);
+    expect(await caseStatus(reviewCase.id)).toBe("in_review");
+
+    const { data: seats } = await admin
+      .from("panel_members")
+      .select("member_id, status")
+      .eq("panel_id", panels[0].id)
+      .throwOnError();
+    expect(seats).toEqual([{ member_id: verifier.userId, status: "assigned" }]);
   });
 
   it("excludes the case author from their own panel", async () => {
+    await suspendAllVerifiers();
     const author = await createVerifier();
     await createVerifier();
     await createVerifier();
@@ -589,11 +608,13 @@ describe("assemblePendingPanels", () => {
       .from("panel_members")
       .select("member_id")
       .eq("panel_id", panels[0].id);
+    expect(seats).toHaveLength(2);
     expect(seats?.map((s) => s.member_id)).not.toContain(author.userId);
   });
 
-  it("is idempotent across repeated runs", async () => {
+  it("seats at most three verifiers and does not create another panel on rerun", async () => {
     const author = await makeUser();
+    await createVerifier();
     await createVerifier();
     await createVerifier();
     await createVerifier();
@@ -602,7 +623,17 @@ describe("assemblePendingPanels", () => {
     await assemblePendingPanels(admin);
     await assemblePendingPanels(admin);
 
-    expect(await panelsFor(reviewCase.id)).toHaveLength(1);
+    const panels = await panelsFor(reviewCase.id);
+    expect(panels).toHaveLength(1);
+    expect(panels[0].target_seat_count).toBe(3);
+
+    const { data: seats } = await admin
+      .from("panel_members")
+      .select("member_id")
+      .eq("panel_id", panels[0].id)
+      .eq("status", "assigned")
+      .throwOnError();
+    expect(seats).toHaveLength(3);
   });
 });
 
