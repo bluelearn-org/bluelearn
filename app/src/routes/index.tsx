@@ -1,266 +1,268 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Route as PathIcon,
+} from "lucide-react";
 import { useState } from "react";
 
+import type { ObjectiveListItem } from "@bluelearn/schemas";
 import type { SearchFilters } from "@/lib/api/search";
-
-import { Route as SubjectRoute } from "@/routes/subjects.$slug";
-import { listSubjects } from "@/lib/api/subjects";
 import { SearchBar } from "@/components/SearchBar";
 import { SearchFilterMenu } from "@/components/SearchFilterMenu";
-import { Separator } from "@/components/ui/separator";
+import { listObjectives } from "@/lib/api/objectives";
+import { listSubjects } from "@/lib/api/subjects";
+import { formatDuration } from "@/lib/guideUtils";
 
-const BLUE_CONCEPTS = [
-  {
-    slug: "what-is-bluelearn",
-    label: "What is Bluelearn?",
-    blurb: "A free, community-built knowledge base.",
-  },
-  {
-    slug: "what-is-a-guide",
-    label: "What is a Guide?",
-    blurb: "The basic unit: one article per topic.",
-  },
-  {
-    slug: "what-is-a-knowledge-graph",
-    label: "What is a Knowledge Graph?",
-    blurb: "Guides linked by prerequisite edges.",
-  },
-  {
-    slug: "what-is-an-objective",
-    label: "What is an Objective?",
-    blurb: "A curated path toward a goal.",
-  },
-];
-
-// subjects failing shouldn't take down the rest of the homepage, so the
-// failure is data instead of an errorComponent
 export const Route = createFileRoute("/")({
-  loader: async ({ abortController }) => {
-    try {
-      return {
-        subjects: await listSubjects({ signal: abortController.signal }),
-        subjectsFailed: false,
-      };
-    } catch (err) {
-      // a cancelled load isn't a failure. swallowing it would cache the empty
-      // result as a success and the router would never refetch.
-      if (abortController.signal.aborted) throw err;
-      return { subjects: [], subjectsFailed: true };
-    }
+  loader: async ({ abortController: { signal } }) => {
+    const [subjects, paths] = await Promise.allSettled([
+      listSubjects({ signal }),
+      listObjectives({ limit: 4 }, { signal }),
+    ]);
+
+    // A cancelled load must not cache a partially loaded home page.
+    signal.throwIfAborted();
+
+    return {
+      subjects:
+        subjects.status === "fulfilled"
+          ? subjects.value
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .slice(0, 6)
+          : null,
+      path:
+        paths.status === "fulfilled"
+          ? previewPath(paths.value.objectives)
+          : null,
+    };
   },
-  component: RouteComponent,
+  component: Home,
 });
 
-function RouteComponent() {
-  const { subjects, subjectsFailed } = Route.useLoaderData();
+function previewPath(objectives: Array<ObjectiveListItem>) {
+  for (const objective of objectives) {
+    if (!objective.slug || !objective.title) continue;
+
+    const steps = [];
+
+    for (const { slug, title, position } of objective.featured_sub_objective) {
+      if (!slug || !title) break;
+
+      steps.push({ slug, title, position });
+
+      if (steps.length === 4) break;
+    }
+
+    if (steps.length > 0) {
+      return {
+        slug: objective.slug,
+        title: objective.title,
+        count: objective.guides_total,
+        minutes: objective.duration_minutes,
+        steps,
+      };
+    }
+  }
+
+  return null;
+}
+
+function Home() {
+  return (
+    <div data-demo-page="home" className="mx-auto max-w-[1280px] bg-background">
+      <HomeSearch />
+      <div className="grid gap-group border-y py-item lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:py-group">
+        <LearningPath />
+        <SubjectIndex />
+      </div>
+      <p className="flex flex-wrap items-baseline gap-x-2 py-item text-sm text-muted-foreground">
+        Missing a topic?
+        <Link
+          to="/contribute"
+          className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+        >
+          Write a guide <ArrowUpRight size={16} aria-hidden />
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+function HomeSearch() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<SearchFilters>({});
 
   return (
-    <div data-demo-page="home" className="mx-auto max-w-[1280px] bg-background">
-      {/* Hero */}
-      <section data-demo-home-hero>
-        <div
-          data-demo-hero-grid
-          className="grid items-center gap-12 px-8 py-16 lg:grid-cols-[1fr_320px] lg:px-16"
-        >
-          {/* Left */}
-          <div data-demo-hero-copy>
-            <p
-              data-demo-label
-              className="type-label mb-3 font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
-            >
-              Browse Knowledge
-            </p>
-            <h1
-              data-demo-hero-title
-              className="type-display max-w-3xl text-4xl font-bold tracking-[-0.04em] lg:text-6xl"
-            >
-              Welcome to{" "}
-              <span className="text-brand-bright-blue italic">Bluelearn</span>,
-              <br />
-              have a look around...
-            </h1>
-            <p
-              data-demo-hero-lead
-              className="mt-6 max-w-xl font-mono text-sm text-muted-foreground"
-            >
-              anything and everything you think of can be found
-              <span className="font font-bold text-brand-bright-blue">*</span>
-            </p>
-          </div>
-          {/* Right */}
-          <div data-demo-hero-media className="flex flex-col items-end">
-            <div
-              data-demo-media-frame
-              className="aspect-[4/3] w-full overflow-hidden"
-            >
-              <img
-                src="/assets/adam/adam-sphere-smile.png"
-                alt="Bluelearn"
-                className="h-full w-full object-cover"
-              />
-            </div>
+    <section data-home-search>
+      <h1 className="type-display text-4xl font-semibold tracking-tight lg:text-6xl">
+        What do you want to <span className="text-primary">learn?</span>
+      </h1>
+      <Orbit />
+      <p className="max-w-[50ch] text-muted-foreground">
+        Free guides written by the community. Read one on its own or follow a
+        path from the basics.
+      </p>
+      <SearchBar
+        value={query}
+        onChange={setQuery}
+        placeholder="Search topics"
+        onSubmit={() =>
+          navigate({
+            to: "/browse",
+            search: {
+              q: query.trim(),
+              scope: filters.scope,
+              kind: filters.knowledgeType,
+            },
+          })
+        }
+        filter={<SearchFilterMenu value={filters} onChange={setFilters} />}
+      />
+    </section>
+  );
+}
 
-            <p
-              data-demo-media-caption
-              className="mt-3 text-right font-mono text-xs tracking-[0.08em] text-muted-foreground"
-            >
-              <span className="font-bold text-brand-bright-blue">*</span>can't
-              find your subject area?
-              <br />
-              contribute a guide
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <Separator className="bg-border" />
-
-      <section data-demo-home-search className="px-8 py-10 lg:px-16">
-        <SearchBar
-          value={query}
-          onChange={setQuery}
-          onSubmit={() => {
-            const q = query.trim();
-            if (q)
-              navigate({
-                to: "/browse",
-                search: {
-                  q,
-                  scope: filters.scope,
-                  kind: filters.knowledgeType,
-                },
-              });
-          }}
-          filter={<SearchFilterMenu value={filters} onChange={setFilters} />}
+function Orbit() {
+  return (
+    <div data-home-orbit aria-hidden="true">
+      <svg
+        viewBox="0 0 480 300"
+        fill="none"
+        className="absolute inset-0 size-full text-primary"
+      >
+        <g stroke="currentColor" strokeWidth="1.25">
+          <ellipse
+            cx="240"
+            cy="150"
+            rx="230"
+            ry="92"
+            transform="rotate(-21 240 150)"
+            strokeDasharray="3 6"
+            opacity=".55"
+          />
+          <path d="M62 112 95 58l58 9m190 173 54 4 27-42" opacity=".35" />
+        </g>
+        <g fill="currentColor">
+          <circle cx="62" cy="112" r="3" />
+          <circle cx="153" cy="67" r="4" />
+          <circle cx="343" cy="240" r="3" />
+          <circle cx="397" cy="244" r="5" />
+          <circle cx="424" cy="202" r="3" />
+          <path d="M95 41q2 15 17 17-15 2-17 17-2-15-17-17 15-2 17-17ZM45 164q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z" />
+        </g>
+        <path
+          fill="var(--brand-orange)"
+          d="M371 15q2 19 21 21-19 2-21 21-2-19-21-21 19-2 21-21Zm-238 213q1 12 13 13-12 1-13 13-1-12-13-13 12-1 13-13Z"
         />
-      </section>
-
-      <Separator className="bg-border" />
-
-      <section data-demo-home-section="subjects" className="px-8 py-8 lg:px-16">
-        <div data-demo-section-heading className="mb-6">
-          <h2
-            data-demo-label
-            className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
-          >
-            Browse Subjects
-          </h2>
-        </div>
-
-        <Separator className="mb-4 bg-border" />
-
-        {subjectsFailed && (
-          <p data-demo-state className="text-sm text-muted-foreground">
-            Subjects could not be loaded. Try again shortly.
-          </p>
-        )}
-
-        {!subjectsFailed && subjects.length === 0 && (
-          <p data-demo-state className="text-sm text-muted-foreground">
-            No subjects yet.
-          </p>
-        )}
-
-        <div
-          data-demo-home-grid="subjects"
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {[...subjects]
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .slice(0, 6)
-            .map((subject) => (
-              <Link
-                to={SubjectRoute.to}
-                params={{ slug: subject.slug }}
-                key={subject.slug}
-                data-demo-home-card="subject"
-                className="group flex flex-col gap-1.5 rounded-lg border p-4 transition-colors hover:bg-muted"
-              >
-                <h3
-                  data-demo-card-title
-                  className="text-[15px] font-semibold tracking-[-0.01em]"
-                >
-                  {subject.name}
-                </h3>
-                {subject.summary && (
-                  <span
-                    data-demo-card-summary
-                    className="text-[13px] leading-snug text-muted-foreground"
-                  >
-                    {subject.summary}
-                  </span>
-                )}
-              </Link>
-            ))}
-        </div>
-
-        {subjects.length > 6 && (
-          <div data-demo-section-action className="mt-1 flex justify-center">
-            <Link
-              to="/subjects"
-              className="mono-micro inline-flex items-center gap-1 rounded-md p-4 tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:bg-muted hover:text-foreground"
-            >
-              Show all subjects
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        )}
-      </section>
-
-      <Separator className="bg-border" />
-
-      {/* Learn about Bluelearn */}
-      <section data-demo-home-section="concepts" className="px-8 py-8 lg:px-16">
-        <div data-demo-section-heading className="mb-6">
-          <h2
-            data-demo-label
-            className="font-mono text-[12px] tracking-[0.08em] text-muted-foreground uppercase"
-          >
-            Learn About Bluelearn
-          </h2>
-        </div>
-
-        <Separator className="mb-4 bg-border" />
-
-        <div
-          data-demo-home-grid="concepts"
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {BLUE_CONCEPTS.map((concept) => (
-            <Link
-              to="/guides/$slug"
-              params={{ slug: concept.slug }}
-              key={concept.slug}
-              data-demo-home-card="concept"
-              className="group flex flex-col gap-2 rounded-lg border p-[18px] transition-colors hover:bg-muted"
-            >
-              <h3
-                data-demo-card-title
-                className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase"
-              >
-                {concept.label}
-              </h3>
-              <p
-                data-demo-card-summary
-                className="text-[13px] leading-normal text-muted-foreground"
-              >
-                {concept.blurb}
-              </p>
-              <span
-                data-demo-card-action
-                className="mono-micro mt-auto inline-flex items-center tracking-[0.08em] text-muted-foreground uppercase group-hover:text-brand-bright-blue"
-              >
-                Read
-                <ChevronRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      </svg>
+      <img
+        src="/assets/adam/adam-sphere-smile.png"
+        alt=""
+        className="relative w-2/3"
+      />
     </div>
+  );
+}
+
+function LearningPath() {
+  const { path } = Route.useLoaderData();
+
+  return (
+    <section className="min-w-0">
+      <div data-home-heading>
+        <h2>
+          <PathIcon aria-hidden />
+          Learning path
+        </h2>
+        <Link to="/objectives" search={{ page: 1 }}>
+          All objectives <ArrowRight aria-hidden />
+        </Link>
+      </div>
+      {path ? (
+        <div data-home-path>
+          <h3 className="type-title text-xl font-semibold">{path.title}</h3>
+          <p className="mt-lead text-sm text-muted-foreground">
+            {path.count} {path.count === 1 ? "guide" : "guides"}
+            {path.minutes > 0 && ` · ${formatDuration(path.minutes)}`}
+          </p>
+          <ol className="my-flow">
+            {path.steps.map((step) => (
+              <li key={step.position}>
+                <Link to="/guides/$slug" params={{ slug: step.slug }}>
+                  <span>{step.position}</span>
+                  {step.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <Link
+            to="/objectives/$slug"
+            params={{ slug: path.slug }}
+            className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
+          >
+            View full path <ArrowRight size={18} aria-hidden />
+          </Link>
+        </div>
+      ) : (
+        <p className="text-muted-foreground">
+          An objective connects guides in reading order. You can also{" "}
+          <Link
+            to="/browse"
+            search={{ scope: "guides" }}
+            className="text-primary underline"
+          >
+            browse individual guides
+          </Link>
+          .
+        </p>
+      )}
+    </section>
+  );
+}
+
+function SubjectIndex() {
+  const { subjects } = Route.useLoaderData();
+
+  return (
+    <section className="min-w-0">
+      <div data-home-heading>
+        <h2>
+          <BookOpen aria-hidden />
+          Subjects
+        </h2>
+        <Link to="/subjects">
+          All subjects <ArrowRight aria-hidden />
+        </Link>
+      </div>
+      {subjects === null && (
+        <p className="text-muted-foreground">
+          Subjects could not be loaded. Try again shortly.
+        </p>
+      )}
+      {subjects?.length === 0 && (
+        <p className="text-muted-foreground">No subjects yet.</p>
+      )}
+      <ul data-home-subjects>
+        {subjects?.map((subject) => (
+          <li key={subject.slug}>
+            <Link to="/subjects/$slug" params={{ slug: subject.slug }}>
+              {subject.name}
+              <span className="ml-auto shrink-0 text-sm text-muted-foreground">
+                {subject.guides_total}{" "}
+                {subject.guides_total === 1 ? "guide" : "guides"}
+              </span>
+              <ArrowUpRight
+                size={17}
+                className="shrink-0 text-primary"
+                aria-hidden
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

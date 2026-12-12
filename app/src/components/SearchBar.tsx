@@ -15,8 +15,6 @@ type Props = {
   filter?: React.ReactNode;
 };
 
-// The large search bar shared by the home page and /browse. The only thing
-// that differs between them is what onSubmit does, so that's a prop.
 export function SearchBar({
   value,
   onChange,
@@ -39,6 +37,7 @@ export function SearchBar({
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          aria-label={placeholder}
           placeholder={placeholder}
           className="h-9 pr-9 pl-9 text-xs sm:h-14 sm:pr-12 sm:pl-11 sm:text-base"
         />
@@ -46,6 +45,7 @@ export function SearchBar({
         {value && (
           <button
             type="button"
+            aria-label="Clear search"
             onClick={() => (onClear ? onClear() : onChange(""))}
             className="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-muted-foreground hover:bg-muted sm:right-3"
           >
