@@ -33,6 +33,7 @@ body:has([data-home-search]) [data-demo-navbar-search] {
   z-index: -1;
   width: var(--globe);
   aspect-ratio: 1;
+  overflow: clip;
   pointer-events: none;
   border-radius: 50%;
   background: radial-gradient(
@@ -46,7 +47,7 @@ body:has([data-home-search]) [data-demo-navbar-search] {
   content: "";
   position: absolute;
   inset: 0;
-  mask: url("/assets/adam/orbit-dots.png") center / contain no-repeat;
+  mask: url("/assets/adam/orbit-dots.webp") center / contain no-repeat;
   background: var(--primary);
   opacity: 0.68;
 }
