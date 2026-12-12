@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
+import type { AssignmentTable } from "@/lib/api/dashboard";
 import { UserRoundArrowLeft } from "@/components/icons/UserRoundArrowLeft";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,6 +9,7 @@ import {
   assignmentColumns,
 } from "@/components/tables/AssignmentsTable";
 import { DashboardPagination } from "@/components/tables/DashboardPagination";
+import { ApiError } from "@/lib/api/apiHelpers";
 import {
   fetchAssignmentsTable,
   reassignPanelMember,
@@ -29,6 +31,37 @@ export const Route = createFileRoute("/dashboard/assignments")({
   component: RouteComponent,
 });
 
+async function reassignSelectedPanelMembers(
+  rows: AssignmentTable,
+  selectedIds: ReadonlySet<string>
+) {
+  const requests: Array<Promise<void>> = [];
+
+  for (const row of rows) {
+    if (!row.id || !row.panel_id) continue;
+    if (!selectedIds.has(`${row.id}:${row.panel_id}`)) continue;
+
+    requests.push(reassignPanelMember(row.id, row.panel_id));
+  }
+
+  const outcomes = await Promise.allSettled(requests);
+  let reassigned = 0;
+  let conflict: string | undefined;
+
+  for (const outcome of outcomes) {
+    if (outcome.status === "fulfilled") {
+      reassigned++;
+    } else if (
+      outcome.reason instanceof ApiError &&
+      outcome.reason.status === 409
+    ) {
+      conflict = outcome.reason.message;
+    }
+  }
+
+  return { reassigned, conflict };
+}
+
 function RouteComponent() {
   const assignments = Route.useLoaderData();
   const search = Route.useSearch();
@@ -44,30 +77,34 @@ function RouteComponent() {
     setIsReassigning(true);
 
     try {
-      await Promise.all(
-        [...selectedIds]
-          .map((key) => {
-            const assignment = assignments.data.find(
-              (a) => `${a.id}:${a.panel_id}` === key
-            );
-
-            if (!assignment) return null;
-
-            return {
-              id: assignment.id,
-              panelId: assignment.panel_id,
-            };
-          })
-          .filter((t): t is { id: string; panelId: string } => t !== null)
-          .map(({ id, panelId }) => reassignPanelMember(id, panelId))
+      const { reassigned, conflict } = await reassignSelectedPanelMembers(
+        assignments.data,
+        selectedIds
       );
 
-      setSelectedIds(new Set());
-      await router.invalidate();
+      if (reassigned === 0) {
+        toast.error("Could not reassign the selected reviews.", {
+          description: conflict,
+        });
 
-      toast.info("Successfully reassigned user(s)!");
-    } catch (err) {
-      toast.error("Could not reassign one or more user(s).");
+        return;
+      }
+
+      if (reassigned === selectedIds.size) {
+        toast.success("Reassigned all selected reviews.");
+      } else {
+        toast.error(
+          `Reassigned ${reassigned} of ${selectedIds.size} selected reviews.`,
+          { description: conflict }
+        );
+      }
+
+      setSelectedIds(new Set());
+      await router.invalidate().catch(() => {
+        toast.error(
+          "Could not refresh assignments. Reload the page to see changes."
+        );
+      });
     } finally {
       setIsReassigning(false);
     }
