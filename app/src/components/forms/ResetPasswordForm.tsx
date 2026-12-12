@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { updatePassword } from "@/lib/auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/authValidation";
@@ -15,13 +14,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldDescription, FieldGroup, FormField } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export function ResetPasswordForm({
   className,
@@ -29,9 +23,6 @@ export function ResetPasswordForm({
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -65,7 +56,7 @@ export function ResetPasswordForm({
     <div className={cn("mx-auto w-full max-w-md", className)} {...props}>
       <Card className="rounded-md bg-background shadow-none">
         <CardHeader className="space-y-4 p-6">
-          <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+          <p className="type-label font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
             Password reset
           </p>
 
@@ -83,69 +74,30 @@ export function ResetPasswordForm({
         <form onSubmit={handleSubmit}>
           <CardContent className="border-t p-6">
             <FieldGroup className="space-y-5">
-              <Field className="space-y-2">
-                <FieldLabel className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                  New password
-                </FieldLabel>
+              <FormField label="New password" htmlFor="password">
+                <PasswordInput
+                  id="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </FormField>
 
-                <div className="relative w-full">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    className="h-10 rounded-md"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-              </Field>
+              <FormField
+                label="Confirm new password"
+                htmlFor="confirm-password"
+              >
+                <PasswordInput
+                  id="confirm-password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </FormField>
 
-              <Field className="space-y-2">
-                <FieldLabel className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                  Confirm new password
-                </FieldLabel>
-
-                <div className="relative w-full">
-                  <Input
-                    id="confirm-password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    className="h-10 rounded-md"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    aria-label={
-                      showConfirmPassword
-                        ? "Hide confirm password"
-                        : "Show confirm password"
-                    }
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff size={20} />
-                    ) : (
-                      <Eye size={20} />
-                    )}
-                  </button>
-                </div>
-              </Field>
-
-              <FieldDescription className="text-xs text-muted-foreground">
+              <FieldDescription>
                 Passwords must be at least{" "}
                 <span className="font-medium text-foreground">
                   {MIN_PASSWORD_LENGTH} characters

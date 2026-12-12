@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 
+import { ArrowRight, BookOpen, Route as PathIcon } from "lucide-react";
 import type { GuideListItem, ObjectiveListItem } from "@bluelearn/schemas";
 import type {
   Collection,
   KnowledgeType,
   SearchFilters,
 } from "@/lib/api/search";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ObjectiveCard } from "@/components/cards/ObjectiveCard";
 
@@ -18,7 +18,6 @@ import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { Pagination } from "@/components/Pagination";
 import { SearchBar } from "@/components/SearchBar";
-import { SearchFilterMenu } from "@/components/SearchFilterMenu";
 import { ApiError } from "@/lib/api/apiHelpers";
 import { filtersToParams, search } from "@/lib/api/search";
 import { listGuidesPage } from "@/lib/api/guides";
@@ -27,6 +26,16 @@ import { formatDate, formatDuration } from "@/lib/guideUtils";
 import { buildPageMeta } from "@/lib/seo";
 
 const PAGE_SIZE = 10;
+const collections = [
+  { value: undefined, label: "All" },
+  { value: "guides", label: "Guides" },
+  { value: "objectives", label: "Objectives" },
+] as const;
+const kinds = [
+  { value: undefined, label: "Any type" },
+  { value: "practical", label: "Practical" },
+  { value: "theoretical", label: "Theoretical" },
+] as const;
 
 type BrowseSearch = {
   q?: string;
@@ -195,7 +204,14 @@ function guideCards(items: Array<GuideListItem>) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-[1280px] bg-background">{children}</div>;
+  return (
+    <div
+      data-demo-page="browse"
+      className="mx-auto max-w-[1280px] bg-background"
+    >
+      {children}
+    </div>
+  );
 }
 
 function SectionPager({
@@ -211,7 +227,7 @@ function SectionPager({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="mt-8 mb-4">
+    <div data-demo-pagination className="mt-8 mb-4">
       <Pagination
         activePageNo={page}
         onPageSelect={onSelect}
@@ -267,16 +283,24 @@ function RouteComponent() {
 
   return (
     <Shell>
-      <section className="border-b px-8 py-10 lg:px-16">
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
+      <section
+        data-demo-listing-header
+        className="border-b px-8 py-10 lg:px-16"
+      >
+        <div
+          data-demo-heading-row
+          className="mb-4 flex items-center justify-between"
+        >
+          <h1
+            data-demo-page-title
+            className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase"
+          >
             Browse
           </h1>
         </div>
 
-        <Separator className="mb-8 bg-border" />
-
         <SearchBar
+          placeholder={scope ? `Search ${scope}` : "Search the library"}
           value={query}
           onChange={setQuery}
           onSubmit={() => submit(query)}
@@ -284,38 +308,82 @@ function RouteComponent() {
             setQuery("");
             submit("");
           }}
-          filter={
-            <SearchFilterMenu
-              value={{ scope, knowledgeType: kind }}
-              onChange={setFilters}
-            />
-          }
         />
+        <div
+          data-catalog-switch
+          role="group"
+          aria-label="Show results"
+          className="flex gap-2"
+        >
+          {collections.map(({ value, label }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={scope === value}
+              onClick={() => {
+                if (scope !== value) setFilters({ scope: value });
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {scope === "guides" && q && (
+          <div
+            data-catalog-switch
+            role="group"
+            aria-label="Knowledge type"
+            className="flex flex-wrap gap-2"
+          >
+            {kinds.map(({ value, label }) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={kind === value}
+                onClick={() => setFilters({ scope, knowledgeType: value })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {error && (
-        <p className="px-8 py-10 text-sm text-destructive lg:px-16">{error}</p>
+        <p
+          data-demo-state
+          className="px-8 py-10 text-sm text-destructive lg:px-16"
+        >
+          {error}
+        </p>
       )}
 
       {!error && (
-        <section className="px-8 py-10 lg:px-16">
+        <section data-demo-results className="px-8 py-10 lg:px-16">
           {/* Objectives */}
           {objectives && (
             <CollapsibleSection
               title={
-                <h2 className={sectionHeadingCommonClassNames}>
-                  Learning Objectives ({objectives.found})
+                <h2
+                  data-demo-section-title
+                  className={sectionHeadingCommonClassNames}
+                >
+                  <PathIcon aria-hidden="true" /> Learning Objectives{" "}
+                  <span data-listing-total>{objectives.found}</span>
                 </h2>
               }
               defaultOpen={true}
             >
               <Separator className="mb-8 h-[0.5px]! bg-border" />
               {objectives.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p data-demo-state className="text-sm text-muted-foreground">
                   {q ? "No objectives found." : "No objectives yet."}
                 </p>
               ) : (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div
+                  data-demo-grid="objectives"
+                  className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+                >
                   {objectiveCards(objectives.items).map((objective) => (
                     <ObjectiveCard
                       key={objective.slug}
@@ -342,49 +410,59 @@ function RouteComponent() {
           {guides && (
             <CollapsibleSection
               title={
-                <h2 className={sectionHeadingCommonClassNames}>
-                  Guides ({guides.found})
+                <h2
+                  data-demo-section-title
+                  className={sectionHeadingCommonClassNames}
+                >
+                  <BookOpen aria-hidden="true" /> Guides{" "}
+                  <span data-listing-total>{guides.found}</span>
                 </h2>
               }
               defaultOpen={true}
             >
               <Separator className="mb-8 bg-border" />
               {guides.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p data-demo-state className="text-sm text-muted-foreground">
                   {q ? "No guides found." : "No guides yet."}
                 </p>
               ) : (
-                <div className="grid gap-6 md:grid-cols-2">
+                <div
+                  data-demo-grid="guides"
+                  className="grid gap-6 md:grid-cols-2"
+                >
                   {guideCards(guides.items).map((guide) => (
                     <GuideCard
                       key={guide.slug}
                       guide={{
                         ...guide,
                         actionBtns: (
-                          <div className="col-span-2 col-start-3 mt-5 flex items-center justify-around border-t-1 p-4 pt-8 lg:mt-0 lg:border-none lg:pt-4">
-                            <Button
-                              variant="outline"
-                              className="btn-sec"
-                              size="lg"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                navigate({
-                                  to: "/guides/$slug/walkthrough",
-                                  params: { slug: guide.slug },
-                                });
-                              }}
+                          <div
+                            data-demo-card-actions
+                            className="col-span-2 flex items-center justify-end gap-2 p-3"
+                          >
+                            <Link
+                              to="/guides/$slug/walkthrough"
+                              params={{ slug: guide.slug }}
+                              className="btn-outline"
+                              aria-label={`View walkthrough: ${guide.title}`}
                             >
-                              View Walkthrough
-                            </Button>
-
-                            <Button className="btn-pri" size="lg">
-                              Read
-                            </Button>
+                              Walkthrough
+                            </Link>
+                            <Link
+                              to={GuideRoute.to}
+                              params={{ slug: guide.slug }}
+                              className="btn-pri"
+                              aria-label={`Read ${guide.title}`}
+                            >
+                              Read{" "}
+                              <ArrowRight
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                            </Link>
                           </div>
                         ),
                       }}
-                      to={GuideRoute.to}
                     />
                   ))}
                 </div>

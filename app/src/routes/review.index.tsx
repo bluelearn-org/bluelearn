@@ -130,7 +130,7 @@ function CaseGrid({ cases }: { cases: Array<QueueCase> }) {
           >
             <div className="rounded-md border bg-background p-4 shadow-none transition-colors hover:bg-muted">
               <div className="flex items-center justify-between">
-                <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+                <p className="type-label font-mono text-xs tracking-wide text-muted-foreground uppercase">
                   {isOfficial ? "Official " : ""}
                   {isEdit
                     ? isVariant
@@ -148,9 +148,9 @@ function CaseGrid({ cases }: { cases: Array<QueueCase> }) {
                 </Badge>
               </div>
 
-              <h3 className="mt-2 text-xl font-semibold tracking-tight">
+              <h2 className="type-subheading mt-2 text-xl font-semibold tracking-tight">
                 {c.title ?? "Untitled Guide"}
-              </h3>
+              </h2>
 
               <div>
                 <p className="mt-2 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">

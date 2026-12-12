@@ -47,7 +47,7 @@ export function PrerequisitesModal({
           onClick={() => onOpenChange(false)}
           className="group flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-card p-3.5 transition-colors hover:bg-muted"
         >
-          <h4 className="text-xs font-bold text-foreground">{prereq.title}</h4>
+          <h3 className="text-xs font-bold text-foreground">{prereq.title}</h3>
           <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
         </Link>
       ))}
@@ -66,9 +66,9 @@ export function PrerequisitesModal({
           className="flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card p-3.5 transition-colors hover:bg-muted"
         >
           <div className="flex items-center justify-between gap-2">
-            <h4 className="min-w-0 text-xs font-bold break-words text-foreground">
+            <h3 className="min-w-0 text-xs font-bold break-words text-foreground">
               {todo.title}
-            </h4>
+            </h3>
             <Badge
               variant="outline"
               className="border-transparent bg-brand-bright-blue/15 font-mono tracking-[0.06em] text-brand-dark-navy uppercase dark:text-brand-bright-blue"

@@ -95,12 +95,12 @@ function ProfilePage() {
               </AvatarFallback>
             </Avatar>
             <div className="flex min-w-0 flex-col">
-              <h2 className="text-2xl font-bold break-words sm:text-3xl">
+              <h1 className="text-2xl font-bold break-words sm:text-3xl">
                 {profile.display_name ?? profile.username}
-              </h2>
-              <h3 className="mono-micro text-muted-foreground">
+              </h1>
+              <p className="mono-micro text-muted-foreground">
                 @{profile.username}
-              </h3>
+              </p>
 
               {roles.length > 0 && (
                 <ul className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -136,9 +136,9 @@ function ProfilePage() {
                 key={stat.label}
                 className="flex min-w-0 flex-col items-center gap-1 sm:min-w-24"
               >
-                <h3 className="data-label text-[10px]! leading-none tracking-tight! whitespace-nowrap sm:text-[11px]! sm:tracking-[0.08em]!">
+                <p className="type-label data-label leading-none whitespace-nowrap">
                   {stat.label}
-                </h3>
+                </p>
                 <p className="data-value text-xl! leading-none sm:text-2xl!">
                   {stat.value}
                 </p>

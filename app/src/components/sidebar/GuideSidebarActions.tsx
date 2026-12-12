@@ -30,7 +30,10 @@ export const GuideSidebarActions = ({
 
   return (
     <>
-      <div className="flex items-center justify-start gap-4">
+      <div
+        data-demo-sidebar-actions
+        className="flex items-center justify-start gap-4"
+      >
         {guideActions(isOfficial).map((action) => (
           <Tooltip key={action.label}>
             <TooltipTrigger asChild>

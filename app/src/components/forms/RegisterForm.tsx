@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signUp } from "@/lib/auth";
 import { isUsernameAvailable } from "@/lib/api/identity";
@@ -21,8 +20,10 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
+  FormField,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export function RegisterForm({
@@ -33,9 +34,7 @@ export function RegisterForm({
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -83,7 +82,7 @@ export function RegisterForm({
             <div className="flex flex-col border-r">
               {/* Header */}
               <CardHeader className="space-y-4 p-6">
-                <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+                <p className="type-label font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
                   Authentication
                 </p>
 
@@ -101,111 +100,56 @@ export function RegisterForm({
               {/* Form Fields */}
               <div className="flex-1 border-t p-6">
                 <FieldGroup className="space-y-5">
-                  <Field className="space-y-2">
-                    <FieldLabel className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                      Username
-                    </FieldLabel>
-
+                  <FormField label="Username" htmlFor="username">
                     <Input
                       id="username"
                       type="text"
                       autoComplete="username"
                       placeholder="Choose a username"
-                      className="h-10 rounded-md"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
                     />
-                  </Field>
+                  </FormField>
 
-                  <Field className="space-y-2">
-                    <FieldLabel className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                      Email
-                    </FieldLabel>
-
+                  <FormField label="Email" htmlFor="email">
                     <Input
                       id="email"
                       type="email"
                       autoComplete="email"
                       placeholder="me@example.com"
-                      className="h-10 rounded-md"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                     />
-                  </Field>
+                  </FormField>
 
                   <div className="grid gap-5 md:grid-cols-2">
-                    <Field className="space-y-2">
-                      <FieldLabel className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                        Password
-                      </FieldLabel>
+                    <FormField label="Password" htmlFor="password">
+                      <PasswordInput
+                        id="password"
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
+                    </FormField>
 
-                      <div className="relative w-full">
-                        <Input
-                          id="password"
-                          type={showPassword ? "text" : "password"}
-                          autoComplete="new-password"
-                          className="h-10 rounded-md pr-10"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          required
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={
-                            showPassword ? "Hide password" : "Show password"
-                          }
-                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                        >
-                          {showPassword ? (
-                            <EyeOff size={20} />
-                          ) : (
-                            <Eye size={20} />
-                          )}
-                        </button>
-                      </div>
-                    </Field>
-
-                    <Field className="space-y-2">
-                      <FieldLabel className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                        Confirm Password
-                      </FieldLabel>
-
-                      <div className="relative w-full">
-                        <Input
-                          id="confirm-password"
-                          type={showConfirmPassword ? "text" : "password"}
-                          autoComplete="new-password"
-                          className="h-10 rounded-md pr-10"
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          required
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowConfirmPassword((prev) => !prev)
-                          }
-                          aria-label={
-                            showConfirmPassword
-                              ? "Hide confirm password"
-                              : "Show confirm password"
-                          }
-                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                        >
-                          {showConfirmPassword ? (
-                            <EyeOff size={20} />
-                          ) : (
-                            <Eye size={20} />
-                          )}
-                        </button>
-                      </div>
-                    </Field>
+                    <FormField
+                      label="Confirm Password"
+                      htmlFor="confirm-password"
+                    >
+                      <PasswordInput
+                        id="confirm-password"
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                      />
+                    </FormField>
                   </div>
 
-                  <FieldDescription className="text-xs text-muted-foreground">
+                  <FieldDescription>
                     Passwords must be at least{" "}
                     <span className="font-medium text-foreground">
                       8 characters

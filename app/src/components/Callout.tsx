@@ -69,7 +69,7 @@ export const Callout = ({ type = "info", children }: CalloutProps) => {
       <div className="flex w-full flex-col gap-1">
         <span
           className={cn(
-            "text-sm font-bold tracking-wider uppercase",
+            "type-label text-sm font-bold tracking-wider uppercase",
             currentVariant.iconColor
           )}
         >

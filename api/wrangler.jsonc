@@ -20,4 +20,33 @@
       "new_sqlite_classes": ["RateLimiterDurableObject"],
     },
   ],
+  "env": {
+    "production": {
+      "name": "bluelearn-api",
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": { "APP_URL": "https://app.bluelearn.org" },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "RATE_LIMITER",
+            "class_name": "RateLimiterDurableObject",
+          },
+        ],
+      },
+    },
+    "beta": {
+      "name": "bluelearn-api-beta",
+      "workers_dev": true,
+      "vars": { "APP_URL": "https://beta.bluelearn.org" },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "RATE_LIMITER",
+            "class_name": "RateLimiterDurableObject",
+          },
+        ],
+      },
+    },
+  },
 }

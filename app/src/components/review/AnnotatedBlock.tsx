@@ -126,7 +126,7 @@ const SelectionGrip = ({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute size-3.5 border-brand-bright-blue/70 transition-[border-color,background-color,box-shadow,scale] duration-100 group-hover:border-brand-bright-blue group-focus-visible:border-brand-bright-blue group-focus-visible:bg-brand-bright-blue/10 group-focus-visible:ring-2 group-focus-visible:ring-brand-bright-blue/40 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background group-active:scale-90 group-data-[dragging]:scale-90 group-data-[dragging]:border-brand-bright-blue motion-reduce:transition-none motion-reduce:group-active:scale-100 motion-reduce:group-data-[dragging]:scale-100",
+          "pointer-events-none absolute size-3.5 border-brand-bright-blue/70 transition-[border-color,background-color,box-shadow] duration-100 group-hover:border-brand-bright-blue group-focus-visible:border-brand-bright-blue group-focus-visible:bg-brand-bright-blue/10 group-focus-visible:ring-2 group-focus-visible:ring-brand-bright-blue/40 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background group-active:border-brand-bright-blue group-data-[dragging]:border-brand-bright-blue motion-reduce:transition-none",
           edge === "start"
             ? "top-[31.5px] border-t-[3px]"
             : "bottom-[31.5px] border-b-[3px]",

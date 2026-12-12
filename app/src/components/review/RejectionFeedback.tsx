@@ -125,9 +125,9 @@ export const RejectionFeedback = ({ draftId }: { draftId: string }) => {
           <aside className="sticky top-[65px] max-h-[calc(100vh-65px)] w-[320px] space-y-4 overflow-y-auto px-6 pt-[39px] pb-8">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+                <h2 className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
                   Panel Feedback
-                </p>
+                </h2>
 
                 <Button
                   variant="ghost"

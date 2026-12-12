@@ -38,7 +38,7 @@ export const DecisionList = ({
             <div className="flex items-center justify-between gap-2">
               <span
                 className={cn(
-                  "font-mono text-[11px] font-bold tracking-[0.08em] uppercase",
+                  "type-label font-mono text-[11px] font-bold tracking-[0.08em] uppercase",
                   rejected
                     ? "text-red-600 dark:text-red-400"
                     : "text-green-700 dark:text-green-400"

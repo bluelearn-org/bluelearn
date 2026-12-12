@@ -44,9 +44,9 @@ export function FollowUpsModal({
           onClick={() => onOpenChange(false)}
           className="group flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-card p-3.5 transition-colors hover:bg-muted"
         >
-          <h4 className="text-xs font-bold text-foreground">
+          <h3 className="text-xs font-bold text-foreground">
             {followUp.title}
-          </h4>
+          </h3>
           <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
         </Link>
       ))}

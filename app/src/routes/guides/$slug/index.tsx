@@ -157,25 +157,31 @@ function RouteComponent() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl bg-background">
-      <section className="flex flex-col border-b md:grid md:grid-cols-[320px_1fr]">
-        <GuideSidebar
-          sidebarActions={
-            <GuideSidebarActions
-              slug={slug}
-              currentVariantSlug={guide.variant_slug}
-              variantId={guide.variant_id}
-              isOfficial={guide.is_official}
-            />
-          }
-          guide={{ ...guide, body: reader.body }}
-          slug={slug}
-        />
+    <div
+      data-demo="reader-page"
+      className="mx-auto flex max-w-7xl flex-col border-b bg-background md:grid md:grid-cols-[320px_1fr]"
+    >
+      <GuideSidebar
+        key={guide.slug}
+        sidebarActions={
+          <GuideSidebarActions
+            slug={slug}
+            currentVariantSlug={guide.variant_slug}
+            variantId={guide.variant_id}
+            isOfficial={guide.is_official}
+          />
+        }
+        guide={{ ...guide, body: reader.body }}
+        slug={slug}
+      />
 
-        {/* MAIN */}
+      <div data-demo="reader" className="min-w-0">
         <main className="min-w-0 px-4 py-4 md:px-10 lg:px-16">
           {/* Breadcrumbs */}
-          <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div
+            data-guide-toolbar
+            className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+          >
             <ul className="flex min-w-0 flex-nowrap items-center gap-2 text-xs tracking-[0.08em] text-muted-foreground uppercase">
               {breadcrumbs.map((crumb, idx) => (
                 <li
@@ -287,6 +293,7 @@ function RouteComponent() {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="More guide actions"
                       className="hidden h-9 w-9 cursor-pointer rounded-md md:inline-flex"
                     >
                       <Ellipsis className="h-4 w-4" />
@@ -316,7 +323,6 @@ function RouteComponent() {
             guide={{ ...guide, body: reader.body }}
             contentNotice={reader.contentNotice}
             guideType={guide.knowledge_type}
-            showToc
             isOfficial={guide.is_official}
           />
 
@@ -362,7 +368,7 @@ function RouteComponent() {
             </nav>
           )}
         </main>
-      </section>
+      </div>
     </div>
   );
 }

@@ -16,9 +16,9 @@ export const FeaturedRow = ({ objectives, type }: PropTypes) => {
       {/* Header */}
       <div className="mb-4 flex items-end justify-between">
         <div>
-          <p className="data-label text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+          <h2 className="data-label text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
             {type}
-          </p>
+          </h2>
         </div>
       </div>
 

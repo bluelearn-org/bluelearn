@@ -79,6 +79,10 @@ const createVariantBody = createVariantSchema.extend({
   body: createVariantSchema.shape.body.transform((v) => v || null),
 });
 
+const listGuidesQuerySchema = paginationSchema.extend({
+  sort: z.literal("newest").optional(),
+});
+
 const slugParamSchema = z.object({ slug: z.string() });
 const readerQuerySchema = z.object({
   mature: z.literal("confirmed").optional(),
@@ -110,13 +114,13 @@ export const guidesRouter = new Hono<HonoEnv>()
         ...errorResponses(400),
       },
     }),
-    validate("query", paginationSchema),
+    validate("query", listGuidesQuerySchema),
     async (c) => {
-      const { page, limit } = c.req.valid("query");
-      const { data, total } = await listPublishedGuides(c.get("supabase"), {
-        page,
-        limit,
-      });
+      const query = c.req.valid("query");
+      const { data, total } = await listPublishedGuides(
+        c.get("supabase"),
+        query
+      );
       return c.json({ guides: data, total });
     }
   )

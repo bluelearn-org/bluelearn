@@ -18,11 +18,21 @@ export async function listGuides({ signal }: FetchOptions = {}) {
 }
 
 export async function listGuidesPage(
-  { page = 1, limit = 20 }: { page?: number; limit?: number } = {},
+  {
+    page = 1,
+    limit = 20,
+    sort,
+  }: { page?: number; limit?: number; sort?: "newest" } = {},
   { signal }: FetchOptions = {}
 ) {
   const res = await guides.$get(
-    { query: { page: String(page), limit: String(limit) } },
+    {
+      query: {
+        page: String(page),
+        limit: String(limit),
+        ...(sort && { sort }),
+      },
+    },
     { init: { signal } }
   );
   if (!res.ok) return assertOk(res) as Promise<never>;

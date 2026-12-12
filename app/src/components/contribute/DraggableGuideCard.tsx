@@ -40,7 +40,7 @@ export const DraggableGuideCard = ({
       onMouseLeave={onMouseLeave}
       className={`relative flex items-center justify-between gap-3 rounded-lg border p-3 pl-12 shadow-sm transition-all duration-150 select-none ${
         isDragging
-          ? "z-10 scale-[1.02] cursor-grabbing border-2 border-dashed border-primary bg-primary/10 opacity-80 ring-4 ring-primary/20"
+          ? "z-10 cursor-grabbing border-2 border-dashed border-primary bg-primary/10 opacity-80 ring-4 ring-primary/20"
           : isBlocking
             ? "cursor-grab border-dashed border-destructive/60 bg-destructive/5"
             : `cursor-grab border-border bg-background hover:border-primary/50 hover:ring-2 hover:ring-primary/40 ${isHovered ? "border-primary/50 ring-2 ring-primary/40" : ""}`

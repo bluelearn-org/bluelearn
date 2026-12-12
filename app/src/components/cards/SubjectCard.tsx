@@ -21,12 +21,21 @@ type PropTypes = {
 
 export const SubjectCard = ({ subject, to }: PropTypes) => {
   return (
-    <Link to={to} params={{ slug: subject.slug }}>
-      <Card className="group flex h-full flex-col justify-between rounded-md bg-background shadow-none transition-colors hover:bg-muted">
+    <Link data-demo-card-link to={to} params={{ slug: subject.slug }}>
+      <Card
+        data-demo-card="subject"
+        className="group flex h-full flex-col justify-between rounded-md bg-background shadow-none transition-colors hover:bg-muted"
+      >
         {/* Header */}
         <CardHeader className="p-6">
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <div
+            data-demo-card-meta
+            className="flex items-center justify-between"
+          >
+            <p
+              data-demo-label
+              className="type-label font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            >
               Subject
             </p>
             {subject.status && (
@@ -39,12 +48,18 @@ export const SubjectCard = ({ subject, to }: PropTypes) => {
             )}
           </div>
 
-          <h3 className="line-clamp-2 text-xl font-semibold tracking-tight">
+          <h2
+            data-demo-card-title
+            className="type-subheading line-clamp-2 text-xl font-semibold tracking-tight"
+          >
             {subject.name}
-          </h3>
+          </h2>
 
           {subject.summary && (
-            <p className="max-w-2xl text-sm text-muted-foreground">
+            <p
+              data-demo-card-summary
+              className="max-w-2xl text-sm text-muted-foreground"
+            >
               {subject.summary}
             </p>
           )}
