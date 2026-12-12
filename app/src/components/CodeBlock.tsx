@@ -32,7 +32,7 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
         {...{ [GUIDE_UI_ATTR]: "" }}
         className="flex items-center justify-between border-b px-4 py-2"
       >
-        <span className="text-xs text-muted-foreground uppercase">
+        <span className="type-label text-xs text-muted-foreground uppercase">
           {language ?? "text"}
         </span>
 

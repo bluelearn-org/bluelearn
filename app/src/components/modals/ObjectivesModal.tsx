@@ -81,9 +81,9 @@ export const ObjectivesModal = ({ open, onOpenChange, slug }: PropsTypes) => {
           className="group relative flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card p-3.5 transition-colors hover:bg-muted"
         >
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold text-foreground">
+            <h3 className="text-xs font-bold text-foreground">
               {objective.title}
-            </h4>
+            </h3>
             <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
           </div>
           {objective.summary && (

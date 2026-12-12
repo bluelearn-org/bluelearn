@@ -1,10 +1,26 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "./styles/foundation.css";
+@import "./styles/shell.css";
+@import "./styles/content.css";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/mona-sans";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
+
+/* Vertical rhythm of inner pages: a heading sits nearer its own text than
+   anything above it, and groups get more room than their contents. */
+@theme {
+  --spacing-lead: 0.375rem;
+  --spacing-flow: 1rem;
+  --spacing-item: 1.5rem;
+  --spacing-group: 2.5rem;
+}
 
 /* == BRAND COLORS == */
 :root {
@@ -23,6 +39,11 @@
   --brand-surface: #fafafa;
   --brand-surface-hover: #f6f9fc;
   --brand-chip-border: #7fb4ff;
+
+  /* How far a filled button moves toward the page colour on hover. */
+  --hover-mix: 14%;
+  /* How far the border of btn-sec and btn-outline moves toward the text colour on hover. */
+  --hover-border-mix: 50%;
 }
 
 .dark {
@@ -376,7 +397,7 @@
 
 /* == COMPONENT UTILITIES == */
 @utility btn {
-  @apply inline-flex items-center justify-center rounded-md px-4 py-2 font-mono text-xs uppercase transition-all duration-200;
+  @apply inline-flex items-center justify-center rounded-md px-4 py-2 font-mono text-xs uppercase transition-colors duration-150;
 }
 
 /* == REVISION DIFF TONES == */
@@ -424,16 +445,6 @@
   @apply border-border bg-muted text-muted-foreground;
 }
 
-.btn-cta:hover,
-.btn-pri:hover,
-.btn-sec:hover,
-.btn-outline:hover,
-.btn-reject:hover,
-.btn-danger.btn-danger:hover,
-.btn-approve:hover {
-  transform: scale(1.05);
-}
-
 @layer utilities {
   .mono-micro {
     @apply font-mono text-[11px] font-medium tracking-[0.08em] uppercase;
@@ -456,20 +467,25 @@
   }
 
   /* -- BUTTONS -- */
+  /* A filled button names its fill in --fill. The shared rule below paints it. */
   .btn-cta {
-    @apply btn bg-brand-cta font-bold text-white dark:text-black;
+    @apply btn font-bold text-white dark:text-black;
+    --fill: var(--brand-cta);
   }
 
   .btn-pri {
-    @apply btn bg-brand-blue-fill font-bold text-white;
+    @apply btn font-bold text-white;
+    --fill: var(--brand-blue-fill);
   }
 
   .btn-sec {
-    @apply btn border border-border bg-muted font-bold text-foreground dark:text-white;
+    @apply btn border border-border font-bold text-foreground dark:text-white;
+    --fill: var(--muted);
   }
 
   .btn-outline {
-    @apply btn border border-border bg-muted text-foreground hover:bg-input/50 hover:text-foreground;
+    @apply btn border border-border text-foreground hover:text-foreground;
+    --fill: var(--muted);
   }
 
   /* Vote buttons, same outline treatment ReviewSidebar renders inline. */
@@ -481,9 +497,36 @@
     @apply btn border border-green-600/40 font-bold text-green-700 hover:bg-green-600/10 dark:text-green-400;
   }
 
-  /* Doubled class so the red survives the destructive variant's dark:bg rule */
-  .btn-danger.btn-danger {
-    @apply btn bg-destructive font-bold text-white hover:bg-destructive/90;
+  .btn-danger {
+    @apply btn font-bold text-white;
+    --fill: var(--destructive);
+  }
+
+  /* btn-fill marks the default and secondary Button variants. The :root prefix
+     gives the fill the weight to beat the Button variants' dark: and hover:
+     backgrounds when a btn-* class sits on a Button. */
+  :root
+    :is(.btn-cta, .btn-pri, .btn-sec, .btn-outline, .btn-danger, .btn-fill) {
+    background-color: var(--fill);
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          var(--fill),
+          var(--background) var(--hover-mix)
+        );
+
+        /* These fills sit too near the page colour for the fill to show a change. */
+        &:is(.btn-sec, .btn-outline) {
+          border-color: color-mix(
+            in oklab,
+            var(--border),
+            var(--foreground) var(--hover-border-mix)
+          );
+        }
+      }
+    }
   }
 
   /* -- SURFACE BLOCK -- */
@@ -559,9 +602,9 @@
 
 /* == TAILWIND THEME MAPPING == */
 @theme inline {
-  --font-sans: "Geist", sans-serif;
-  --font-heading: "Geist", sans-serif;
-  --font-mono: "Geist Mono", monospace;
+  --font-sans: var(--site-sans);
+  --font-heading: var(--site-sans);
+  --font-mono: var(--site-mono);
 
   --color-foreground: var(--foreground);
   --color-background: var(--background);

@@ -161,7 +161,7 @@ export const DiffField = ({
   if (!field.changed || !field.lines) {
     return (
       <div className="flex items-baseline gap-3 border-b px-3 py-2 last:border-b-0">
-        <p className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+        <p className="type-label font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
           {label}
         </p>
         <p className="mono-micro text-muted-foreground">Unchanged</p>
@@ -173,7 +173,7 @@ export const DiffField = ({
 
   return (
     <div className="border-b last:border-b-0">
-      <p className="border-b bg-muted/40 px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+      <p className="type-label border-b bg-muted/40 px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
         {label}
       </p>
 
@@ -247,7 +247,7 @@ const DisclaimersDiffField = ({ diff }: { diff: DisclaimerDiff }) => {
   if (!diff.changed) {
     return (
       <div className="flex items-baseline gap-3 border-b px-3 py-2 last:border-b-0">
-        <p className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+        <p className="type-label font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
           Disclaimers
         </p>
         <p className="mono-micro text-muted-foreground">Unchanged</p>
@@ -257,7 +257,7 @@ const DisclaimersDiffField = ({ diff }: { diff: DisclaimerDiff }) => {
 
   return (
     <div className="border-b last:border-b-0">
-      <p className="border-b bg-muted/40 px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+      <p className="type-label border-b bg-muted/40 px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
         Disclaimers
       </p>
 
@@ -304,10 +304,10 @@ export const RevisionDiff = ({
   return (
     <div className="overflow-hidden rounded-md border">
       <div className="grid grid-cols-2 divide-x border-b bg-muted/60">
-        <p className="px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+        <p className="type-label px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
           {fromLabel}
         </p>
-        <p className="px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+        <p className="type-label px-3 py-2 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
           {toLabel}
         </p>
       </div>

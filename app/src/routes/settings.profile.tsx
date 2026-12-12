@@ -4,8 +4,10 @@ import { toast } from "sonner";
 import { getMyIdentity } from "@/lib/api/identity";
 
 import { Button } from "@/components/ui/button";
+import { Group } from "@/components/Group";
 import { Input } from "@/components/ui/input";
-import { FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/ui/field";
 import { client } from "@/lib/api/apiClient";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -74,84 +76,48 @@ function RouteComponent() {
   };
 
   return (
-    <div className="max-w-2xl space-y-5">
-      <header className="flex items-center justify-between gap-3 border-b border-border pb-5 sm:gap-6">
-        <div className="space-y-1.5">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-            Public Profile
-          </h1>
-        </div>
+    <div className="max-w-2xl space-y-group">
+      <h1 className="sr-only">Public Profile</h1>
 
-        <Button
-          variant="default"
-          className="btn-pri shrink-0"
-          size="lg"
-          disabled={saving}
-          onClick={handleSave}
-        >
-          {saving ? "Saving..." : "Save"}
-        </Button>
-      </header>
+      <Group title="Profile picture">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          <Avatar className="size-24 shrink-0 bg-secondary">
+            <AvatarImage
+              src={getAvatarUrl(initialProfile.id)}
+              alt={profile.displayName || profile.username}
+            />
+            <AvatarFallback className="bg-secondary text-2xl font-bold">
+              {getInitials(profile.displayName || profile.username)}
+            </AvatarFallback>
+          </Avatar>
 
-      <section>
-        <div className="space-y-3 py-5 first:pt-0">
-          <div className="space-y-1">
-            <FieldLabel className="font-mono tracking-[0.08em] uppercase">
-              Profile Picture
-            </FieldLabel>
-          </div>
-
-          <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-            <Avatar className="size-24 shrink-0 bg-secondary">
-              <AvatarImage
-                src={getAvatarUrl(initialProfile.id)}
-                alt={profile.displayName || profile.username}
-              />
-              <AvatarFallback className="bg-secondary text-2xl font-bold">
-                {getInitials(profile.displayName || profile.username)}
-              </AvatarFallback>
-            </Avatar>
-
-            <div className="flex flex-col items-start gap-2">
-              <Badge
-                variant="default"
-                className="mono-micro h-auto rounded-full border border-badge-border bg-badge py-1 tracking-[0.08em] whitespace-normal text-badge-foreground"
-              >
-                Custom profile photos coming soon!
-              </Badge>
-              <div className="cursor-not-allowed">
-                <Button
-                  variant="outline"
-                  disabled
-                  className="btn-sec"
-                  size="lg"
-                >
-                  Upload
-                </Button>
-              </div>
+          <div className="flex flex-col items-start gap-2">
+            <Badge
+              variant="default"
+              className="mono-micro h-auto rounded-full border border-badge-border bg-badge py-1 tracking-[0.08em] whitespace-normal text-badge-foreground"
+            >
+              Custom profile photos coming soon!
+            </Badge>
+            <div className="cursor-not-allowed">
+              <Button variant="outline" disabled className="btn-sec" size="lg">
+                Upload
+              </Button>
             </div>
           </div>
         </div>
+      </Group>
 
-        <div className="space-y-3 py-5 first:pt-0">
-          <div className="space-y-1">
-            <FieldLabel
-              htmlFor="display-name"
-              className="font-mono tracking-[0.08em] uppercase"
-            >
-              Display Name
-            </FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              Publicly visible. Defaults to your username when blank.
-            </p>
-          </div>
-
+      <Group title="Name and bio">
+        <FormField
+          label="Display Name"
+          htmlFor="display-name"
+          description="Publicly visible. Defaults to your username when blank."
+        >
           <Input
             id="display-name"
             name="display-name"
             type="text"
             maxLength={MAX_DISPLAY_NAME_LENGTH}
-            className="h-10 rounded-md"
             value={profile.displayName}
             onChange={(e) => {
               setProfile({
@@ -160,28 +126,19 @@ function RouteComponent() {
               });
             }}
           />
-        </div>
+        </FormField>
 
-        <div className="space-y-3 py-5 first:pt-0">
-          <div className="space-y-1">
-            <FieldLabel
-              required
-              htmlFor="username"
-              className="font-mono tracking-[0.08em] uppercase"
-            >
-              Username
-            </FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              Your unique handle across Bluelearn.
-            </p>
-          </div>
-
+        <FormField
+          label="Username"
+          htmlFor="username"
+          required
+          description="Your unique handle across Bluelearn."
+        >
           <Input
             id="username"
             name="username"
             type="text"
             maxLength={MAX_USERNAME_LENGTH}
-            className="h-10 rounded-md"
             required
             value={profile.username}
             onChange={(e) => {
@@ -191,27 +148,18 @@ function RouteComponent() {
               });
             }}
           />
-        </div>
+        </FormField>
 
-        <div className="space-y-3 py-5 first:pt-0">
-          <div className="space-y-1">
-            <FieldLabel
-              htmlFor="bio"
-              className="font-mono tracking-[0.08em] uppercase"
-            >
-              Bio
-            </FieldLabel>
-            <p className="text-xs text-muted-foreground">
-              Short bio, visible on your profile.
-            </p>
-          </div>
-
-          <textarea
+        <FormField
+          label="Bio"
+          htmlFor="bio"
+          description="Short bio, visible on your profile."
+        >
+          <Textarea
             id="bio"
             name="bio"
             maxLength={MAX_BIO_LENGTH}
-            className="h-32 w-full min-w-0 resize-none rounded-md border border-input bg-input/20 p-2 text-sm transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-xs/relaxed file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-xs/relaxed dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
-            rows={3}
+            className="h-32"
             value={profile.bio}
             onChange={(e) => {
               setProfile({
@@ -220,8 +168,18 @@ function RouteComponent() {
               });
             }}
           />
-        </div>
-      </section>
+        </FormField>
+
+        <Button
+          variant="default"
+          className="btn-pri"
+          size="lg"
+          disabled={saving}
+          onClick={handleSave}
+        >
+          {saving ? "Saving..." : "Save"}
+        </Button>
+      </Group>
     </div>
   );
 }

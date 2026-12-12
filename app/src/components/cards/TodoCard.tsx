@@ -43,7 +43,7 @@ export const TodoCard = ({ todo }: PropTypes) => {
       <Card className="group h-full rounded-md bg-background shadow-none transition-colors hover:bg-muted">
         <CardHeader className="min-w-0 p-6">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <p className="type-label font-mono text-xs tracking-wide text-muted-foreground uppercase">
               Request
             </p>
             <Badge
@@ -54,9 +54,9 @@ export const TodoCard = ({ todo }: PropTypes) => {
             </Badge>
           </div>
 
-          <h3 className="line-clamp-2 text-xl font-semibold tracking-tight">
+          <h2 className="type-subheading line-clamp-2 text-xl font-semibold tracking-tight">
             {todo.title}
-          </h3>
+          </h2>
 
           {todo.summary && (
             <p className="line-clamp-3 text-sm text-muted-foreground">

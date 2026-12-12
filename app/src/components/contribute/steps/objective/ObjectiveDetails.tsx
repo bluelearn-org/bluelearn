@@ -330,7 +330,7 @@ export const ObjectiveDetails = ({
                     type="button"
                     aria-label={`Remove ${subject.name}`}
                     title={`Remove ${subject.name}`}
-                    className="rounded-full bg-transparent p-1.5 text-muted-foreground filter transition duration-150 outline-none hover:scale-105 hover:bg-muted/10 hover:text-foreground hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                    className="rounded-full bg-transparent p-1.5 text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                     onClick={() => removeNewSubject(index)}
                   >
                     <X className="size-3" />

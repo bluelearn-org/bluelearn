@@ -51,9 +51,15 @@ function formatDate(iso: string | undefined) {
 
 function SubjectError() {
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
-      <section className="border-b px-8 py-8 lg:px-16">
-        <p className="text-sm text-muted-foreground">
+    <div
+      data-demo-page="subject"
+      className="mx-auto max-w-[1280px] bg-background"
+    >
+      <section
+        data-demo-listing-section
+        className="border-b px-8 py-8 lg:px-16"
+      >
+        <p data-demo-state className="text-sm text-muted-foreground">
           This subject could not be loaded. Try again shortly.
         </p>
       </section>
@@ -67,16 +73,22 @@ function SubjectPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
+    <div
+      data-demo-page="subject"
+      className="mx-auto max-w-[1280px] bg-background"
+    >
       <header className="flex items-center justify-between gap-4 border-b px-8 py-8 lg:px-16">
         <h1 className="min-w-0 font-mono text-[14px] tracking-[0.08em] break-words text-muted-foreground uppercase">
           {subject.name}
         </h1>
         <SubjectFollowButton slug={slug} name={subject.name} />
       </header>
-      <section className="border-b px-8 py-8 lg:px-16">
-        <div className="mb-6">
-          <h2 className="data-label">
+      <section
+        data-demo-listing-section
+        className="border-b px-8 py-8 lg:px-16"
+      >
+        <div data-demo-heading-row className="mb-6">
+          <h2 data-demo-section-title className="data-label">
             Learning Objectives ({objectives.length})
           </h2>
         </div>
@@ -84,11 +96,14 @@ function SubjectPage() {
         <Separator className="mb-4 bg-border" />
 
         {objectives.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p data-demo-state className="text-sm text-muted-foreground">
             No objectives tagged with this subject yet.
           </p>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div
+            data-demo-grid="objectives"
+            className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+          >
             {objectives.map((objective) => {
               const o = {
                 slug: objective.slug ?? "",
@@ -122,19 +137,27 @@ function SubjectPage() {
         )}
       </section>
 
-      <section className="border-b px-8 py-8 lg:px-16">
-        <div className="mb-6">
-          <h2 className="data-label">Guides ({guides.length})</h2>
+      <section
+        data-demo-listing-section
+        className="border-b px-8 py-8 lg:px-16"
+      >
+        <div data-demo-heading-row className="mb-6">
+          <h2 data-demo-section-title className="data-label">
+            Guides ({guides.length})
+          </h2>
         </div>
 
         <Separator className="mb-4 bg-border" />
 
         {guides.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p data-demo-state className="text-sm text-muted-foreground">
             No guides tagged with this subject yet.
           </p>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div
+            data-demo-grid="guides"
+            className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+          >
             {guides.map((guide) => {
               const g = {
                 slug: guide.slug ?? "",
@@ -150,7 +173,10 @@ function SubjectPage() {
                   },
                 ],
                 actionBtns: (
-                  <div className="col-span-2 col-start-3 mt-5 flex items-center justify-around border-t-1 p-4 pt-8 lg:mt-0 lg:border-none lg:pt-4">
+                  <div
+                    data-demo-card-actions
+                    className="col-span-2 col-start-3 mt-5 flex items-center justify-around border-t-1 p-4 pt-8 lg:mt-0 lg:border-none lg:pt-4"
+                  >
                     <Button
                       variant="outline"
                       className="btn-sec"

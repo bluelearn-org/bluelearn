@@ -34,8 +34,6 @@ function RadioItem({ value, label }: { value: string; label: string }) {
   );
 }
 
-// Shared by the home page and /browse. Scope is single-choice; picking
-// "Guides" unlocks the guide-only knowledge-type filter (see filtersToParams).
 export function SearchFilterMenu({ value, onChange }: Props) {
   const active =
     value.scope || value.knowledgeType ? "text-brand-bright-blue" : "";
@@ -45,6 +43,7 @@ export function SearchFilterMenu({ value, onChange }: Props) {
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
+          aria-label="Search filters"
           variant="outline"
           size="icon"
           className="h-9 w-9 shrink-0 rounded-md border sm:h-14 sm:w-14"

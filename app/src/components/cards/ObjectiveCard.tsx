@@ -31,6 +31,7 @@ type PropTypes = {
   objective: ObjectiveProp;
   to: ToPathOption<RegisteredRouter>;
   origin?: BreadcrumbOrigin;
+  headingLevel?: 2 | 3;
 };
 
 // Only the last three guides are drawn. The rest collapse into a leading
@@ -136,7 +137,14 @@ function LevelsGraph({
   );
 }
 
-export const ObjectiveCard = ({ objective, to, origin }: PropTypes) => {
+export const ObjectiveCard = ({
+  objective,
+  to,
+  origin,
+  headingLevel = 3,
+}: PropTypes) => {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+
   return (
     <Link
       to={to}
@@ -147,7 +155,7 @@ export const ObjectiveCard = ({ objective, to, origin }: PropTypes) => {
         {/* Header */}
         <CardHeader className="relative p-4">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <p className="type-label font-mono text-xs tracking-wide text-muted-foreground uppercase">
               Objective
             </p>
             {objective.status && (
@@ -160,9 +168,9 @@ export const ObjectiveCard = ({ objective, to, origin }: PropTypes) => {
             )}
           </div>
 
-          <h3 className="line-clamp-2 text-xl font-semibold tracking-tight">
+          <Heading className="type-subheading line-clamp-2 text-xl font-semibold tracking-tight">
             {objective.title}
-          </h3>
+          </Heading>
 
           <p className="max-w-2xl text-sm text-muted-foreground">
             {objective.summary}

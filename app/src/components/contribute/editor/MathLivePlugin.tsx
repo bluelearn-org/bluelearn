@@ -515,7 +515,7 @@ export function MathLiveComponent({
           ? "border border-dashed border-border bg-muted/40 hover:border-muted-foreground/30 hover:bg-muted/80"
           : "bg-transparent ring-0 hover:bg-muted/30 hover:ring-1 hover:ring-border",
         isNodeSelected &&
-          "scale-[1.02] !border-transparent bg-primary/5 ring-2 ring-primary/40"
+          "!border-transparent bg-primary/5 ring-2 ring-primary/40"
       );
 
   return (

@@ -19,10 +19,12 @@ export function ThemeSelector() {
         return (
           <button
             key={t.id}
+            data-demo-theme-option
+            aria-pressed={selected}
             onClick={() => setTheme(t.id)}
             className={cn(
               "group relative overflow-hidden rounded-md border bg-card p-3 text-left transition-all duration-200",
-              "hover:scale-105 hover:border-primary hover:shadow-md",
+              "hover:border-primary",
               selected && "border-primary shadow-lg ring-2 ring-primary/20"
             )}
           >
@@ -35,8 +37,8 @@ export function ThemeSelector() {
                 className={cn(
                   "flex h-5 w-5 items-center justify-center rounded-full transition-all",
                   selected
-                    ? "scale-100 bg-primary text-primary-foreground"
-                    : "scale-0"
+                    ? "bg-primary text-primary-foreground opacity-100"
+                    : "opacity-0"
                 )}
               >
                 <Check className="h-3.5 w-3.5" />

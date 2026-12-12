@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { FieldDescription, FormField } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 export function ForgotPasswordForm({
@@ -43,7 +43,7 @@ export function ForgotPasswordForm({
     <div className={cn("mx-auto w-full max-w-md", className)} {...props}>
       <Card className="rounded-md bg-background shadow-none">
         <CardHeader className="space-y-4 p-6">
-          <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+          <p className="type-label font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
             Password reset
           </p>
 
@@ -60,22 +60,17 @@ export function ForgotPasswordForm({
 
         <form onSubmit={handleSubmit}>
           <CardContent className="border-t p-6">
-            <Field className="space-y-2">
-              <FieldLabel className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                Email
-              </FieldLabel>
-
+            <FormField label="Email" htmlFor="email">
               <Input
                 id="email"
                 type="email"
                 placeholder="me@example.com"
                 autoComplete="email"
-                className="h-10 rounded-md"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-            </Field>
+            </FormField>
           </CardContent>
 
           <CardFooter className="flex flex-col gap-5 border-t p-6">

@@ -52,7 +52,7 @@ export const GuideReader = ({
         <DisclaimerBanner disclaimers={guide.disclaimers} />
       )}
 
-      <header className="mb-5">
+      <header className="reading-header mb-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-2">
             {showToc && !contentNotice && <GuideToc body={guide.body ?? ""} />}

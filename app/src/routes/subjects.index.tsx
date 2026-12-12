@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { Search } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 
 import { SubjectsGrid } from "@/components/subjects/SubjectGrid";
 import {
@@ -23,7 +24,11 @@ export const Route = createFileRoute("/subjects/")({
   }),
   loader: ({ abortController }) =>
     listGroupedSubjects({ signal: abortController.signal }),
-  errorComponent: SubjectsLoadError,
+  errorComponent: () => (
+    <div data-demo-page="subjects" data-demo-state className="contents">
+      <SubjectsLoadError />
+    </div>
+  ),
   component: RouteComponent,
 });
 
@@ -33,11 +38,20 @@ type SubjectsPageProps = {
 
 export const SubjectsPage = ({ children }: SubjectsPageProps) => {
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
-      <div className="border-b px-8 py-8 lg:px-16">
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-            Browse By Subjects
+    <div
+      data-demo-page="subjects"
+      className="mx-auto max-w-[1280px] bg-background"
+    >
+      <div data-demo-listing-section className="border-b px-8 py-8 lg:px-16">
+        <div
+          data-demo-heading-row
+          className="mb-4 flex items-center justify-between"
+        >
+          <h1
+            data-demo-page-title
+            className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase"
+          >
+            Subjects
           </h1>
         </div>
 
@@ -52,22 +66,28 @@ export const SubjectsPage = ({ children }: SubjectsPageProps) => {
 function RouteComponent() {
   const groups = Route.useLoaderData();
 
+  const [query, setQuery] = useState("");
+  const [letter, setLetter] = useState("");
+  const term = query.trim().toLowerCase();
+  const matches = useMemo(() => {
+    if (!term) return groups;
+
+    return groups
+      .map((group) => ({
+        ...group,
+        subjects: group.subjects.filter((subject) =>
+          subject.name.toLowerCase().includes(term)
+        ),
+      }))
+      .filter((group) => group.subjects.length > 0);
+  }, [groups, term]);
   const subjects = useMemo(
-    () => groups.flatMap((group) => group.subjects),
-    [groups]
+    () => matches.flatMap((group) => group.subjects),
+    [matches]
   );
+  const selected = matches.find((group) => group.char === letter);
 
-  const letters = useMemo(() => groups.map((group) => group.char), [groups]);
-
-  const [selectedLetter, setSelectedLetter] = useState("");
-
-  useEffect(() => {
-    if (!selectedLetter && letters.length > 0) {
-      setSelectedLetter(letters[0]);
-    }
-  }, [letters, selectedLetter]);
-
-  if (subjects.length === 0) {
+  if (!groups.some((group) => group.subjects.length)) {
     return (
       <SubjectsPage>
         <NoSubjectsError />
@@ -77,38 +97,63 @@ function RouteComponent() {
 
   return (
     <SubjectsPage>
-      <section>
-        {/* Desktop */}
-        <div className="hidden md:grid md:grid-cols-[320px_1fr] md:items-start">
-          <SubjectSidebar groups={groups} />
-
-          <SubjectsGrid subjects={subjects} />
-        </div>
-
-        {/* Mobile */}
-        <div className="md:hidden">
-          <Tabs value={selectedLetter} onValueChange={setSelectedLetter}>
-            <TabsList className="flex h-auto min-h-10 w-full justify-start gap-2 overflow-x-auto overflow-y-hidden bg-transparent p-0">
-              {letters.map((letter) => (
-                <TabsTrigger
-                  key={letter}
-                  value={letter}
-                  className="mono-micro flex h-auto shrink-0 items-center rounded-full border border-border bg-background px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted data-[state=active]:border-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:ring-1 data-[state=active]:ring-primary/20"
+      <div data-subject-search className="relative">
+        <Search
+          aria-hidden="true"
+          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          aria-label="Find a subject"
+          placeholder="Find a subject"
+          className="pl-10"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setLetter("");
+          }}
+        />
+      </div>
+      {subjects.length === 0 ? (
+        <p role="status">No subjects match “{query.trim()}”.</p>
+      ) : (
+        <section data-demo-subjects>
+          <div
+            data-demo-subjects-desktop
+            className="hidden md:grid md:grid-cols-[320px_minmax(0,1fr)] md:items-start"
+          >
+            <SubjectSidebar groups={matches} />
+            <SubjectsGrid subjects={subjects} />
+          </div>
+          <div data-demo-subjects-mobile className="md:hidden">
+            <div
+              data-catalog-switch
+              role="group"
+              aria-label="Filter by first letter"
+              className="flex gap-2 overflow-x-auto"
+            >
+              <button
+                type="button"
+                aria-pressed={!selected}
+                onClick={() => setLetter("")}
+              >
+                All ({subjects.length})
+              </button>
+              {matches.map(({ char }) => (
+                <button
+                  key={char}
+                  type="button"
+                  aria-pressed={selected?.char === char}
+                  onClick={() => setLetter(char)}
                 >
-                  {letter}
-                </TabsTrigger>
+                  {char}
+                </button>
               ))}
-            </TabsList>
-          </Tabs>
-
-          <SubjectsGrid
-            subjects={
-              groups.find((group) => group.char === selectedLetter)?.subjects ??
-              []
-            }
-          />
-        </div>
-      </section>
+            </div>
+            <SubjectsGrid subjects={selected?.subjects ?? subjects} />
+          </div>
+        </section>
+      )}
     </SubjectsPage>
   );
 }
