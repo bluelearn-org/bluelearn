@@ -321,7 +321,7 @@ export function Navbar() {
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       aria-label="Search guides and objectives"
-                      placeholder="Search guides and objectives"
+                      placeholder="Search any topic…"
                       enterKeyHint="search"
                       className="h-12 pr-12 pl-3"
                     />
