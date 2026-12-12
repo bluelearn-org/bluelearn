@@ -118,44 +118,110 @@ html[data-style="alternate"]
   text-transform: none;
 }
 
+[data-demo-navbar-mobile][data-side="right"] {
+  --menu-gutter: var(--demo-gutter, 1rem);
+  width: min(100%, 25rem);
+  max-width: none;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) var(--menu-gutter) 0;
+  font-size: 1rem;
+}
+
 html[data-style="alternate"] [data-demo-navbar-mobile] {
-  top: 100%;
-  max-height: calc(100svh - 65px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--demo-space-card) var(--demo-gutter);
-  border: 0;
-  border-bottom: 1px solid var(--border);
+  border-width: 0 0 0 1px;
   border-radius: 0;
   background: var(--background);
   color: var(--foreground);
-  box-shadow: none;
-  animation: none;
+  font-size: var(--demo-secondary);
 }
 
-html[data-style="alternate"] [data-demo-navbar-mobile] > div {
-  gap: var(--demo-space-sibling);
+[data-menu-scroll] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-flow);
+  margin-inline: calc(-1 * var(--menu-gutter));
+  padding: var(--spacing-lead) var(--menu-gutter)
+    calc(var(--spacing-flow) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-html[data-style="alternate"] [data-demo-navbar-mobile] form + div {
-  gap: var(--demo-space-control);
-  padding-block: 0;
+[data-demo-navbar-mobile] form input[data-slot="input"] {
+  min-height: 44px;
+  padding-right: 48px;
+  font-size: max(16px, 1em);
 }
 
-html[data-style="alternate"] [data-demo-navbar-mobile] :is(a, button) {
+[data-menu-library] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lead);
+}
+
+[data-demo-navbar-mobile] nav :is(a, button) {
   display: flex;
+  min-height: 44px;
   align-items: center;
-  min-height: var(--demo-control);
-  padding: var(--demo-space-control) var(--demo-space-sibling);
-  border-radius: 2px;
+  gap: var(--spacing-lead);
+  border-radius: var(--radius);
+  cursor: pointer;
 }
 
-/* A btn-* link keeps the shared button hover from styles.css. */
-html[data-style="alternate"]
-  [data-demo-navbar-mobile]
-  a:not(.btn-cta, .btn-pri, .btn-sec, .btn-outline, .btn-danger):hover {
-  background: var(--muted);
+[data-demo-navbar-mobile] nav svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+
+[data-menu-library] a {
+  justify-content: center;
+  padding-block: 0.75rem;
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  font-weight: 500;
+}
+
+[data-menu-library] a:not(:last-child) {
+  flex-direction: column;
+}
+
+[data-menu-library] a:last-child {
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
   color: var(--primary);
+}
+
+[data-menu-library] a svg {
+  color: var(--primary);
+}
+
+[data-menu-rows] {
+  padding-top: var(--spacing-lead);
+  border-top: 1px solid var(--border);
+}
+
+[data-demo-navbar-mobile] [data-menu-rows] :is(a, button) {
+  width: 100%;
+  gap: 0.75rem;
+  padding: var(--spacing-lead) 0.75rem;
+}
+
+[data-menu-rows] a svg {
+  color: var(--muted-foreground);
+}
+
+[data-demo-navbar-mobile]
+  :is([data-menu-library], [data-menu-rows])
+  a:is(:hover, [aria-current="page"]) {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+[data-demo-navbar-mobile] nav a[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+[data-menu-rows] button:hover {
+  background: color-mix(in srgb, var(--destructive) 8%, transparent);
 }
 
 html[data-style="alternate"] [data-demo-footer] {
@@ -441,10 +507,6 @@ html[data-style="alternate"] [data-demo-workspace-tabs] a:focus-visible {
   html[data-style="alternate"] [data-demo-navbar-menu-toggle] {
     display: block;
   }
-
-  html[data-style="alternate"] [data-demo-navbar-mobile] {
-    display: block;
-  }
 }
 
 @media (min-width: 1200px) {
@@ -453,8 +515,7 @@ html[data-style="alternate"] [data-demo-workspace-tabs] a:focus-visible {
     display: flex;
   }
 
-  html[data-style="alternate"] [data-demo-navbar-menu-toggle],
-  html[data-style="alternate"] [data-demo-navbar-mobile] {
+  html[data-style="alternate"] [data-demo-navbar-menu-toggle] {
     display: none;
   }
 }

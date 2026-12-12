@@ -1,6 +1,23 @@
-import { Menu, Search, ShieldCogCorner, User, X } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  ClipboardCheck,
+  Compass,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquarePlus,
+  Route as PathIcon,
+  PencilLine,
+  Search,
+  Settings,
+  ShieldCogCorner,
+  User,
+  X,
+} from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 
 import { useAuth } from "@/lib/authContext";
 import { signOut } from "@/lib/auth";
@@ -13,47 +30,75 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Logo } from "@/components/Logo";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 
-const navItems: Array<{ label: string; to: string }> = [
-  { label: "Browse", to: "/browse" },
-  { label: "Subjects", to: "/subjects" },
-  { label: "Objectives", to: "/objectives" },
-  { label: "Requests", to: "/todos" },
+const navItems = [
+  { label: "Browse", to: "/browse", icon: Compass },
+  { label: "Subjects", to: "/subjects", icon: BookOpen },
+  { label: "Objectives", to: "/objectives", icon: PathIcon },
+  { label: "Requests", to: "/todos", icon: MessageSquarePlus },
 ];
 
 // Profile isn't here because its link needs the signed-in username.
-const profileItems = [{ label: "Settings", to: "/settings" }];
+const profileItems = [{ label: "Settings", to: "/settings", icon: Settings }];
 
-// `roles`, when set, hides the item from anyone holding none of them.
 const specialRoleItems: Array<{
   label: string;
   to: string;
-  roles?: Array<string>;
+  roles: Array<string>;
+  icon: LucideIcon;
 }> = [
   {
     label: "Review Queue",
     to: "/review",
+    icon: ClipboardCheck,
     roles: ["verifier", "lead-verifier", "admin"],
   },
-  { label: "Dashboard", to: "/dashboard", roles: ["lead-verifier", "admin"] },
+  {
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    to: "/dashboard",
+    roles: ["lead-verifier", "admin"],
+  },
 ];
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuToggle = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const { session, roles, currentProfile } = useAuth();
   const navigate = useNavigate();
 
-  const visibleRoleItems = specialRoleItems.filter(
-    (item) => !item.roles || item.roles.some((r) => roles.includes(r))
+  const visibleRoleItems = specialRoleItems.filter((item) =>
+    item.roles.some((r) => roles.includes(r))
   );
+
+  useEffect(() => {
+    const toggle = menuToggle.current;
+
+    if (!mobileOpen || !toggle) return;
+
+    // The two styles switch to desktop navigation at different widths.
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry.contentRect.width) setMobileOpen(false);
+    });
+    observer.observe(toggle);
+
+    return () => observer.disconnect();
+  }, [mobileOpen]);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const q = query.trim();
+
     if (!q) return;
 
     setMobileOpen(false);
@@ -212,141 +257,153 @@ export function Navbar() {
             )}
           </div>
 
-          {/* MOBILE */}
-          {/* Mobile Menu Button */}
-          <div data-demo-navbar-menu-toggle className="relative md:hidden">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 rounded-md"
-              onClick={() => setMobileOpen((v) => !v)}
-            >
-              {mobileOpen ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <Menu className="h-4 w-4" />
-              )}
-            </Button>
+          <div
+            data-demo-navbar-menu-toggle
+            className="md:hidden"
+            ref={menuToggle}
+          >
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Open navigation"
+                  className="size-11"
+                >
+                  <Menu aria-hidden />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                data-demo-navbar-mobile
+                side="right"
+                showCloseButton={false}
+                aria-describedby={undefined}
+                onClick={(event) => {
+                  if (
+                    event.target instanceof Element &&
+                    event.target.closest("a")
+                  )
+                    setMobileOpen(false);
+                }}
+              >
+                <SheetTitle className="sr-only">Navigation</SheetTitle>
+                <div className="flex min-h-16 shrink-0 items-center justify-between">
+                  <SheetClose asChild>
+                    <Button
+                      aria-label="Close navigation"
+                      variant="ghost"
+                      size="icon"
+                      className="order-last size-11"
+                    >
+                      <X aria-hidden />
+                    </Button>
+                  </SheetClose>
+                  <Link
+                    to="/"
+                    aria-label="Bluelearn home"
+                    className="flex items-center gap-2 text-lg font-semibold"
+                  >
+                    <img
+                      src="/assets/adam/adam-cheeky.webp"
+                      className="-ml-1 size-14"
+                      alt=""
+                    />
+                    Bluelearn
+                  </Link>
+                </div>
+                <div data-menu-scroll>
+                  <form
+                    role="search"
+                    onSubmit={handleSearch}
+                    className="relative"
+                  >
+                    <Input
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      aria-label="Search guides and objectives"
+                      placeholder="Search guides and objectives"
+                      enterKeyHint="search"
+                      className="h-12 pr-12 pl-3"
+                    />
+                    <button
+                      type="submit"
+                      aria-label="Search"
+                      className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center text-muted-foreground hover:text-primary"
+                    >
+                      <Search size={19} aria-hidden />
+                    </button>
+                  </form>
+                  <nav aria-label="Explore" data-menu-library>
+                    {navItems.map(({ label, to, icon: Icon }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        activeOptions={{ includeSearch: false }}
+                      >
+                        <Icon aria-hidden />
+                        {label}
+                      </Link>
+                    ))}
+                    <Link to="/contribute" className="col-span-2">
+                      <PencilLine aria-hidden /> Contribute
+                    </Link>
+                  </nav>
+                  {visibleRoleItems.length > 0 && (
+                    <nav aria-label="Staff" data-menu-rows>
+                      {visibleRoleItems.map(({ label, to, icon: Icon }) => (
+                        <Link key={to} to={to}>
+                          <Icon aria-hidden /> {label}
+                        </Link>
+                      ))}
+                    </nav>
+                  )}
+                  {session ? (
+                    <nav aria-label="Account" data-menu-rows>
+                      {currentProfile && (
+                        <Link
+                          to="/profile/$username"
+                          params={{ username: currentProfile.username }}
+                        >
+                          <User aria-hidden /> Profile
+                          <span className="ml-auto min-w-0 truncate text-muted-foreground">
+                            @{currentProfile.username}
+                          </span>
+                        </Link>
+                      )}
+                      <Link to="/notifications">
+                        <Bell aria-hidden /> Notifications
+                      </Link>
+                      {profileItems.map(({ label, to, icon: Icon }) => (
+                        <Link key={to} to={to}>
+                          <Icon aria-hidden /> {label}
+                        </Link>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="text-destructive"
+                      >
+                        <LogOut aria-hidden /> Sign out
+                      </button>
+                    </nav>
+                  ) : (
+                    <nav
+                      aria-label="Account"
+                      className="grid grid-cols-2 gap-2 border-t pt-flow"
+                    >
+                      <Link to="/login" className="btn-outline">
+                        Sign in
+                      </Link>
+                      <Link to="/register" className="btn-cta">
+                        Sign up
+                      </Link>
+                    </nav>
+                  )}
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
-
-        {/* Mobile Dropdown */}
-        {mobileOpen && (
-          <div
-            data-demo-navbar-mobile
-            className="absolute top-[65px] right-0 left-0 z-50 animate-in rounded-b-md border bg-popover p-5 text-popover-foreground shadow-md fade-in slide-in-from-top-2 md:hidden"
-          >
-            <div className="flex flex-col gap-y-4">
-              {/* Search */}
-              <form onSubmit={handleSearch} className="relative">
-                <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  aria-label="Search guides"
-                  placeholder="Search..."
-                  className="h-9 pl-9 text-xs"
-                />
-              </form>
-
-              {/* Nav */}
-              <div className="flex flex-col gap-3 py-3">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    className="py-2 font-mono text-sm text-muted-foreground uppercase hover:text-foreground"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-
-                <Separator />
-
-                <Link
-                  key="/contribute"
-                  to="/contribute"
-                  onClick={() => setMobileOpen(false)}
-                  className="btn-cta tracking-[0.08em]"
-                >
-                  Contribute
-                </Link>
-
-                <Separator />
-
-                {visibleRoleItems.length > 0 && (
-                  <>
-                    {visibleRoleItems.map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        onClick={() => setMobileOpen(false)}
-                        className="py-2 font-mono text-sm text-muted-foreground uppercase hover:text-foreground"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </>
-                )}
-
-                <Separator />
-
-                {session ? (
-                  <>
-                    {currentProfile && (
-                      <Link
-                        to="/profile/$username"
-                        params={{ username: currentProfile.username }}
-                        onClick={() => setMobileOpen(false)}
-                        className="py-2 font-mono text-sm text-muted-foreground uppercase hover:text-foreground"
-                      >
-                        Profile
-                      </Link>
-                    )}
-
-                    {profileItems.map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        onClick={() => setMobileOpen(false)}
-                        className="py-2 font-mono text-sm text-muted-foreground uppercase hover:text-foreground"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-
-                    <Separator />
-
-                    <button
-                      onClick={handleSignOut}
-                      className="py-3 text-left font-mono text-sm text-destructive uppercase"
-                    >
-                      Sign Out
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/login"
-                      onClick={() => setMobileOpen(false)}
-                      className="py-2 font-mono text-sm text-muted-foreground uppercase hover:text-foreground"
-                    >
-                      Sign in
-                    </Link>
-                    <Link
-                      to="/register"
-                      onClick={() => setMobileOpen(false)}
-                      className="py-2 font-mono text-sm uppercase hover:text-foreground"
-                    >
-                      Sign up
-                    </Link>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </header>
   );
