@@ -3,80 +3,64 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Route as PathIcon,
+  Sparkles,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Touch, TouchEvent } from "react";
 
-import type { ObjectiveListItem } from "@bluelearn/schemas";
+import type { SubjectListItem } from "@bluelearn/schemas";
 import type { SearchFilters } from "@/lib/api/search";
+import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { SearchBar } from "@/components/SearchBar";
 import { SearchFilterMenu } from "@/components/SearchFilterMenu";
+import { listGuidesPage } from "@/lib/api/guides";
 import { listObjectives } from "@/lib/api/objectives";
-import { listSubjects } from "@/lib/api/subjects";
+import { getSubjectGuideCounts, listSubjects } from "@/lib/api/subjects";
+import { featuredPaths, recommendations } from "@/lib/homeDiscovery";
 import { formatDuration } from "@/lib/guideUtils";
 
 export const Route = createFileRoute("/")({
   loader: async ({ abortController: { signal } }) => {
-    const [subjects, paths] = await Promise.allSettled([
+    const [subjects, paths, guides] = await Promise.allSettled([
       listSubjects({ signal }),
-      listObjectives({ limit: 4 }, { signal }),
+      listObjectives({ limit: 12 }, { signal }),
+      listGuidesPage({ limit: 36, sort: "newest" }, { signal }),
     ]);
 
     // A cancelled load must not cache a partially loaded home page.
     signal.throwIfAborted();
 
+    // Choose once in the loader so hydration and an open page keep the same picks.
+    const day = Math.floor(Date.now() / 86_400_000);
+
     return {
       subjects:
-        subjects.status === "fulfilled"
-          ? subjects.value
-              .sort((a, b) => a.name.localeCompare(b.name))
-              .slice(0, 6)
-          : null,
-      path:
+        subjects.status === "fulfilled" ? subjects.value.slice(0, 6) : null,
+      paths:
         paths.status === "fulfilled"
-          ? previewPath(paths.value.objectives)
-          : null,
+          ? featuredPaths(paths.value.objectives, day)
+          : [],
+      picks:
+        guides.status === "fulfilled"
+          ? recommendations(guides.value.guides, day)
+          : [],
     };
   },
   component: Home,
 });
-
-function previewPath(objectives: Array<ObjectiveListItem>) {
-  for (const objective of objectives) {
-    if (!objective.slug || !objective.title) continue;
-
-    const steps = [];
-
-    for (const { slug, title, position } of objective.featured_sub_objective) {
-      if (!slug || !title) break;
-
-      steps.push({ slug, title, position });
-
-      if (steps.length === 4) break;
-    }
-
-    if (steps.length > 0) {
-      return {
-        slug: objective.slug,
-        title: objective.title,
-        count: objective.guides_total,
-        minutes: objective.duration_minutes,
-        steps,
-      };
-    }
-  }
-
-  return null;
-}
 
 function Home() {
   return (
     <div data-demo-page="home" className="mx-auto max-w-[1280px] bg-background">
       <HomeSearch />
       <div className="grid gap-group border-y py-item lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:py-group">
-        <LearningPath />
+        <LearningPaths />
         <SubjectIndex />
       </div>
+      <GuideShelf />
       <p className="flex flex-wrap items-baseline gap-x-2 py-item text-sm text-muted-foreground">
         Missing a topic?
         <Link
@@ -167,44 +151,120 @@ function Orbit() {
   );
 }
 
-function LearningPath() {
-  const { path } = Route.useLoaderData();
+function LearningPaths() {
+  const { paths } = Route.useLoaderData();
+  const [index, setIndex] = useState(0);
+  const start = useRef<Touch | null>(null);
+  const current = index < paths.length ? index : 0;
+  const path = paths.at(current);
+
+  function move(delta: number) {
+    setIndex((current + delta + paths.length) % paths.length);
+  }
+
+  function swipe(event: TouchEvent<HTMLDivElement>) {
+    const origin = start.current;
+    start.current = null;
+
+    if (!origin || paths.length < 2) return;
+
+    const end = event.changedTouches[0];
+    const dx = end.clientX - origin.clientX;
+    const dy = end.clientY - origin.clientY;
+
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+
+    move(dx < 0 ? 1 : -1);
+  }
 
   return (
-    <section className="min-w-0">
+    <section className="min-w-0" aria-label="Learning paths">
       <div data-home-heading>
         <h2>
           <PathIcon aria-hidden />
-          Learning path
+          Learning paths
         </h2>
         <Link to="/objectives" search={{ page: 1 }}>
           All objectives <ArrowRight aria-hidden />
         </Link>
       </div>
       {path ? (
-        <div data-home-path>
-          <h3 className="type-title text-xl font-semibold">{path.title}</h3>
-          <p className="mt-lead text-sm text-muted-foreground">
-            {path.count} {path.count === 1 ? "guide" : "guides"}
-            {path.minutes > 0 && ` · ${formatDuration(path.minutes)}`}
-          </p>
-          <ol className="my-flow">
-            {path.steps.map((step) => (
-              <li key={step.position}>
-                <Link to="/guides/$slug" params={{ slug: step.slug }}>
-                  <span>{step.position}</span>
-                  {step.title}
-                </Link>
-              </li>
+        <div
+          data-home-path
+          onTouchStart={(event) => {
+            start.current =
+              event.touches.length === 1 ? event.touches[0] : null;
+          }}
+          onTouchEnd={swipe}
+        >
+          <div className="grid">
+            {paths.map((item) => (
+              <div
+                key={item.slug}
+                className="col-start-1 row-start-1 min-w-0"
+                style={{ visibility: item === path ? "visible" : "hidden" }}
+                inert={item !== path}
+              >
+                <h3 className="type-title text-xl font-semibold">
+                  {item.title}
+                </h3>
+                <p className="mt-lead text-sm text-muted-foreground">
+                  {item.count} {item.count === 1 ? "guide" : "guides"}
+                  {item.minutes > 0 && ` · ${formatDuration(item.minutes)}`}
+                </p>
+                {item.summary && (
+                  <p className="mt-flow line-clamp-3 text-sm">{item.summary}</p>
+                )}
+                {item.steps.length > 0 && (
+                  <ol className="mt-flow">
+                    {item.steps.map((step) => (
+                      <li key={step.position}>
+                        <Link to="/guides/$slug" params={{ slug: step.slug }}>
+                          <span>{step.position}</span>
+                          {step.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
             ))}
-          </ol>
-          <Link
-            to="/objectives/$slug"
-            params={{ slug: path.slug }}
-            className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
-          >
-            View full path <ArrowRight size={18} aria-hidden />
-          </Link>
+          </div>
+          <div className="mt-flow flex flex-wrap items-center justify-between gap-x-2">
+            <Link
+              to="/objectives/$slug"
+              params={{ slug: path.slug }}
+              className="inline-flex min-h-[44px] items-center gap-2 font-medium text-primary hover:underline"
+            >
+              View full path <ArrowRight size={18} aria-hidden />
+            </Link>
+            {paths.length > 1 && (
+              <div className="ml-auto flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Previous path"
+                  onClick={() => move(-1)}
+                >
+                  <ChevronLeft aria-hidden />
+                </button>
+                <span
+                  role="status"
+                  aria-atomic="true"
+                  className="text-sm tabular-nums"
+                >
+                  {current + 1} / {paths.length}
+                  <span className="sr-only">: {path.title}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next path"
+                  onClick={() => move(1)}
+                >
+                  <ChevronRight aria-hidden />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <p className="text-muted-foreground">
@@ -248,21 +308,113 @@ function SubjectIndex() {
       <ul data-home-subjects>
         {subjects?.map((subject) => (
           <li key={subject.slug}>
-            <Link to="/subjects/$slug" params={{ slug: subject.slug }}>
-              {subject.name}
-              <span className="ml-auto shrink-0 text-sm text-muted-foreground">
-                {subject.guides_total}{" "}
-                {subject.guides_total === 1 ? "guide" : "guides"}
-              </span>
-              <ArrowUpRight
-                size={17}
-                className="shrink-0 text-primary"
-                aria-hidden
-              />
-            </Link>
+            <CollapsibleSection
+              title={subject.name}
+              containerStyles="border-b"
+              detail={`${subject.guides_total} ${subject.guides_total === 1 ? "guide" : "guides"}`}
+            >
+              <SubjectDetails subject={subject} />
+            </CollapsibleSection>
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+function SubjectDetails({ subject }: { subject: SubjectListItem }) {
+  const [counts, setCounts] = useState<Awaited<
+    ReturnType<typeof getSubjectGuideCounts>
+  > | null>();
+
+  useEffect(() => {
+    if (!subject.guides_total) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    getSubjectGuideCounts(subject.slug, { signal }).then(setCounts, () => {
+      if (!signal.aborted) setCounts(null);
+    });
+
+    return () => controller.abort();
+  }, [subject.slug, subject.guides_total]);
+
+  return (
+    <div className="pb-flow text-sm">
+      <div className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-lead tabular-nums">
+        {subject.guides_total > 0 &&
+          (counts ? (
+            <>
+              <span>Practical</span>
+              <span className="text-right">{counts.practical}</span>
+              <span>Theoretical</span>
+              <span className="text-right">{counts.theoretical}</span>
+            </>
+          ) : (
+            <div role="status" className="col-span-2 text-muted-foreground">
+              {counts === null
+                ? "Guide counts unavailable."
+                : "Loading guide counts…"}
+            </div>
+          ))}
+        <span>Learning paths</span>
+        <span className="text-right">{subject.objectives_total}</span>
+      </div>
+      <Link
+        to="/subjects/$slug"
+        params={{ slug: subject.slug }}
+        className="mt-lead inline-flex min-h-[44px] items-center gap-2 font-medium text-primary hover:underline"
+      >
+        Explore {subject.name}{" "}
+        <ArrowUpRight size={16} className="shrink-0" aria-hidden />
+      </Link>
+    </div>
+  );
+}
+
+function GuideShelf() {
+  const { picks } = Route.useLoaderData();
+
+  if (!picks.length) return null;
+
+  return (
+    <section className="border-b py-item lg:py-group">
+      <div data-home-heading>
+        <h2>
+          <Sparkles aria-hidden />
+          Today’s picks
+        </h2>
+        <Link to="/browse" search={{ scope: "guides" }}>
+          All guides <ArrowRight aria-hidden />
+        </Link>
+      </div>
+      <div data-home-picks>
+        {picks.map((guide) => (
+          <Link
+            to="/guides/$slug"
+            params={{ slug: guide.slug }}
+            key={guide.slug}
+          >
+            <span className="text-sm font-medium text-primary">
+              {guide.label}
+            </span>
+            <h3 className="mt-lead font-semibold">
+              {guide.title}{" "}
+              <ArrowUpRight className="inline size-4" aria-hidden />
+            </h3>
+            {guide.summary && (
+              <p className="mt-lead line-clamp-3 text-sm text-muted-foreground">
+                {guide.summary}
+              </p>
+            )}
+            <p className="mt-auto pt-flow text-sm text-muted-foreground">
+              {guide.subject && guide.subject + " · "}
+              {formatDuration(guide.minutes)}
+            </p>
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }

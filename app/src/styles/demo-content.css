@@ -70,7 +70,7 @@ html[data-style="alternate"] [data-demo-label] {
 
 [data-home-heading],
 [data-home-heading] :is(h2, a),
-[data-home-subjects] a,
+[data-home-subjects] [data-slot="collapsible-trigger"],
 [data-home-path] li a {
   display: flex;
   align-items: center;
@@ -106,6 +106,7 @@ html[data-style="alternate"] [data-demo-label] {
 }
 
 [data-home-path] {
+  touch-action: pan-y pinch-zoom;
   padding: var(--spacing-item);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--primary) 6%, var(--background));
@@ -147,17 +148,69 @@ html[data-style="alternate"] [data-demo-label] {
   background: var(--primary);
 }
 
-[data-home-subjects] a {
+[data-home-path] button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+[data-home-path] button:is(:hover, :focus-visible) {
+  background: var(--background);
+}
+
+[data-home-subjects] [data-slot="collapsible-trigger"] {
   gap: 0.75rem;
   min-height: 3.25rem;
   padding-block: var(--spacing-lead);
-  border-bottom: 1px solid var(--border);
+  font: inherit;
   font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
-[data-home-subjects] a:is(:hover, :focus-visible) {
+[data-home-subjects] [data-section-detail] {
+  flex-shrink: 0;
+  margin-right: 0;
+  font-size: var(--type-small-size, 0.875rem);
+  color: var(--muted-foreground);
+}
+
+[data-home-subjects]
+  [data-slot="collapsible-trigger"]:is(
+    :hover,
+    :focus-visible,
+    [aria-expanded="true"]
+  ),
+[data-home-subjects] [data-slot="collapsible-trigger"] svg {
   color: var(--primary);
-  border-color: currentColor;
+}
+
+[data-home-subjects] [data-slot="collapsible-content"] {
+  margin-top: 0;
+  padding-right: calc(1rem + 0.75rem);
+}
+
+[data-home-picks] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--spacing-flow);
+}
+
+[data-home-picks] a {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-flow);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+[data-home-picks] a:is(:hover, :focus-visible) {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 @media (min-width: 768px) {
