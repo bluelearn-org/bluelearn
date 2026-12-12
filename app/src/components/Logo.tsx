@@ -12,9 +12,13 @@ const [lightSrc, darkSrc] =
 // light mark into the SSR markup and leave it there until something remounts.
 export const Logo = () => {
   return (
-    <Link to="/" className="flex items-center gap-3">
-      <img src={lightSrc} className="h-8 dark:hidden" />
-      <img src={darkSrc} className="hidden h-8 dark:block" />
+    <Link
+      to="/"
+      aria-label="Bluelearn home"
+      className="flex items-center gap-3"
+    >
+      <img src={lightSrc} alt="" className="h-8 dark:hidden" />
+      <img src={darkSrc} alt="" className="hidden h-8 dark:block" />
     </Link>
   );
 };

@@ -1,6 +1,7 @@
 import {
   Bell,
   BookOpen,
+  ChevronDown,
   ClipboardCheck,
   Compass,
   LayoutDashboard,
@@ -11,7 +12,6 @@ import {
   PencilLine,
   Search,
   Settings,
-  ShieldCogCorner,
   User,
   X,
 } from "lucide-react";
@@ -71,7 +71,7 @@ const specialRoleItems: Array<{
 ];
 
 export function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<"mobile" | "account" | null>(null);
   const menuToggle = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const { session, roles, currentProfile } = useAuth();
@@ -84,16 +84,18 @@ export function Navbar() {
   useEffect(() => {
     const toggle = menuToggle.current;
 
-    if (!mobileOpen || !toggle) return;
+    if (!openMenu || !toggle) return;
 
     // The two styles switch to desktop navigation at different widths.
     const observer = new ResizeObserver(([entry]) => {
-      if (!entry.contentRect.width) setMobileOpen(false);
+      const mobile = entry.contentRect.width > 0;
+
+      if (mobile !== (openMenu === "mobile")) setOpenMenu(null);
     });
     observer.observe(toggle);
 
     return () => observer.disconnect();
-  }, [mobileOpen]);
+  }, [openMenu]);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -101,14 +103,14 @@ export function Navbar() {
 
     if (!q) return;
 
-    setMobileOpen(false);
+    setOpenMenu(null);
     setQuery("");
     navigate({ to: "/browse", search: { q } });
   }
 
   async function handleSignOut() {
     await signOut();
-    setMobileOpen(false);
+    setOpenMenu(null);
     navigate({ to: "/" });
   }
 
@@ -122,138 +124,128 @@ export function Navbar() {
           data-demo-navbar-inner
           className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6"
         >
-          {/* LEFT */}
-          <div data-demo-navbar-brand className="flex items-center gap-10">
+          <div data-demo-navbar-brand className="flex items-center gap-5">
             <Logo />
             <nav
               data-demo-navbar-nav
-              className="hidden items-center gap-6 md:flex"
+              aria-label="Explore"
+              className="hidden items-center md:flex"
             >
-              {navItems.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground"
-                >
-                  {item.label}
+              {navItems.map(({ label, to, icon: Icon }) => (
+                <Link key={to} to={to} activeOptions={{ includeSearch: false }}>
+                  <Icon aria-hidden />
+                  {label}
                 </Link>
               ))}
             </nav>
           </div>
 
-          {/* RIGHT */}
-          <div data-demo-navbar-actions className="flex items-center gap-3">
-            {/* Desktop search */}
+          <div
+            data-demo-navbar-actions
+            className="hidden items-center gap-2 md:flex"
+          >
             <form
               onSubmit={handleSearch}
+              role="search"
               data-demo-navbar-search
-              className="relative hidden w-[280px] lg:block"
+              className="relative hidden lg:block"
             >
-              <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              />
               <Input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Search guides, objectives..."
-                placeholder="Search guides, objectives..."
-                className="h-9 rounded-md border pl-9 text-xs"
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label="Search guides and objectives"
+                placeholder="Search any topic…"
+                className="pl-10"
               />
             </form>
-
-            {/* Contribute Button */}
-            <div className="hidden md:flex">
-              <Link to="/contribute" className="btn-cta tracking-[0.08em]">
-                Contribute
-              </Link>
-            </div>
-
-            {visibleRoleItems.length > 0 && (
-              <div className="hidden md:block">
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9 rounded-md"
-                    >
-                      <ShieldCogCorner className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-
-                  <DropdownMenuContent
-                    data-demo-shell-menu
-                    align="end"
-                    className="w-48 font-mono"
-                  >
-                    {visibleRoleItems.map((item) => (
-                      <DropdownMenuItem key={item.to} asChild>
-                        <Link to={item.to} className="text-xs">
-                          {item.label}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
-
-            {session && <NotificationBell />}
-
+            <Link to="/contribute" data-nav-contribute>
+              <PencilLine aria-hidden /> Contribute
+            </Link>
             {session ? (
-              /* Desktop Profile Dropdown */
-              <div className="hidden md:block">
-                <DropdownMenu modal={false}>
+              <>
+                <NotificationBell />
+                <DropdownMenu
+                  modal={false}
+                  open={openMenu === "account"}
+                  onOpenChange={(open) => setOpenMenu(open ? "account" : null)}
+                >
                   <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9 rounded-md"
+                    <button
+                      type="button"
+                      data-nav-account
+                      aria-label="Account menu"
                     >
-                      <User className="h-4 w-4" />
-                    </Button>
+                      {currentProfile ? (
+                        <span aria-hidden>{currentProfile.username.at(0)}</span>
+                      ) : (
+                        <User aria-hidden />
+                      )}
+                      <ChevronDown aria-hidden />
+                    </button>
                   </DropdownMenuTrigger>
-
                   <DropdownMenuContent
                     data-demo-shell-menu
+                    data-account-menu
                     align="end"
-                    className="w-48 font-mono"
+                    sideOffset={8}
+                    className="w-60"
                   >
                     {currentProfile && (
-                      <DropdownMenuItem asChild>
-                        <Link
-                          to="/profile/$username"
-                          params={{ username: currentProfile.username }}
-                          className="text-xs"
-                        >
-                          Profile
-                        </Link>
-                      </DropdownMenuItem>
+                      <>
+                        <DropdownMenuItem asChild>
+                          <Link
+                            to="/profile/$username"
+                            params={{ username: currentProfile.username }}
+                          >
+                            <User aria-hidden />
+                            <span className="grid min-w-0">
+                              <span className="font-medium">Profile</span>
+                              <span className="truncate text-sm text-muted-foreground">
+                                @{currentProfile.username}
+                              </span>
+                            </span>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </>
                     )}
-
-                    {profileItems.map((item) => (
-                      <DropdownMenuItem key={item.to} asChild>
-                        <Link to={item.to} className="text-xs">
-                          {item.label}
+                    {profileItems.map(({ label, to, icon: Icon }) => (
+                      <DropdownMenuItem key={to} asChild>
+                        <Link to={to}>
+                          <Icon aria-hidden /> {label}
                         </Link>
                       </DropdownMenuItem>
                     ))}
-
+                    {visibleRoleItems.length > 0 && (
+                      <>
+                        <DropdownMenuSeparator />
+                        {visibleRoleItems.map(({ label, to, icon: Icon }) => (
+                          <DropdownMenuItem key={to} asChild>
+                            <Link to={to}>
+                              <Icon aria-hidden /> {label}
+                            </Link>
+                          </DropdownMenuItem>
+                        ))}
+                      </>
+                    )}
                     <DropdownMenuSeparator />
-
                     <DropdownMenuItem
                       onSelect={handleSignOut}
-                      className="text-xs text-destructive"
+                      variant="destructive"
                     >
-                      Sign Out
+                      <LogOut aria-hidden /> Sign out
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </div>
+              </>
             ) : (
-              <div className="hidden md:flex">
-                <Link to="/login" className="btn-outline">
-                  Sign In
-                </Link>
-              </div>
+              <Link to="/login" className="btn-outline">
+                Sign in
+              </Link>
             )}
           </div>
 
@@ -262,7 +254,10 @@ export function Navbar() {
             className="md:hidden"
             ref={menuToggle}
           >
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <Sheet
+              open={openMenu === "mobile"}
+              onOpenChange={(open) => setOpenMenu(open ? "mobile" : null)}
+            >
               <SheetTrigger asChild>
                 <Button
                   variant="ghost"
@@ -283,7 +278,7 @@ export function Navbar() {
                     event.target instanceof Element &&
                     event.target.closest("a")
                   )
-                    setMobileOpen(false);
+                    setOpenMenu(null);
                 }}
               >
                 <SheetTitle className="sr-only">Navigation</SheetTitle>

@@ -28,7 +28,10 @@ vi.mock("@tanstack/react-router", () => ({
     children,
     to,
     params,
+    activeOptions: _activeOptions,
+    ...props
   }: {
+    activeOptions?: unknown;
     children: ReactNode;
     to: string;
     params?: { username: string };
@@ -36,6 +39,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a
       href={params ? to.replace("$username", params.username) : to}
       onClick={(event) => event.preventDefault()}
+      {...props}
     >
       {children}
     </a>
@@ -48,7 +52,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function openMenu(roles: Array<string>, username: string | null) {
+function renderSignedIn(roles: Array<string>, username: string | null) {
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -62,6 +66,10 @@ function openMenu(roles: Array<string>, username: string | null) {
     currentProfile: username ? { username } : null,
   });
   render(<Navbar />);
+}
+
+function openMenu(roles: Array<string>, username: string | null) {
+  renderSignedIn(roles, username);
   fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
 
   return within(screen.getByRole("dialog", { name: "Navigation" }));
@@ -107,5 +115,45 @@ describe("mobile navigation", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(signOut).toHaveBeenCalledOnce();
     expect(navigate).toHaveBeenCalledWith({ to: "/" });
+  });
+});
+
+describe("desktop navigation", () => {
+  it.each([
+    { roles: [], staff: [] },
+    { roles: ["verifier"], staff: ["/review"] },
+    { roles: ["admin"], staff: ["/review", "/dashboard"] },
+  ])(
+    "keeps the correct destinations together for $roles",
+    ({ roles, staff }) => {
+      renderSignedIn(roles, "mira");
+      const account = screen.getByRole("button", { name: "Account menu" });
+      fireEvent.keyDown(account, { key: "Enter" });
+      const menu = within(screen.getByRole("menu"));
+
+      expect(
+        menu
+          .getAllByRole("menuitem")
+          .filter((item) => item.hasAttribute("href"))
+          .map((item) => item.getAttribute("href"))
+      ).toEqual(["/profile/mira", "/settings", ...staff]);
+      fireEvent.keyDown(menu.getByRole("menuitem", { name: "Settings" }), {
+        key: "Escape",
+      });
+      expect(screen.queryByRole("menu")).toBeNull();
+    }
+  );
+
+  it("can sign out when the account has no profile", async () => {
+    renderSignedIn([], null);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Account menu" }), {
+      key: "Enter",
+    });
+    const menu = within(screen.getByRole("menu"));
+
+    expect(menu.queryByRole("menuitem", { name: /Profile/ })).toBeNull();
+    fireEvent.click(menu.getByRole("menuitem", { name: "Sign out" }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: "/" }));
+    expect(signOut).toHaveBeenCalledOnce();
   });
 });
