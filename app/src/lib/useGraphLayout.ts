@@ -1,7 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { MarkerType, useEdgesState, useNodesState } from "@xyflow/react";
 import type { Edge, Node } from "@xyflow/react";
 import type { Walkthrough } from "@bluelearn/schemas";
+import type { GraphDirection } from "@/lib/graphDirection";
+import { orderedLevels } from "@/lib/graph/levelOrder";
+import { sizedCentres } from "@/lib/graph/places";
+import { EDGE_COLOR, EDGE_WIDTH, LIT_EDGE_WIDTH } from "@/lib/graphArrowInk";
+import { LANE_GAP, routeGraphArrows } from "@/lib/graphArrowLanes";
 
 type WalkthroughNode = Walkthrough["nodes"][number];
 
@@ -11,61 +16,44 @@ export type GraphNodeData = Omit<WalkthroughNode, "id" | "slug"> & {
   isTarget: boolean;
   isHovered: boolean;
   isDimmed: boolean;
-  centerX: number;
+  direction: GraphDirection;
+  center: { x: number; y: number };
+  faceLength?: number;
 };
 
-// Per-node state that changes without moving anything, merged into node data on
-// its own pass so a change never triggers a relayout.
 type NodeState = Record<string, unknown>;
 
-const NO_NODE_STATE = (): NodeState => ({});
-
-const LEVEL_SPACING = 350;
+export type LayoutGraph = Walkthrough & {
+  readingOrder?: {
+    rows: ReadonlyMap<string, number>;
+    edges: Walkthrough["edges"];
+  };
+};
 
 type UseGraphLayoutProps = {
-  walkthroughData: Walkthrough;
+  walkthroughData: LayoutGraph;
   targetSlug: string;
   hoveredGuide: string | null;
   nodeType: string;
+  direction: GraphDirection;
   nodeWidth: number;
   nodeSpacing: number;
+  levelSpacing: number;
   getNodeState?: (slug: string) => NodeState;
 };
-
-// Maps prerequisite -> dependent edges onto slugs, which is what xyflow keys
-// nodes by. Returns both directions since hovering walks the DAG each way.
-function buildAdjacency(walkthroughData: Walkthrough) {
-  const idToSlug = new Map(walkthroughData.nodes.map((n) => [n.id, n.slug]));
-
-  const prereqs = new Map<string, Array<string>>();
-  const dependents = new Map<string, Array<string>>();
-  walkthroughData.nodes.forEach((n) => {
-    prereqs.set(n.slug, []);
-    dependents.set(n.slug, []);
-  });
-
-  walkthroughData.edges.forEach((edge) => {
-    const from = idToSlug.get(edge.from_id);
-    const to = idToSlug.get(edge.to_id);
-    if (from && to) {
-      prereqs.get(to)!.push(from);
-      dependents.get(from)!.push(to);
-    }
-  });
-
-  return { prereqs, dependents };
-}
 
 export function getTargetPrerequisiteWalkthrough(
   walkthroughData: Walkthrough,
   targetSlug: string
 ) {
   const target = walkthroughData.nodes.find((node) => node.slug === targetSlug);
+
   if (!target) return { nodes: [], edges: [] };
 
   const incoming = new Map<string, Array<string>>();
   for (const edge of walkthroughData.edges) {
     const prerequisites = incoming.get(edge.to_id);
+
     if (prerequisites) {
       prerequisites.push(edge.from_id);
     } else {
@@ -101,225 +89,165 @@ export function useGraphLayout({
   targetSlug,
   hoveredGuide,
   nodeType,
+  direction,
   nodeWidth,
   nodeSpacing,
-  getNodeState = NO_NODE_STATE,
+  levelSpacing,
+  getNodeState,
 }: UseGraphLayoutProps) {
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
-
-  // 1. Layout: positions and static node data. Deliberately independent of
-  // hover and selection so those never move a node.
-  useEffect(() => {
-    const grouped = walkthroughData.nodes.reduce(
-      (acc, node) => {
-        const list = acc[node.level] ?? [];
-        list.push(node);
-        acc[node.level] = list;
-        return acc;
-      },
-      {} as Record<number, Array<WalkthroughNode>>
-    );
-
-    const levels = Object.keys(grouped)
-      .map(Number)
-      .sort((a, b) => a - b);
-    const maxLevelIdx = levels.length - 1;
-
-    const newNodes: Array<Node> = [];
-    levels.forEach((level, levelIdx) => {
-      const nodesInLevel = grouped[level];
-      const levelY = (maxLevelIdx - levelIdx) * LEVEL_SPACING;
-
-      const totalWidth = nodesInLevel.length * nodeSpacing;
-      const startX = -totalWidth / 2;
-
-      nodesInLevel.forEach((node, nodeIdx) => {
-        const cellCenterX = startX + nodeIdx * nodeSpacing + nodeSpacing / 2;
-
-        newNodes.push({
-          id: node.slug,
-          type: nodeType,
-          position: { x: cellCenterX - nodeWidth / 2, y: levelY },
-          data: {
-            title: node.title,
-            summary: node.summary,
-            level: node.level,
-            duration_minutes: node.duration_minutes,
-            tags: node.tags,
-            isTarget: node.slug === targetSlug,
-            isHovered: false,
-            isDimmed: false,
-            centerX: cellCenterX,
-          } satisfies GraphNodeData,
-        });
-      });
-    });
-
-    const { prereqs } = buildAdjacency(walkthroughData);
-
-    // Is `ancestor` reachable from `node`, meaning `node` transitively depends
-    // on `ancestor`?
-    const isAncestor = (ancestor: string, node: string): boolean => {
-      const queue = [...(prereqs.get(node) ?? [])];
-      const visited = new Set<string>(queue);
-
-      while (queue.length > 0) {
-        const curr = queue.shift()!;
-        if (curr === ancestor) return true;
-
-        for (const p of prereqs.get(curr) ?? []) {
-          if (!visited.has(p)) {
-            visited.add(p);
-            queue.push(p);
-          }
-        }
-      }
-      return false;
-    };
-
-    // Transitive reduction: drop an edge when the same prerequisite is already
-    // reachable through another prerequisite of this node, so the graph shows
-    // only the closest dependency.
-    const newEdges: Array<Edge> = [];
-    walkthroughData.nodes.forEach((node) => {
-      const nodePrereqs = prereqs.get(node.slug) ?? [];
-
-      nodePrereqs.forEach((prereqSlug) => {
-        const isTransient = nodePrereqs.some(
-          (otherPrereq) =>
-            otherPrereq !== prereqSlug && isAncestor(prereqSlug, otherPrereq)
-        );
-
-        if (!isTransient) {
-          newEdges.push({
-            id: JSON.stringify([prereqSlug, node.slug]),
-            source: prereqSlug,
-            target: node.slug,
-            type: "default",
-            style: { stroke: "#94a3b8", strokeWidth: 2 },
-            animated: false,
-            zIndex: 0,
-            markerEnd: {
-              type: MarkerType.ArrowClosed,
-              color: "#94a3b8",
-            },
-          });
-        }
-      });
-    });
-
-    setNodes(newNodes);
-    setEdges(newEdges);
-  }, [
-    walkthroughData,
-    targetSlug,
-    nodeType,
-    nodeWidth,
-    nodeSpacing,
-    setNodes,
-    setEdges,
-  ]);
+  const graph = useMemo(() => readerGraph(walkthroughData), [walkthroughData]);
+  const [flowNodes, setNodes, onNodesChange] = useNodesState<Node>([]);
+  const [flowEdges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
 
   useEffect(() => {
-    setNodes((nds) => {
-      const next = nds.map((n) => {
-        const width = n.measured?.width;
-        const { centerX } = n.data as GraphNodeData;
-        if (!width || typeof centerX !== "number") return n;
+    setNodes(graph.nodes);
+    setEdges(graph.edges);
+  }, [graph, setNodes, setEdges]);
 
-        const x = centerX - width / 2;
-        if (Math.abs(n.position.x - x) < 0.5) return n;
+  // The server has no measured cards to place. Order once when xyflow mounts.
+  const mounted = flowNodes.length > 0;
+  const levels = useMemo(
+    () => (mounted ? orderedLevels(graph.levels, graph.edges) : []),
+    [graph, mounted]
+  );
 
-        return { ...n, position: { ...n.position, x } };
-      });
-
-      return next.some((n, i) => n !== nds[i]) ? next : nds;
-    });
-  }, [nodes, setNodes]);
-  const isLayoutSettled =
-    nodes.length > 0 &&
-    nodes.every((n) => {
-      const width = n.measured?.width;
-      const { centerX } = n.data as GraphNodeData;
-      if (!width) return false;
-
-      return Math.abs(n.position.x - (centerX - width / 2)) < 0.5;
-    });
-
-  // State: hover highlighting plus whatever getNodeState reports, applied
-  // without re-running layout.
-  useEffect(() => {
-    const { prereqs, dependents } = buildAdjacency(walkthroughData);
-
-    // Everything upstream and downstream of the hovered node stays lit; the
-    // rest dims.
-    const highlighted = new Set<string>();
-    if (hoveredGuide) {
-      const walk = (adjacency: Map<string, Array<string>>) => {
-        const queue = [hoveredGuide];
-        const visited = new Set<string>();
-        while (queue.length > 0) {
-          const cur = queue.shift()!;
-          if (visited.has(cur)) continue;
-          visited.add(cur);
-          highlighted.add(cur);
-          queue.push(...(adjacency.get(cur) ?? []));
-        }
-      };
-      walk(prereqs);
-      walk(dependents);
+  // Keep xyflow's measurements across direction changes. Hover and selection
+  // only decorate these positions; neither can trigger the spacing pass.
+  const layout = useMemo(() => {
+    const sizes = new Map<string, { width: number; height: number }>();
+    for (const { id, measured } of flowNodes) {
+      if (measured?.width && measured.height)
+        sizes.set(id, { width: measured.width, height: measured.height });
     }
 
-    setNodes((nds) =>
-      nds.map((n) => {
-        const next = {
-          ...getNodeState(n.id),
-          isDimmed: hoveredGuide !== null && !highlighted.has(n.id),
-          isHovered: n.id === hoveredGuide,
-        };
+    const centres = sizedCentres(levels, graph.edges, sizes, direction, {
+      nodeSpacing,
+      levelSpacing,
+    });
+    const nodes: Array<Node> = [];
+    for (const node of flowNodes) {
+      const center = centres.get(node.id);
 
-        const unchanged = Object.entries(next).every(
-          ([key, value]) => n.data[key] === value
-        );
-        return unchanged ? n : { ...n, data: { ...n.data, ...next } };
-      })
-    );
+      if (!center) continue;
 
-    setEdges((eds) =>
-      eds
-        .map((e) => {
-          const isDimmed =
-            hoveredGuide !== null &&
-            !(highlighted.has(e.source) && highlighted.has(e.target));
-          const strokeColor = isDimmed
-            ? "#94a3b833"
-            : hoveredGuide
-              ? "#3b82f6"
-              : "#94a3b8";
-          const strokeWidth = hoveredGuide && !isDimmed ? 3 : 2;
-          const animated = hoveredGuide !== null && !isDimmed;
+      const size = sizes.get(node.id);
+      const position = {
+        x: center.x - (size?.width ?? nodeWidth) / 2,
+        y: center.y - (size?.height ?? 0) / 2,
+      };
+      nodes.push({
+        ...node,
+        type: nodeType,
+        position,
+        data: {
+          ...node.data,
+          direction,
+          center,
+          isTarget: node.id === targetSlug,
+        },
+      });
+    }
 
-          if (
-            !e.style ||
-            e.style.stroke !== strokeColor ||
-            e.style.strokeWidth !== strokeWidth ||
-            e.animated !== animated
-          ) {
-            return {
-              ...e,
-              style: { ...e.style, stroke: strokeColor, strokeWidth },
-              animated,
-              markerEnd: { type: MarkerType.ArrowClosed, color: strokeColor },
-            };
-          }
-          return e;
-        })
-        .sort(
-          (a, b) => Number(Boolean(a.animated)) - Number(Boolean(b.animated))
-        )
-    );
-  }, [hoveredGuide, getNodeState, walkthroughData, setNodes, setEdges]);
+    return {
+      nodes,
+      isLayoutSettled:
+        nodes.length > 0 &&
+        nodes.length === centres.size &&
+        sizes.size === nodes.length,
+    };
+  }, [
+    graph,
+    levels,
+    flowNodes,
+    direction,
+    nodeWidth,
+    nodeSpacing,
+    levelSpacing,
+    nodeType,
+    targetSlug,
+  ]);
+
+  const highlighted = useMemo(() => {
+    if (hoveredGuide === null) return null;
+
+    const lit = new Set<string>();
+    for (const adjacency of [graph.prereqs, graph.dependents]) {
+      const pending = [hoveredGuide];
+      const visited = new Set<string>();
+      while (pending.length > 0) {
+        const slug = pending.pop()!;
+
+        if (visited.has(slug)) continue;
+
+        visited.add(slug);
+        lit.add(slug);
+        pending.push(...(adjacency.get(slug) ?? []));
+      }
+    }
+
+    return lit;
+  }, [graph, hoveredGuide]);
+
+  const nodes = useMemo(() => {
+    if (!highlighted && !getNodeState) return layout.nodes;
+
+    return layout.nodes.map((node) => {
+      const isHovered = node.id === hoveredGuide;
+      const isDimmed = highlighted !== null && !highlighted.has(node.id);
+
+      if (!getNodeState && !isHovered && !isDimmed) return node;
+
+      return {
+        ...node,
+        data: { ...node.data, ...getNodeState?.(node.id), isHovered, isDimmed },
+      };
+    });
+  }, [layout, highlighted, hoveredGuide, getNodeState]);
+
+  const geometry = layout.isLayoutSettled ? layout.nodes : null;
+  const routed = useMemo(() => {
+    if (!geometry || !flowEdges.length) return flowEdges;
+
+    const cards = geometry.map(({ id, position, measured }) => ({
+      id,
+      ...position,
+      width: measured!.width!,
+      height: measured!.height!,
+    }));
+    const paths = routeGraphArrows(cards, flowEdges, direction);
+
+    return flowEdges.map((edge) => {
+      const path = paths.get(edge.id);
+
+      return path
+        ? { ...edge, type: "routed", data: { ...edge.data, path } }
+        : edge;
+    });
+  }, [geometry, flowEdges, direction]);
+
+  const edges = useMemo(() => {
+    if (!highlighted) return routed;
+
+    return routed.map((edge): Edge => {
+      const active =
+        highlighted.has(edge.source) && highlighted.has(edge.target);
+
+      if (!active) return { ...edge, style: { ...edge.style, opacity: 0.2 } };
+
+      const color = "var(--primary)";
+
+      return {
+        ...edge,
+        style: {
+          ...edge.style,
+          stroke: color,
+          strokeWidth: edge.data?.readingOrder ? 4 : LIT_EDGE_WIDTH,
+        },
+        zIndex: 1,
+        markerEnd: { type: MarkerType.ArrowClosed, color },
+      };
+    });
+  }, [routed, highlighted]);
 
   return {
     nodes,
@@ -327,6 +255,140 @@ export function useGraphLayout({
     onNodesChange,
     onEdgesChange,
     setNodes,
-    isLayoutSettled,
+    geometry,
   };
+}
+
+function readerGraph({ nodes, edges, readingOrder }: LayoutGraph) {
+  const idToSlug = new Map<string, string>();
+  const prereqs = new Map<string, Array<string>>();
+  const dependents = new Map<string, Array<string>>();
+  const rows = new Map<number, Array<string>>();
+  const ports = new Map<string, { in: number; out: number }>();
+  for (const node of nodes) {
+    idToSlug.set(node.id, node.slug);
+    prereqs.set(node.slug, []);
+    dependents.set(node.slug, []);
+    ports.set(node.slug, { in: 0, out: 0 });
+
+    const row = readingOrder?.rows.get(node.id) ?? node.level;
+    const slugs = rows.get(row);
+
+    if (slugs) slugs.push(node.slug);
+    else rows.set(row, [node.slug]);
+  }
+
+  for (const { from_id, to_id } of edges) {
+    const source = idToSlug.get(from_id);
+    const target = idToSlug.get(to_id);
+
+    if (!source || !target) continue;
+
+    prereqs.get(target)!.push(source);
+    dependents.get(source)!.push(target);
+  }
+
+  // Reduce prerequisites before adding suggestions: a reading path can
+  // highlight a guide, but cannot replace a real dependency.
+  const drawn: Array<Edge> = [];
+  for (const [target, sources] of prereqs) {
+    for (const source of sources) {
+      if (
+        sources.some(
+          (other) => other !== source && isAncestor(prereqs, source, other)
+        )
+      )
+        continue;
+
+      drawn.push({
+        id: JSON.stringify([source, target]),
+        source,
+        target,
+        type: "step",
+        style: { stroke: EDGE_COLOR, strokeWidth: EDGE_WIDTH },
+        animated: false,
+        zIndex: 0,
+        markerEnd: { type: MarkerType.ArrowClosed, color: EDGE_COLOR },
+      });
+    }
+  }
+
+  for (const { from_id, to_id } of readingOrder?.edges ?? []) {
+    const source = idToSlug.get(from_id)!;
+    const target = idToSlug.get(to_id)!;
+    prereqs.get(target)!.push(source);
+    dependents.get(source)!.push(target);
+    drawn.push({
+      id: JSON.stringify([source, target]),
+      source,
+      target,
+      type: "step",
+      ariaLabel: "Suggested reading order",
+      data: { readingOrder: true },
+      style: {
+        stroke: "var(--primary)",
+        strokeWidth: 3,
+        strokeDasharray: "1 9",
+        strokeLinecap: "round",
+      },
+      markerEnd: { type: MarkerType.ArrowClosed, color: "var(--primary)" },
+    });
+  }
+
+  for (const { source, target } of drawn) {
+    ports.get(source)!.out++;
+    ports.get(target)!.in++;
+  }
+
+  const levels = Array.from(rows.keys())
+    .sort((a, b) => a - b)
+    .map((row) => rows.get(row)!);
+  const bySlug = new Map(nodes.map((node) => [node.slug, node]));
+  const cards: Array<Node> = [];
+  for (const slugs of levels) {
+    for (const slug of slugs) {
+      const node = bySlug.get(slug)!;
+      const count = ports.get(slug)!;
+      const busiestSide = Math.max(count.in, count.out);
+      cards.push({
+        id: slug,
+        position: { x: 0, y: 0 },
+        data: {
+          title: node.title,
+          summary: node.summary,
+          level: node.level,
+          duration_minutes: node.duration_minutes,
+          tags: node.tags,
+          isHovered: false,
+          isDimmed: false,
+          faceLength: busiestSide ? (busiestSide + 1) * LANE_GAP : undefined,
+        } satisfies Omit<GraphNodeData, "center" | "direction" | "isTarget">,
+      });
+    }
+  }
+
+  return { nodes: cards, edges: drawn, levels, prereqs, dependents };
+}
+
+function isAncestor(
+  prereqs: ReadonlyMap<string, ReadonlyArray<string>>,
+  ancestor: string,
+  node: string
+) {
+  const pending = [...(prereqs.get(node) ?? [])];
+  const visited = new Set(pending);
+  while (pending.length > 0) {
+    const current = pending.pop()!;
+
+    if (current === ancestor) return true;
+
+    for (const parent of prereqs.get(current) ?? []) {
+      if (visited.has(parent)) continue;
+
+      visited.add(parent);
+      pending.push(parent);
+    }
+  }
+
+  return false;
 }

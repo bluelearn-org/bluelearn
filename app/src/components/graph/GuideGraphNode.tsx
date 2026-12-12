@@ -1,6 +1,9 @@
 import { Handle, Position } from "@xyflow/react";
 import type { ReactNode } from "react";
+import type { GraphDirection } from "@/lib/graphDirection";
 import { Card, CardHeader } from "@/components/ui/card";
+import { GRAPH_HANDLES } from "@/lib/graphDirection";
+import { cn } from "@/lib/utils";
 
 // The walkthrough's GraphNodeData satisfies this as is; the design canvas has
 // no level or duration, so the footer waits for both.
@@ -12,6 +15,16 @@ export type GuideGraphNodeData = {
   isTarget: boolean;
   isHovered: boolean;
   isDimmed: boolean;
+  direction?: GraphDirection;
+  // Long enough along the port side for each arrow to keep its own port.
+  faceLength?: number;
+};
+
+const DOT_ON_SIDE = {
+  [Position.Top]: "-top-1 h-2 w-8",
+  [Position.Bottom]: "-bottom-1 h-2 w-8",
+  [Position.Left]: "-left-1 h-8 w-2",
+  [Position.Right]: "-right-1 h-8 w-2",
 };
 
 type GuideGraphNodeProps = {
@@ -47,73 +60,69 @@ export function GuideGraphNode({
     level,
     isHovered,
     isDimmed,
+    direction = "horizontal",
+    faceLength,
   } = data;
-
-  // The target inverts, so its dividers and labels ride on the fill instead of
-  // the page.
-  const divider = isTarget ? "border-white/25" : "border-border";
-  const label = isTarget ? "text-white/70" : "text-muted-foreground";
+  const { target, source } = handles ?? GRAPH_HANDLES[direction];
+  const faceSize =
+    direction === "horizontal"
+      ? { minHeight: faceLength }
+      : { minWidth: faceLength };
 
   let kind = isRequest ? "Guide request" : "Guide";
   if (isTarget) kind = isRequest ? "Target request" : "Target guide";
 
-  let border = isSelected ? "border-brand-bright-blue" : "border-foreground";
-  if (isRequest) border = "border-dashed border-foreground/60";
-
-  const width = fixedWidth ? "w-[260px]" : "w-max min-w-[260px]";
-  const titleWrap = fixedWidth ? "" : "whitespace-nowrap";
-  const glow =
-    focusOnHover && isHovered
-      ? "ring-2 ring-brand-bright-blue shadow-[0_0_16px_0] shadow-brand-bright-blue/40"
-      : "";
-
   return (
     <div
-      className={`relative ${width} cursor-pointer transition-opacity duration-150 select-none ${
-        isDimmed ? "opacity-30" : ""
-      }`}
+      className={cn(
+        "relative cursor-pointer transition-opacity duration-150 select-none",
+        fixedWidth ? "w-[260px]" : "w-max min-w-[260px]",
+        isDimmed && "opacity-30"
+      )}
     >
       <Card
-        className={`group relative gap-0 rounded-md border py-0 ring-0 transition-colors ${
-          isTarget
-            ? isHovered
-              ? "bg-brand-dark-navy/90 text-white"
-              : "bg-brand-dark-navy text-white"
-            : isHovered || isSelected
-              ? "bg-muted"
-              : "bg-background"
-        } ${border} ${glow}`}
+        style={faceSize}
+        className={cn(
+          "group relative justify-between gap-0! py-0 ring-0 transition-colors",
+          !fixedWidth && "max-w-sm",
+          isTarget && "border-primary/60! bg-primary/10",
+          isRequest && "border-dashed!",
+          isHovered && (isTarget ? "bg-primary/15" : "bg-muted"),
+          isSelected &&
+            "border-primary! outline-2 outline-offset-2 outline-primary",
+          focusOnHover &&
+            isHovered &&
+            "shadow-[0_0_16px_0]! ring-2! shadow-primary/40 ring-primary"
+        )}
       >
         <CardHeader className="[container-type:normal] gap-1 py-3.5">
           <div className="flex items-start gap-3">
             {leading}
-            <div>
-              <p className={`mono-micro ${label}`}>{kind}</p>
-              <h3
-                className={`text-lg font-semibold tracking-tight ${titleWrap}`}
-              >
-                {title}
-              </h3>
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">{kind}</p>
+              <h3 className="wrap-anywhere">{title}</h3>
               {isRequest && summary && (
-                <p className={`text-sm ${label}`}>{summary}</p>
+                <p className="text-sm wrap-anywhere text-muted-foreground">
+                  {summary}
+                </p>
               )}
             </div>
           </div>
         </CardHeader>
 
         {level !== undefined && duration_minutes !== undefined && (
-          <div className={`grid grid-cols-2 border-t ${divider}`}>
-            <div className={`border-r px-4 py-2.5 ${divider}`}>
-              <p className={`mono-micro ${label}`}>Level</p>
-              <p className="text-sm font-semibold">{level}</p>
+          <dl className="grid grid-cols-2 border-t text-sm tabular-nums">
+            <div className="border-r px-(--card-spacing) py-2.5">
+              <dt className="text-xs text-muted-foreground">Level</dt>
+              <dd className="font-semibold">{level}</dd>
             </div>
-            <div className="px-4 py-2.5">
-              <p className={`mono-micro ${label}`}>Duration</p>
-              <p className="text-sm font-semibold">
+            <div className="px-(--card-spacing) py-2.5">
+              <dt className="text-xs text-muted-foreground">Duration</dt>
+              <dd className="font-semibold">
                 {duration_minutes > 0 ? `${duration_minutes} min` : "--"}
-              </p>
+              </dd>
             </div>
-          </div>
+          </dl>
         )}
       </Card>
 
@@ -122,19 +131,19 @@ export function GuideGraphNode({
       {/* After the Card, so the handles paint over it and stay clickable. */}
       <Handle
         type="target"
-        position={handles?.target ?? Position.Bottom}
+        position={target}
         className={
           handles?.className ??
-          "-bottom-1 h-2 w-8 rounded-full !border-none !bg-primary/40"
+          cn(DOT_ON_SIDE[target], "rounded-full !border-none !bg-primary/40")
         }
       />
 
       <Handle
         type="source"
-        position={handles?.source ?? Position.Top}
+        position={source}
         className={
           handles?.className ??
-          "-top-1 h-2 w-8 rounded-full !border-none !bg-primary/40"
+          cn(DOT_ON_SIDE[source], "rounded-full !border-none !bg-primary/40")
         }
       />
     </div>

@@ -31,14 +31,22 @@ export async function setSubjectFollow(slug: string, following: boolean) {
   return res.json();
 }
 
-export async function listSubjects({ signal }: FetchOptions = {}) {
-  return collectAll<SubjectListItem>(async (query) => {
-    const res = await subjects.$get({ query }, { init: { signal } });
-    await assertOk(res);
+export async function listSubjectsPage(
+  query: { page: string; limit: string },
+  { signal }: FetchOptions = {}
+) {
+  const res = await subjects.$get({ query }, { init: { signal } });
+  await assertOk(res);
 
-    const { subjects: items, total } = await res.json();
-    return { items, total };
-  });
+  const { subjects: items, total } = await res.json();
+
+  return { items, total };
+}
+
+export async function listSubjects(options: FetchOptions = {}) {
+  return collectAll<SubjectListItem>((query) =>
+    listSubjectsPage(query, options)
+  );
 }
 
 export async function listGroupedSubjects({ signal }: FetchOptions = {}) {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as XyflowReact from "@xyflow/react";
 import type { Walkthrough } from "@bluelearn/schemas";
 import { GuideGraph } from "@/components/graph/GuideGraph";
@@ -12,9 +12,6 @@ vi.mock("@xyflow/react", async () => {
   const actual = await vi.importActual<typeof XyflowReact>("@xyflow/react");
   return {
     ...actual,
-    ReactFlowProvider: ({ children }: { children: React.ReactNode }) => (
-      <div>{children}</div>
-    ),
     ReactFlow: ({ children }: { children: React.ReactNode }) => (
       <div data-testid="react-flow">{children}</div>
     ),
@@ -67,8 +64,17 @@ const mockWalkthroughData: Walkthrough = {
 };
 
 describe("GuideGraph Controls & Fullscreen", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  });
+
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
   });
   it("hides the Fit View control when showFitView is false", () => {
     mockControls.mockClear();

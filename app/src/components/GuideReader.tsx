@@ -1,26 +1,21 @@
-import { Calendar, Clock, ShieldCheck, User } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import type { Guide } from "@bluelearn/schemas";
 import type { GuideType } from "@/types/guides";
 import type { GuideBlockProps } from "@/components/blue_markdown/BlueMarkdown";
-import { Separator } from "@/components/ui/separator";
+import type { ReaderTag } from "@/components/ReadingMeta";
+import { ReadingToolbar } from "@/components/ReadingToolbar";
 import { Badge } from "@/components/ui/badge";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { GuideToc } from "@/components/GuideToc";
 import { BlueMarkdown } from "@/components/blue_markdown/BlueMarkdown";
-import {
-  MatureContentIcon,
-  matureContentColor,
-} from "@/components/MatureContentNotice";
-
-import { formatDate, formatDuration } from "@/lib/guideUtils";
-
-type ReaderTag = { id?: string; slug?: string; name: string };
+import { ReadingMeta } from "@/components/ReadingMeta";
 
 export type ReaderGuide = Omit<
   Guide,
-  "tags" | "variant_id" | "is_official" | "knowledge_type"
+  "tags" | "variant_id" | "is_official" | "knowledge_type" | "author_id"
 > & {
+  author_id?: string | null;
   tags: Array<ReaderTag>;
 };
 
@@ -31,6 +26,8 @@ type PropTypes = {
   isOfficial?: boolean;
   BlockWrapper?: ComponentType<GuideBlockProps>;
   contentNotice?: ReactNode;
+  sidebar?: ReactNode;
+  children?: ReactNode;
 };
 
 export const GuideReader = ({
@@ -40,11 +37,12 @@ export const GuideReader = ({
   isOfficial = false,
   BlockWrapper,
   contentNotice,
+  sidebar,
+  children,
 }: PropTypes) => {
-  const created = new Date(guide.created_at);
-  const createdLabel = Number.isNaN(created.getTime())
-    ? guide.created_at
-    : formatDate(created);
+  const content = contentNotice ?? (
+    <BlueMarkdown body={guide.body ?? ""} BlockWrapper={BlockWrapper} />
+  );
 
   return (
     <>
@@ -52,30 +50,30 @@ export const GuideReader = ({
         <DisclaimerBanner disclaimers={guide.disclaimers} />
       )}
 
-      <header className="reading-header mb-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-2">
+      <header className="reading-header">
+        <div className="flex flex-wrap items-start justify-between gap-lead">
+          <div className="flex min-w-0 items-start gap-lead">
             {showToc && !contentNotice && <GuideToc body={guide.body ?? ""} />}
-            <h1 className="text-3xl font-bold">{guide.title}</h1>
+            <h1 className="min-w-0 wrap-anywhere">{guide.title}</h1>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-lead empty:hidden">
             {isOfficial && (
               <Badge
                 variant="outline"
-                className="mono-micro h-6 shrink-0 gap-0.5 rounded-full border border-badge-border bg-transparent tracking-[0.08em] text-primary [&>svg]:size-[18px]!"
+                className="h-auto border-badge-border bg-transparent text-primary [&>svg]:size-[1em]!"
               >
                 <ShieldCheck
+                  aria-hidden="true"
                   className="fill-primary text-background"
                   strokeWidth={2.5}
                 />
-                <span className="translate-y-[0.25px]">Official</span>
+                Official
               </Badge>
             )}
             {guideType && (
               <Badge
-                key={guideType}
                 variant="outline"
-                className="mono-micro shrink-0 rounded-full border bg-badge tracking-[0.08em] text-badge-foreground"
+                className="h-auto bg-badge text-badge-foreground"
               >
                 {guideType}
               </Badge>
@@ -83,54 +81,25 @@ export const GuideReader = ({
           </div>
         </div>
 
-        <div className="mono-micro my-2 flex flex-wrap items-center gap-2.5 text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <User className="h-3 w-3 text-muted-foreground/75" />@
-            {guide.author ?? "deleted_user"}
-          </span>
-          <span className="flex items-center gap-1">
-            <Calendar className="h-3 w-3 text-muted-foreground/75" />
-            {createdLabel}
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock className="h-3 w-3 text-muted-foreground/75" />
-            {formatDuration(guide.duration_minutes)}
-          </span>
-          {guide.disclaimers.includes("mature") && (
-            <span
-              className={`flex items-center gap-1 font-bold ${matureContentColor}`}
-            >
-              <MatureContentIcon className="size-5 border-[1.5px] text-[9px]" />
-              Mature content
-            </span>
-          )}
-        </div>
-
-        {guide.tags.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {guide.tags.map((tag: ReaderTag) => (
-              <Badge
-                key={tag.id ?? tag.slug ?? tag.name}
-                variant="outline"
-                className="mono-micro rounded-full border bg-badge tracking-[0.08em] text-badge-foreground"
-              >
-                {tag.name}
-              </Badge>
-            ))}
-          </div>
-        )}
-
-        {guide.summary && (
-          <p className="mt-3 text-sm whitespace-pre-line text-muted-foreground">
-            {guide.summary}
-          </p>
-        )}
+        <ReadingToolbar username={guide.author} userId={guide.author_id}>
+          {children}
+        </ReadingToolbar>
+        <ReadingMeta
+          createdAt={guide.created_at}
+          durationMinutes={guide.duration_minutes}
+          mature={guide.disclaimers.includes("mature")}
+          summary={guide.summary}
+          tags={guide.tags}
+        />
       </header>
 
-      <Separator className="mb-8" />
-
-      {contentNotice ?? (
-        <BlueMarkdown body={guide.body ?? ""} BlockWrapper={BlockWrapper} />
+      {sidebar ? (
+        <div data-demo="reader-page" className="flex flex-col md:grid">
+          {sidebar}
+          <div className="min-w-0">{content}</div>
+        </div>
+      ) : (
+        content
       )}
     </>
   );

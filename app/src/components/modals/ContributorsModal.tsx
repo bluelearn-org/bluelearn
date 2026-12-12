@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ExternalLink, User } from "lucide-react";
 import { BaseGuideModal } from "./BaseGuideModal";
 import type { GuideContributor } from "@bluelearn/schemas";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserIdentity } from "@/components/UserIdentity";
 
 type ContributorsModalProps = {
   open: boolean;
@@ -16,16 +16,6 @@ type ContributorsModalProps = {
   description?: string;
   emptyDescription?: string;
 };
-
-function getInitials(name?: string | null, username?: string): string {
-  const display = name || username || "";
-  if (!display) return "U";
-  const parts = display.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return display.slice(0, 2).toUpperCase();
-}
 
 export function ContributorsModal({
   open,
@@ -94,27 +84,13 @@ export function ContributorsModal({
           to="/profile/$username"
           params={{ username: contributor.username }}
           onClick={() => onOpenChange(false)}
-          className="group flex w-full items-center justify-between rounded-lg border border-border bg-card p-3.5 transition-colors hover:bg-muted"
+          className="group flex w-full items-center justify-between gap-flow rounded-lg border border-border bg-card p-flow transition-colors hover:bg-muted"
         >
-          <div className="flex items-center gap-3">
-            <Avatar className="h-8 w-8 border border-border">
-              <AvatarFallback className="mono-micro text-xs text-muted-foreground">
-                {getInitials(contributor.name, contributor.username)}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="text-xs font-bold text-foreground">
-                @{contributor.username}
-              </p>
-              {contributor.name && (
-                <p className="text-[11px] text-muted-foreground">
-                  {contributor.name}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <ExternalLink className="h-3.5 w-3.5 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
+          <UserIdentity {...contributor} />
+          <ExternalLink
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
+          />
         </Link>
       ))}
     </BaseGuideModal>

@@ -13,9 +13,11 @@ import {
 import { SubjectSidebar } from "@/components/sidebar/SubjectSidebar";
 
 import { listGroupedSubjects } from "@/lib/api/subjects";
+import { catalogCache } from "@/lib/catalogCache";
 import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/subjects/")({
+  ...catalogCache,
   head: () => ({
     meta: buildPageMeta(
       "Subjects",

@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, ChevronUp, ListTree } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type {
   Guide,
   GuideReference,
@@ -8,12 +7,7 @@ import type {
 } from "@bluelearn/schemas";
 import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { Badge } from "@/components/ui/badge";
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { ReadingSidebar } from "@/components/sidebar/ReadingSidebar";
 
 type PropTypes = {
   guide: Omit<Guide, "variant_id" | "is_official" | "requests"> & {
@@ -35,38 +29,6 @@ export const GuideSidebar = ({
   showFollowUps = true,
 }: PropTypes) => {
   const { headings, current } = useReadingPosition(guide.body);
-  const [open, setOpen] = useState(false);
-  const rail = useRef<HTMLElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const desktop = window.matchMedia("(min-width: 48rem)");
-    const close = () => setOpen(false);
-    desktop.addEventListener("change", close);
-
-    return () => desktop.removeEventListener("change", close);
-  }, [open]);
-
-  useEffect(() => {
-    const sidebar = rail.current;
-
-    if (!sidebar?.clientHeight || sidebar.matches(":focus-within, :hover"))
-      return;
-
-    const link = sidebar.querySelector('[aria-current="location"]');
-
-    if (!link) return;
-
-    const bounds = sidebar.getBoundingClientRect();
-    const row = link.getBoundingClientRect();
-
-    if (row.top < bounds.top || row.bottom > bounds.bottom) {
-      sidebar.scrollTop += row.top - bounds.top - sidebar.clientHeight / 2;
-    }
-  }, [current]);
-
   const requests = guide.requests ?? [];
   const prerequisiteCount = guide.prerequisites.length + requests.length;
   const followUpCount = guide.follow_ups?.length ?? 0;
@@ -211,91 +173,15 @@ export const GuideSidebar = ({
   );
 
   return (
-    <>
-      <aside
-        ref={rail}
-        data-demo-sidebar="guide"
-        className="hidden px-6 py-6 md:sticky md:top-[65px] md:block md:h-[calc(100vh-65px)] md:self-start md:overflow-y-auto md:border-r"
-      >
-        {sidebarActions}
-        {sections}
-      </aside>
-
-      {headings.length > 0 && (
-        <Sheet open={open} onOpenChange={setOpen}>
-          <nav
-            aria-label="Guide sections"
-            data-guide-dock
-            className="sticky bottom-0 z-40 order-last flex items-center border-t bg-background px-3 pb-[env(safe-area-inset-bottom)] md:hidden"
-          >
-            <SheetTrigger className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
-              <ListTree className="size-5 shrink-0 text-primary" />
-              <span className="min-w-0">
-                <span
-                  data-guide-position
-                  className="block text-xs text-muted-foreground tabular-nums"
-                >
-                  Contents · {position}
-                </span>
-                <span className="block truncate text-sm font-semibold">
-                  {headings[current]?.text ?? guide.title}
-                </span>
-              </span>
-            </SheetTrigger>
-            {([-1, 1] as const).map((step) => {
-              const next = current + step;
-              const target = next >= 0 ? headings.at(next) : undefined;
-              const Icon = step < 0 ? ChevronUp : ChevronDown;
-
-              return (
-                <a
-                  key={step}
-                  href={target ? `#${target.id}` : undefined}
-                  aria-disabled={!target}
-                  aria-label={step < 0 ? "Previous section" : "Next section"}
-                  className="grid size-11 shrink-0 place-items-center aria-disabled:opacity-30"
-                >
-                  <Icon className="size-5" />
-                </a>
-              );
-            })}
-          </nav>
-          <SheetContent
-            side="bottom"
-            aria-describedby={undefined}
-            className="max-h-[85dvh] gap-0 pb-[env(safe-area-inset-bottom)]"
-            onOpenAutoFocus={(event) => {
-              const active = sheet.current?.querySelector<HTMLAnchorElement>(
-                '[aria-current="location"]'
-              );
-
-              if (active) {
-                event.preventDefault();
-                active.focus();
-              }
-            }}
-          >
-            <SheetTitle className="shrink-0 truncate border-b py-5 pr-16 pl-5">
-              {guide.title}
-            </SheetTitle>
-            <div
-              ref={sheet}
-              data-guide-sheet
-              className="overflow-y-auto overscroll-contain px-5 pb-4"
-              onClick={(event) => {
-                if (
-                  event.target instanceof Element &&
-                  event.target.closest("a")
-                )
-                  setOpen(false);
-              }}
-            >
-              {sections}
-            </div>
-          </SheetContent>
-        </Sheet>
-      )}
-    </>
+    <ReadingSidebar
+      title={guide.title}
+      currentTitle={headings[current]?.text ?? guide.title}
+      items={headings}
+      current={current}
+      actions={sidebarActions}
+    >
+      {sections}
+    </ReadingSidebar>
   );
 };
 

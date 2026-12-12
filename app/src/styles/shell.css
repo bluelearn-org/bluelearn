@@ -72,7 +72,6 @@ html:root [data-demo-shell-menu] {
   height: 100%;
   border-radius: 0;
   white-space: nowrap;
-  transition: color var(--demo-fast, 160ms) ease;
 }
 
 [data-demo-navbar-nav] svg,

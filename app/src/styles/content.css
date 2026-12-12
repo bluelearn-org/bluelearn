@@ -152,8 +152,7 @@ html:root [data-home-search] form button {
 
 [data-home-heading],
 [data-home-heading] :is(h2, a),
-[data-home-subjects] [data-slot="collapsible-trigger"],
-[data-home-path] li a {
+[data-home-subjects] [data-slot="collapsible-trigger"] {
   display: flex;
   align-items: center;
   gap: var(--spacing-lead);
@@ -194,40 +193,176 @@ html:root [data-home-search] form button {
   background: color-mix(in srgb, var(--primary) 6%, var(--background));
 }
 
-[data-home-path] li a {
-  position: relative;
-  gap: 0.75rem;
-  min-height: 44px;
-  padding-block: var(--spacing-lead);
+[data-path-steps] {
+  --step-diameter: 1.75rem;
+  --step-size: round(nearest, var(--step-diameter), 2px);
+  --step-gap: 0.75rem;
 }
 
-[data-home-path] li:not(:last-child) a::before {
+[data-path-sidebar] {
+  --step-caption: var(--muted-foreground);
+  --step-body: color-mix(in srgb, var(--foreground) 43%, var(--step-caption));
+  --step-inset: 0.875rem;
+}
+
+.dark [data-path-sidebar] {
+  --step-caption: color-mix(
+    in srgb,
+    var(--muted-foreground) 70%,
+    var(--background)
+  );
+}
+
+[data-path-heading] > span {
+  color: var(--step-caption);
+}
+
+[data-path-heading] {
+  background: var(--background);
+}
+
+[data-guide-sheet] [data-path-heading] {
+  background: var(--popover);
+}
+
+html:root [data-path-steps] > li > :is(a, button) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--step-gap);
+  min-height: var(--demo-control);
+  padding: var(--spacing-lead) 0;
+  border: 0;
+  background: transparent;
+}
+
+[data-path-steps] > li > :is(a, button)::before {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 0.875rem;
-  height: 100%;
-  border-left: 1px solid var(--primary);
+  inset-block: 0;
+  left: calc(var(--step-size) / 2 - 1px);
+  width: 2px;
+  background: color-mix(in srgb, var(--primary) 55%, transparent);
 }
 
-[data-home-path] li span {
+[data-path-steps] > li:first-child > :is(a, button)::before {
+  top: 50%;
+}
+
+[data-path-steps] > li:last-child > :is(a, button)::before,
+[data-path-steps] > li > button[aria-current]::before {
+  bottom: 50%;
+}
+
+[data-path-number] {
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--primary);
-  border-radius: 50%;
+  width: var(--step-size);
+  height: var(--step-size);
   color: var(--primary);
-  background: var(--background);
-  font-size: var(--type-small-size, 0.875rem);
+  fill: var(--background);
+  stroke: var(--primary);
+  font-size: var(--type-small-size);
+  transition:
+    fill var(--demo-fast) var(--demo-ease),
+    color var(--demo-fast) var(--demo-ease);
 }
 
-[data-home-path] li:first-child span,
-[data-home-path] li a:is(:hover, :focus-visible) span {
+[data-path-steps] > li:first-child > a > [data-path-number],
+[data-path-steps]
+  > li
+  > :is(a, button):is([aria-current], :hover, :focus-visible)
+  > [data-path-number] {
   color: var(--primary-foreground);
-  background: var(--primary);
+  fill: var(--primary);
+}
+
+[data-path-steps] > li:has(> [data-step-details]) {
+  margin-inline: calc(-1 * var(--step-inset));
+  padding-inline: var(--step-inset);
+  border-radius: var(--demo-space-control);
+  background: color-mix(in oklab, var(--primary) 6%, transparent);
+}
+
+html:root [data-path-steps] > li > button {
+  color: var(--step-body);
+}
+
+html:root [data-path-steps] > li > button:is(:hover, :focus-visible) {
+  color: var(--foreground);
+}
+
+html:root [data-path-steps] > li > button[aria-current] {
+  padding-top: var(--step-inset);
+  color: var(--foreground);
+  font-weight: var(--type-heading-weight);
+}
+
+html:root [data-step-details] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-top: var(--spacing-lead);
+  padding-bottom: var(--step-inset);
+  color: var(--step-caption);
+}
+
+html:root [data-step-details] p {
+  color: var(--step-body);
+  font-size: inherit;
+}
+
+html:root [data-step-details] > [data-button] {
+  justify-content: space-between;
+  margin-top: var(--spacing);
+  padding-inline: var(--step-inset);
+  border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+  background: var(--outline-wash);
+  color: var(--outline-ink);
+  font-size: inherit;
+  font-weight: var(--type-label-weight);
+}
+
+html:root [data-step-details] > [data-button]:is(:hover, :focus-visible) {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+}
+
+@media not (any-pointer: coarse) {
+  [data-demo-sidebar] [data-path-steps] {
+    --step-diameter: 1.5rem;
+    --step-gap: 0.625rem;
+  }
+
+  html:root [data-demo-sidebar] [data-path-steps] [data-button] {
+    min-height: 2.25rem;
+    line-height: var(--type-label-leading);
+  }
+
+  html:root [data-demo-sidebar] [data-step-details] > [data-button] {
+    padding-block: var(--spacing-lead);
+  }
+}
+
+[data-path-steps]:has(> li:nth-child(100)) {
+  --step-diameter: 2rem;
+}
+
+[data-path-steps]:has(> li:nth-child(100)) [data-path-number] {
+  font-size: var(--demo-small);
+}
+
+[data-step-details] > a svg {
+  transition: translate var(--demo-fast) var(--demo-ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-step-details] > a:is(:hover, :focus-visible) svg {
+    translate: var(--spacing) 0;
+  }
 }
 
 [data-path-controls] {
@@ -279,8 +414,8 @@ html:root [data-home-search] form button {
   color: var(--primary);
 }
 
-[data-home-subjects] [data-slot="collapsible-content"] {
-  margin-top: 0;
+[data-home-subjects] [data-section-body] {
+  padding-top: 0;
   padding-right: calc(1rem + 0.75rem);
 }
 
@@ -450,9 +585,6 @@ html:root :is([data-demo-grid], [data-demo-subjects]) [data-slot="card"] {
 
   overflow-wrap: anywhere;
   border-radius: var(--radius);
-  transition:
-    border-color var(--demo-fast) var(--demo-ease),
-    background-color var(--demo-fast) var(--demo-ease);
 }
 
 html:root

@@ -10,12 +10,14 @@ import { Pagination } from "@/components/Pagination";
 import { Route as ObjectiveRoute } from "@/routes/objectives/$slug/index";
 
 import { listObjectives } from "@/lib/api/objectives";
+import { catalogCache } from "@/lib/catalogCache";
 import { formatDate, formatDuration } from "@/lib/guideUtils";
 import { buildPageMeta } from "@/lib/seo";
 
 const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/objectives/")({
+  ...catalogCache,
   head: () => ({
     meta: buildPageMeta(
       "Learning Objectives",

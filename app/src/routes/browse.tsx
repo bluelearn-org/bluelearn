@@ -22,6 +22,7 @@ import { ApiError } from "@/lib/api/apiHelpers";
 import { filtersToParams, search } from "@/lib/api/search";
 import { listGuidesPage } from "@/lib/api/guides";
 import { listObjectives } from "@/lib/api/objectives";
+import { catalogCache } from "@/lib/catalogCache";
 import { formatDate, formatDuration } from "@/lib/guideUtils";
 import { buildPageMeta } from "@/lib/seo";
 
@@ -113,6 +114,7 @@ async function fetchObjectives(
 }
 
 export const Route = createFileRoute("/browse")({
+  ...catalogCache,
   head: () => ({
     meta: buildPageMeta(
       "Browse",

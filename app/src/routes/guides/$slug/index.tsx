@@ -11,12 +11,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Ellipsis,
-  House,
   Pencil,
   Plus,
 } from "lucide-react";
 
-import { Separator } from "@/components/ui/separator";
+import { ReadingBreadcrumbs } from "@/components/ReadingToolbar";
 import { Button } from "@/components/ui/button";
 
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
@@ -157,218 +156,168 @@ function RouteComponent() {
   );
 
   return (
-    <div
-      data-demo="reader-page"
-      className="flex flex-col border-b bg-background md:grid"
-    >
-      <GuideSidebar
-        key={guide.slug}
-        sidebarActions={
-          <GuideSidebarActions
-            slug={slug}
-            currentVariantSlug={guide.variant_slug}
-            variantId={guide.variant_id}
-            isOfficial={guide.is_official}
-          />
-        }
-        guide={{ ...guide, body: reader.body }}
-        slug={slug}
-      />
-
-      <div data-demo="reader" className="min-w-0">
-        <main className="min-w-0 py-4">
-          {/* Breadcrumbs */}
-          <div
-            data-guide-toolbar
-            className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-          >
-            <ul className="flex min-w-0 flex-nowrap items-center gap-2 text-xs tracking-[0.08em] text-muted-foreground uppercase">
-              {breadcrumbs.map((crumb, idx) => (
-                <li
-                  key={`${crumb.label}-${idx}`}
-                  className="mono-micro flex min-w-0 items-center gap-2"
-                >
-                  {crumb.path ? (
-                    <Link
-                      to={crumb.path}
-                      search={crumb.search}
-                      hash={crumb.hash}
-                      className="flex min-w-0 items-center hover:text-foreground"
-                      aria-label={crumb.label}
-                    >
-                      {idx === 0 ? (
-                        <House className="h-3.5 w-3.5 shrink-0" />
-                      ) : (
-                        <span className="max-w-[30ch] truncate">
-                          {crumb.label}
-                        </span>
-                      )}
-                    </Link>
-                  ) : (
-                    <span className="max-w-[30ch] truncate">{crumb.label}</span>
-                  )}
-                  {idx < breadcrumbs.length - 1 && (
-                    <span className="shrink-0">/</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            {/* Actions */}
-            <div className="flex shrink-0 items-center gap-2">
-              <Link
-                to={GuideWalkthroughRoute.to}
-                params={{ slug: slug }}
-                search={search}
-                state={{ breadcrumbOrigin }}
-                className="btn-outline"
-              >
-                View Walkthrough
-              </Link>
-
-              <Button
-                variant="outline"
-                size="lg"
-                aria-label="Upvote guide"
-                aria-pressed={vote?.direction === "up"}
-                disabled={!guide.variant_id || submitting}
-                onClick={() => upvote()}
-              >
-                <ArrowBigUp
-                  className="h-4 w-4"
-                  color={vote?.direction === "up" ? "#3D80DD" : "#000000"}
-                  fill={vote?.direction === "up" ? "#3D80DD" : "#FFFFFF"}
-                />
-                <span className="mono-micro">{tally.up}</span>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="lg"
-                aria-label="Downvote guide"
-                aria-pressed={vote?.direction === "down"}
-                disabled={!guide.variant_id || submitting}
-                onClick={() => setDownvoteOpen(true)}
-              >
-                <ArrowBigDown
-                  className="h-4 w-4"
-                  color={vote?.direction === "down" ? "#3D80DD" : "#000000"}
-                  fill={vote?.direction === "down" ? "#3D80DD" : "#FFFFFF"}
-                />
-                <span className="mono-micro">{tally.down}</span>
-              </Button>
-
-              <DownvoteModal
-                open={downvoteOpen}
-                onOpenChange={setDownvoteOpen}
-                submitting={submitting}
-                existing={
-                  vote?.direction === "down"
-                    ? { reason: vote.reason, note: vote.note }
-                    : null
-                }
-                onSubmit={async (reason, note) => {
-                  await downvote(reason, note, () => setDownvoteOpen(false));
-                }}
-                onRemove={async () => {
-                  await removeVote(() => setDownvoteOpen(false));
-                }}
-              />
-
-              <GuideMobileMenu
+    <div data-demo="reader" className="min-w-0 bg-background">
+      <ReadingBreadcrumbs crumbs={breadcrumbs} />
+      <GuideReader
+        sidebar={
+          <GuideSidebar
+            key={guide.slug}
+            sidebarActions={
+              <GuideSidebarActions
                 slug={slug}
                 currentVariantSlug={guide.variant_slug}
                 variantId={guide.variant_id}
-                guideTitle={guide.title}
-                menuItems={guideMenuItems}
-                prerequisites={guide.prerequisites}
-                requests={guide.requests}
-                followUps={guide.follow_ups}
                 isOfficial={guide.is_official}
               />
-
-              {guideMenuItems.length > 0 && (
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="More guide actions"
-                      className="hidden h-9 w-9 cursor-pointer rounded-md md:inline-flex"
-                    >
-                      <Ellipsis className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-
-                  <DropdownMenuContent align="end" className="w-48 font-mono">
-                    {guideMenuItems.map((item) => (
-                      <DropdownMenuItem key={item.to} asChild>
-                        <Link to={item.to} className="cursor-pointer text-xs">
-                          {item.icon}
-                          {item.label}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
-          </div>
-
-          <Separator className="mb-8" />
-
-          {/* Header */}
-
-          <GuideReader
+            }
             guide={{ ...guide, body: reader.body }}
-            contentNotice={reader.contentNotice}
-            guideType={guide.knowledge_type}
-            isOfficial={guide.is_official}
+            slug={slug}
           />
+        }
+        guide={{ ...guide, body: reader.body }}
+        contentNotice={reader.contentNotice}
+        guideType={guide.knowledge_type}
+        isOfficial={guide.is_official}
+      >
+        <Link
+          to={GuideWalkthroughRoute.to}
+          params={{ slug: slug }}
+          search={search}
+          state={{ breadcrumbOrigin }}
+          className="btn-outline"
+        >
+          View Walkthrough
+        </Link>
 
-          {guide.variant_id && (
-            <DownvoteInspection target={{ guideId: guide.variant_id }} />
-          )}
+        <Button
+          variant="outline"
+          size="lg"
+          aria-label="Upvote guide"
+          aria-pressed={vote?.direction === "up"}
+          disabled={!guide.variant_id || submitting}
+          onClick={() => upvote()}
+        >
+          <ArrowBigUp
+            className="h-4 w-4"
+            color={vote?.direction === "up" ? "#3D80DD" : "#000000"}
+            fill={vote?.direction === "up" ? "#3D80DD" : "#FFFFFF"}
+          />
+          <span className="mono-micro">{tally.up}</span>
+        </Button>
 
-          {sequence && (sequence.prev || sequence.next) && (
-            <nav
-              aria-label="Objective guides"
-              className="mt-12 mb-8 flex items-center justify-between gap-4 border-t pt-6"
+        <Button
+          variant="outline"
+          size="lg"
+          aria-label="Downvote guide"
+          aria-pressed={vote?.direction === "down"}
+          disabled={!guide.variant_id || submitting}
+          onClick={() => setDownvoteOpen(true)}
+        >
+          <ArrowBigDown
+            className="h-4 w-4"
+            color={vote?.direction === "down" ? "#3D80DD" : "#000000"}
+            fill={vote?.direction === "down" ? "#3D80DD" : "#FFFFFF"}
+          />
+          <span className="mono-micro">{tally.down}</span>
+        </Button>
+
+        <DownvoteModal
+          open={downvoteOpen}
+          onOpenChange={setDownvoteOpen}
+          submitting={submitting}
+          existing={
+            vote?.direction === "down"
+              ? { reason: vote.reason, note: vote.note }
+              : null
+          }
+          onSubmit={async (reason, note) => {
+            await downvote(reason, note, () => setDownvoteOpen(false));
+          }}
+          onRemove={async () => {
+            await removeVote(() => setDownvoteOpen(false));
+          }}
+        />
+
+        <GuideMobileMenu
+          slug={slug}
+          currentVariantSlug={guide.variant_slug}
+          variantId={guide.variant_id}
+          guideTitle={guide.title}
+          menuItems={guideMenuItems}
+          prerequisites={guide.prerequisites}
+          requests={guide.requests}
+          followUps={guide.follow_ups}
+          isOfficial={guide.is_official}
+        />
+
+        {guideMenuItems.length > 0 && (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="More guide actions"
+                className="hidden h-9 w-9 cursor-pointer rounded-md md:inline-flex"
+              >
+                <Ellipsis className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end" className="w-48 font-mono">
+              {guideMenuItems.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to} className="cursor-pointer text-xs">
+                    {item.icon}
+                    {item.label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </GuideReader>
+
+      {guide.variant_id && (
+        <DownvoteInspection target={{ guideId: guide.variant_id }} />
+      )}
+
+      {sequence && (sequence.prev || sequence.next) && (
+        <nav
+          aria-label="Objective guides"
+          className="mt-12 mb-8 flex items-center justify-between gap-4"
+        >
+          {sequence.prev ? (
+            <Link
+              to={Route.to}
+              params={{ slug: sequence.prev.slug }}
+              search={{
+                objective: sequence.objective.slug,
+                target: sequence.targetId,
+              }}
+              className="btn-outline min-w-0"
             >
-              {sequence.prev ? (
-                <Link
-                  to={Route.to}
-                  params={{ slug: sequence.prev.slug }}
-                  search={{
-                    objective: sequence.objective.slug,
-                    target: sequence.targetId,
-                  }}
-                  className="btn-outline min-w-0"
-                >
-                  <ArrowLeft className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{sequence.prev.title}</span>
-                </Link>
-              ) : (
-                <span />
-              )}
-              {sequence.next && (
-                <Link
-                  to={Route.to}
-                  params={{ slug: sequence.next.slug }}
-                  search={{
-                    objective: sequence.objective.slug,
-                    target: sequence.targetId,
-                  }}
-                  className="btn-outline min-w-0"
-                >
-                  <span className="truncate">{sequence.next.title}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" />
-                </Link>
-              )}
-            </nav>
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span className="truncate">{sequence.prev.title}</span>
+            </Link>
+          ) : (
+            <span />
           )}
-        </main>
-      </div>
+          {sequence.next && (
+            <Link
+              to={Route.to}
+              params={{ slug: sequence.next.slug }}
+              search={{
+                objective: sequence.objective.slug,
+                target: sequence.targetId,
+              }}
+              className="btn-outline min-w-0"
+            >
+              <span className="truncate">{sequence.next.title}</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
+            </Link>
+          )}
+        </nav>
+      )}
     </div>
   );
 }

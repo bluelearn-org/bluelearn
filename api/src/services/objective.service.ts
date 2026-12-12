@@ -424,11 +424,13 @@ export async function getObjectiveBySlug(supabase: DB, rawSlug: string) {
   const card = cards.get(row.current_revision_id);
 
   const { current, created_by, ...base } = row;
+  const curator = created_by ? (usernames.get(created_by) ?? null) : null;
   const objective = {
     ...base,
     title: current?.title ?? null,
     summary: current?.summary ?? null,
-    curator: created_by ? (usernames.get(created_by) ?? null) : null,
+    curator,
+    curator_id: curator ? created_by : null,
     guides_total: card?.guides_total ?? 0,
     duration_minutes: card?.duration_minutes ?? 0,
     tags: subjects

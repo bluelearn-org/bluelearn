@@ -14,10 +14,12 @@ import {
   listSubjectGuides,
   listSubjectObjectives,
 } from "@/lib/api/subjects";
+import { catalogCache } from "@/lib/catalogCache";
 import { formatDuration } from "@/lib/guideUtils";
 import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/subjects/$slug")({
+  ...catalogCache,
   loader: async ({ params, abortController }) => {
     const { slug } = params;
     const signal = abortController.signal;

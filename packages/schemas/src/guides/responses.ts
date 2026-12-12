@@ -32,6 +32,7 @@ export const guideSchema = z.object({
   variant_slug: z.string().nullable(),
   title: z.string(),
   author: z.string().nullable(),
+  author_id: z.uuid().nullable(),
   knowledge_type: knowledgeTypeSchema,
   summary: z.string().nullable(),
   body: z.string().nullable(),
@@ -124,6 +125,8 @@ export const guideVotesSchema = z.object({
 
 export const variantSchema = z.object({
   content_access: contentAccessSchema.optional(),
+  author: z.string().optional(),
+  author_id: z.uuid().nullish(),
   id: z.uuid(),
   guide_base_id: z.uuid(),
   slug: z.string().nullable(),

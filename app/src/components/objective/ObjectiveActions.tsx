@@ -50,13 +50,13 @@ export function ObjectiveActions({ slug }: ObjectiveActionsProps) {
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1">
         {ACTIONS.map((action) => (
           <Tooltip key={action.label}>
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
-                size="lg"
+                size="icon"
                 onClick={() => setActiveModal(action.type)}
                 aria-label={action.label}
               >

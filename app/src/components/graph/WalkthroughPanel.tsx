@@ -4,6 +4,7 @@ import type { Objective, Walkthrough } from "@bluelearn/schemas";
 import type { BreadcrumbOrigin } from "@/lib/breadcrumbs";
 import type { ObjectiveGuideSearch } from "@/lib/objectiveSnapshot";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetClose,
@@ -83,7 +84,7 @@ export function WalkthroughPanel(props: WalkthroughPanelProps) {
       to={back.path}
       search={backSearch}
       state={{ breadcrumbOrigin }}
-      className="mono-micro flex items-center gap-2 text-muted-foreground hover:text-foreground"
+      className="flex min-h-(--demo-control) items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
       <span className="truncate">Back to {back.label}</span>
@@ -97,7 +98,7 @@ export function WalkthroughPanel(props: WalkthroughPanelProps) {
           <Badge
             key={tag.slug}
             variant="outline"
-            className="mono-micro rounded-full border border-badge-border bg-badge tracking-[0.08em] text-badge-foreground"
+            className="h-auto max-w-full border-badge-border bg-badge wrap-anywhere whitespace-normal text-badge-foreground"
           >
             {tag.name}
           </Badge>
@@ -106,18 +107,18 @@ export function WalkthroughPanel(props: WalkthroughPanelProps) {
     ) : null;
 
   const stats = (
-    <div className="-mx-6 grid grid-cols-2 border-y">
-      <div className="border-r px-6 py-3">
-        <p className="mono-micro text-muted-foreground">Level</p>
-        <p className="text-lg font-semibold">{node.level}</p>
+    <dl className="grid grid-cols-2 gap-4 border-y py-3 text-sm tabular-nums">
+      <div>
+        <dt className="text-xs text-muted-foreground">Level</dt>
+        <dd className="font-semibold">{node.level}</dd>
       </div>
-      <div className="px-6 py-3">
-        <p className="mono-micro text-muted-foreground">Duration</p>
-        <p className="text-lg font-semibold">
+      <div>
+        <dt className="text-xs text-muted-foreground">Duration</dt>
+        <dd className="font-semibold">
           {node.duration_minutes > 0 ? `${node.duration_minutes} min` : "--"}
-        </p>
+        </dd>
       </div>
-    </div>
+    </dl>
   );
 
   const openLink = openSlug ? (
@@ -153,22 +154,22 @@ export function WalkthroughPanel(props: WalkthroughPanelProps) {
           <div className="flex shrink-0 items-start justify-between gap-3 px-6 pt-3">
             <div className="min-w-0 space-y-1 pt-2">
               {isRequest && (
-                <p className="mono-micro text-muted-foreground">
-                  Guide request
-                </p>
+                <p className="text-xs text-muted-foreground">Guide request</p>
               )}
-              <SheetTitle className="font-sans text-2xl font-semibold tracking-tight">
+              <SheetTitle className="type-heading wrap-anywhere">
                 {node.title}
               </SheetTitle>
             </div>
             <SheetClose asChild>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="Close guide panel"
-                className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="size-11 text-muted-foreground"
               >
-                <X className="h-5 w-5" />
-              </button>
+                <X className="size-5" />
+              </Button>
             </SheetClose>
           </div>
 
@@ -178,8 +179,8 @@ export function WalkthroughPanel(props: WalkthroughPanelProps) {
             {stats}
             {node.summary && (
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold">{summaryHeading}</h3>
-                <SheetDescription className="text-sm whitespace-pre-line">
+                <h3>{summaryHeading}</h3>
+                <SheetDescription className="text-sm wrap-anywhere whitespace-pre-line">
                   {node.summary}
                 </SheetDescription>
               </div>
@@ -197,35 +198,47 @@ export function WalkthroughPanel(props: WalkthroughPanelProps) {
   }
 
   return (
-    <aside className="relative flex flex-col gap-6 overflow-y-auto px-6 py-6 md:h-full">
-      {onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close panel"
-          title="Close panel"
-          className="absolute top-4 right-4 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <PanelLeftClose className="h-4 w-4" />
-        </button>
-      )}
+    <aside
+      className={
+        "objective" in props
+          ? "flex min-w-0 flex-col gap-4 py-2"
+          : "flex min-w-0 flex-col gap-4 overflow-y-auto p-6 md:h-full"
+      }
+    >
       {backLink}
 
-      <div className="space-y-3">
-        {isRequest && (
-          <p className="mono-micro text-muted-foreground">Guide request</p>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1 space-y-1 self-center">
+          {isRequest && (
+            <p className="text-xs text-muted-foreground">Guide request</p>
+          )}
+          <h2 className="wrap-anywhere">{node.title}</h2>
+        </div>
+        {onClose && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label="Close panel"
+            title="Close panel"
+            className="text-muted-foreground"
+          >
+            <PanelLeftClose className="size-5" />
+          </Button>
         )}
-        <h2 className="text-2xl font-semibold tracking-tight">{node.title}</h2>
-
-        {tagList}
       </div>
+
+      {tagList}
 
       {stats}
 
       {node.summary && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold">{summaryHeading}</h3>
-          <p className="text-sm text-muted-foreground">{node.summary}</p>
+          <h3>{summaryHeading}</h3>
+          <p className="text-sm wrap-anywhere text-muted-foreground">
+            {node.summary}
+          </p>
         </div>
       )}
 
