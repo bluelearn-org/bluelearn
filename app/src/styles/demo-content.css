@@ -14,58 +14,141 @@ html[data-style="alternate"] [data-demo-label] {
   overflow-wrap: anywhere;
 }
 
-[data-home-search] {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: center;
-  gap: var(--spacing-flow) var(--spacing-group);
-  padding-block: clamp(2rem, 4vw, 4rem);
+body:has([data-home-search]) [data-demo-navbar-search] {
+  display: none;
 }
 
-[data-home-search] h1 {
-  max-width: 15ch;
-  text-wrap: balance;
+[data-home-search] {
+  --globe: clamp(280px, min(95vw, 67svh), 680px);
+  --glass: color-mix(in srgb, var(--background) 88%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--globe) + clamp(3rem, 9svh, 7rem));
 }
 
 [data-home-orbit] {
-  position: relative;
-  display: grid;
-  place-items: center;
-  grid-column: 2;
-  grid-row: 1 / 4;
-  aspect-ratio: 8 / 5;
+  position: absolute;
+  z-index: -1;
+  width: var(--globe);
+  aspect-ratio: 1;
+  pointer-events: none;
+  border-radius: 50%;
   background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--primary) 12%, transparent),
-    transparent 70%
+    closest-side,
+    color-mix(in srgb, var(--primary) 15%, transparent),
+    transparent
   );
 }
 
+[data-home-orbit]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mask: url("/assets/adam/orbit-dots.png") center / contain no-repeat;
+  background: var(--primary);
+  opacity: 0.68;
+}
+
+.dark [data-home-orbit]::before {
+  background: var(--brand-chip-border);
+}
+
+[data-home-orbit] img {
+  position: absolute;
+  width: 70%;
+  left: 15%;
+  top: 9%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-home-orbit]::before {
+    animation: home-orbit 150s linear infinite;
+  }
+
+  [data-home-orbit] img {
+    animation: home-float 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes home-orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes home-float {
+  to {
+    transform: translateY(-2%) rotate(-3deg);
+  }
+}
+
 [data-home-search] form {
+  position: relative;
+  top: calc(0.075 * var(--globe));
+  transform: translateY(50%);
+  align-items: center;
+  width: min(100%, 34rem);
   min-width: 0;
-  gap: var(--spacing-lead);
-  margin-top: var(--spacing-lead);
+  gap: 0;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 1rem;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 #fff3,
+    0 8px 32px #042f6a12;
+  cursor: text;
+}
+
+[data-home-search] form:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 [data-home-search] form > div {
   min-width: 0;
 }
 
-[data-home-search]
-  form
-  :is(input, button[type="submit"], [aria-haspopup="menu"]) {
-  height: 3rem;
-  min-height: 44px;
-}
-
-[data-home-search] input {
+[data-home-search] form input[data-slot="input"] {
+  height: 44px;
+  padding-inline: 0 44px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
   font-size: max(1rem, 16px);
 }
 
-[data-home-search] form [aria-haspopup="menu"] {
-  width: 3rem;
-  min-width: 44px;
+[data-home-search] form input:placeholder-shown {
+  padding-right: 0;
+}
+
+[data-home-search] form button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
   padding: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+[data-home-search]
+  form
+  button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+
+[data-home-search] form input + button {
+  right: 0;
 }
 
 [data-home-heading],
@@ -221,56 +304,9 @@ html[data-style="alternate"] [data-demo-label] {
   color: var(--primary);
 }
 
-@media (min-width: 768px) {
-  [data-home-search] h1 {
-    align-self: end;
-  }
-
-  [data-home-search] form {
-    align-self: start;
-  }
-}
-
 @media (max-width: 389px) {
-  [data-home-search] form .lucide-search,
   [data-home-heading] h2 svg {
     display: none;
-  }
-
-  [data-home-search] form input {
-    padding-left: 0.625rem;
-  }
-
-  [data-home-search] form input:placeholder-shown {
-    padding-right: 0.25rem;
-  }
-
-  [data-home-search] form [aria-haspopup="menu"] {
-    width: 44px;
-  }
-
-  html[data-style="original"] [data-home-search] h1 {
-    font-size: 1.875rem;
-  }
-}
-
-@media (max-width: 767px) {
-  [data-home-search] {
-    grid-template-columns: minmax(0, 1fr) 30%;
-    gap: var(--spacing-flow) var(--spacing-lead);
-  }
-
-  [data-home-search] :is(p, form) {
-    grid-column: 1 / -1;
-  }
-
-  [data-home-orbit] {
-    grid-row: 1;
-    width: 100%;
-  }
-
-  [data-home-search] form [type="submit"] {
-    padding-inline: 0.75rem;
   }
 }
 
@@ -722,12 +758,6 @@ html[data-style="alternate"]
 
 html[data-style="alternate"] [data-demo-sidebar="subjects"] li > a {
   padding-block: var(--spacing);
-}
-
-@media (max-width: 767.98px) {
-  html[data-style="alternate"] {
-    --type-display-size: clamp(var(--demo-heading), 8vw, var(--demo-title));
-  }
 }
 
 @media (min-width: 768px) {

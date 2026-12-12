@@ -10,8 +10,7 @@ type Props = {
   // Defaults to clearing the field; browse also clears the URL query.
   onClear?: () => void;
   placeholder?: string;
-  // Optional control rendered between the input and the Search button, e.g.
-  // /browse's collection filter. Omitted on pages that don't filter.
+  iconSubmit?: boolean;
   filter?: React.ReactNode;
 };
 
@@ -21,18 +20,27 @@ export function SearchBar({
   onSubmit,
   onClear,
   placeholder = "Search guides, objectives...",
+  iconSubmit = false,
   filter,
 }: Props) {
   return (
     <form
+      role="search"
       className="flex gap-2 sm:gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
       }}
     >
+      {iconSubmit && (
+        <button type="submit" aria-label="Search">
+          <Search size={20} aria-hidden />
+        </button>
+      )}
       <div className="relative flex-1 rounded-md">
-        <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground sm:left-4 sm:h-4 sm:w-4" />
+        {!iconSubmit && (
+          <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground sm:left-4 sm:h-4 sm:w-4" />
+        )}
 
         <Input
           value={value}
@@ -56,12 +64,14 @@ export function SearchBar({
 
       {filter}
 
-      <Button
-        type="submit"
-        className="btn-pri h-9 px-4 text-xs sm:h-14 sm:px-8 sm:text-sm"
-      >
-        Search
-      </Button>
+      {!iconSubmit && (
+        <Button
+          type="submit"
+          className="btn-pri h-9 px-4 text-xs sm:h-14 sm:px-8 sm:text-sm"
+        >
+          Search
+        </Button>
+      )}
     </form>
   );
 }

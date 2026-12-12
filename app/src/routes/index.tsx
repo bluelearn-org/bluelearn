@@ -81,18 +81,20 @@ function HomeSearch() {
 
   return (
     <section data-home-search>
-      <h1 className="type-display text-4xl font-semibold tracking-tight lg:text-6xl">
-        What do you want to <span className="text-primary">learn?</span>
-      </h1>
-      <Orbit />
-      <p className="max-w-[50ch] text-muted-foreground">
-        Free guides written by the community. Read one on its own or follow a
-        path from the basics.
-      </p>
+      <h1 className="sr-only">What do you want to learn?</h1>
+      <div data-home-orbit aria-hidden="true">
+        <img
+          src="/assets/adam/adam-cheeky.webp"
+          width="1000"
+          height="1000"
+          alt=""
+        />
+      </div>
       <SearchBar
         value={query}
         onChange={setQuery}
-        placeholder="Search topics"
+        placeholder="Search any topic…"
+        iconSubmit
         onSubmit={() =>
           navigate({
             to: "/browse",
@@ -106,48 +108,6 @@ function HomeSearch() {
         filter={<SearchFilterMenu value={filters} onChange={setFilters} />}
       />
     </section>
-  );
-}
-
-function Orbit() {
-  return (
-    <div data-home-orbit aria-hidden="true">
-      <svg
-        viewBox="0 0 480 300"
-        fill="none"
-        className="absolute inset-0 size-full text-primary"
-      >
-        <g stroke="currentColor" strokeWidth="1.25">
-          <ellipse
-            cx="240"
-            cy="150"
-            rx="230"
-            ry="92"
-            transform="rotate(-21 240 150)"
-            strokeDasharray="3 6"
-            opacity=".55"
-          />
-          <path d="M62 112 95 58l58 9m190 173 54 4 27-42" opacity=".35" />
-        </g>
-        <g fill="currentColor">
-          <circle cx="62" cy="112" r="3" />
-          <circle cx="153" cy="67" r="4" />
-          <circle cx="343" cy="240" r="3" />
-          <circle cx="397" cy="244" r="5" />
-          <circle cx="424" cy="202" r="3" />
-          <path d="M95 41q2 15 17 17-15 2-17 17-2-15-17-17 15-2 17-17ZM45 164q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z" />
-        </g>
-        <path
-          fill="var(--brand-orange)"
-          d="M371 15q2 19 21 21-19 2-21 21-2-19-21-21 19-2 21-21Zm-238 213q1 12 13 13-12 1-13 13-1-12-13-13 12-1 13-13Z"
-        />
-      </svg>
-      <img
-        src="/assets/adam/adam-sphere-smile.png"
-        alt=""
-        className="relative w-2/3"
-      />
-    </div>
   );
 }
 
