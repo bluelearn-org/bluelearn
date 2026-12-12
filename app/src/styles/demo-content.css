@@ -118,9 +118,12 @@ body:has([data-home-search]) [data-demo-navbar-search] {
   padding-inline: 0 44px;
   background: transparent;
   border: 0;
-  outline: none;
   box-shadow: none;
   font-size: max(1rem, 16px);
+}
+
+[data-home-search] form input[data-slot="input"]:focus-visible {
+  outline: none;
 }
 
 [data-home-search] form input:placeholder-shown {
