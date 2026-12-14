@@ -55,29 +55,17 @@ them as equal:
 
 ## Our Stance on AI generate Development
 
-We can't prevent contributors from using AI tools as part of their development workflow,
-but Bluelearn does not encourage or support AI generated code as part of the development
-of Bluelearn.
+Bluelearn holds the belief that AI code should always be vetted, tested, and improved for humans. AI can be used for drafting code, but it is your responsibility to vet, test, and rewrite it to maintain code quality. Commits should be made by humans who may use AI to assist with their development, not fully autonomously. If a human can't understand the code, a human cannot fix it. AI use in contributions should be documented on the specific PR.
 This is an intentional decision based around concerns of:
 - code quality
 - readability
 - maintainability
 - consistency with our code conventions
-- difficulty that reviewing AI generated code makes due to the previous concerns
+- difficulty that reviewing fully AI generated code makes due to the previous concerns
 
-There is also an external impact to this: we have put a lot of work into building Bluelearn
-ourselves from the ground up. It is a community created platform and we have put in a lot
-of time and effort to build it, so we don't want to create an impression that the code base
-is "AI generated" or "vibe coded".
-
-There is a chance that some of you will still use AI for development and like I said we
-can't stop you from doing that. BUT you are responsible for the code that you submit.
-
-You should understand the code that you submit, and it's readability, maintainable and
-meets standard coding conventions.
+You are responsible for the code you submit and it's readability, maintainability, and that it meets standard coding conventions. You should understand the code that you submit.
 
 PRs that contain low-quality code, not maintainable, or are AI-generated "slop" will not be merged.
-
 
 ## Your first contribution
 
