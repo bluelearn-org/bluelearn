@@ -78,71 +78,67 @@ function RouteComponent() {
     walkthroughData?.nodes.find((node) => node.slug === slug)?.title ?? "";
 
   return (
-    <div className="mx-auto max-w-7xl bg-background md:h-[calc(100vh-65px)]">
+    <section className="flex flex-col-reverse bg-background md:grid md:h-[calc(100vh-65px)] md:grid-cols-[320px_minmax(0,1fr)] md:gap-x-8">
       {/* Beside the graph from md up; below md it is a sheet over the graph. */}
-      <section className="flex h-full flex-col-reverse md:grid md:grid-cols-[320px_1fr]">
-        {selectedNode ? (
-          <WalkthroughPanel
-            node={selectedNode}
-            targetSlug={slug}
-            targetTitle={targetTitle}
-            breadcrumbOrigin={breadcrumbOrigin}
-            objectiveSearch={objectiveSearch}
-            mobileSheet={
-              isMobile
-                ? {
-                    open: selectedGuide !== null,
-                    onClose: () => setSelectedGuide(null),
-                  }
-                : undefined
-            }
-          />
-        ) : (
-          <aside className="hidden h-full border-r px-6 py-6 md:block" />
-        )}
+      {selectedNode ? (
+        <WalkthroughPanel
+          node={selectedNode}
+          targetSlug={slug}
+          targetTitle={targetTitle}
+          breadcrumbOrigin={breadcrumbOrigin}
+          objectiveSearch={objectiveSearch}
+          mobileSheet={
+            isMobile
+              ? {
+                  open: selectedGuide !== null,
+                  onClose: () => setSelectedGuide(null),
+                }
+              : undefined
+          }
+        />
+      ) : (
+        <aside className="hidden h-full border-r py-6 md:block" />
+      )}
 
-        {/* MAIN */}
-        <section className="flex h-full min-w-0 flex-col px-4 py-6 md:px-10 lg:px-16">
-          <div className="mb-4">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Walkthrough
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Explore the recommended learning progression for this guide.
-            </p>
-          </div>
+      {/* MAIN */}
+      <section className="flex h-full min-w-0 flex-col py-6">
+        <div className="mb-4">
+          <h1 className="text-2xl font-semibold tracking-tight">Walkthrough</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Explore the recommended learning progression for this guide.
+          </p>
+        </div>
 
-          {/* Graph */}
-          <div
-            className={
-              isFullscreen
-                ? "fixed inset-0 z-50 bg-background"
-                : "h-[500px] w-full overflow-hidden rounded-xl border border-border bg-muted/10 md:h-auto md:min-h-[500px] md:flex-1"
-            }
-          >
-            {error ? (
-              <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-                {error}
-              </div>
-            ) : walkthroughData ? (
-              <WalkthroughGraph
-                walkthroughData={walkthroughData}
-                targetSlug={slug}
-                hoveredGuide={hoveredGuide}
-                onHoverGuide={setHoveredGuide}
-                selectedGuide={selectedSlug}
-                onSelectGuide={setSelectedGuide}
-                isFullscreen={isFullscreen}
-                onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">
-                Loading walkthrough...
-              </div>
-            )}
-          </div>
-        </section>
+        {/* Graph */}
+        <div
+          className={
+            isFullscreen
+              ? "fixed inset-0 z-50 bg-background"
+              : "h-[500px] w-full overflow-hidden rounded-xl border border-border bg-muted/10 md:h-auto md:min-h-[500px] md:flex-1"
+          }
+        >
+          {error ? (
+            <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+              {error}
+            </div>
+          ) : walkthroughData ? (
+            <WalkthroughGraph
+              walkthroughData={walkthroughData}
+              targetSlug={slug}
+              hoveredGuide={hoveredGuide}
+              onHoverGuide={setHoveredGuide}
+              selectedGuide={selectedSlug}
+              onSelectGuide={setSelectedGuide}
+              isFullscreen={isFullscreen}
+              onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">
+              Loading walkthrough...
+            </div>
+          )}
+        </div>
       </section>
-    </div>
+    </section>
   );
 }

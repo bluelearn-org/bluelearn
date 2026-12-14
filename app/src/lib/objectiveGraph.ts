@@ -3,7 +3,7 @@ import type {
   ObjectiveSnapshot,
   Walkthrough,
 } from "@bluelearn/schemas";
-import { nodeLabel } from "@/lib/objectiveSnapshot";
+import { buildSubObjectives, nodeLabel } from "@/lib/objectiveSnapshot";
 
 type GraphEdge = Walkthrough["edges"][number];
 
@@ -16,15 +16,13 @@ type ReaderNode = {
   isTarget: boolean;
 };
 
-// The graph shows the complete objective as the curator drew it, skipped
-// nodes included; only the linear view follows the curated sub-objective
-// sequences. The walkthrough renderer keys xyflow nodes by slug, so every node
-// goes in under its revision node id: requests have no guide base or slug to
-// tell them apart. Publishing freezes the projection into drawn_edges beside
+// Only drawn edges define prerequisite levels. Reading order can move a card
+// to another row without making it a prerequisite. Nodes use revision IDs as
+// slugs because requests have no guide slug. The frozen projection lives beside
 // the curator's own edges (publish_objective_revision), so projected_edges is
 // never read here.
 export function buildObjectiveGraph(
-  snapshot: Pick<ObjectiveSnapshot, "nodes" | "drawn_edges">,
+  snapshot: Pick<ObjectiveSnapshot, "nodes" | "drawn_edges" | "orders">,
   guides: Array<GuideListItem>
 ) {
   const edges = dedupe(
@@ -33,10 +31,15 @@ export function buildObjectiveGraph(
       to_id: edge.to_node_id,
     }))
   );
-  const levels = prerequisiteDepths(
-    snapshot.nodes.map((node) => node.id),
-    edges
-  );
+  const ids = snapshot.nodes.map((node) => node.id);
+  const levels = graphDepths(ids, edges);
+  const { steps, readingEdges } = readingPath(snapshot, edges);
+  const readingOrder = readingEdges.length
+    ? {
+        edges: readingEdges,
+        rows: graphDepths(ids, edges.concat(readingEdges), levels),
+      }
+    : undefined;
 
   const guideBySlug = new Map(guides.map((guide) => [guide.slug, guide]));
   const nodes = new Map<string, ReaderNode>();
@@ -63,10 +66,47 @@ export function buildObjectiveGraph(
   });
 
   return {
-    walkthrough: { nodes: walkthroughNodes, edges },
+    walkthrough: { nodes: walkthroughNodes, edges, readingOrder },
+    steps,
     nodes,
     defaultId: defaultTargetId(snapshot) ?? snapshot.nodes.at(0)?.id ?? null,
   };
+}
+
+function readingPath(
+  snapshot: Pick<ObjectiveSnapshot, "nodes" | "orders">,
+  drawn: Array<GraphEdge>
+) {
+  const seen = new Set(drawn.map(edgeKey));
+  const readingEdges: Array<GraphEdge> = [];
+  const ordered = new Map<string, ObjectiveSnapshot["nodes"][number]>();
+
+  // The rail lists shared guides once. Only consecutive steps within the
+  // same milestone form a recommendation, never the flattened rail order.
+  for (const { steps } of buildSubObjectives(snapshot)) {
+    let previous: string | undefined;
+
+    for (const step of steps) {
+      ordered.set(step.id, step);
+
+      if (!step.is_included) continue;
+      if (previous && previous !== step.id) {
+        const edge = { from_id: previous, to_id: step.id };
+        const key = edgeKey(edge);
+
+        if (!seen.has(key)) {
+          seen.add(key);
+          readingEdges.push(edge);
+        }
+      }
+
+      previous = step.id;
+    }
+  }
+
+  for (const step of snapshot.nodes) ordered.set(step.id, step);
+
+  return { steps: Array.from(ordered.values()), readingEdges };
 }
 
 // The reader opens where the curator pointed: the featured target, otherwise
@@ -87,10 +127,14 @@ export function defaultTargetId(snapshot: Pick<ObjectiveSnapshot, "nodes">) {
   );
 }
 
+function edgeKey(edge: GraphEdge) {
+  return JSON.stringify([edge.from_id, edge.to_id]);
+}
+
 function dedupe(edges: Array<GraphEdge>): Array<GraphEdge> {
   const seen = new Set<string>();
   return edges.filter((edge) => {
-    const key = `${edge.from_id}->${edge.to_id}`;
+    const key = edgeKey(edge);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -99,7 +143,11 @@ function dedupe(edges: Array<GraphEdge>): Array<GraphEdge> {
 
 // Longest prerequisite path keeps every parent below its dependents, even when
 // several targets share prerequisites or a node has several parents.
-function prerequisiteDepths(ids: Array<string>, edges: Array<GraphEdge>) {
+function graphDepths(
+  ids: Array<string>,
+  edges: Array<GraphEdge>,
+  fallback?: Map<string, number>
+) {
   const levels = new Map(ids.map((id) => [id, 0]));
   const remaining = new Map(ids.map((id) => [id, 0]));
   const dependents = new Map<string, Array<string>>();
@@ -127,5 +175,7 @@ function prerequisiteDepths(ids: Array<string>, edges: Array<GraphEdge>) {
     }
   }
 
-  return levels;
+  // Two milestones can recommend opposite orders. Keep both arrows and
+  // fall back to the prerequisite layout if the combined graph cycles.
+  return fallback && ready.length !== ids.length ? fallback : levels;
 }

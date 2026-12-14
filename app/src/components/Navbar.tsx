@@ -121,7 +121,7 @@ export function Navbar() {
       >
         <div
           data-demo-navbar-inner
-          className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6"
+          className="page-frame flex items-center justify-between"
         >
           <div data-demo-navbar-brand className="flex items-center gap-5">
             <Logo />
@@ -200,7 +200,7 @@ export function Navbar() {
                             <User aria-hidden />
                             <span className="grid min-w-0">
                               <span className="font-medium">Profile</span>
-                              <span className="truncate text-sm text-muted-foreground">
+                              <span className="truncate text-xs text-muted-foreground">
                                 @{currentProfile.username}
                               </span>
                             </span>

@@ -1,9 +1,9 @@
 import { Link, createFileRoute, useLocation } from "@tanstack/react-router";
-import { Ellipsis, House, Pencil } from "lucide-react";
+import { Ellipsis, Pencil } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import type { Breadcrumb } from "@/lib/breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
+import { ReadingBreadcrumbs } from "@/components/ReadingToolbar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,7 +11,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "@/components/ui/separator";
 
 import {
   buildObjectiveFlow,
@@ -70,54 +69,16 @@ function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
-      <section className="border-b px-8 py-8 lg:px-16">
-        {header}
+    <section className="bg-background pt-flow pb-group">
+      {header}
 
-        <Separator className="mb-4 bg-border" />
-
-        {children}
-      </section>
-    </div>
-  );
-}
-
-function Breadcrumbs({ crumbs }: { crumbs: Array<Breadcrumb> }) {
-  return (
-    <ul className="mono-micro flex min-w-0 flex-nowrap items-center gap-2 text-xs tracking-[0.08em] text-muted-foreground uppercase">
-      {crumbs.map((crumb, idx) => (
-        <li
-          key={`${crumb.label}-${idx}`}
-          className="flex min-w-0 items-center gap-2"
-        >
-          {crumb.path ? (
-            <Link
-              to={crumb.path}
-              className="flex min-w-0 items-center hover:text-foreground"
-              aria-label={crumb.label}
-            >
-              {idx === 0 ? (
-                <House className="h-3.5 w-3.5 shrink-0" />
-              ) : (
-                <span className="max-w-[30ch] truncate">{crumb.label}</span>
-              )}
-            </Link>
-          ) : (
-            <span className="max-w-[30ch] truncate">{crumb.label}</span>
-          )}
-          {idx < crumbs.length - 1 && <span className="shrink-0">/</span>}
-        </li>
-      ))}
-    </ul>
+      {children}
+    </section>
   );
 }
 
 function FallbackHeading() {
-  return (
-    <h1 className="mb-4 font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-      Objective
-    </h1>
-  );
+  return <h1 className="mb-flow">Objective</h1>;
 }
 
 function ObjectivePending() {
@@ -148,7 +109,7 @@ function ObjectiveMenu({
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-md">
+        <Button variant="ghost" size="icon" aria-label="More objective actions">
           <Ellipsis className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -247,58 +208,56 @@ function ObjectivePage() {
     [snapshot, guides]
   );
 
-  return (
-    <Shell
-      header={
-        <>
-          <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <Breadcrumbs crumbs={breadcrumbs} />
+  const header = (
+    <>
+      <ReadingBreadcrumbs crumbs={breadcrumbs} />
+      <ObjectiveHeader
+        objective={objective}
+        stats={{
+          guides: objective.guides_total,
+          durationMinutes: objective.duration_minutes,
+        }}
+      >
+        <Button
+          variant="outline"
+          className="btn-outline"
+          onClick={() =>
+            setView((current) => (current === "graph" ? "linear" : "graph"))
+          }
+        >
+          {view === "graph" ? "View Linear" : "View Graph"}
+        </Button>
+        <ObjectiveActions slug={slug} />
 
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() =>
-                  setView((current) =>
-                    current === "graph" ? "linear" : "graph"
-                  )
-                }
-              >
-                {view === "graph" ? "View Linear" : "View Graph"}
-              </Button>
-              <ObjectiveActions slug={slug} />
-
-              {isCurator && objective.current_revision_id ? (
-                <ObjectiveMenu
-                  slug={slug}
-                  sourceRevisionId={objective.current_revision_id}
-                />
-              ) : null}
-            </div>
-          </div>
-
-          <ObjectiveHeader
-            objective={objective}
-            stats={{
-              guides: objective.guides_total,
-              durationMinutes: objective.duration_minutes,
-            }}
+        {isCurator && objective.current_revision_id ? (
+          <ObjectiveMenu
+            slug={slug}
+            sourceRevisionId={objective.current_revision_id}
           />
-        </>
-      }
-    >
+        ) : null}
+      </ObjectiveHeader>
+    </>
+  );
+
+  if (targets.length && view === "graph") {
+    return (
+      <ObjectiveGraph
+        header={header}
+        objective={{ slug, title: objective.title }}
+        snapshot={snapshot}
+        guides={guides}
+        selectedId={selection.selectedId}
+        onSelect={selection.select}
+      />
+    );
+  }
+
+  return (
+    <Shell header={header}>
       {targets.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           This objective has no sub-objectives yet.
         </p>
-      ) : view === "graph" ? (
-        <ObjectiveGraph
-          objective={{ slug, title: objective.title }}
-          snapshot={snapshot}
-          guides={guides}
-          selectedId={selection.selectedId}
-          onSelect={selection.select}
-        />
       ) : (
         <ObjectiveFlow
           objective={objective}

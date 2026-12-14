@@ -229,7 +229,7 @@ export function ActivityTable({
 
   return (
     <>
-      <div className="mx-auto mb-5 flex max-w-5xl items-center justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <h2 className="editorial-heading text-xl">Contributions</h2>
         {canDeleteDrafts && (
           <Button
@@ -296,8 +296,8 @@ export function ActivityTable({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <div className="md:hidden">
-        <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[13px] font-bold tracking-[0.08em] uppercase">
+      <div className="xl:hidden">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           <ChoiceColumnFilter
             label="Type"
             field="type"
@@ -364,10 +364,10 @@ export function ActivityTable({
                     </Badge>
                   </div>
 
-                  <p className="text-sm font-bold">{row.title}</p>
+                  <p className="text-sm font-bold wrap-anywhere">{row.title}</p>
 
                   {row.change_summary && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm wrap-anywhere text-muted-foreground">
                       {row.change_summary}
                     </p>
                   )}
@@ -387,7 +387,7 @@ export function ActivityTable({
                   )}
 
                   <div className="flex items-center justify-between gap-3">
-                    <span className="mono-micro text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {formatDate(new Date(row.created_at))}
                     </span>
 
@@ -413,16 +413,16 @@ export function ActivityTable({
         )}
       </div>
 
-      <div className="hidden overflow-x-auto md:block">
-        <Table className="mx-auto w-full max-w-5xl">
-          <TableHeader>
+      <div className="hidden xl:block">
+        <Table className="w-full">
+          <TableHeader className="[&_th]:py-2!">
             <TableRow>
               {canDeleteDrafts && (
                 <TableHead className="w-12 px-4">
                   <span className="sr-only">Select drafts</span>
                 </TableHead>
               )}
-              <TableHead className="px-4 py-3 font-mono text-[14px] font-bold tracking-[0.08em] uppercase">
+              <TableHead>
                 <ChoiceColumnFilter
                   label="Type"
                   field="type"
@@ -431,7 +431,7 @@ export function ActivityTable({
                   setFilters={setFilters}
                 />
               </TableHead>
-              <TableHead className="px-4 py-3 font-mono text-[14px] font-bold tracking-[0.08em] uppercase">
+              <TableHead>
                 <TextColumnFilter
                   label="Title"
                   field="title"
@@ -439,18 +439,18 @@ export function ActivityTable({
                   setFilters={setFilters}
                 />
               </TableHead>
-              <TableHead className="px-4 py-3 font-mono text-[14px] font-bold tracking-[0.08em] uppercase">
+              <TableHead>
                 <TextColumnFilter
-                  label="Change Summary"
+                  label="Change summary"
                   field="summary"
                   search={search}
                   setFilters={setFilters}
                 />
               </TableHead>
-              <TableHead className="px-4 py-3 font-mono text-[14px] font-bold tracking-[0.08em] uppercase">
+              <TableHead>
                 <DateColumnFilter search={search} setFilters={setFilters} />
               </TableHead>
-              <TableHead className="px-4 py-3 font-mono text-[14px] font-bold tracking-[0.08em] uppercase">
+              <TableHead>
                 <ChoiceColumnFilter
                   label="Status"
                   field="status"
@@ -459,7 +459,7 @@ export function ActivityTable({
                   setFilters={setFilters}
                 />
               </TableHead>
-              <TableHead className="px-4 py-3 font-mono text-[14px] font-bold tracking-[0.08em] uppercase">
+              <TableHead>
                 {subjectOptions.length > 0 ? (
                   <ChoiceColumnFilter
                     label="Subject"
@@ -472,9 +472,7 @@ export function ActivityTable({
                   "Subject"
                 )}
               </TableHead>
-              <TableHead className="px-4 py-3 font-mono text-[14px] font-bold tracking-[0.08em] uppercase">
-                Review Case
-              </TableHead>
+              <TableHead>Review case</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -505,13 +503,15 @@ export function ActivityTable({
                       {activityTypeLabel(row)}
                     </TableCell>
 
-                    <TableCell className="px-4 py-3">{row.title}</TableCell>
+                    <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal">
+                      {row.title}
+                    </TableCell>
 
-                    <TableCell className="max-w-xs px-4 py-3 break-words whitespace-pre-line">
+                    <TableCell className="max-w-xs px-4 py-3 wrap-anywhere whitespace-pre-line">
                       {row.change_summary}
                     </TableCell>
 
-                    <TableCell className="mono-micro px-4 py-3">
+                    <TableCell className="px-4 py-3 text-xs text-muted-foreground">
                       {formatDate(new Date(row.created_at))}
                     </TableCell>
 

@@ -158,62 +158,59 @@ function RouteComponent() {
   }, [slug, variantSlug, detail, entry, variant, publishedAt]);
 
   return (
-    <div className="mx-auto max-w-7xl bg-background">
-      <main className="min-w-0 px-4 py-8 md:px-10 lg:px-16">
-        <Link
-          to="/guides/$slug/$variantSlug"
-          params={{ slug, variantSlug }}
-          className="mono-micro inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to guide
-        </Link>
+    <section className="min-w-0 bg-background py-8">
+      <Link
+        to="/guides/$slug/$variantSlug"
+        params={{ slug, variantSlug }}
+        className="mono-micro inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to guide
+      </Link>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="mono-micro flex items-center gap-1.5">
-            <GitCommit className="h-3.5 w-3.5" />
-            {revisionId.slice(0, 8)}
-          </span>
-          {entry.author && <span>·</span>}
-          {entry.author && <span>by @{entry.author}</span>}
-          <span>·</span>
-          <span>{formatDate(new Date(publishedAt))}</span>
-        </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span className="mono-micro flex items-center gap-1.5">
+          <GitCommit className="h-3.5 w-3.5" />
+          {revisionId.slice(0, 8)}
+        </span>
+        {entry.author && <span>·</span>}
+        {entry.author && <span>by @{entry.author}</span>}
+        <span>·</span>
+        <span>{formatDate(new Date(publishedAt))}</span>
+      </div>
 
-        <p className="mt-1.5 text-lg font-bold">
-          {entry.change_summary || "Initial version or update"}
-        </p>
+      <p className="mt-1.5 text-lg font-bold">
+        {entry.change_summary || "Initial version or update"}
+      </p>
 
-        <Separator className="mt-6" />
+      <Separator className="mt-6" />
 
-        <div className="mt-6 inline-flex gap-1 border-b">
-          {(["guide", "changes"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              className={cn(
-                "mono-micro -mb-px border-b-2 border-transparent px-3 py-1.5 tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground",
-                view === tab &&
-                  "border-brand-bright-blue text-brand-bright-blue"
-              )}
-              onClick={() => setView(tab)}
-            >
-              {tab === "guide" ? "Guide" : "Changes"}
-            </button>
-          ))}
-        </div>
+      <div className="mt-6 inline-flex gap-1 border-b">
+        {(["guide", "changes"] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={cn(
+              "mono-micro -mb-px border-b-2 border-transparent px-3 py-1.5 tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground",
+              view === tab && "border-brand-bright-blue text-brand-bright-blue"
+            )}
+            onClick={() => setView(tab)}
+          >
+            {tab === "guide" ? "Guide" : "Changes"}
+          </button>
+        ))}
+      </div>
 
-        <div className={cn("mt-6", view !== "guide" && "hidden")}>
-          {guideContent}
-        </div>
+      <div className={cn("mt-6", view !== "guide" && "hidden")}>
+        {guideContent}
+      </div>
 
-        <div className={cn("mt-6", view !== "changes" && "hidden")}>
-          <DiffPane
-            diff={hasPrevious ? diff : creationDiff}
-            failed={hasPrevious && diffFailed}
-          />
-        </div>
-      </main>
-    </div>
+      <div className={cn("mt-6", view !== "changes" && "hidden")}>
+        <DiffPane
+          diff={hasPrevious ? diff : creationDiff}
+          failed={hasPrevious && diffFailed}
+        />
+      </div>
+    </section>
   );
 }

@@ -25,19 +25,17 @@ export const Route = createFileRoute("/review/")({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
-      <section className="border-b px-8 py-8 lg:px-16">
-        <div className="mb-6">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-            Review Queue
-          </h1>
-        </div>
+    <section className="border-b bg-background py-8">
+      <div className="mb-6">
+        <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
+          Review Queue
+        </h1>
+      </div>
 
-        <Separator className="mb-4 bg-border" />
+      <Separator className="mb-4 bg-border" />
 
-        {children}
-      </section>
-    </div>
+      {children}
+    </section>
   );
 }
 

@@ -15,6 +15,7 @@ import type {
 
 import { cn } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar } from "@/components/ui/calendar";
@@ -71,17 +72,19 @@ export function ColumnFilter({
     <div className="flex items-center gap-1">
       <Popover>
         <PopoverTrigger asChild>
-          <button
+          <Button
             type="button"
+            variant="ghost"
             aria-label={`Filter ${label}`}
             className={cn(
-              "flex cursor-pointer items-center gap-1.5 uppercase transition-colors",
-              active ? "text-brand-bright-blue" : "hover:text-foreground/70"
+              "cursor-pointer px-2! md:px-0!",
+              active &&
+                "text-brand-bright-blue hover:text-brand-bright-blue aria-expanded:text-brand-bright-blue"
             )}
           >
             <span>{label}</span>
             <SlidersHorizontalIcon className="size-3.5" />
-          </button>
+          </Button>
         </PopoverTrigger>
 
         <PopoverContent
@@ -97,14 +100,16 @@ export function ColumnFilter({
       </Popover>
 
       {active && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label={`Clear ${label} filter`}
           onClick={onClear}
-          className="flex size-4 cursor-pointer items-center justify-center rounded text-brand-bright-blue hover:bg-brand-bright-blue/10"
+          className="cursor-pointer text-brand-bright-blue hover:bg-brand-bright-blue/10 hover:text-brand-bright-blue"
         >
           <XIcon className="size-3.5" />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -122,13 +127,14 @@ export function SortRow({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
-        active ? "bg-accent text-foreground" : "hover:bg-muted"
+        "w-full cursor-pointer justify-start px-2!",
+        active && "bg-accent text-foreground"
       )}
     >
       {ascending ? (
@@ -137,7 +143,7 @@ export function SortRow({
         <ArrowDownIcon className="size-3.5" />
       )}
       <span>{label}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -175,7 +181,6 @@ export function TextColumnFilter({
         value={search[field] ?? ""}
         onChange={(e) => setFilters({ [field]: e.target.value || undefined })}
         placeholder={`Search ${label.toLowerCase()}...`}
-        className="h-7"
       />
       <div className="flex flex-col">
         <SortRow
@@ -233,12 +238,13 @@ export function ChoiceColumnFilter({
       label={label}
       active={selected.size > 0}
       onClear={() => setFilters({ [field]: undefined })}
+      className="max-h-[var(--radix-popover-content-available-height)] overflow-y-auto"
     >
       <div className="flex flex-col gap-0.5">
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 hover:bg-muted"
+            className="flex min-h-[var(--demo-control)] cursor-pointer items-center gap-2 rounded-[var(--radius)] p-1 hover:bg-muted"
           >
             <Checkbox
               checked={selected.has(option.value)}
@@ -580,18 +586,19 @@ const DateField = forwardRef<
   }
 >(function DateFieldButton({ active, date, onClick, label }, ref) {
   return (
-    <button
+    <Button
       ref={ref}
       aria-label={label}
       type="button"
+      variant="outline"
       onClick={onClick}
       className={cn(
-        "cursor-pointer rounded-md border px-2 py-1 text-xs transition-colors",
+        "cursor-pointer px-2!",
         active ? "border-brand-bright-blue" : "border-input hover:bg-muted",
         !date && "text-muted-foreground"
       )}
     >
       {date ? formatMDY(date) : "Select date"}
-    </button>
+    </Button>
   );
 });

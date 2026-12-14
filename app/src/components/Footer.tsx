@@ -49,10 +49,7 @@ export function Footer() {
 
   return (
     <footer data-demo-footer className="border-t bg-background">
-      <div
-        data-demo-footer-inner
-        className="mx-auto flex max-w-[1280px] flex-col-reverse items-center gap-4 px-4 py-6 sm:flex-row sm:flex-wrap sm:justify-between sm:px-8 lg:px-16"
-      >
+      <div data-demo-footer-inner className="page-frame">
         <div
           data-demo-footer-legal
           className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-light text-muted-foreground sm:justify-start"

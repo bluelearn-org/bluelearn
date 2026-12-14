@@ -6,11 +6,8 @@ html:root [data-demo-navbar-surface] {
 }
 
 html:root [data-demo-navbar-inner] {
-  width: 100%;
-  max-width: var(--demo-canvas);
   height: 64px;
   gap: var(--demo-space-card);
-  padding-inline: var(--demo-gutter);
 }
 
 [data-demo-navbar-brand] > a {
@@ -75,7 +72,6 @@ html:root [data-demo-shell-menu] {
   height: 100%;
   border-radius: 0;
   white-space: nowrap;
-  transition: color var(--demo-fast, 160ms) ease;
 }
 
 [data-demo-navbar-nav] svg,
@@ -137,11 +133,9 @@ html:root [data-demo-shell-menu] {
 }
 
 [data-account-menu] [role="menuitem"] {
-  min-height: 40px;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  gap: var(--demo-space-control);
+  padding: var(--demo-space-control);
   cursor: pointer;
-  font-size: 0.875rem;
 }
 
 [data-account-menu]
@@ -183,17 +177,6 @@ html:root [data-demo-shell-menu] {
   background: var(--background);
   color: var(--foreground);
   box-shadow: none;
-}
-
-html:root [data-demo-shell-menu] :is(a, button, [role="menuitem"]) {
-  min-height: var(--demo-control);
-  border-radius: 0;
-  font-family: inherit;
-  font-size: var(--demo-small);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 [data-demo-navbar-mobile][data-side="right"] {
@@ -311,9 +294,8 @@ html:root [data-demo-footer-inner] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  max-width: var(--demo-canvas);
   gap: var(--demo-space-section);
-  padding: var(--demo-space-section) var(--demo-gutter);
+  padding-block: var(--demo-space-section);
 }
 
 html:root [data-demo-footer-legal] {
@@ -370,12 +352,6 @@ html:root [data-demo-footer-tools] > a:hover {
   border-color: var(--border);
   background: transparent;
   color: var(--foreground);
-}
-
-html:root [data-demo-workspace] {
-  width: 100%;
-  max-width: var(--demo-canvas);
-  padding-inline: var(--demo-gutter);
 }
 
 html:root [data-demo-workspace-content] {

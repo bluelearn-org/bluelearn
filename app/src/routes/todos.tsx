@@ -80,34 +80,30 @@ const TodosPage = ({ children, aside }: TodosPageProps) => {
   const { currentProfile } = useAuth();
 
   return (
-    <div className="mx-auto max-w-[1280px] bg-background">
-      <div className="px-8 py-8 lg:px-16">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-            Guides Waiting To Be Written
-          </h1>
+    <div data-demo-listing-section className="bg-background">
+      <div className="flex flex-wrap items-center justify-between gap-flow">
+        <h1 data-demo-page-title>Guides Waiting To Be Written</h1>
 
-          <div className="flex items-center gap-2">
-            {aside}
-            {currentProfile?.is_suspended !== true && (
-              <Link
-                to="/contribute"
-                search={{
-                  contributionType: "guide-request",
-                  step: "guide-request-details",
-                }}
-                className="btn-cta shrink-0 tracking-[0.08em]"
-              >
-                Request Guide
-              </Link>
-            )}
-          </div>
+        <div className="flex items-center gap-2">
+          {aside}
+          {currentProfile?.is_suspended !== true && (
+            <Link
+              to="/contribute"
+              search={{
+                contributionType: "guide-request",
+                step: "guide-request-details",
+              }}
+              className="btn-cta shrink-0 tracking-[0.08em]"
+            >
+              Request Guide
+            </Link>
+          )}
         </div>
-
-        <Separator className="mb-4 bg-border" />
-
-        {children}
       </div>
+
+      <Separator className="bg-border" />
+
+      {children}
     </div>
   );
 };
@@ -175,10 +171,8 @@ function RouteComponent() {
                 className="h-40 w-40 grayscale sm:h-56 sm:w-56"
               />
             </EmptyMedia>
-            <EmptyTitle className="data-label">No todo guides</EmptyTitle>
-            <EmptyDescription className="data-value">
-              No todo guides right now.
-            </EmptyDescription>
+            <EmptyTitle>No todo guides</EmptyTitle>
+            <EmptyDescription>No todo guides right now.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       </TodosPage>

@@ -29,6 +29,7 @@ export const objectiveSchema = z.object({
   title: z.string().nullable(),
   summary: z.string().nullable(),
   curator: z.string().nullable(),
+  curator_id: z.uuid().nullable(),
   created_at: z.iso.datetime({ offset: true }),
   tags: z.array(subjectReferenceSchema),
   current_revision_id: z.uuid().nullable(),

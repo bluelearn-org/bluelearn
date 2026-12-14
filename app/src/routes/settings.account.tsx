@@ -151,7 +151,7 @@ function RouteComponent() {
   };
 
   return (
-    <div className="max-w-2xl space-y-group">
+    <div className="space-y-group">
       <h1 className="sr-only">Account</h1>
 
       <Group title="Account details">

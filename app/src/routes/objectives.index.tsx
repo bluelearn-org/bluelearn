@@ -10,12 +10,14 @@ import { Pagination } from "@/components/Pagination";
 import { Route as ObjectiveRoute } from "@/routes/objectives/$slug/index";
 
 import { listObjectives } from "@/lib/api/objectives";
+import { catalogCache } from "@/lib/catalogCache";
 import { formatDate, formatDuration } from "@/lib/guideUtils";
 import { buildPageMeta } from "@/lib/seo";
 
 const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/objectives/")({
+  ...catalogCache,
   head: () => ({
     meta: buildPageMeta(
       "Learning Objectives",
@@ -45,45 +47,37 @@ function Shell({
   const navigate = useNavigate();
 
   return (
-    <div
-      data-demo-page="objectives"
-      className="mx-auto max-w-[1280px] bg-background"
-    >
-      <section
-        data-demo-listing-section
-        className="border-b px-8 py-8 lg:px-16"
+    <section data-demo-listing-section className="border-b bg-background">
+      <div
+        data-demo-heading-row
+        className="mb-4 flex items-center justify-between"
       >
-        <div
-          data-demo-heading-row
-          className="mb-4 flex items-center justify-between"
+        <h1
+          data-demo-page-title
+          className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase"
         >
-          <h1
-            data-demo-page-title
-            className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase"
-          >
-            Objectives
-          </h1>
-          {total != null && (
-            <span data-listing-total>
-              {total} {total === 1 ? "path" : "paths"}
-            </span>
-          )}
-        </div>
-        <SearchBar
-          value={query}
-          onChange={setQuery}
-          placeholder="Search objectives"
-          onSubmit={() =>
-            navigate({
-              to: "/browse",
-              search: { scope: "objectives", q: query.trim() },
-            })
-          }
-        />
-        <Separator className="mb-4 bg-border" />
-        {children}
-      </section>
-    </div>
+          Objectives
+        </h1>
+        {total != null && (
+          <span data-listing-total>
+            {total} {total === 1 ? "path" : "paths"}
+          </span>
+        )}
+      </div>
+      <SearchBar
+        value={query}
+        onChange={setQuery}
+        placeholder="Search objectives"
+        onSubmit={() =>
+          navigate({
+            to: "/browse",
+            search: { scope: "objectives", q: query.trim() },
+          })
+        }
+      />
+      <Separator className="mb-4 bg-border" />
+      {children}
+    </section>
   );
 }
 

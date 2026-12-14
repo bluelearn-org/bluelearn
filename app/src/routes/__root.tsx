@@ -58,7 +58,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <Navbar />
               <SuspendedBanner />
               <TooltipProvider>
-                <main className="flex-1">{children}</main>
+                <main className="page-frame flex-1">{children}</main>
               </TooltipProvider>
               <Footer />
             </div>

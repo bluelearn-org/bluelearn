@@ -14,10 +14,12 @@ import {
   listSubjectGuides,
   listSubjectObjectives,
 } from "@/lib/api/subjects";
+import { catalogCache } from "@/lib/catalogCache";
 import { formatDuration } from "@/lib/guideUtils";
 import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/subjects/$slug")({
+  ...catalogCache,
   loader: async ({ params, abortController }) => {
     const { slug } = params;
     const signal = abortController.signal;
@@ -51,19 +53,11 @@ function formatDate(iso: string | undefined) {
 
 function SubjectError() {
   return (
-    <div
-      data-demo-page="subject"
-      className="mx-auto max-w-[1280px] bg-background"
-    >
-      <section
-        data-demo-listing-section
-        className="border-b px-8 py-8 lg:px-16"
-      >
-        <p data-demo-state className="text-sm text-muted-foreground">
-          This subject could not be loaded. Try again shortly.
-        </p>
-      </section>
-    </div>
+    <section data-demo-listing-section className="border-b bg-background">
+      <p data-demo-state className="text-sm text-muted-foreground">
+        This subject could not be loaded. Try again shortly.
+      </p>
+    </section>
   );
 }
 
@@ -73,20 +67,14 @@ function SubjectPage() {
   const navigate = useNavigate();
 
   return (
-    <div
-      data-demo-page="subject"
-      className="mx-auto max-w-[1280px] bg-background"
-    >
-      <header className="flex items-center justify-between gap-4 border-b px-8 py-8 lg:px-16">
+    <>
+      <header className="flex items-center justify-between gap-4 border-b py-8">
         <h1 className="min-w-0 font-mono text-[14px] tracking-[0.08em] break-words text-muted-foreground uppercase">
           {subject.name}
         </h1>
         <SubjectFollowButton slug={slug} name={subject.name} />
       </header>
-      <section
-        data-demo-listing-section
-        className="border-b px-8 py-8 lg:px-16"
-      >
+      <section data-demo-listing-section className="border-b">
         <div data-demo-heading-row className="mb-6">
           <h2 data-demo-section-title className="data-label">
             Learning Objectives ({objectives.length})
@@ -137,10 +125,7 @@ function SubjectPage() {
         )}
       </section>
 
-      <section
-        data-demo-listing-section
-        className="border-b px-8 py-8 lg:px-16"
-      >
+      <section data-demo-listing-section className="border-b">
         <div data-demo-heading-row className="mb-6">
           <h2 data-demo-section-title className="data-label">
             Guides ({guides.length})
@@ -222,6 +207,6 @@ function SubjectPage() {
           </div>
         )}
       </section>
-    </div>
+    </>
   );
 }

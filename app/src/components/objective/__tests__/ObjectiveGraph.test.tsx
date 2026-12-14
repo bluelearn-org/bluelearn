@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -116,9 +122,15 @@ const snapshot: ObjectiveSnapshot = {
 const objective = { slug: "proofs", title: "Proofs" };
 
 const openGuide = () => screen.queryByRole("link", { name: "Open Guide" });
-const panel = () => screen.queryByRole("complementary");
+const graphNode = (name: string) =>
+  within(screen.getByTestId("graph")).getByRole("button", { name });
+const pathStep = (name: string) =>
+  within(screen.getByRole("navigation", { name: "Learning path" })).getByRole(
+    "button",
+    { name }
+  );
 const highlighted = (name: string) =>
-  screen.getByRole("button", { name }).getAttribute("data-selected");
+  graphNode(name).getAttribute("data-selected");
 
 function Graph({
   snapshot: graphSnapshot,
@@ -146,45 +158,26 @@ describe("ObjectiveGraph", () => {
     cleanup();
   });
 
-  it("starts folded into a rail and opens on the target from the rail", () => {
+  it("follows selection from the path to the graph and back", () => {
     render(<Graph snapshot={snapshot} />);
 
-    expect(panel()).toBeNull();
-    expect(highlighted("Termination proofs")).toBe("true");
+    expect(pathStep("Termination proofs").getAttribute("aria-current")).toBe(
+      "location"
+    );
+    expect(openGuide()).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Open panel" }));
-    expect(
-      screen.getByRole("heading", { name: "Termination proofs" })
-    ).toBeTruthy();
-    expect(screen.queryAllByRole("link")).toHaveLength(0);
-  });
-
-  it("opens on a node click and folds back on Close panel", () => {
-    render(<Graph snapshot={snapshot} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Loops" }));
-    expect(screen.getByRole("heading", { name: "Loops" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Open panel" })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
-    expect(panel()).toBeNull();
-    expect(screen.getByRole("button", { name: "Open panel" })).toBeTruthy();
-    expect(highlighted("Termination proofs")).toBe("true");
-  });
-
-  it("offers the guide's own page for a guide and takes it away for a request", () => {
-    render(<Graph snapshot={snapshot} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Loops" }));
+    fireEvent.click(pathStep("Loops"));
+    expect(highlighted("Loops")).toBe("true");
     expect(openGuide()?.getAttribute("href")).toBe(
       "/guides/loops?objective=proofs"
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Loop invariants" }));
-    expect(
-      screen.getByRole("heading", { name: "Loop invariants" })
-    ).toBeTruthy();
-    expect(screen.getByText("About this request")).toBeTruthy();
+    fireEvent.click(graphNode("Loop invariants"));
+    expect(pathStep("Loop invariants").getAttribute("aria-current")).toBe(
+      "location"
+    );
+    expect(pathStep("Loops").hasAttribute("aria-current")).toBe(false);
+    expect(screen.getByText("Reasoning")).toBeTruthy();
     expect(openGuide()).toBeNull();
   });
 
@@ -284,7 +277,7 @@ describe("an objective's graph and linear views", () => {
   const switchView = () =>
     fireEvent.click(screen.getByRole("button", { name: "Switch view" }));
   const graphShows = (name: string) =>
-    expect(screen.getByRole("heading", { name })).toBeTruthy();
+    expect(pathStep(name).getAttribute("aria-current")).toBe("location");
   const linearShows = (name: string) =>
     expect(screen.getByRole("tab", { selected: true }).textContent).toContain(
       name
@@ -292,7 +285,7 @@ describe("an objective's graph and linear views", () => {
 
   it("opens both views on the featured target, not the first", () => {
     render(<Reader />);
-    expect(panel()).toBeNull();
+    graphShows("Soil survey");
     expect(highlighted("Soil survey")).toBe("true");
 
     switchView();
@@ -302,8 +295,8 @@ describe("an objective's graph and linear views", () => {
   it("keeps the chosen target while a prerequisite is inspected", () => {
     render(<Reader />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Tools" }));
-    fireEvent.click(screen.getByRole("button", { name: "Basics" }));
+    fireEvent.click(graphNode("Tools"));
+    fireEvent.click(graphNode("Basics"));
     graphShows("Basics");
 
     switchView();

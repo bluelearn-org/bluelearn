@@ -13,9 +13,11 @@ import {
 import { SubjectSidebar } from "@/components/sidebar/SubjectSidebar";
 
 import { listGroupedSubjects } from "@/lib/api/subjects";
+import { catalogCache } from "@/lib/catalogCache";
 import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/subjects/")({
+  ...catalogCache,
   head: () => ({
     meta: buildPageMeta(
       "Subjects",
@@ -38,11 +40,8 @@ type SubjectsPageProps = {
 
 export const SubjectsPage = ({ children }: SubjectsPageProps) => {
   return (
-    <div
-      data-demo-page="subjects"
-      className="mx-auto max-w-[1280px] bg-background"
-    >
-      <div data-demo-listing-section className="border-b px-8 py-8 lg:px-16">
+    <div data-demo-page="subjects" className="bg-background">
+      <div data-demo-listing-section className="border-b">
         <div
           data-demo-heading-row
           className="mb-4 flex items-center justify-between"

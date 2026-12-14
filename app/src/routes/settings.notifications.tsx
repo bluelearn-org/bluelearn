@@ -63,7 +63,7 @@ function RouteComponent() {
   };
 
   return (
-    <div className="max-w-3xl space-y-group">
+    <div className="space-y-group">
       <h1 className="sr-only">Notifications</h1>
 
       {error && (

@@ -14,18 +14,22 @@ import type { Touch, TouchEvent } from "react";
 import type { SubjectListItem } from "@bluelearn/schemas";
 import type { SearchFilters } from "@/lib/api/search";
 import { CollapsibleSection } from "@/components/CollapsibleSection";
+import { PathStepNumber } from "@/components/PathStepNumber";
 import { SearchBar } from "@/components/SearchBar";
 import { SearchFilterMenu } from "@/components/SearchFilterMenu";
 import { listGuidesPage } from "@/lib/api/guides";
 import { listObjectives } from "@/lib/api/objectives";
-import { getSubjectGuideCounts, listSubjects } from "@/lib/api/subjects";
+import { getSubjectGuideCounts, listSubjectsPage } from "@/lib/api/subjects";
+import { useAuth } from "@/lib/authContext";
+import { catalogCache } from "@/lib/catalogCache";
 import { featuredPaths, recommendations } from "@/lib/homeDiscovery";
 import { formatDuration } from "@/lib/guideUtils";
 
 export const Route = createFileRoute("/")({
+  ...catalogCache,
   loader: async ({ abortController: { signal } }) => {
     const [subjects, paths, guides] = await Promise.allSettled([
-      listSubjects({ signal }),
+      listSubjectsPage({ page: "1", limit: "6" }, { signal }),
       listObjectives({ limit: 12 }, { signal }),
       listGuidesPage({ limit: 36, sort: "newest" }, { signal }),
     ]);
@@ -37,8 +41,7 @@ export const Route = createFileRoute("/")({
     const day = Math.floor(Date.now() / 86_400_000);
 
     return {
-      subjects:
-        subjects.status === "fulfilled" ? subjects.value.slice(0, 6) : null,
+      subjects: subjects.status === "fulfilled" ? subjects.value.items : null,
       paths:
         paths.status === "fulfilled"
           ? featuredPaths(paths.value.objectives, day)
@@ -54,9 +57,9 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <div data-demo-page="home" className="mx-auto max-w-[1280px] bg-background">
+    <div data-demo-page="home" className="bg-background">
       <HomeSearch />
-      <div className="grid gap-group border-y py-item lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:py-group">
+      <div className="grid gap-group py-item lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:py-group">
         <LearningPaths />
         <SubjectIndex />
       </div>
@@ -113,13 +116,16 @@ function HomeSearch() {
 
 function LearningPaths() {
   const { paths } = Route.useLoaderData();
-  const [index, setIndex] = useState(0);
+  const [{ index, direction }, setPath] = useState({ index: 0, direction: 0 });
   const start = useRef<Touch | null>(null);
   const current = index < paths.length ? index : 0;
   const path = paths.at(current);
 
   function move(delta: number) {
-    setIndex((current + delta + paths.length) % paths.length);
+    setPath({
+      index: (current + delta + paths.length) % paths.length,
+      direction: delta,
+    });
   }
 
   function swipe(event: TouchEvent<HTMLDivElement>) {
@@ -173,7 +179,9 @@ function LearningPaths() {
       </div>
       {path ? (
         <div
+          key={path.slug}
           data-home-path
+          data-direction={direction}
           onTouchStart={(event) => {
             start.current =
               event.touches.length === 1 ? event.touches[0] : null;
@@ -189,11 +197,11 @@ function LearningPaths() {
             <p className="mt-flow line-clamp-3 text-sm">{path.summary}</p>
           )}
           {path.steps.length > 0 && (
-            <ol className="mt-flow">
+            <ol data-path-steps className="mt-flow">
               {path.steps.map((step) => (
                 <li key={step.position}>
                   <Link to="/guides/$slug" params={{ slug: step.slug }}>
-                    <span>{step.position}</span>
+                    <PathStepNumber>{step.position}</PathStepNumber>
                     {step.title}
                   </Link>
                 </li>
@@ -243,6 +251,7 @@ function LearningPaths() {
 
 function SubjectIndex() {
   const { subjects } = Route.useLoaderData();
+  const { user } = useAuth();
 
   return (
     <section className="min-w-0">
@@ -265,14 +274,10 @@ function SubjectIndex() {
       )}
       <ul data-home-subjects>
         {subjects?.map((subject) => (
-          <li key={subject.slug}>
-            <CollapsibleSection
-              title={subject.name}
-              containerStyles="border-b"
-              detail={`${subject.guides_total} ${subject.guides_total === 1 ? "guide" : "guides"}`}
-            >
-              <SubjectDetails subject={subject} />
-            </CollapsibleSection>
+          <li
+            key={`${user?.id}:${subject.id}:${subject.slug}:${subject.guides_total}`}
+          >
+            <SubjectRow subject={subject} />
           </li>
         ))}
       </ul>
@@ -280,54 +285,68 @@ function SubjectIndex() {
   );
 }
 
-function SubjectDetails({ subject }: { subject: SubjectListItem }) {
-  const [counts, setCounts] = useState<Awaited<
-    ReturnType<typeof getSubjectGuideCounts>
-  > | null>();
+type GuideCounts = Awaited<ReturnType<typeof getSubjectGuideCounts>>;
+
+function SubjectRow({ subject }: { subject: SubjectListItem }) {
+  const [counts, setCounts] = useState<GuideCounts | "loading" | "error">();
 
   useEffect(() => {
-    if (!subject.guides_total) return;
+    if (counts !== "loading") return;
 
     const controller = new AbortController();
     const { signal } = controller;
 
     getSubjectGuideCounts(subject.slug, { signal }).then(setCounts, () => {
-      if (!signal.aborted) setCounts(null);
+      if (!signal.aborted) setCounts("error");
     });
 
     return () => controller.abort();
-  }, [subject.slug, subject.guides_total]);
+  }, [counts, subject.slug]);
 
   return (
-    <div className="pb-flow text-sm">
-      <div className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-lead tabular-nums">
-        {subject.guides_total > 0 &&
-          (counts ? (
-            <>
-              <span>Practical</span>
-              <span className="text-right">{counts.practical}</span>
-              <span>Theoretical</span>
-              <span className="text-right">{counts.theoretical}</span>
-            </>
-          ) : (
-            <div role="status" className="col-span-2 text-muted-foreground">
-              {counts === null
-                ? "Guide counts unavailable."
-                : "Loading guide counts…"}
-            </div>
-          ))}
-        <span>Learning paths</span>
-        <span className="text-right">{subject.objectives_total}</span>
+    <CollapsibleSection
+      title={subject.name}
+      containerStyles=""
+      detail={`${subject.guides_total} ${subject.guides_total === 1 ? "guide" : "guides"}`}
+      onOpenChange={(open) => {
+        if (open && subject.guides_total && (!counts || counts === "error")) {
+          setCounts("loading");
+        }
+      }}
+    >
+      <div className="pb-flow text-sm">
+        <div className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-lead tabular-nums">
+          {subject.guides_total > 0 &&
+            (typeof counts === "object" ? (
+              <>
+                <span>Practical</span>
+                <span className="text-right">{counts.practical}</span>
+                <span>Theoretical</span>
+                <span className="text-right">{counts.theoretical}</span>
+              </>
+            ) : (
+              <div
+                role="status"
+                className="col-span-2 min-h-[calc(2lh+var(--spacing-lead))] text-muted-foreground"
+              >
+                {counts === "error"
+                  ? "Guide counts unavailable."
+                  : "Loading guide counts…"}
+              </div>
+            ))}
+          <span>Learning paths</span>
+          <span className="text-right">{subject.objectives_total}</span>
+        </div>
+        <Link
+          to="/subjects/$slug"
+          params={{ slug: subject.slug }}
+          className="mt-lead inline-flex min-h-[44px] items-center gap-2 font-medium text-primary hover:underline"
+        >
+          Explore {subject.name}{" "}
+          <ArrowUpRight size={16} className="shrink-0" aria-hidden />
+        </Link>
       </div>
-      <Link
-        to="/subjects/$slug"
-        params={{ slug: subject.slug }}
-        className="mt-lead inline-flex min-h-[44px] items-center gap-2 font-medium text-primary hover:underline"
-      >
-        Explore {subject.name}{" "}
-        <ArrowUpRight size={16} className="shrink-0" aria-hidden />
-      </Link>
-    </div>
+    </CollapsibleSection>
   );
 }
 
@@ -337,7 +356,7 @@ function GuideShelf() {
   if (!picks.length) return null;
 
   return (
-    <section className="border-b py-item lg:py-group">
+    <section className="pb-item lg:pb-group">
       <div data-home-heading>
         <h2>
           <Sparkles aria-hidden />

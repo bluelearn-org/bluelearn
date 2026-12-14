@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 
 import type { NotificationListView } from "@/lib/useNotificationList";
 import { CATEGORY_VIEWS, FILTER_VIEWS } from "@/lib/useNotificationList";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,11 +21,7 @@ export function NotificationViewMenu({
   onViewChange,
 }: NotificationViewMenuProps) {
   const viewItem = (option: NotificationListView) => (
-    <DropdownMenuItem
-      key={option.label}
-      className="text-xs"
-      onSelect={() => onViewChange(option)}
-    >
+    <DropdownMenuItem key={option.label} onSelect={() => onViewChange(option)}>
       {option.label}
     </DropdownMenuItem>
   );
@@ -32,15 +29,16 @@ export function NotificationViewMenu({
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
           type="button"
-          className="flex items-center gap-1 font-mono text-xs font-bold tracking-[0.08em] uppercase"
+          variant="outline"
+          className="max-w-full min-w-0 shrink text-left whitespace-normal"
         >
           {view.label}
-          <ChevronDown className="h-3.5 w-3.5" />
-        </button>
+          <ChevronDown />
+        </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52 font-mono">
+      <DropdownMenuContent align="start" className="w-52">
         {FILTER_VIEWS.map(viewItem)}
         <DropdownMenuSeparator />
         {CATEGORY_VIEWS.map(viewItem)}

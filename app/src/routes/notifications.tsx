@@ -120,102 +120,84 @@ function NotificationsPage({ hash, initialView }: NotificationsPageProps) {
   const hasUnread = rows.some(({ item }) => !item.read_at);
 
   return (
-    <div className="mx-auto max-w-7xl bg-background">
-      <section className="border-b px-8 py-8 lg:px-16">
-        {currentProfile && <ProfileTabs username={currentProfile.username} />}
+    <section className="border-b bg-background py-4">
+      {currentProfile && <ProfileTabs username={currentProfile.username} />}
 
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="font-mono text-[14px] tracking-[0.08em] text-muted-foreground uppercase">
-            Notifications
-          </h1>
+      <h1 className="mb-4">Notifications</h1>
+
+      <Separator className="mb-4 bg-border" />
+
+      <div className="flex flex-wrap items-center gap-2 border-b pb-4 sm:px-4">
+        <NotificationViewMenu view={list.view} onViewChange={changeView} />
+
+        <div className="ml-auto flex items-center gap-2">
+          {hasUnread && (
+            <Button variant="outline" onClick={markAll}>
+              Mark all as read
+            </Button>
+          )}
+          <Button asChild variant="ghost" size="icon">
+            <Link
+              to="/settings/notifications"
+              aria-label="Notification settings"
+            >
+              <Settings />
+            </Link>
+          </Button>
         </div>
+      </div>
 
-        <Separator className="mb-4 bg-border" />
+      <NotificationFeed
+        list={list}
+        renderRow={(row) => {
+          const anchor = notificationAnchor(row.item.id);
+          const feedback = row.rendered.feedback ?? [];
 
-        <div className="mx-auto w-full max-w-5xl">
-          <div className="flex flex-wrap items-center gap-3 border-b px-4 pb-4">
-            <NotificationViewMenu view={list.view} onViewChange={changeView} />
-
-            <div className="ml-auto flex items-center gap-2">
-              {hasUnread && (
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="btn-sec"
-                  onClick={markAll}
-                >
-                  Mark all as read
-                </Button>
+          return (
+            <div
+              id={anchor}
+              className={cn(
+                "scroll-mt-24 border-b",
+                anchor === hash && "bg-muted/50"
               )}
-              <Button
-                asChild
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-md"
-              >
-                <Link
-                  to="/settings/notifications"
-                  aria-label="Notification settings"
+            >
+              <NotificationRow
+                notification={row.item}
+                view={row.rendered}
+                onOpen={() => open(row)}
+              />
+              {feedback.length > 0 && (
+                <ul
+                  aria-label="Downvote reasons"
+                  className="space-y-2 px-3 pb-3 sm:pr-4 sm:pl-16"
                 >
-                  <Settings className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          <NotificationFeed
-            list={list}
-            renderRow={(row) => {
-              const anchor = notificationAnchor(row.item.id);
-              const feedback = row.rendered.feedback ?? [];
-
-              return (
-                <div
-                  id={anchor}
-                  className={cn(
-                    "scroll-mt-24 border-b",
-                    anchor === hash && "bg-muted/50"
-                  )}
-                >
-                  <NotificationRow
-                    notification={row.item}
-                    view={row.rendered}
-                    onOpen={() => open(row)}
-                  />
-                  {feedback.length > 0 && (
-                    <ul
-                      aria-label="Downvote reasons"
-                      className="space-y-2 pr-4 pb-3 pl-16"
+                  {feedback.map((entry, index) => (
+                    <li
+                      key={index}
+                      className="flex flex-col items-start gap-1 sm:flex-row sm:gap-2"
                     >
-                      {feedback.map((entry, index) => (
-                        <li
-                          key={index}
-                          className="flex flex-col items-start gap-1 sm:flex-row sm:gap-2"
+                      {entry.reason && (
+                        <Badge
+                          variant="outline"
+                          className="h-auto max-w-full whitespace-normal"
                         >
-                          {entry.reason && (
-                            <Badge
-                              variant="outline"
-                              className="mono-micro shrink-0 rounded-full border border-badge-border bg-badge tracking-[0.08em] text-badge-foreground"
-                            >
-                              {entry.reason}
-                            </Badge>
-                          )}
-                          {entry.note && (
-                            <p className="min-w-0 text-sm break-words text-muted-foreground">
-                              {entry.note}
-                            </p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              );
-            }}
-          />
-        </div>
-      </section>
-    </div>
+                          {entry.reason}
+                        </Badge>
+                      )}
+                      {entry.note && (
+                        <p className="min-w-0 wrap-anywhere text-muted-foreground">
+                          {entry.note}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        }}
+      />
+    </section>
   );
 }
 

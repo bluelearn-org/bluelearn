@@ -69,7 +69,7 @@ export const MembersTable = ({
   }
 
   return (
-    <Table className="mx-auto w-full max-w-5xl">
+    <Table>
       <TableHeader>
         <TableRow>
           <TableHead className="w-12 px-4 py-3">

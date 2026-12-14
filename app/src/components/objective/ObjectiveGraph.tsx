@@ -1,23 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PanelLeftOpen } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Clock, Layers, PanelLeftOpen } from "lucide-react";
 import type {
   GuideListItem,
   Objective,
   ObjectiveSnapshot,
 } from "@bluelearn/schemas";
+import { PathStepNumber } from "@/components/PathStepNumber";
+import { ReadingSidebar } from "@/components/sidebar/ReadingSidebar";
+import { formatDuration } from "@/lib/guideUtils";
+import { guideAnchor, stepLabel } from "@/lib/objectiveSnapshot";
 import { GuideGraph } from "@/components/graph/GuideGraph";
 import { WalkthroughNode } from "@/components/graph/WalkthroughNode";
 import { WalkthroughPanel } from "@/components/graph/WalkthroughPanel";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { buildObjectiveGraph, defaultTargetId } from "@/lib/objectiveGraph";
 
 const nodeTypes = { walkthroughNode: WalkthroughNode };
 
 type ObjectiveGraphProps = {
+  header?: React.ReactNode;
   objective: Pick<Objective, "slug" | "title">;
   snapshot: ObjectiveSnapshot;
   guides: Array<GuideListItem>;
   // Owned by the page so a switch to the linear view and back keeps it.
-  // Null means nothing was clicked yet, so the panel stays hidden.
+  // A null selection highlights the default target.
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   // The contribution preview renders an unsaved draft, so nothing may
@@ -58,6 +66,7 @@ export function useObjectiveSelection(
 }
 
 export function ObjectiveGraph({
+  header,
   objective,
   snapshot,
   guides,
@@ -65,7 +74,7 @@ export function ObjectiveGraph({
   onSelect,
   preview = false,
 }: ObjectiveGraphProps) {
-  const { walkthrough, nodes, defaultId } = useMemo(
+  const { walkthrough, nodes, defaultId, steps } = useMemo(
     () => buildObjectiveGraph(snapshot, guides),
     [snapshot, guides]
   );
@@ -107,60 +116,202 @@ export function ObjectiveGraph({
   }
 
   const selected = nodes.get(selectedNode.id)!;
-  // Closed, the panel folds into a rail; the rail opens on the default node.
-  const isOpen = selectedId !== null;
-
-  return (
+  const count = walkthrough.nodes.length;
+  const mapSize = count <= 3 ? "small" : count <= 12 ? "medium" : "large";
+  const graph = (
     <div
+      data-map-size={isFullscreen ? undefined : preview ? "small" : mapSize}
       className={
-        isOpen
-          ? "flex flex-col-reverse gap-3 md:grid md:grid-cols-[320px_1fr] md:gap-3"
-          : "flex flex-col-reverse gap-3 md:grid md:grid-cols-[48px_1fr] md:gap-2"
+        isFullscreen
+          ? "fixed inset-0 z-50 bg-background"
+          : "min-w-0 overflow-hidden bg-background"
       }
     >
-      {isOpen ? (
-        <WalkthroughPanel
-          node={selectedNode}
-          objective={objective}
-          guideSlug={selected.guideSlug}
-          isRequest={selected.isRequest}
-          preview={preview}
-          onClose={() => onSelect(null)}
-        />
-      ) : (
-        <div className="flex items-center justify-center py-2 md:h-full md:items-start md:py-4">
-          <button
+      <GuideGraph
+        walkthroughData={walkthrough}
+        targetSlug={objective.slug}
+        hoveredGuide={hoveredId}
+        onHoverGuide={setHoveredId}
+        nodeType="walkthroughNode"
+        nodeTypes={nodeTypes}
+        getNodeState={getNodeState}
+        onNodeClick={onSelect}
+        focusNodeId={preview ? undefined : selectedId}
+        initialNodeId={selectedNode.id}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={() => setIsFullscreen((value) => !value)}
+        showFitView={walkthrough.nodes.length > 1}
+      />
+    </div>
+  );
+
+  if (preview) {
+    // Closed, the panel folds into a rail; the rail opens on the default node.
+    const isOpen = selectedId !== null;
+
+    return (
+      <div
+        className={
+          isOpen
+            ? "flex flex-col-reverse gap-4 md:grid md:grid-cols-[320px_minmax(0,1fr)] md:gap-6"
+            : "flex flex-col-reverse gap-3 md:grid md:grid-cols-[var(--demo-control)_minmax(0,1fr)]"
+        }
+      >
+        {isOpen ? (
+          <WalkthroughPanel
+            node={selectedNode}
+            objective={objective}
+            guideSlug={selected.guideSlug}
+            isRequest={selected.isRequest}
+            preview={preview}
+            onClose={() => onSelect(null)}
+          />
+        ) : (
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => onSelect(selectedNode.id)}
             aria-label="Open panel"
             title="Open panel"
-            className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="self-center text-muted-foreground md:mt-2 md:self-start"
           >
-            <PanelLeftOpen className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-      <div
-        className={
-          isFullscreen
-            ? "fixed inset-0 z-50 bg-background"
-            : "h-[500px] min-w-0 overflow-hidden rounded-xl border border-border bg-muted/10"
-        }
-      >
-        <GuideGraph
-          walkthroughData={walkthrough}
-          targetSlug={objective.slug}
-          hoveredGuide={hoveredId}
-          onHoverGuide={setHoveredId}
-          nodeType="walkthroughNode"
-          nodeTypes={nodeTypes}
-          getNodeState={getNodeState}
-          onNodeClick={onSelect}
-          isFullscreen={isFullscreen}
-          onToggleFullscreen={() => setIsFullscreen((value) => !value)}
-          showFitView={false}
+            <PanelLeftOpen className="size-5" />
+          </Button>
+        )}
+        {graph}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-w-0 pt-flow pb-group">
+      {header}
+      <div data-demo="reader-page" className="flex flex-col md:grid">
+        <PathSidebar
+          objective={objective}
+          steps={steps}
+          onSelect={onSelect}
+          detail={selectedNode}
+          guideSlug={selected.guideSlug}
+          isRequest={selected.isRequest}
         />
+        {graph}
       </div>
     </div>
+  );
+}
+
+type PathSidebarProps = Pick<ObjectiveGraphProps, "objective" | "onSelect"> & {
+  steps: ObjectiveSnapshot["nodes"];
+  detail: ReturnType<
+    typeof buildObjectiveGraph
+  >["walkthrough"]["nodes"][number];
+  guideSlug: string | null;
+  isRequest: boolean;
+};
+
+function PathSidebar({
+  objective,
+  steps,
+  onSelect,
+  detail,
+  guideSlug,
+  isRequest,
+}: PathSidebarProps) {
+  const current = steps.findIndex((step) => step.id === detail.id);
+  const title = objective.title ?? "Untitled objective";
+
+  return (
+    <ReadingSidebar
+      title={title}
+      currentTitle={stepLabel(steps[current])}
+      items={steps}
+      current={current}
+      onSelect={onSelect}
+    >
+      <nav
+        data-path-sidebar
+        aria-label="Learning path"
+        className="px-(--outline-inset)"
+      >
+        <div
+          data-path-heading
+          className="sticky top-0 z-10 mb-3 flex items-center justify-between gap-lead border-b pb-3"
+        >
+          <h2 className="type-subheading">Learning path</h2>
+          <span className="shrink-0 text-sm tabular-nums">
+            {current + 1} / {steps.length}
+          </span>
+        </div>
+        <ol data-path-steps>
+          {steps.map((step, index) => (
+            <li key={step.id}>
+              <Button
+                variant="ghost"
+                type="button"
+                aria-current={current === index ? "location" : undefined}
+                onClick={() => onSelect(step.id)}
+                className="w-full justify-start text-left whitespace-normal"
+              >
+                <PathStepNumber hiddenLabel>{index + 1}</PathStepNumber>
+                <span className="min-w-0 wrap-anywhere">{stepLabel(step)}</span>
+              </Button>
+              {current === index && (
+                <div data-step-details>
+                  <div className="flex flex-wrap items-center gap-x-flow gap-y-lead text-xs tabular-nums">
+                    <span className="flex items-center gap-lead">
+                      <Layers aria-hidden size="1em" />
+                      {isRequest ? "Guide request" : "Level " + detail.level}
+                    </span>
+                    {detail.duration_minutes > 0 && (
+                      <span className="flex items-center gap-lead">
+                        <Clock aria-hidden size="1em" />
+                        {formatDuration(detail.duration_minutes)}
+                      </span>
+                    )}
+                  </div>
+                  {detail.summary && (
+                    <p className="wrap-anywhere">{detail.summary}</p>
+                  )}
+                  {detail.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-lead text-xs">
+                      {detail.tags.map((tag) => (
+                        <Badge
+                          key={tag.slug}
+                          variant="outline"
+                          className="h-auto max-w-full bg-background wrap-anywhere whitespace-normal text-inherit"
+                        >
+                          {tag.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                  {guideSlug && (
+                    <Button asChild variant="outline">
+                      <Link
+                        to="/guides/$slug"
+                        params={{ slug: guideSlug }}
+                        search={{ objective: objective.slug }}
+                        state={{
+                          breadcrumbOrigin: {
+                            type: "objective",
+                            title,
+                            path: `/objectives/${objective.slug}`,
+                            hash: guideAnchor(guideSlug),
+                          },
+                        }}
+                      >
+                        Open Guide <ArrowRight aria-hidden />
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </ReadingSidebar>
   );
 }

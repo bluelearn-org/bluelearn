@@ -395,13 +395,15 @@ export async function getGuideBySlug(
     confirmed
   );
   const usernames = await loadUsernames(supabase, [authorId]);
+  const author = authorId ? (usernames.get(authorId) ?? "") : "";
 
   const detail: Guide = {
     slug: guide.slug ?? "",
     variant_id: canonical?.id ?? null,
     variant_slug: canonical?.slug ?? null,
     title: current?.title ?? "",
-    author: authorId ? (usernames.get(authorId) ?? "") : "",
+    author,
+    author_id: author ? authorId : null,
     knowledge_type: guide.knowledge_type,
     summary: current?.summary ?? null,
     body: contentAccess === "allowed" ? (current?.body ?? null) : null,
@@ -674,6 +676,8 @@ export async function getVariantBySlug(
     confirmed
   );
 
+  const author = author_id ? (usernames.get(author_id) ?? "") : "";
+
   return {
     variant: {
       ...rest,
@@ -687,7 +691,8 @@ export async function getVariantBySlug(
             created_at: current.created_at,
           }
         : null,
-      author: author_id ? (usernames.get(author_id) ?? "") : "",
+      author,
+      author_id: author ? author_id : null,
       tags: tags.map((s) => ({ slug: s.slug, name: s.name })),
       duration_minutes: readingMinutes(current?.word_count ?? 0),
       votes: { up: tally?.upvotes ?? 0, down: tally?.downvotes ?? 0 },

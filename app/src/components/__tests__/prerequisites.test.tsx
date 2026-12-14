@@ -58,6 +58,7 @@ function makeGuide(
     variant_slug: null,
     title: "Binary search",
     author: null,
+    author_id: null,
     knowledge_type: "theoretical",
     summary: null,
     body: "",

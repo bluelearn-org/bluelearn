@@ -61,6 +61,7 @@ describe("buildObjectiveGraph", () => {
     const { walkthrough, nodes } = buildObjectiveGraph(
       {
         nodes: [requestNode("r1"), requestNode("r2", { is_target: true })],
+        orders: [],
         drawn_edges: [drawn("r1", "r2")],
       },
       []
@@ -93,6 +94,7 @@ describe("buildObjectiveGraph", () => {
           guideNode("g", { is_target: true }),
           guideNode("unslugged", { slug: null }),
         ],
+        orders: [],
         drawn_edges: [drawn("r", "g"), drawn("unslugged", "g")],
       },
       []
@@ -116,6 +118,7 @@ describe("buildObjectiveGraph", () => {
           requestNode("skipped-request", { is_included: false }),
           guideNode("t", { is_target: true }),
         ],
+        orders: [],
         drawn_edges: [
           drawn("a", "skipped"),
           drawn("skipped", "skipped-request"),
@@ -142,6 +145,7 @@ describe("buildObjectiveGraph", () => {
     const { walkthrough } = buildObjectiveGraph(
       {
         nodes: [guideNode("a"), guideNode("b"), guideNode("t")],
+        orders: [],
         drawn_edges: [drawn("a", "b"), drawn("b", "t"), drawn("b", "t")],
       },
       []
@@ -159,6 +163,7 @@ describe("buildObjectiveGraph", () => {
           guideNode("t1", { is_target: true }),
           requestNode("t2", { is_target: true }),
         ],
+        orders: [],
         drawn_edges: [
           drawn("shared", "mid"),
           drawn("mid", "t1"),
@@ -191,7 +196,7 @@ describe("buildObjectiveGraph", () => {
     });
 
     const open = (nodes: Array<ObjectiveSnapshotNode>) =>
-      buildObjectiveGraph({ nodes, drawn_edges: [] }, []).defaultId;
+      buildObjectiveGraph({ nodes, orders: [], drawn_edges: [] }, []).defaultId;
 
     expect(open([later, first])).toBe("first");
     expect(open([first, later])).toBe("first");

@@ -58,15 +58,19 @@ export async function getRevisionSnapshot(
   >();
 
   if (baseIds.length > 0) {
-    const { data: bases, error: baseError } = await supabase
-      .from("guide_bases")
-      .select(
-        `id, slug,
+    const { data: bases, error: baseError } = await selectInBatches(
+      baseIds,
+      (batch) =>
+        supabase
+          .from("guide_bases")
+          .select(
+            `id, slug,
          canonical:guides!guide_bases_canonical_guide_id_fkey(
            current:guide_revisions!guides_current_revision_id_fkey(title)
          )`
-      )
-      .in("id", baseIds);
+          )
+          .in("id", batch)
+    );
 
     if (baseError) {
       console.error(baseError);
@@ -126,15 +130,7 @@ export async function getRevisionSnapshot(
 
   const [projected, raw, drawn] = await Promise.all([
     projectedQuery,
-    baseIds.length > 0
-      ? supabase
-          .from("guide_edges")
-          .select("from_guide_base_id, to_guide_base_id")
-          .eq("edge_type", "prerequisite")
-          .eq("is_suspended", false)
-          .in("from_guide_base_id", baseIds)
-          .in("to_guide_base_id", baseIds)
-      : null,
+    loadGuideEdges(supabase, baseIds, "Failed to load revision edges"),
     supabase
       .from("objective_revision_edges")
       .select("from_node_id, to_node_id")
@@ -143,10 +139,6 @@ export async function getRevisionSnapshot(
 
   if (projected.error) {
     console.error(projected.error);
-    throw new ServiceError("Failed to load revision edges", 500);
-  }
-  if (raw?.error) {
-    console.error(raw.error);
     throw new ServiceError("Failed to load revision edges", 500);
   }
   if (drawn.error) {
@@ -168,7 +160,7 @@ export async function getRevisionSnapshot(
     if (e.from.guide_base_id === null || e.to.guide_base_id === null) return [];
     return [{ from_id: e.from.guide_base_id, to_id: e.to.guide_base_id }];
   });
-  const raw_edges = (raw?.data ?? []).map(toEdge);
+  const raw_edges = raw.map(toEdge);
 
   return {
     nodes,
@@ -655,7 +647,8 @@ type GuideEdge = { from_guide_base_id: string; to_guide_base_id: string };
 // Filters edges the same way objective_closure walks them.
 async function loadGuideEdges(
   supabase: DB,
-  baseIds: string[]
+  baseIds: string[],
+  errorMessage = "Failed to resolve prerequisites"
 ): Promise<GuideEdge[]> {
   const { data, error } = await selectInBatches(baseIds, (batch) =>
     supabase
@@ -668,7 +661,7 @@ async function loadGuideEdges(
 
   if (error) {
     console.error(error);
-    throw new ServiceError("Failed to resolve prerequisites", 500);
+    throw new ServiceError(errorMessage, 500);
   }
 
   const bases = new Set(baseIds);

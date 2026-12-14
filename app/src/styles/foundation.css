@@ -71,6 +71,14 @@ html:root.dark {
   color-scheme: dark;
 }
 
+.page-frame {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--demo-canvas);
+  margin-inline: auto;
+  padding-inline: var(--demo-gutter);
+}
+
 html:root body {
   font-size: var(--demo-body);
   line-height: 1.45;
@@ -152,7 +160,7 @@ html:root :is(.type-label, [data-slot="field-legend"]) {
 
 html:root
   :is(
-    [data-slot="button"],
+    [data-button],
     .btn,
     .btn-cta,
     .btn-pri,
@@ -174,14 +182,10 @@ html:root
   letter-spacing: 0;
   text-transform: none;
   box-shadow: none;
-  transition:
-    color var(--demo-fast) var(--demo-ease),
-    background-color var(--demo-fast) var(--demo-ease),
-    border-color var(--demo-fast) var(--demo-ease);
 }
 
 html:root
-  [data-slot="button"]:is(
+  [data-button]:is(
     [data-size="icon"],
     [data-size="icon-sm"],
     [data-size="icon-xs"],
@@ -193,7 +197,8 @@ html:root
   padding: 10px;
 }
 
-html:root :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+html:root :is(a, button, input, textarea, select, [tabindex]):focus-visible,
+html:root [data-slot="input-group"]:has(> :is(input, textarea):focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
@@ -285,7 +290,6 @@ html:root
   font-family: var(--font-sans);
   font-size: var(--demo-secondary);
   line-height: 1.45;
-  animation-duration: var(--demo-fast);
 }
 
 html:root
@@ -317,6 +321,8 @@ html:root
   :is(
     [data-slot="dropdown-menu-item"],
     [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="command-item"],
     [data-slot="select-item"]
   ) {
   min-height: var(--demo-control);
@@ -452,28 +458,10 @@ html:root .markdown a {
 }
 
 html:root .reading-header {
-  margin-bottom: var(--spacing-flow);
-}
-
-html:root .reading-header > * {
-  margin-block: 0;
-}
-
-html:root .reading-header > * + * {
-  margin-top: var(--spacing-flow);
-}
-
-html:root .reading-header > * + .mono-micro {
-  margin-top: var(--spacing-lead);
-}
-
-html:root .reading-header > p {
-  font-size: var(--type-small-size);
-  line-height: 1.5;
-}
-
-html:root .reading-header + [data-slot="separator"] {
-  margin-block: 0 var(--spacing-item);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-flow);
+  margin-bottom: var(--spacing-item);
 }
 
 html:root [data-demo="analytics"] > section {
@@ -500,7 +488,9 @@ html:root [data-demo="analytics"] dd > p {
     --demo-normal: 0ms;
   }
 
-  html:root :is(*, *::before, *::after) {
+  html:root *,
+  html:root *::before,
+  html:root *::after {
     animation-duration: 0s;
     transition-duration: 0s;
     scroll-behavior: auto;
@@ -527,7 +517,11 @@ html:root :is([data-slot="field-description"], [data-slot="field-error"]) {
   line-height: 1.45;
 }
 
-html:root [data-slot="input-group-control"] {
+html:root [data-slot="input-group"] > :is(input, textarea):focus-visible {
+  outline: none;
+}
+
+html:root :is([data-slot="input-group-control"], [data-slot="command-input"]) {
   min-height: var(--demo-control);
   border: 0;
   border-radius: 0;
@@ -573,40 +567,31 @@ html:root [data-slot="empty"] {
 html:root [data-slot="empty-title"] {
   font-size: var(--type-subheading-size);
   font-weight: var(--type-subheading-weight);
+  line-height: var(--type-subheading-leading);
+  letter-spacing: var(--type-subheading-tracking);
+  text-transform: none;
 }
 
-html:root :is([data-demo="reader"], [data-demo="objective-page"]) {
-  max-width: var(--demo-canvas);
+html:root [data-slot="empty-description"] {
+  font-family: var(--font-sans);
+  font-size: var(--demo-secondary);
+  font-weight: 400;
+  line-height: 1.45;
 }
 
 html:root [data-demo="reader"] {
-  width: 100%;
-  margin-inline: auto;
-}
-
-html:root [data-demo="reader"] > main {
-  padding: var(--spacing-flow) var(--demo-gutter) var(--demo-space-section);
+  padding-block: var(--spacing-flow) var(--demo-space-section);
   overflow-wrap: anywhere;
 }
 
-html:root [data-guide-toolbar] {
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-lead) var(--spacing-flow);
-  margin-bottom: var(--spacing-flow);
+html:root [data-reading-breadcrumbs],
+html:root [data-reading-meta],
+html:root [data-step-details] {
+  font-size: var(--type-small-size);
+  line-height: var(--type-body-leading);
 }
 
-html:root [data-guide-toolbar] > ul {
-  max-width: 100%;
-}
-
-html:root [data-guide-toolbar] > div {
-  flex-wrap: wrap;
-  gap: var(--spacing);
-  max-width: 100%;
-}
-
-html:root [data-guide-toolbar] :is(button, .btn-outline) {
+html:root [data-reading-toolbar] :is(button, .btn-outline) {
   min-height: var(--demo-control);
   padding-inline: var(--demo-space-control);
   gap: var(--spacing);
@@ -614,38 +599,33 @@ html:root [data-guide-toolbar] :is(button, .btn-outline) {
   font-size: var(--type-small-size);
 }
 
-html:root [data-guide-toolbar] .btn-outline {
+html:root [data-reading-toolbar] .btn-outline {
   padding-inline: var(--spacing-flow);
   border-color: color-mix(in oklab, var(--primary) 32%, transparent);
   background: color-mix(in oklab, var(--primary) 9%, transparent);
 }
 
-html:root [data-guide-toolbar] button[aria-pressed] svg {
+html:root [data-reading-toolbar] button[aria-pressed] svg {
   stroke: currentColor;
   fill: none;
 }
 
-html:root [data-guide-toolbar] button[aria-pressed="true"] {
+html:root [data-reading-toolbar] button[aria-pressed="true"] {
   color: var(--primary);
   border-color: currentColor;
 }
 
-html:root [data-demo="reader"] .reading-header > div:first-child {
-  flex-wrap: wrap;
-  row-gap: var(--spacing-lead);
-}
-
-html:root [data-demo="reader"] .reading-header h1 {
+html:root .reading-header h1 {
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-html:root [data-demo="reader"] .reading-header .mono-micro {
-  letter-spacing: var(--type-subheading-tracking);
-  text-transform: none;
+html:root :is([data-reading-meta], [data-step-details]) [data-slot="badge"] {
+  font-size: inherit;
+  letter-spacing: inherit;
 }
 
-html:root [data-demo="reader"] .reading-header [data-slot="badge"] {
-  text-transform: capitalize;
+html:root .reading-header [data-slot="badge"] {
   background-color: var(--muted);
   box-shadow: none;
 }
@@ -656,16 +636,38 @@ html:root [data-demo="reader"] .markdown :is(h1, h2, h3, h4, h5, h6) {
 
 html:root [data-demo="reader"] .markdown > * + :is(h1, h2) {
   margin-top: var(--spacing-item);
-  padding-top: var(--spacing-item);
-  border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
 }
 
 html:root [data-demo="reader"] .markdown > :is(h1, h2, h3, h4, h5, h6) + * {
   margin-top: var(--spacing-lead);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html:root :is([data-demo-sidebar="guide"], [data-guide-sheet]) {
+    scroll-behavior: smooth;
+  }
+}
+
+html:root [data-demo="reader-page"] {
+  --reader-room: calc(
+    100dvh - 65px - var(--demo-control) - 2 * var(--spacing-flow)
+  );
+}
+
+html:root [data-map-size] {
+  height: min(500px, var(--reader-room, 500px));
+  min-height: 20rem;
+}
+
+html:root [data-map-size="medium"] {
+  height: min(max(500px, 65dvh), var(--reader-room));
+}
+
+html:root [data-map-size="large"] {
+  height: var(--reader-room);
+}
+
 html:root :is([data-demo-sidebar="guide"], [data-guide-sheet]) {
-  --demo-sidebar-rule: color-mix(in oklab, var(--border) 50%, transparent);
   --outline-ink: color-mix(in oklab, var(--primary) 72%, var(--foreground));
   --outline-wash: color-mix(in oklab, var(--primary) 10%, transparent);
   --outline-inset: var(--spacing-flow);
@@ -694,7 +696,6 @@ html:root
   letter-spacing: normal;
   text-transform: none;
   color: var(--foreground);
-  border-bottom: 1px solid var(--demo-sidebar-rule);
   outline-offset: -2px;
 }
 
@@ -710,9 +711,8 @@ html:root
 
 html:root
   :is([data-demo-sidebar="guide"], [data-guide-sheet])
-  [data-slot="collapsible-content"] {
-  margin-top: 0;
-  padding: var(--demo-space-control) var(--outline-inset) var(--spacing-flow);
+  [data-section-body] {
+  padding: 0 var(--outline-inset) var(--spacing-lead);
 }
 
 html:root
@@ -723,15 +723,11 @@ html:root
   padding-block: var(--spacing);
 }
 
-html:root [data-guide-outline] {
-  box-shadow: inset 1px 0 var(--border);
-}
-
 html:root [data-guide-outline] > li + [data-group-start] {
   margin-top: var(--spacing-lead);
 }
 
-html:root [data-guide-outline] li a {
+html:root [data-guide-outline] li > a {
   padding-right: var(--demo-space-control);
   border-radius: 0 var(--radius) var(--radius) 0;
   outline-offset: -2px;
@@ -740,16 +736,16 @@ html:root [data-guide-outline] li a {
     color var(--demo-fast) var(--demo-ease);
 }
 
-html:root [data-guide-outline] li a[aria-current="location"] {
+html:root [data-guide-outline] li > a[aria-current="location"] {
   color: var(--outline-ink);
   background: var(--outline-wash);
   box-shadow: inset 3px 0 var(--primary);
 }
 
 @media (hover: hover) {
-  html:root [data-guide-outline] a:not([aria-current]):hover,
+  html:root [data-guide-outline] li > a:not([aria-current]):hover,
   html:root [data-demo-sidebar="guide"] [data-slot="collapsible-trigger"]:hover,
-  html:root [data-guide-toolbar] .btn-outline:hover {
+  html:root [data-reading-toolbar] .btn-outline:hover {
     background: var(--muted);
     color: var(--foreground);
   }
@@ -757,24 +753,43 @@ html:root [data-guide-outline] li a[aria-current="location"] {
 
 @media (min-width: 48rem) {
   html:root [data-demo="reader-page"] {
-    grid-template-columns:
-      max(var(--demo-sidebar), (100% - var(--demo-canvas)) / 2)
-      minmax(0, var(--demo-canvas));
+    --reader-room: calc(100dvh - 65px - 2 * var(--spacing-flow));
+  }
 
-    max-width: none;
+  /* Spend the left margin before taking any width from the reading canvas. */
+  main.page-frame:has([data-demo="reader-page"]) {
+    width: min(var(--demo-canvas), 100% - var(--demo-sidebar));
+    margin-inline-start: max(
+      var(--demo-sidebar),
+      (100% - var(--demo-canvas)) / 2
+    );
+  }
+
+  html:root [data-demo="reader-page"] {
+    margin-inline-start: calc(-1 * var(--demo-sidebar));
+    grid-template-columns: var(--demo-sidebar) minmax(0, 1fr);
   }
 
   html:root [data-demo="reader-page"] > [data-demo-sidebar="guide"] {
     justify-self: end;
 
     width: var(--demo-sidebar);
-    height: calc(100dvh - 65px);
-    padding: var(--spacing-flow) 0;
-    border-right: 1px solid var(--demo-sidebar-rule);
+    top: calc(65px + var(--spacing-flow));
+    height: auto;
+    max-height: var(--reader-room);
+    padding: 0;
 
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
     overscroll-behavior: contain;
+  }
+
+  /* Let the map set the row height, even when the path has hundreds of steps. */
+  html:root
+    [data-demo="reader-page"]
+    > [data-demo-sidebar="guide"]:has([data-path-heading]) {
+    contain: size;
+    height: 100%;
   }
 
   html:root [data-demo-sidebar="guide"]:is(:hover, :focus-within) {
@@ -783,7 +798,7 @@ html:root [data-guide-outline] li a[aria-current="location"] {
 
   html:root [data-demo-sidebar="guide"] [data-demo-sidebar-actions] {
     gap: var(--spacing);
-    margin-bottom: var(--spacing-flow);
+    margin-bottom: var(--spacing-lead);
     padding-inline: var(--outline-inset);
   }
 
@@ -802,7 +817,7 @@ html:root [data-guide-dock] {
     color-mix(in oklab, var(--background) 75%, transparent);
 }
 
-html:root [data-guide-dock] > a {
+html:root [data-guide-dock] > :is(a, button:not([data-slot="sheet-trigger"])) {
   min-width: var(--demo-control);
   min-height: var(--demo-control);
 }
@@ -810,6 +825,13 @@ html:root [data-guide-dock] > a {
 html:root [data-guide-dock] [data-guide-position] {
   color: color-mix(in oklab, var(--primary) 72%, var(--foreground));
   font-size: max(0.75rem, 12px);
+}
+
+html:root
+  :is([data-demo-sidebar="guide"], [data-guide-sheet]):has(
+    [data-path-heading]
+  ) {
+  scroll-padding-top: var(--demo-control);
 }
 
 html:root [data-guide-sheet] {
@@ -832,55 +854,21 @@ html:root [data-guide-sheet] [data-guide-outline] > li + [data-group-start] {
 }
 
 @media (width < 48rem) {
-  html:root [data-guide-toolbar] {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  html:root [data-guide-toolbar] :is(button, .btn-outline) {
+  html:root [data-reading-toolbar] :is(button, .btn-outline) {
     padding-inline: var(--spacing);
     min-width: var(--demo-control);
   }
 
-  html:root [data-guide-toolbar] .btn-outline {
+  html:root [data-reading-toolbar] .btn-outline {
     flex: 1;
     text-align: center;
     font-size: var(--demo-small);
-  }
-
-  html:root [data-guide-toolbar] + [data-slot="separator"] {
-    margin-bottom: var(--spacing-item);
-  }
-
-  html:root [data-demo="reader"] .reading-header > div:first-child {
-    flex-direction: column-reverse;
   }
 
   html:root [data-demo="reader"] .markdown :is(td, th) {
     padding: var(--demo-space-control);
     overflow-wrap: normal;
   }
-}
-
-html:root [data-demo="objective-page"] > section {
-  padding: var(--demo-space-section) var(--demo-gutter);
-}
-
-html:root [data-demo="personal-page"] {
-  max-width: 1120px;
-  padding: var(--demo-space-section) var(--demo-gutter);
-}
-
-html:root [data-demo="personal-page"] > ul {
-  display: grid;
-  gap: var(--demo-space-sibling);
-}
-
-html:root [data-demo="personal-page"] > ul > li {
-  margin-block: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--demo-space-card);
 }
 
 html:root [data-demo="preferences"] > div {
@@ -895,10 +883,6 @@ html:root [data-demo="preferences"] > div {
 
   html:root [data-demo="analytics"] dl > div {
     padding: var(--demo-space-sibling);
-  }
-
-  html:root .reading-header > div:first-child {
-    flex-wrap: wrap;
   }
 }
 

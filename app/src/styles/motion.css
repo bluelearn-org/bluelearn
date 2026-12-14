@@ -1,0 +1,211 @@
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-button],
+    .btn,
+    .btn-cta,
+    .btn-pri,
+    .btn-sec,
+    .btn-outline,
+    .btn-reject,
+    .btn-approve,
+    .btn-danger,
+    [data-path-controls] button,
+    [data-home-search] button,
+    [data-nav-contribute],
+    [data-nav-account],
+    [data-demo-navbar-nav] > a,
+    [data-demo-workspace-tabs] a,
+    [data-menu-rows] :is(a, button),
+    [data-slot="collapsible-trigger"],
+    [data-slot="tabs-trigger"],
+    [data-slot="command-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="table-row"],
+    [data-slot="badge"],
+    [data-slot="input"],
+    [data-slot="input-group"],
+    [data-slot="textarea"],
+    [data-slot="checkbox"],
+    [data-slot="radio-group-item"],
+    [data-slot="switch"],
+    [data-home-search] form,
+    [data-home-picks] a,
+    [data-demo-grid] [data-slot="card"],
+    [data-demo-subjects] [data-slot="card"]
+  ) {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, scale,
+      translate;
+    transition-duration: var(--demo-fast);
+    transition-timing-function: var(--demo-ease);
+  }
+
+  :is(
+      [data-button]:not([data-path-steps] > li > button),
+      .btn,
+      .btn-cta,
+      .btn-pri,
+      .btn-sec,
+      .btn-outline,
+      .btn-reject,
+      .btn-approve,
+      .btn-danger,
+      [data-path-controls] button,
+      [data-home-search] button,
+      [data-slot="checkbox"],
+      [data-slot="radio-group-item"]
+    ):not(:disabled, [aria-disabled="true"], [data-disabled]):active {
+    scale: 0.97;
+    transition-duration: 80ms;
+  }
+
+  [data-slot="switch-thumb"],
+  [data-nav-account] svg:last-child,
+  [data-slot="collapsible-trigger"] > svg:last-child {
+    transition-property: transform, translate, rotate;
+    transition-duration: var(--demo-normal);
+    transition-timing-function: var(--demo-ease);
+  }
+
+  [data-slot="collapsible-content"][data-state="open"] {
+    animation: expand-section var(--demo-normal) var(--demo-ease);
+  }
+
+  [data-slot="collapsible-content"][data-state="closed"] {
+    animation: collapse-section var(--demo-fast) ease-in;
+  }
+
+  :is(
+    [data-slot="checkbox-indicator"],
+    [data-slot="radio-group-indicator"],
+    [data-slot="dropdown-menu-checkbox-item-indicator"] > span,
+    [data-slot="dropdown-menu-radio-item-indicator"] > span
+  ) {
+    animation: mark-choice var(--demo-fast) var(--demo-ease);
+  }
+
+  [data-slot="tabs-content"][data-state="active"],
+  [data-step-details] > * {
+    animation: reveal-detail var(--demo-fast) var(--demo-ease);
+  }
+
+  :is(
+    [data-slot="dialog-overlay"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-overlay"],
+    [data-slot="sheet-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="tooltip-content"]
+  ) {
+    animation-duration: var(--demo-fast);
+    animation-timing-function: var(--demo-ease);
+
+    &[data-state="closed"] {
+      animation-duration: 120ms;
+      animation-timing-function: ease-in;
+    }
+  }
+
+  :is(
+    [data-slot="sheet-content"],
+    [data-slot="dialog-content"]
+  )[data-state="open"] {
+    animation-duration: var(--demo-normal);
+  }
+
+  [data-home-path][data-direction="-1"] {
+    --path-offset: -1rem;
+  }
+
+  [data-home-path]:not([data-direction="0"]) {
+    animation: change-path var(--demo-normal) var(--demo-ease);
+  }
+
+  :is(
+      [data-home-heading],
+      [data-home-path],
+      [data-home-subjects],
+      [data-home-picks]
+    )
+    a
+    svg.lucide {
+    transition: translate var(--demo-fast) var(--demo-ease);
+  }
+
+  :is(
+      [data-home-heading],
+      [data-home-path],
+      [data-home-subjects],
+      [data-home-picks]
+    )
+    a:is(:hover, :focus-visible)
+    svg.lucide {
+    translate: 3px 0;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-home-picks] a,
+    [data-demo-card-link] [data-slot="card"],
+    [data-demo-grid] > a [data-slot="card"]
+  ):hover {
+    translate: 0 -2px;
+  }
+}
+
+/* Clip only during the fold so focus rings remain visible in an open section. */
+@keyframes expand-section {
+  from {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+    overflow: clip;
+  }
+}
+
+@keyframes collapse-section {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+    overflow: clip;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+}
+
+@keyframes mark-choice {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  70% {
+    scale: 1.1;
+  }
+}
+
+@keyframes reveal-detail {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes change-path {
+  from {
+    opacity: 0;
+    translate: var(--path-offset, 1rem) 0;
+  }
+}

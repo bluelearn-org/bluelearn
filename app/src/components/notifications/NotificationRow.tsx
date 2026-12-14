@@ -30,7 +30,7 @@ export function NotificationRow({
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-muted/50"
+      className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 px-3 py-3 text-left text-base hover:bg-muted/50 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-4"
     >
       <Avatar className="h-9 w-9 shrink-0">
         {actor && (
@@ -44,21 +44,19 @@ export function NotificationRow({
         </AvatarFallback>
       </Avatar>
 
-      <span className="block min-w-0 flex-1">
-        <span className="block font-mono text-xs tracking-[0.08em] uppercase">
-          {view.title}
-        </span>
-        <span className="mt-0.5 line-clamp-3 text-xs text-muted-foreground">
+      <span className="wrap-anywhere">
+        <span className="type-subheading block">{view.title}</span>
+        <span className="mt-0.5 line-clamp-3 text-muted-foreground">
           {view.body}
         </span>
         {showHint && view.hint && (
-          <span className="block text-xs text-muted-foreground">
+          <span className="block text-sm text-muted-foreground">
             {view.hint}
           </span>
         )}
       </span>
 
-      <span className="flex shrink-0 items-center gap-2">
+      <span className="col-start-2 flex items-center gap-2 sm:col-start-3">
         <time dateTime={occurred_at} className="text-xs text-muted-foreground">
           {dateFormat.format(new Date(occurred_at))}
         </time>

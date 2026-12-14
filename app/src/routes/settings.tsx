@@ -12,7 +12,7 @@ function RouteComponent() {
   return (
     <div
       data-demo-workspace="settings"
-      className="mx-auto min-h-[calc(100svh_-_65px)] max-w-[1280px] bg-background px-4 py-8 sm:px-8 lg:px-16"
+      className="min-h-[calc(100svh_-_65px)] bg-background py-8"
     >
       <SettingsTabs />
       <Outlet />

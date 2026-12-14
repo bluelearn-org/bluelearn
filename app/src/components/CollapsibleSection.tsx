@@ -10,12 +10,14 @@ export const CollapsibleSection = ({
   title,
   detail,
   defaultOpen,
+  onOpenChange,
   children,
   containerStyles = "border-b py-4",
 }: {
   title: React.ReactNode;
   detail?: React.ReactNode;
   defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactNode;
   containerStyles?: string;
 }) => {
@@ -24,6 +26,7 @@ export const CollapsibleSection = ({
   return (
     <Collapsible
       defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
       className={`group ${containerStyles}`}
     >
       <CollapsibleTrigger asChild>
@@ -34,12 +37,14 @@ export const CollapsibleSection = ({
               {detail}
             </span>
           )}
-          <ChevronRight className="size-4 shrink-0 transition-transform group-aria-expanded/trigger:rotate-90" />
+          <ChevronRight className="size-4 shrink-0 group-aria-expanded/trigger:rotate-90" />
         </Trigger>
       </CollapsibleTrigger>
 
-      <CollapsibleContent className="mt-4 space-y-2 text-sm">
-        {children}
+      <CollapsibleContent className="text-sm">
+        <div data-section-body className="space-y-2 pt-4">
+          {children}
+        </div>
       </CollapsibleContent>
     </Collapsible>
   );

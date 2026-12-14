@@ -14,7 +14,7 @@ function Welcome() {
   const { date_of_birth } = Route.useLoaderData();
   const navigate = useNavigate();
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5 px-6 py-12">
+    <div className="space-y-5 py-12">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">
           Welcome to Bluelearn

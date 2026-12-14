@@ -428,89 +428,87 @@ function EditGuidePage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[max(calc(100vh-65px),750px)] w-full max-w-[1280px] flex-col bg-background">
-      <section className="relative flex min-h-0 flex-1 border-b px-8 py-8 lg:px-16">
-        <Stepper.Root
-          linear
-          step={activeStep}
-          onStepChange={setActiveStep}
-          className="mx-auto flex min-h-0 w-full max-w-5xl min-w-0 flex-1 flex-col gap-8 pb-20 sm:pb-0"
-        >
-          {() => (
-            <>
-              <MobileStepProgress steps={editSteps} activeStep={activeStep} />
+    <section className="relative flex min-h-[max(calc(100vh-65px),750px)] border-b bg-background py-8">
+      <Stepper.Root
+        linear
+        step={activeStep}
+        onStepChange={setActiveStep}
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-8 pb-20 sm:pb-0"
+      >
+        {() => (
+          <>
+            <MobileStepProgress steps={editSteps} activeStep={activeStep} />
 
-              <Stepper.List className="hidden w-full items-center justify-center text-sm sm:flex">
-                <Stepper.Items>
-                  {(step: any, index: number) => (
-                    <Fragment key={step.id}>
-                      {index > 0 && (
-                        <ChevronRight className="mx-1 size-4 text-muted-foreground/50" />
-                      )}
+            <Stepper.List className="hidden w-full items-center justify-center text-sm sm:flex">
+              <Stepper.Items>
+                {(step: any, index: number) => (
+                  <Fragment key={step.id}>
+                    {index > 0 && (
+                      <ChevronRight className="mx-1 size-4 text-muted-foreground/50" />
+                    )}
 
-                      <Stepper.Item step={step.id}>
-                        <Stepper.Trigger className="mono-micro flex items-center gap-2 rounded-full border border-border bg-background px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted data-[status=active]:border-primary data-[status=active]:bg-primary/10 data-[status=active]:text-primary data-[status=active]:ring-1 data-[status=active]:ring-primary/20">
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-                            {index + 1}
-                          </span>
-                          <Stepper.Title className="max-w-[20ch] truncate font-bold" />
-                        </Stepper.Trigger>
-                      </Stepper.Item>
-                    </Fragment>
-                  )}
-                </Stepper.Items>
-              </Stepper.List>
+                    <Stepper.Item step={step.id}>
+                      <Stepper.Trigger className="mono-micro flex items-center gap-2 rounded-full border border-border bg-background px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted data-[status=active]:border-primary data-[status=active]:bg-primary/10 data-[status=active]:text-primary data-[status=active]:ring-1 data-[status=active]:ring-primary/20">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                          {index + 1}
+                        </span>
+                        <Stepper.Title className="max-w-[20ch] truncate font-bold" />
+                      </Stepper.Trigger>
+                    </Stepper.Item>
+                  </Fragment>
+                )}
+              </Stepper.Items>
+            </Stepper.List>
 
-              <EditGuideInfo
-                Stepper={Stepper}
-                type="variant"
-                guideContData={guideContData}
-                onGuideChange={(update) => {
-                  setGuideContData((previous) => ({
-                    ...previous,
-                    ...update,
-                  }));
-                  setIsDirty(true);
-                }}
-                subjects={subjectOptions}
-                guides={guideOptions}
-                body={guideContData.body}
-                onBodyChange={(body) => {
-                  setGuideContData((previous) => ({
-                    ...previous,
-                    body,
-                  }));
-                  setIsDirty(true);
-                }}
-                onUploadImage={uploadGuideImage}
-                onSaveDraft={saveDraft}
-                submitting={submitting}
-                isDirty={isDirty}
-                hideBackBtn
-                changeSummary={changeSummary}
-                onChangeSummaryChange={(value) => {
-                  setChangeSummary(value);
-                  setIsDirty(true);
-                }}
-              />
+            <EditGuideInfo
+              Stepper={Stepper}
+              type="variant"
+              guideContData={guideContData}
+              onGuideChange={(update) => {
+                setGuideContData((previous) => ({
+                  ...previous,
+                  ...update,
+                }));
+                setIsDirty(true);
+              }}
+              subjects={subjectOptions}
+              guides={guideOptions}
+              body={guideContData.body}
+              onBodyChange={(body) => {
+                setGuideContData((previous) => ({
+                  ...previous,
+                  body,
+                }));
+                setIsDirty(true);
+              }}
+              onUploadImage={uploadGuideImage}
+              onSaveDraft={saveDraft}
+              submitting={submitting}
+              isDirty={isDirty}
+              hideBackBtn
+              changeSummary={changeSummary}
+              onChangeSummaryChange={(value) => {
+                setChangeSummary(value);
+                setIsDirty(true);
+              }}
+            />
 
-              <Submit
-                Stepper={Stepper}
-                guide={previewGuide}
-                guideType={guideType}
-                onSaveDraft={saveDraft}
-                onPublish={publish}
-                submitting={submitting}
-                isDirty={isDirty}
-                title="Preview"
-                publishLabel="Submit Guide Revision"
-              />
-            </>
-          )}
-        </Stepper.Root>
+            <Submit
+              Stepper={Stepper}
+              guide={previewGuide}
+              guideType={guideType}
+              onSaveDraft={saveDraft}
+              onPublish={publish}
+              submitting={submitting}
+              isDirty={isDirty}
+              title="Preview"
+              publishLabel="Submit Guide Revision"
+            />
+          </>
+        )}
+      </Stepper.Root>
 
-        {draftId && <RejectionFeedback draftId={draftId} />}
-      </section>
-    </div>
+      {draftId && <RejectionFeedback draftId={draftId} />}
+    </section>
   );
 }

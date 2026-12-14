@@ -1,11 +1,5 @@
 // @vitest-environment jsdom
-import {
-  render,
-  renderHook,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { render, renderHook, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Position } from "@xyflow/react";
 import type * as ReactType from "react";
@@ -22,6 +16,7 @@ vi.mock("@xyflow/react", async () => {
 
   const useCollectionState = <TItem,>(initialValue: Array<TItem>) => {
     const [items, setItems] = React.useState(initialValue);
+
     return [items, setItems, vi.fn()] as const;
   };
 
@@ -41,7 +36,7 @@ vi.mock("@xyflow/react", async () => {
         className,
       }),
     MarkerType: { ArrowClosed: "arrow-closed" },
-    Position: { Bottom: "bottom", Top: "top" },
+    Position: { Bottom: "bottom", Top: "top", Left: "left", Right: "right" },
     useEdgesState: useCollectionState,
     useNodesState: useCollectionState,
   };
@@ -107,30 +102,36 @@ describe("walkthrough graph direction", () => {
     ).toEqual({ nodes: [], edges: [] });
   });
 
-  it("places prerequisites below the target and follow-ups above it", async () => {
-    const { result } = renderHook(() =>
-      useGraphLayout({
-        walkthroughData,
-        targetSlug: "target",
-        hoveredGuide: null,
-        nodeType: "walkthroughNode",
-        nodeWidth: 320,
-        nodeSpacing: 560,
-      })
-    );
+  it.each([
+    ["horizontal", "x", "y"],
+    ["vertical", "y", "x"],
+  ] as const)(
+    "places prerequisites before the target and follow-ups after it on a %s graph",
+    async (direction, levelAxis, acrossAxis) => {
+      const { result } = renderHook(() =>
+        useGraphLayout({
+          walkthroughData,
+          targetSlug: "target",
+          hoveredGuide: null,
+          nodeType: "walkthroughNode",
+          direction,
+          nodeWidth: 320,
+          nodeSpacing: 240,
+          levelSpacing: 560,
+        })
+      );
 
-    await waitFor(() => expect(result.current.nodes).toHaveLength(3));
+      await waitFor(() => expect(result.current.nodes).toHaveLength(3));
 
-    const positions = new Map(
-      result.current.nodes.map((node) => [node.id, node.position.y])
-    );
-    expect(positions.get("prerequisite")).toBeGreaterThan(
-      positions.get("target")!
-    );
-    expect(positions.get("target")).toBeGreaterThan(
-      positions.get("follow-up")!
-    );
-  });
+      const at = (slug: string) =>
+        result.current.nodes.find((node) => node.id === slug)!.position;
+      expect(at("prerequisite")[levelAxis]).toBeLessThan(
+        at("target")[levelAxis]
+      );
+      expect(at("target")[levelAxis]).toBeLessThan(at("follow-up")[levelAxis]);
+      expect(at("prerequisite")[acrossAxis]).toBe(at("follow-up")[acrossAxis]);
+    }
+  );
 
   it("gives distinct edge IDs to hyphen-colliding slug pairs", async () => {
     const collisionWalkthrough: Walkthrough = {
@@ -154,8 +155,10 @@ describe("walkthrough graph direction", () => {
         targetSlug: "c",
         hoveredGuide: null,
         nodeType: "walkthroughNode",
+        direction: "vertical",
         nodeWidth: 320,
         nodeSpacing: 560,
+        levelSpacing: 350,
       })
     );
 
@@ -170,39 +173,41 @@ describe("walkthrough graph direction", () => {
     expect(new Set(result.current.edges.map((edge) => edge.id)).size).toBe(2);
   });
 
-  it("connects edges through the facing sides of each node", () => {
-    const data: GraphNodeData = {
-      title: "Target",
-      level: 2,
-      summary: null,
-      duration_minutes: 10,
-      tags: [],
-      isTarget: true,
-      isHovered: false,
-      isDimmed: false,
-      centerX: 0,
-    };
+  const data: GraphNodeData = {
+    title: "Target",
+    level: 2,
+    summary: null,
+    duration_minutes: 10,
+    tags: [],
+    isTarget: true,
+    isHovered: false,
+    isDimmed: false,
+    direction: "horizontal",
+    center: { x: 0, y: 0 },
+  };
 
-    render(<GuideGraphNode data={data} isSelected={false} />);
+  it.each([
+    ["horizontal", "left", "right"],
+    ["vertical", "top", "bottom"],
+  ] as const)(
+    "connects edges through the facing sides of a %s node",
+    (direction, target, source) => {
+      const { container } = render(
+        <GuideGraphNode data={{ ...data, direction }} isSelected={false} />
+      );
 
-    expect(screen.getByTestId("target-handle").dataset.position).toBe("bottom");
-    expect(screen.getByTestId("source-handle").dataset.position).toBe("top");
-  });
+      expect(
+        within(container).getByTestId("target-handle").dataset.position
+      ).toBe(target);
+      expect(
+        within(container).getByTestId("source-handle").dataset.position
+      ).toBe(source);
+    }
+  );
 
   // Handles and Card are both positioned with no z-index. The later one in the
   // DOM paints on top and takes the click.
   it("paints both handles over the card, on the default sides and on an override", () => {
-    const data: GraphNodeData = {
-      title: "Target",
-      level: 2,
-      summary: null,
-      duration_minutes: 10,
-      tags: [],
-      isTarget: true,
-      isHovered: false,
-      isDimmed: false,
-      centerX: 0,
-    };
     const paintsOverCard = (container: HTMLElement, handle: HTMLElement) =>
       Boolean(
         container
@@ -216,8 +221,8 @@ describe("walkthrough graph direction", () => {
 
     expect(paintsOverCard(plain.container, plainTarget)).toBe(true);
     expect(paintsOverCard(plain.container, plainSource)).toBe(true);
-    expect(plainTarget.dataset.position).toBe("bottom");
-    expect(plainSource.dataset.position).toBe("top");
+    expect(plainTarget.dataset.position).toBe("left");
+    expect(plainSource.dataset.position).toBe("right");
 
     const flipped = render(
       <GuideGraphNode

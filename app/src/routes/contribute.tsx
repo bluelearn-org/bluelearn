@@ -192,27 +192,25 @@ function ContributePage() {
   const todoIds = draft || !todos ? [] : todos.split(",");
 
   return (
-    <div className="mx-auto flex min-h-[max(calc(100vh-65px),750px)] w-full max-w-[1280px] flex-col bg-background">
-      <section className="relative flex min-h-0 flex-1 gap-8 border-b px-4 pt-8">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <ContributionFlow
-            type={type}
-            setType={handleTypeChange}
-            step={step}
-            onStepChange={handleStepChange}
-            onPublished={handlePublished}
-            draftId={draft}
-            draftKind={kind}
-            sourceRevisionId={source}
-            editSlug={edit}
-            todoTitle={draft ? undefined : todoTitle}
-            todoSummary={draft ? undefined : todoSummary}
-            todoIds={todoIds}
-            slug={slug}
-          />
-        </div>
-        {draft && <RejectionFeedback draftId={draft} />}
-      </section>
-    </div>
+    <section className="relative flex min-h-[max(calc(100vh-65px),750px)] gap-8 border-b bg-background pt-8">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <ContributionFlow
+          type={type}
+          setType={handleTypeChange}
+          step={step}
+          onStepChange={handleStepChange}
+          onPublished={handlePublished}
+          draftId={draft}
+          draftKind={kind}
+          sourceRevisionId={source}
+          editSlug={edit}
+          todoTitle={draft ? undefined : todoTitle}
+          todoSummary={draft ? undefined : todoSummary}
+          todoIds={todoIds}
+          slug={slug}
+        />
+      </div>
+      {draft && <RejectionFeedback draftId={draft} />}
+    </section>
   );
 }

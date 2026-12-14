@@ -5,16 +5,9 @@ import {
   notFound,
   useLocation,
 } from "@tanstack/react-router";
-import {
-  ArrowBigDown,
-  ArrowBigUp,
-  Ellipsis,
-  House,
-  Pencil,
-  Plus,
-} from "lucide-react";
+import { ArrowBigDown, ArrowBigUp, Ellipsis, Pencil, Plus } from "lucide-react";
 
-import { Separator } from "@/components/ui/separator";
+import { ReadingBreadcrumbs } from "@/components/ReadingToolbar";
 import { Button } from "@/components/ui/button";
 
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
@@ -73,6 +66,7 @@ function RouteComponent() {
     variant_slug: variant.slug,
     title: current.title ?? "",
     author: variant.author,
+    author_id: variant.author_id,
     knowledge_type: variant.knowledge_type,
     summary: current.summary,
     body: current.body,
@@ -107,163 +101,117 @@ function RouteComponent() {
   const breadcrumbs = buildBreadcrumbs(guide.title, breadcrumbOrigin);
 
   return (
-    <div
-      data-demo="reader-page"
-      className="mx-auto flex max-w-7xl flex-col border-b bg-background md:grid md:grid-cols-[320px_1fr]"
-    >
-      <GuideSidebar
-        key={variant.id}
-        sidebarActions={
-          <GuideSidebarActions
-            slug={slug}
-            currentVariantSlug={variant.slug}
-            variantId={variant.id}
-            isOfficial={variant.is_official}
-          />
-        }
-        guide={{ ...guide, body: reader.body }}
-        slug={slug}
-        showPrerequisites={false}
-        showFollowUps={false}
-      />
-
-      <div data-demo="reader" className="min-w-0">
-        <main className="min-w-0 px-4 px-10 lg:px-16">
-          {/* Breadcrumbs */}
-          <div
-            data-guide-toolbar
-            className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-          >
-            <ul className="flex min-w-0 flex-nowrap items-center gap-2 text-xs tracking-[0.08em] text-muted-foreground uppercase">
-              {breadcrumbs.map((crumb, idx) => (
-                <li
-                  key={`${crumb.label}-${idx}`}
-                  className="mono-micro flex min-w-0 items-center gap-2"
-                >
-                  {crumb.path ? (
-                    <Link
-                      to={crumb.path}
-                      className="flex min-w-0 items-center hover:text-foreground"
-                      aria-label={crumb.label}
-                    >
-                      {idx === 0 ? (
-                        <House className="h-3.5 w-3.5 shrink-0" />
-                      ) : (
-                        <span className="max-w-[30ch] truncate">
-                          {crumb.label}
-                        </span>
-                      )}
-                    </Link>
-                  ) : (
-                    <span className="max-w-[30ch] truncate">{crumb.label}</span>
-                  )}
-                  {idx < breadcrumbs.length - 1 && (
-                    <span className="shrink-0">/</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            {/* Actions */}
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                variant="outline"
-                size="lg"
-                aria-label="Upvote variant"
-                aria-pressed={vote?.direction === "up"}
-                disabled={submitting}
-                onClick={() => upvote()}
-              >
-                <ArrowBigUp
-                  className="h-4 w-4"
-                  color={vote?.direction === "up" ? "#3D80DD" : "#000000"}
-                  fill={vote?.direction === "up" ? "#3D80DD" : "#FFFFFF"}
-                />
-                <span className="mono-micro">{tally.up}</span>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="lg"
-                aria-label="Downvote variant"
-                aria-pressed={vote?.direction === "down"}
-                disabled={submitting}
-                onClick={() => setDownvoteOpen(true)}
-              >
-                <ArrowBigDown
-                  className="h-4 w-4"
-                  color={vote?.direction === "down" ? "#3D80DD" : "#000000"}
-                  fill={vote?.direction === "down" ? "#3D80DD" : "#FFFFFF"}
-                />
-                <span className="mono-micro">{tally.down}</span>
-              </Button>
-
-              <DownvoteModal
-                open={downvoteOpen}
-                onOpenChange={setDownvoteOpen}
-                submitting={submitting}
-                existing={
-                  vote?.direction === "down"
-                    ? { reason: vote.reason, note: vote.note }
-                    : null
-                }
-                onSubmit={async (reason, note) => {
-                  await downvote(reason, note, () => setDownvoteOpen(false));
-                }}
-                onRemove={async () => {
-                  await removeVote(() => setDownvoteOpen(false));
-                }}
-              />
-
-              <GuideMobileMenu
+    <div data-demo="reader" className="min-w-0 bg-background">
+      <ReadingBreadcrumbs crumbs={breadcrumbs} />
+      <GuideReader
+        sidebar={
+          <GuideSidebar
+            key={variant.id}
+            sidebarActions={
+              <GuideSidebarActions
                 slug={slug}
                 currentVariantSlug={variant.slug}
                 variantId={variant.id}
-                guideTitle={guide.title}
-                menuItems={guideMenuItems}
                 isOfficial={variant.is_official}
               />
-
-              {guideMenuItems.length > 0 && (
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="More guide actions"
-                      className="hidden h-9 w-9 cursor-pointer rounded-md md:inline-flex"
-                    >
-                      <Ellipsis className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-
-                  <DropdownMenuContent align="end" className="w-48 font-mono">
-                    {guideMenuItems.map((item) => (
-                      <DropdownMenuItem key={item.to} asChild>
-                        <Link to={item.to} className="cursor-pointer text-xs">
-                          {item.icon}
-                          {item.label}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
-          </div>
-
-          <Separator className="mb-8" />
-
-          <GuideReader
+            }
             guide={{ ...guide, body: reader.body }}
-            contentNotice={reader.contentNotice}
-            guideType={guide.knowledge_type}
-            isOfficial={variant.is_official}
+            slug={slug}
+            showPrerequisites={false}
+            showFollowUps={false}
           />
+        }
+        guide={{ ...guide, body: reader.body }}
+        contentNotice={reader.contentNotice}
+        guideType={guide.knowledge_type}
+        isOfficial={variant.is_official}
+      >
+        <Button
+          variant="outline"
+          size="lg"
+          aria-label="Upvote variant"
+          aria-pressed={vote?.direction === "up"}
+          disabled={submitting}
+          onClick={() => upvote()}
+        >
+          <ArrowBigUp
+            className="h-4 w-4"
+            color={vote?.direction === "up" ? "#3D80DD" : "#000000"}
+            fill={vote?.direction === "up" ? "#3D80DD" : "#FFFFFF"}
+          />
+          <span className="mono-micro">{tally.up}</span>
+        </Button>
 
-          <DownvoteInspection target={{ guideId: variant.id }} />
-        </main>
-      </div>
+        <Button
+          variant="outline"
+          size="lg"
+          aria-label="Downvote variant"
+          aria-pressed={vote?.direction === "down"}
+          disabled={submitting}
+          onClick={() => setDownvoteOpen(true)}
+        >
+          <ArrowBigDown
+            className="h-4 w-4"
+            color={vote?.direction === "down" ? "#3D80DD" : "#000000"}
+            fill={vote?.direction === "down" ? "#3D80DD" : "#FFFFFF"}
+          />
+          <span className="mono-micro">{tally.down}</span>
+        </Button>
+
+        <DownvoteModal
+          open={downvoteOpen}
+          onOpenChange={setDownvoteOpen}
+          submitting={submitting}
+          existing={
+            vote?.direction === "down"
+              ? { reason: vote.reason, note: vote.note }
+              : null
+          }
+          onSubmit={async (reason, note) => {
+            await downvote(reason, note, () => setDownvoteOpen(false));
+          }}
+          onRemove={async () => {
+            await removeVote(() => setDownvoteOpen(false));
+          }}
+        />
+
+        <GuideMobileMenu
+          slug={slug}
+          currentVariantSlug={variant.slug}
+          variantId={variant.id}
+          guideTitle={guide.title}
+          menuItems={guideMenuItems}
+          isOfficial={variant.is_official}
+        />
+
+        {guideMenuItems.length > 0 && (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="More guide actions"
+                className="hidden h-9 w-9 cursor-pointer rounded-md md:inline-flex"
+              >
+                <Ellipsis className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end" className="w-48 font-mono">
+              {guideMenuItems.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to} className="cursor-pointer text-xs">
+                    {item.icon}
+                    {item.label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </GuideReader>
+
+      <DownvoteInspection target={{ guideId: variant.id }} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 
 import { getSession, onAuthStateChange } from "./auth";
 import { getMyIdentity } from "./api/identity";
@@ -87,6 +87,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Roles and profile details need their own fetch because they aren't included in JWT.
   const userId = session?.user.id ?? null;
+  const router = useRouter();
+  const previousUser = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (loading) return;
+
+    const previous = previousUser.current;
+    previousUser.current = userId;
+
+    if (previous === undefined || previous === userId) return;
+
+    router.clearCache();
+    void router.invalidate();
+  }, [loading, router, userId]);
 
   useEffect(() => {
     if (!userId) {

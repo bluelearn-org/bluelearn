@@ -43,37 +43,29 @@ export function NotificationPanel({
 
   return (
     <>
-      <div className="flex items-center gap-3 border-b px-4 py-3">
-        <NotificationViewMenu view={list.view} onViewChange={list.setView} />
-
-        {unread > 0 && (
-          <span className="text-xs text-brand-burnt-orange">
-            {unread} unread
-          </span>
-        )}
+      <div className="flex flex-wrap items-center gap-2 border-b p-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <NotificationViewMenu view={list.view} onViewChange={list.setView} />
+          {unread > 0 && (
+            <span className="text-xs whitespace-nowrap text-brand-burnt-orange">
+              {unread} unread
+            </span>
+          )}
+        </div>
 
         <div className="ml-auto flex items-center gap-2">
           {unread > 0 && (
-            <button
-              type="button"
-              onClick={markAll}
-              className="text-xs font-semibold text-brand-bright-blue hover:underline"
-            >
+            <Button type="button" variant="link" onClick={markAll}>
               Mark all as read
-            </button>
+            </Button>
           )}
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 rounded-md"
-          >
+          <Button asChild variant="ghost" size="icon">
             <Link
               to="/settings/notifications"
               aria-label="Notification settings"
               onClick={onNavigate}
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
             </Link>
           </Button>
         </div>
@@ -93,13 +85,11 @@ export function NotificationPanel({
       />
 
       <div className="border-t px-4 py-2 text-center">
-        <Link
-          to="/notifications"
-          onClick={onNavigate}
-          className="text-xs font-semibold text-brand-bright-blue hover:underline"
-        >
-          View all
-        </Link>
+        <Button asChild variant="link">
+          <Link to="/notifications" onClick={onNavigate}>
+            View all
+          </Link>
+        </Button>
       </div>
     </>
   );
