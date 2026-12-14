@@ -41,8 +41,7 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
-} & Pick<React.ComponentProps<typeof Button>, "size"> &
-  React.ComponentProps<"a">;
+} & React.ComponentProps<typeof Button>;
 
 function PaginationLink({
   className,
@@ -52,18 +51,15 @@ function PaginationLink({
 }: PaginationLinkProps) {
   return (
     <Button
-      asChild
+      type="button"
       variant={isActive ? "default" : "ghost"}
       size={size}
       className={cn("cursor-pointer", className)}
-    >
-      <a
-        aria-current={isActive ? "page" : undefined}
-        data-slot="pagination-link"
-        data-active={isActive}
-        {...props}
-      />
-    </Button>
+      aria-current={isActive ? "page" : undefined}
+      data-slot="pagination-link"
+      data-active={isActive}
+      {...props}
+    />
   );
 }
 
