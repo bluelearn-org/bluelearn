@@ -2,7 +2,7 @@ name: Deploy beta
 
 on:
   push:
-    branches: [main]
+    branches: [beta]
   workflow_dispatch:
 
 concurrency:
@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/beta'
     name: deploy · beta
     runs-on: ubuntu-latest
     environment: beta
