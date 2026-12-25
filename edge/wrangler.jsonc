@@ -1,0 +1,107 @@
+{
+  "name": "bluelearn-next-unset",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-05-10",
+  "send_metrics": false,
+  // Only beta has a public address. Without --env there are no settings and no
+  // assets, so every request is refused.
+  "workers_dev": false,
+  "preview_urls": false,
+  // The Worker writes its own request line. Invocation logs would also record
+  // full URLs, which can name a private draft.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+  },
+  "dev": { "ip": "127.0.0.1", "port": 4953, "inspector_port": 9553 },
+  // Every environment refreshes its stored catalogue once a minute.
+  "triggers": { "crons": ["* * * * *"] },
+  "env": {
+    // Sample build, sample catalogue, local accounts.
+    "local": {
+      "name": "bluelearn-next-local",
+      "vars": {
+        "STAGE": "local",
+        "SITE_ORIGIN": "http://127.0.0.1:4953",
+        "CATALOGUE_ORIGIN": "http://127.0.0.1:8803",
+        "SUPABASE_URL": "http://127.0.0.1:18621",
+      },
+      // No store has an id. The first deploy of a stage creates its store, and
+      // each later deploy keeps it.
+      "kv_namespaces": [{ "binding": "CATALOGUE_STORE" }],
+      // Everyone on this machine is one visitor, so the numbers are high.
+      "ratelimits": [
+        { "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 10000, "period": 60 } },
+        { "name": "PASSWORD_LIMIT", "namespace_id": "1002", "simple": { "limit": 10000, "period": 60 } },
+      ],
+      "assets": {
+        "directory": "assets/local",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+      },
+    },
+    // Live build, public catalogue, local accounts. Never deployed.
+    "preview": {
+      "name": "bluelearn-next-preview",
+      "vars": {
+        "STAGE": "preview",
+        "SITE_ORIGIN": "http://127.0.0.1:4953",
+        "CATALOGUE_ORIGIN": "https://api.bluelearn.org",
+        "SUPABASE_URL": "http://127.0.0.1:18621",
+      },
+      "kv_namespaces": [{ "binding": "CATALOGUE_STORE" }],
+      "ratelimits": [
+        { "name": "AUTH_LIMIT", "namespace_id": "1003", "simple": { "limit": 10000, "period": 60 } },
+        { "name": "PASSWORD_LIMIT", "namespace_id": "1004", "simple": { "limit": 10000, "period": 60 } },
+      ],
+      "assets": {
+        "directory": "assets/preview",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+      },
+    },
+    // Beta reads its guides from the database of its accounts, so
+    // CATALOGUE_ORIGIN must stay unset. The deploy workflow adds SUPABASE_KEY,
+    // the publishable key. A deploy takes the address away from the old site,
+    // because Wrangler replaces its DNS record without a question in a workflow.
+    "beta": {
+      "name": "bluelearn-next-beta",
+      "routes": [{ "pattern": "beta.bluelearn.org", "custom_domain": true }],
+      "vars": {
+        "STAGE": "beta",
+        "SITE_ORIGIN": "https://beta.bluelearn.org",
+        "SUPABASE_URL": "https://kohuabilgjagqzxvnxwo.supabase.co",
+      },
+      "kv_namespaces": [{ "binding": "CATALOGUE_STORE" }],
+      // For each address. A whole class can share one, so 30 people can sign in
+      // within the same minute.
+      "ratelimits": [
+        { "name": "AUTH_LIMIT", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } },
+        { "name": "PASSWORD_LIMIT", "namespace_id": "1006", "simple": { "limit": 30, "period": 60 } },
+      ],
+      "assets": {
+        "directory": "assets/beta",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+      },
+    },
+    "live": {
+      "name": "bluelearn-next-live",
+      "vars": {
+        "STAGE": "live",
+        "SITE_ORIGIN": "https://app.bluelearn.org",
+        "CATALOGUE_ORIGIN": "https://api.bluelearn.org",
+      },
+      "kv_namespaces": [{ "binding": "CATALOGUE_STORE" }],
+      "ratelimits": [
+        { "name": "AUTH_LIMIT", "namespace_id": "1007", "simple": { "limit": 120, "period": 60 } },
+        { "name": "PASSWORD_LIMIT", "namespace_id": "1008", "simple": { "limit": 30, "period": 60 } },
+      ],
+      "assets": {
+        "directory": "assets/live",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+      },
+    },
+  },
+}

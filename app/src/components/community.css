@@ -1,0 +1,285 @@
+.community-page {
+  width: min(100%, 960px + 2 * var(--pad));
+  margin-inline: auto;
+  padding: var(--page-top) var(--pad) var(--section-gap);
+  overflow-wrap: anywhere;
+}
+.community-sheet {
+  width: min(100%, 720px);
+  margin-inline: auto;
+}
+.community-page.community-sheet {
+  width: min(100%, 720px + 2 * var(--pad));
+}
+.community-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.community-page > .community-row > :first-child,
+.community-sheet > .community-row > :first-child {
+  margin-right: auto;
+}
+.community-page > :not(:first-child),
+.community-publish [data-publication] > :not(:first-child),
+.community-decision form,
+.community-decision form > :not(:first-child),
+.community-comparison > :not(:first-child),
+.community-decision > :not(:first-child) {
+  margin-top: 16px;
+}
+.community-guide,
+.community-decision,
+.community-comparison {
+  border-top: 1px solid var(--line);
+  padding-block: 22px;
+}
+.community-guide .community-row,
+.community-guide p:not(:empty),
+.community-article [data-subjects] {
+  margin-top: 10px;
+  font-size: var(--item-size);
+}
+.community-guide h2 a:hover,
+.community-author[href]:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.community-article {
+  margin-block: var(--section-gap);
+}
+.community-article > header {
+  margin-bottom: 16px;
+}
+.community-article > .prose {
+  margin-top: var(--section-gap);
+}
+.edition-actions > a,
+.community-history > a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+.community-history {
+  border-block: 1px solid var(--line);
+  font-size: var(--item-size);
+}
+.community-history > a {
+  float: right;
+}
+.community-history form {
+  clear: both;
+  padding-block: 8px 12px;
+}
+.community-history [data-latest] {
+  margin-left: 6px;
+  font-size: var(--meta-size);
+}
+.community-history li [aria-current] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.community-comparison {
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.community-article [data-summary] {
+  margin-top: 20px;
+  font-size: var(--heading-size);
+}
+.community-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin-block: 20px 12px;
+  font-size: var(--item-size);
+  font-weight: 560;
+  color: var(--accent);
+}
+.community-author > :first-child {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.community-history summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: var(--item-size);
+  font-weight: 560;
+  color: var(--accent);
+  cursor: pointer;
+}
+.community-history summary::-webkit-details-marker {
+  display: none;
+}
+.community-history [open] summary svg {
+  transform: rotate(180deg);
+}
+[data-moved] {
+  margin-block: 12px;
+}
+.community-history ol,
+.community-comparison > ol {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-history ol {
+  max-height: min(360px, 50dvh);
+  margin-top: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+.community-history li a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: var(--control-radius);
+  font-size: var(--item-size);
+}
+.community-history li a:hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+.community-history time {
+  color: var(--muted);
+  font-size: var(--meta-size);
+}
+.community-history label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  font-size: var(--item-size);
+}
+.community-history select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--control-radius);
+}
+.community-history .btn {
+  min-height: 44px;
+}
+.community-comparison h2 {
+  scroll-margin-top: calc(var(--bar) + 20px);
+}
+.comparison-tools h2 {
+  margin-right: auto;
+}
+.comparison-tools > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.community-comparison > ol > li {
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+}
+.community-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+.community-sides > div {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.community-sides .prose {
+  margin-top: 8px;
+  font-size: var(--item-size);
+}
+.community-sides .prose > :last-child {
+  margin-bottom: 0;
+}
+.community-sides :is(ins, del) {
+  text-decoration-thickness: 2px;
+  color: var(--ink);
+}
+.community-sides ins {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.community-sides del {
+  background: color-mix(in srgb, var(--mark) 18%, transparent);
+}
+/* A line through an image or a formula is hard to see. */
+.community-sides :is(ins, del):has(img, .math) {
+  display: inline-block;
+  max-width: 100%;
+  outline: 2px solid var(--accent);
+}
+.community-sides del:has(img, .math) {
+  outline: 2px dashed var(--mark);
+}
+.community-history [aria-current],
+.community-page [aria-pressed="true"] {
+  font-weight: 650;
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--tint);
+}
+.community-decision label {
+  display: block;
+  cursor: pointer;
+}
+.community-decision summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding-block: 10px;
+}
+.community-decision form > .community-row {
+  justify-content: flex-end;
+}
+.community-decision form > .community-row button {
+  min-height: 44px;
+}
+@media (max-width: 480px) {
+  .edition-actions {
+    gap: 6px;
+  }
+  .edition-actions > a span {
+    display: none;
+  }
+  .edition-actions > a {
+    width: 44px;
+  }
+  .community-decision form > .community-row {
+    gap: 8px;
+  }
+}
+.community-decision input {
+  width: 18px;
+  margin-inline-end: 8px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+.community-decision ul {
+  padding-left: 20px;
+  font-size: var(--item-size);
+}
+.community-publish [data-published] {
+  display: inline-block;
+}

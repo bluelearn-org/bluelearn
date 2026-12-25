@@ -1,0 +1,274 @@
+---
+import { ArrowUpRight, Moon, RotateCcw, Sun } from "@lucide/astro";
+import Document from "../../layouts/Document.astro";
+import Notice from "../../primitives/Notice.astro";
+import { marks } from "../../primitives/notice.js";
+---
+
+<Document title="Notices">
+  <main tabindex="-1" class="proof">
+    <header>
+      <a href="/" data-astro-reload>
+        Bluelearn <span>/ Lab</span>
+      </a>
+      <button
+        class="btn plain"
+        data-paper
+        type="button"
+        aria-label="Change theme"
+      >
+        <Moon size={17} aria-hidden="true" />
+        <Sun size={17} aria-hidden="true" />
+        Paper
+      </button>
+    </header>
+    <div class="letterhead grid-paper">
+      <h1>Notices</h1>
+      <svg
+        viewBox="0 0 320 116"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linejoin="round"
+      >
+        <path
+          stroke-dasharray="5 6"
+          d="M1 95C63 111 135 60 109 39C82 16 63 91 141 89Q187 88 229 55"
+        />
+        <path fill="var(--paper)" d="M203 36 298 13 258 91 240 55Z" />
+        <path fill="var(--tint)" d="m240 55-4 20 62-62Z" />
+        <path fill="var(--accent)" d="m236 75 14-11-6-6Z" />
+      </svg>
+    </div>
+    <div class="samples">
+      <section>
+        <header>
+          <h2>
+            <span>01</span> Inline
+          </h2>
+          <button class="btn plain" data-reset type="button">
+            <RotateCcw size={16} aria-hidden="true" /> Restore
+          </button>
+        </header>
+        <Notice id="sample-info" tabindex="-1">
+          Maps are optional and stay in this browser.
+        </Notice>
+        <Notice tone="success" tabindex="-1" dismiss>
+          Saved on this device
+        </Notice>
+        <Notice tone="warning" tabindex="-1" dismiss>
+          Edited in another tab. Keeping a separate copy here.
+        </Notice>
+        <Notice id="sample-error" tone="error" tabindex="-1">
+          Draft not found on this device. Choose another from Drafts.
+          <a href="/drafts/" class="btn" slot="action" data-astro-reload>
+            Open drafts
+          </a>
+        </Notice>
+      </section>
+      <section>
+        <header>
+          <h2>
+            <span>02</span> Passing
+          </h2>
+        </header>
+        {Object.keys(marks).map((tone) => (
+          <button class="send" data-send={tone} type="button">
+            Send {tone}
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </button>
+        ))}
+        <button class="send" data-send="info" data-action type="button">
+          Send with action
+          <ArrowUpRight size={19} aria-hidden="true" />
+        </button>
+        <div class="round-trip">
+          <h2>
+            <span>03</span> On this device
+          </h2>
+          <a class="btn" href="/notifications/" data-astro-reload>
+            Notifications
+          </a>
+          <button class="btn plain" data-resolve type="button" disabled>
+            Resolve sample
+          </button>
+        </div>
+      </section>
+    </div>
+    <Notice passing />
+  </main>
+</Document>
+
+<script>
+  import { watchNotices } from "../../data/device-notices.js";
+  import { passNotice, resolveNotice } from "../../primitives/notice.js";
+
+  const draftKey = "lab:draft";
+  const mapKey = "lab:map";
+  const resolve = document.querySelector<HTMLButtonElement>("[data-resolve]")!;
+
+  watchNotices((entries: { key: string }[] | null) => {
+    const samples = entries?.filter(
+      ({ key }) => key === draftKey || key === mapKey,
+    );
+
+    resolve.disabled = !samples?.length;
+    resolve.textContent =
+      samples?.length === 2 ? "Resolve samples" : "Resolve sample";
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const button = event.target.closest<HTMLButtonElement>(".proof button");
+
+    if (!button) return;
+
+    if (button.hasAttribute("data-paper")) {
+      const paper = document.documentElement.dataset;
+      paper.theme = paper.theme === "night" ? "day" : "night";
+    }
+
+    if (button.hasAttribute("data-reset")) {
+      for (const sample of document.querySelectorAll<HTMLElement>(
+        ".samples .notice",
+      ))
+        sample.hidden = false;
+    }
+
+    if (button === resolve) {
+      resolveNotice(draftKey);
+      resolveNotice(mapKey);
+
+      return;
+    }
+
+    const tone = button.dataset.send;
+
+    if (!tone) return;
+
+    const sample = document.querySelector<HTMLElement>(
+      `.samples [data-tone="${tone}"]`,
+    )!;
+    const text = sample.querySelector("[data-message]")!.textContent!.trim();
+
+    const action =
+      tone === "error" || button.hasAttribute("data-action")
+        ? {
+            label: "Show inline",
+            href: `/lab/notice/#${sample.id}`,
+            run() {
+              sample.hidden = false;
+              sample.focus();
+            },
+          }
+        : undefined;
+
+    const key = tone === "info" ? mapKey : draftKey;
+    passNotice(text, tone, { key, action });
+  });
+</script>
+
+<style>
+  .proof {
+    max-width: 65rem;
+    padding: var(--page-top) var(--pad) 9rem;
+    margin-inline: auto;
+  }
+  header,
+  .letterhead,
+  .send {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header {
+    min-height: 44px;
+  }
+  header a {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  header span,
+  .round-trip h2 span {
+    color: var(--muted);
+    font: 500 var(--meta-size) var(--mono);
+  }
+  [data-paper] :global(svg:last-of-type),
+  :global([data-theme="night"]) [data-paper] :global(svg:first-of-type) {
+    display: none;
+  }
+  :global([data-theme="night"]) [data-paper] :global(svg:last-of-type) {
+    display: block;
+  }
+  .letterhead {
+    margin-block: 12px var(--section-gap);
+    padding-block: 16px;
+    color: var(--accent);
+    border-block: 1px solid var(--rule);
+  }
+  .letterhead svg {
+    width: 36%;
+  }
+  h1 {
+    font-size: clamp(40px, 7vw, 84px);
+    font-weight: 560;
+    letter-spacing: -0.065em;
+    color: var(--ink);
+  }
+  h2 span {
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .samples {
+    display: grid;
+    grid-template-columns: minmax(0, 2.25fr) minmax(12rem, 1fr);
+    gap: var(--section-gap);
+  }
+  section {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .send {
+    color: var(--accent);
+    font-weight: 530;
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 0;
+  }
+  .send:hover {
+    color: var(--mark);
+    border-color: currentColor;
+  }
+  .round-trip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    grid-column: 1 / -1;
+    margin-top: 16px;
+  }
+  .round-trip h2 {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .round-trip .btn {
+    padding-inline: 10px;
+  }
+  @media (max-width: 720px) {
+    .proof {
+      padding-inline: 8px;
+    }
+    .samples {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    section:last-child {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      font-size: 14px;
+    }
+    section:last-child :is(header, [data-action]) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

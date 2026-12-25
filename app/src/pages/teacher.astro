@@ -1,0 +1,14 @@
+---
+import Screen from "../layouts/Screen.astro";
+import TeacherProfile from "../components/TeacherProfile.astro";
+import "../../reader.css";
+---
+
+<Screen page="teacher">
+  <TeacherProfile />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../reader.js";
+    register("teacher", render);
+  </script>
+</Screen>

@@ -1,0 +1,97 @@
+.account-profile {
+  margin: 0 var(--pad) var(--section-gap);
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  font-size: var(--item-size);
+  overflow-wrap: anywhere;
+}
+.account-profile :is([data-summary], form, label) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.account-profile form {
+  max-width: 38rem;
+  margin-block: 12px;
+}
+.account-profile label {
+  gap: 5px;
+  font-weight: 520;
+}
+.account-profile :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--control-radius);
+  background: var(--sheet);
+  font-size: max(16px, 1em);
+  font-weight: 400;
+  resize: vertical;
+}
+.account-profile input[type="date"] {
+  max-width: 18rem;
+}
+.account-profile p {
+  max-width: 62ch;
+}
+.account-profile [data-bio] {
+  white-space: pre-wrap;
+}
+.account-profile details {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--bar) + 16px);
+}
+.account-profile summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-size: var(--heading-size);
+  letter-spacing: -0.032em;
+  font-weight: 515;
+}
+.account-profile summary:hover {
+  color: var(--accent);
+}
+.account-profile .notice {
+  margin-block: 12px;
+}
+.profile-stats,
+.profile-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.profile-stats {
+  margin: 0 0 8px;
+  gap: 12px 32px;
+}
+.profile-stats dt,
+.account-profile li span {
+  color: var(--muted);
+  font-size: var(--meta-size);
+}
+.profile-stats dd {
+  margin: 0;
+  font-size: var(--heading-size);
+  font-variant-numeric: tabular-nums;
+}
+.account-profile ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.account-profile li {
+  display: grid;
+  gap: 2px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.personal-sheet > h2 + p {
+  margin-block: 6px 20px;
+}
+.settings-preview {
+  max-width: 60ch;
+  margin-block: 20px;
+}

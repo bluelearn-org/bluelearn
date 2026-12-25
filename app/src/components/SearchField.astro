@@ -1,0 +1,36 @@
+---
+import { Search, X } from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
+
+interface Props {
+  class: string;
+  label: string;
+  placeholder: string;
+  name?: string;
+  autocomplete?: "off";
+  clearable?: boolean;
+}
+
+const {
+  class: className,
+  label,
+  placeholder,
+  name,
+  autocomplete,
+  clearable,
+} = Astro.props;
+const Field = clearable ? "div" : "label";
+---
+
+<Field
+  class:list={["search-field", className]}
+  role={clearable ? "search" : undefined}
+>
+  <Search aria-hidden="true" size={18} stroke-width={1.7} />
+  <input type="search" {name} {autocomplete} aria-label={label} {placeholder} />
+  {clearable && (
+    <IconButton aria-label="Clear search" hidden>
+      <X aria-hidden="true" size={18} stroke-width={1.7} />
+    </IconButton>
+  )}
+</Field>

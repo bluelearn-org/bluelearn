@@ -1,0 +1,14 @@
+---
+import Screen from "../layouts/Screen.astro";
+import WriterPublication from "../components/WriterPublication.astro";
+import "../../writer.css";
+---
+
+<Screen page="check">
+  <WriterPublication />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../writer.js";
+    register("check", render);
+  </script>
+</Screen>

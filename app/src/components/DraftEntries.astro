@@ -1,0 +1,14 @@
+---
+import { PenLine } from "@lucide/astro";
+---
+
+<template class="bpw-draft-entry">
+  <a>
+    <span>
+      <span data-draft-title></span>
+      <small></small>
+    </span>
+    <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+  </a>
+</template>
+<p data-draft-empty>Start writing to save your first draft here.</p>

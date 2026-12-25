@@ -1,0 +1,46 @@
+---
+import Document from "./Document.astro";
+import Notice from "../primitives/Notice.astro";
+import LoadingScreen from "../components/LoadingScreen.astro";
+import Masthead from "../components/Masthead.astro";
+import Finder from "../components/Finder.astro";
+import { pages } from "../pages.js";
+
+interface Props {
+  page: keyof typeof pages;
+}
+const { page } = Astro.props;
+---
+
+<Document title={pages[page]}>
+  <a class="skip" href="#content" transition:persist="skip">
+    Skip to content
+  </a>
+  <Masthead />
+  <Notice passing />
+  <Notice data-storage tone="error" dismiss />
+  <div class="workspace">
+    <main id="content" tabindex="-1" data-page={page} aria-busy="true">
+      <noscript>Enable JavaScript to open Bluelearn.</noscript>
+    </main>
+    <LoadingScreen page={page} />
+  </div>
+  <Finder />
+  <template id="page-failure">
+    <div class="boot">
+      <h2>Couldn’t open this page</h2>
+      <Notice tone="error">
+        <button slot="action" type="button" class="btn">
+          Try again
+        </button>
+      </Notice>
+      <a href="/" class="btn">
+        Home
+      </a>
+    </div>
+  </template>
+  <script>
+    import "../../main.js";
+  </script>
+  <slot />
+</Document>

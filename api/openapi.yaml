@@ -1,0 +1,1176 @@
+openapi: 3.1.0
+info:
+  title: Bluelearn API
+  version: 0.2.0
+  description: >
+    Account, personal work and community publications. The session lives in the
+    HttpOnly cookie `bl_session`. All responses, including errors, have
+    `Cache-Control: no-store`. Blueprint proxies these routes under `/account`.
+servers:
+  - url: http://127.0.0.1:8810
+security:
+  - session: []
+paths:
+  /session:
+    parameters:
+      - $ref: "#/components/parameters/Write"
+    post:
+      summary: Sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "204":
+          description: Signed in. The response sets the session cookie.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: bl_session=<token>; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600; Secure
+        "401":
+          description: Unknown email, wrong password, or a deleted or banned account. The body is the same for each.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: invalid email or password }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      summary: Sign out
+      description: Revokes the session in the cookie, if any, and clears the cookie. Suspended users may sign out.
+      security: []
+      responses:
+        "204":
+          description: Signed out.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: bl_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0
+        "403":
+          description: Missing or invalid write header.
+  /me:
+    get:
+      summary: The signed-in user
+      responses:
+        "200":
+          description: The caller's identity and current roles.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /drafts:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: The caller's drafts
+      description: Revisions the caller wrote that are still drafts, newest change first.
+      responses:
+        "200":
+          description: The caller's drafts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DraftSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      summary: Start a new guide
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      description: Creates a guide base, its first guide and a draft revision, all owned by the caller.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DraftInput" }
+      responses:
+        "201":
+          description: The new draft.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Draft" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "422": { $ref: "#/components/responses/InvalidDraft" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      summary: Delete the selected account drafts together
+      description: One unavailable or changed draft cancels the whole selection. Published editions stay available.
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              maxItems: 100
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, updated_at]
+                properties:
+                  id: { type: string, format: uuid }
+                  updated_at: { type: string, format: date-time }
+      responses:
+        "204": { description: Deleted all selected drafts. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { description: Selection changed or unavailable. Nothing was deleted. }
+        "422": { description: Invalid selection. }
+  /drafts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - name: id
+        in: path
+        required: true
+        description: The guide revision id.
+        schema: { type: string, format: uuid }
+    get:
+      summary: One of the caller's drafts
+      responses:
+        "200":
+          description: The revision.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Draft" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      summary: Edit a draft
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      description: >
+        Supply the exact updated_at string from the last read or save, without
+        converting or rounding it. Absent fields stay unchanged. An empty string
+        clears a text field. Supplied details replace all previous details.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DraftPatch" }
+      responses:
+        "200":
+          description: The edited draft.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Draft" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The version is missing or stale, or this revision is no longer a draft. No changes were saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: draft has changed }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "422": { $ref: "#/components/responses/InvalidDraft" }
+  /identity/signup:
+    post:
+      summary: Create an account and send a confirmation email
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password, accepted_policies]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password, writeOnly: true }
+                accepted_policies: { const: true }
+      responses:
+        "204": { description: "Create an account and send a confirmation email." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/resend:
+    post:
+      summary: Resend confirmation
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "204": { description: "Resend confirmation." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/verify:
+    post:
+      summary: Confirm the signup link and set the username and password without opening a session
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, link, password, username]
+              properties:
+                email: { type: string, format: email }
+                link: { type: string, format: uri }
+                password: { type: string, format: password, writeOnly: true }
+                username: { type: string, pattern: "^[A-Za-z0-9_-]{3,30}$" }
+      responses:
+        "200":
+          description: "The link and password are accepted, but the username was not saved. Settings can change it."
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [username_saved]
+                properties:
+                  username_saved: { type: boolean, const: false }
+        "204": { description: "Confirm the signup link and set the username and password without opening a session." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/recover:
+    post:
+      summary: Request password recovery
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "204": { description: "Request password recovery." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/reset:
+    post:
+      summary: Use a recovery link and revoke existing sessions
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, link, password]
+              properties:
+                email: { type: string, format: email }
+                link: { type: string, format: uri }
+                password: { type: string, format: password, writeOnly: true }
+      responses:
+        "204": { description: "Use a recovery link and revoke existing sessions." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/security:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: Current and pending email addresses
+      responses:
+        "200": { description: "Current and pending email addresses." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/email:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    post:
+      summary: Start an email change
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, current_password]
+              properties:
+                email: { type: string, format: email }
+                current_password: { type: string, format: password, writeOnly: true }
+      responses:
+        "204": { description: "Start an email change." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/confirm-email:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    post:
+      summary: Confirm one address and check confirmed before signing in again
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [link]
+              properties:
+                link: { type: string, format: uri }
+      responses:
+        "200": { description: "Confirm one address and check confirmed before signing in again." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/password:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    post:
+      summary: Change password and revoke sessions
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [current_password, password]
+              properties:
+                current_password: { type: string, format: password, writeOnly: true }
+                password: { type: string, format: password, writeOnly: true }
+      responses:
+        "204": { description: "Change password and revoke sessions." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /identity/delete:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    post:
+      summary: Delete the account and remove public attribution
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [current_password, confirmation]
+              properties:
+                current_password: { type: string, format: password, writeOnly: true }
+                confirmation: { const: DELETE }
+      responses:
+        "204": { description: "Delete the account and remove public attribution." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /profile:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: Profile, roles and contribution statistics
+      responses:
+        "200": { description: "Profile, roles and contribution statistics." }
+        default: { $ref: "#/components/responses/Refusal" }
+    patch:
+      summary: Update the profile and return its new version
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expected_updated_at]
+              properties:
+                expected_updated_at: { type: string, format: date-time }
+                username: { type: string, pattern: "^[A-Za-z0-9_-]{3,30}$" }
+                display_name: { type: [string, "null"] }
+                bio: { type: [string, "null"] }
+      responses:
+        "200": { description: "Update the profile and return its new version." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /profile/date-of-birth:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: Private date of birth and version, both initially null
+      responses:
+        "200": { description: "Private date of birth and version, both initially null." }
+        default: { $ref: "#/components/responses/Refusal" }
+    patch:
+      summary: Set or clear the private birth date
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [date_of_birth, expected_updated_at]
+              properties:
+                date_of_birth: { type: [string, "null"], format: date }
+                expected_updated_at: { type: [string, "null"], format: date-time }
+      responses:
+        "200": { description: "Set or clear the private birth date." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /profile/activity:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: before, in: query, required: false, schema: { type: string, format: date-time } }
+      - { name: id, in: query, required: false, schema: { type: string, format: uuid } }
+      - { name: kind, in: query, required: false, schema: { type: string } }
+    get:
+      summary: Newest first, with the last row as the next cursor
+      responses:
+        "200": { description: "Newest first, with the last row as the next cursor." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /boards:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: List private map summaries
+      responses:
+        "200": { description: "List private map summaries." }
+        default: { $ref: "#/components/responses/Refusal" }
+    post:
+      summary: Save a private map and return its summary
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, board]
+              properties:
+                name: { type: string }
+                board: { $ref: "#/components/schemas/Board" }
+      responses:
+        "201": { description: "Save a private map and return its summary." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /boards/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Read an owned map and its version
+      responses:
+        "200": { description: "Read an owned map and its version." }
+        default: { $ref: "#/components/responses/Refusal" }
+    patch:
+      summary: Rename or update an owned map
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              properties:
+                version: { type: integer }
+                name: { type: string }
+                board: { $ref: "#/components/schemas/Board" }
+      responses:
+        "200": { description: "Rename or update an owned map." }
+        default: { $ref: "#/components/responses/Refusal" }
+    delete:
+      summary: Remove a private map
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              properties:
+                version: { type: integer }
+      responses:
+        "204": { description: "Remove a private map." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /follows:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: Published subjects and the current follow state
+      responses:
+        "200": { description: "Published subjects and the current follow state." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /follows/{slug}:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: slug, in: path, required: true, schema: { type: string } }
+    put:
+      summary: Follow a published subject
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      responses:
+        "204": { description: "Follow a published subject." }
+        default: { $ref: "#/components/responses/Refusal" }
+    delete:
+      summary: Unfollow a subject
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      responses:
+        "204": { description: "Unfollow a subject." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /notices:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: filter, in: query, required: false, schema: { enum: [all, unread] } }
+      - { name: category, in: query, required: false, schema: { enum: [guide_statuses, variant_statuses, community_engagement, review_workflows] } }
+      - { name: before, in: query, required: false, schema: { type: string, format: date-time } }
+      - { name: before_id, in: query, required: false, schema: { type: string, format: uuid } }
+    get:
+      summary: List notices with unread count and pagination
+      responses:
+        "200": { description: "List notices with unread count and pagination." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /notices/unread-count:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: Count unread account notifications
+      responses:
+        "200": { description: "Count unread account notifications." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /notices/{id}/read:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Mark the displayed notification as read
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [occurred_at]
+              properties:
+                occurred_at: { type: string, format: date-time }
+      responses:
+        "204": { description: "Mark the displayed notification as read." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /notices/read-all:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    post:
+      summary: Mark notices through the newest displayed timestamp
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [through]
+              properties:
+                through: { type: string, format: date-time }
+                category: { enum: [guide_statuses, variant_statuses, community_engagement, review_workflows] }
+      responses:
+        "204": { description: "Mark notices through the newest displayed timestamp." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /notices/preferences:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: Effective notification preferences
+      responses:
+        "200": { description: "Effective notification preferences." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /notices/preferences/{kind}:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: kind, in: path, required: true, schema: { type: string } }
+    put:
+      summary: Set a notification preference
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        "204": { description: "Set a notification preference." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /requests:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+    get:
+      summary: List account requests and published answers
+      responses:
+        "200": { description: "List account requests and published answers." }
+        default: { $ref: "#/components/responses/Refusal" }
+    post:
+      summary: Ask a question and return its identifier
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [title, summary]
+              properties:
+                title: { type: string }
+                summary: { type: string }
+      responses:
+        "201": { description: "Ask a question and return its identifier." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /requests/{id}/resolve:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Select a published answer as the person who asked
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [edition_id]
+              properties:
+                edition_id: { type: string, format: uuid }
+      responses:
+        "204": { description: "Select a published answer as the person who asked." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /community:
+    parameters:
+      - { name: author, in: query, required: false, schema: { type: string } }
+      - { name: page, in: query, required: false, schema: { type: integer } }
+    get:
+      summary: List the latest Community editions
+      security: []
+      responses:
+        "200": { description: "List the latest Community editions." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /community/{edition}:
+    parameters:
+      - { name: edition, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Read a public edition and its edition history
+      security: []
+      responses:
+        "200": { description: "Read a public edition and its edition history." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /community/drafts/{id}/preview:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Preview the exact public article and obtain a confirmation or the existing publication
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expected_updated_at]
+              properties:
+                expected_updated_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: >
+            An unchanged published draft returns published (the edition UUID).
+            Otherwise the preview includes the article, next edition number,
+            previous_edition (the last public edition UUID or null for the first),
+            request and confirmation. Publishing does not replace earlier editions.
+        default: { $ref: "#/components/responses/Refusal" }
+  /community/drafts/{id}/publish:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Publish the confirmed edition without a review queue
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expected_updated_at, confirmation, public_for_all]
+              properties:
+                expected_updated_at: { type: string, format: date-time }
+                confirmation: { type: string, format: uuid }
+                public_for_all: { const: true }
+      responses:
+        "200": { description: "Publish the confirmed edition without a review queue." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /community/{edition}/verify:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: edition, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Mark this edition after an independent verifier checks the standards
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [standards_checked]
+              properties:
+                standards_checked: { const: true }
+      responses:
+        "204": { description: "Mark this edition after an independent verifier checks the standards." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /reader/guides:
+    get:
+      summary: List the local published explanations and subject tags
+      security: []
+      responses:
+        "200": { description: "List the local published explanations and subject tags." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /reader:
+    parameters:
+      - { name: slug, in: query, required: true, schema: { type: string } }
+      - { name: variant, in: query, required: false, schema: { type: string } }
+      - { name: guide_id, in: query, required: false, schema: { type: string, format: uuid } }
+    get:
+      summary: Read a local guide without restricted content
+      security: []
+      responses:
+        "200": { description: "Local guide without restricted content, or null when an optional guide_id match is absent. A topic without a default has a null guide and lists its explanations in variants." }
+        "404": { description: "The requested local guide or variant does not exist." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /reader/{guide}/{revision}:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: guide, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: revision, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Get access state and vote information without restricted text
+      responses:
+        "200": { description: "Get access state and vote information without restricted text." }
+        default: { $ref: "#/components/responses/Refusal" }
+    post:
+      summary: Confirm adult access for one reading
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirmed]
+              properties:
+                confirmed: { const: true }
+      responses:
+        "200": { description: "Confirm adult access for one reading." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /reader/{guide}/{revision}/vote:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: guide, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: revision, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      summary: Vote on the current explanation, with reason required for downvotes
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [direction, expected_updated_at]
+              properties:
+                direction: { enum: [up, down] }
+                reason: { enum: [unclear, factually_wrong, missing_step, outdated, broken_link, prereq_gap, wrong_level, scope_creep] }
+                note: { type: string }
+                expected_updated_at: { type: [string, "null"], format: date-time }
+                confirmed: { type: boolean }
+      responses:
+        "200": { description: "Vote on the current explanation, with reason required for downvotes." }
+        default: { $ref: "#/components/responses/Refusal" }
+    delete:
+      summary: Retract a vote
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expected_updated_at]
+              properties:
+                expected_updated_at: { type: string, format: date-time }
+                confirmed: { type: boolean }
+      responses:
+        "200": { description: "Retract a vote." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /shelf:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: catalogue, in: query, required: true, schema: { enum: [live, seeded] } }
+    get:
+      summary: Read library, history, epoch and version
+      responses:
+        "200": { description: "Read library, history, epoch and version." }
+        default: { $ref: "#/components/responses/Refusal" }
+    put:
+      summary: Save a reference and return its bookmark id
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Work"
+      responses:
+        "200": { description: "Save a reference and return its bookmark id." }
+        default: { $ref: "#/components/responses/Refusal" }
+    delete:
+      summary: Remove a bookmark
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id: { type: integer }
+      responses:
+        "204": { description: "Remove a bookmark." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /shelf/preference:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: catalogue, in: query, required: true, schema: { enum: [live, seeded] } }
+    put:
+      summary: Set permission to record history and return the new epoch
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled, epoch]
+              properties:
+                enabled: { type: boolean }
+                epoch: { type: integer }
+      responses:
+        "200": { description: "Set permission to record history and return the new epoch." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /shelf/history:
+    parameters:
+      - $ref: "#/components/parameters/Account"
+      - { name: catalogue, in: query, required: true, schema: { enum: [live, seeded] } }
+    put:
+      summary: Record a read only while opted in at this epoch
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [epoch, item]
+              properties:
+                epoch: { type: integer }
+                item: { $ref: "#/components/schemas/Work" }
+      responses:
+        "204": { description: "Record a read only while opted in at this epoch." }
+        default: { $ref: "#/components/responses/Refusal" }
+    delete:
+      summary: Clear history or remove one entry by id and return the new version and epoch
+      parameters:
+        - $ref: "#/components/parameters/Write"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action, version]
+              properties:
+                action: { enum: [remove, clear] }
+                version: { type: integer }
+                id: { type: integer }
+      responses:
+        "200": { description: "Clear history or remove one entry by id and return the new version and epoch." }
+        default: { $ref: "#/components/responses/Refusal" }
+components:
+  parameters:
+    Write:
+      name: X-Bluelearn
+      in: header
+      required: true
+      schema: { type: string, const: "1" }
+    Account:
+      name: X-Bluelearn-User
+      in: header
+      required: true
+      description: The id from /me must match the live session.
+      schema: { type: string, format: uuid }
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: bl_session
+  responses:
+    Refusal:
+      description: >
+        400 or 422 for invalid input, 401 for missing or changed identity, 403 for
+        insufficient permissions, 404 for an unavailable item, 409 or 412 for a
+        conflict, 413 for oversized input, 429 for rate limits and 503 when the
+        local identity service is not configured.
+    Unauthorized:
+      description: No valid session, account deleted or banned, or the required account header is missing or does not match the session.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: sign in required }
+    Forbidden:
+      description: Suspended account, missing account status, or invalid or missing write header. Sign-in does not issue a session on refusal.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: account suspended }
+    TooLarge:
+      description: Draft request exceeds 12 MiB, including images and JSON encoding.
+    InvalidDraft:
+      description: Invalid fields, unsupported source, unsafe image or exceeded field limit.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: No such revision, another author's revision, or a read of a non-draft.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: not found }
+  schemas:
+    Board:
+      type: object
+      required: [nodes, links]
+      additionalProperties: false
+      properties:
+        nodes: { type: array, items: { type: object } }
+        links: { type: array, items: { type: object, required: [from, to, kind] } }
+        islands: { type: array, items: { type: object, required: [id, title, hue, x, y, folded] } }
+        active: { type: integer, minimum: 0 }
+    Work:
+      type: object
+      required: [kind, slug, title]
+      additionalProperties: false
+      properties:
+        kind: { enum: [guide, map] }
+        slug: { $ref: "#/components/schemas/Identifier" }
+        title: { type: string, maxLength: 500 }
+        author: { type: string }
+        variant: { type: string }
+        local: { const: "1" }
+        edition: { type: string, format: uuid }
+        path: { type: string }
+        node: { type: string }
+        focus: { const: "1" }
+        view: { enum: [list, overview] }
+        route: { type: string }
+        planet: { type: string }
+        island: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Me:
+      type: object
+      required: [id, username, display_name, email_confirmed, roles]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: [string, "null"] }
+        email_confirmed:
+          type: boolean
+          description: A confirmed email address is required for a session.
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [verifier, moderator, curator, admin, official, lead-verifier]
+    Identifier:
+      type: string
+      pattern: '^[a-zA-Z0-9_-]{1,256}$'
+    Source:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [kind, slug]
+          properties:
+            kind: { const: guide }
+            slug: { $ref: "#/components/schemas/Identifier" }
+            local: { const: "1", description: Use the account catalogue instead of the public preview. }
+            variant: { $ref: "#/components/schemas/Identifier" }
+            title: { type: string, maxLength: 500 }
+            author: { type: string, maxLength: 256 }
+        - type: object
+          additionalProperties: false
+          required: [kind, id]
+          properties:
+            kind: { const: request }
+            id: { $ref: "#/components/schemas/Identifier" }
+            title: { type: string, maxLength: 500 }
+            summary: { type: string, maxLength: 4000 }
+    Placement:
+      type: object
+      additionalProperties: false
+      required: [mode, suggested]
+      description: Between requires two distinct guide slugs.
+      properties:
+        mode: { enum: [alone, beside, between] }
+        suggested: { type: boolean }
+        first: { $ref: "#/components/schemas/Identifier" }
+        second: { $ref: "#/components/schemas/Identifier" }
+        variant: { $ref: "#/components/schemas/Identifier" }
+      oneOf:
+        - properties: { mode: { const: alone }, first: false, second: false, variant: false }
+        - properties: { mode: { const: beside }, second: false }
+          required: [first]
+        - properties: { mode: { const: between } }
+          required: [first, second]
+    DraftDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        images:
+          type: object
+          description: Each key uses two unsigned 32-bit integers. Each value is a base64 raster data URI with matching file signature, at most 700 KiB including the prefix.
+          maxProperties: 16
+          propertyNames: { pattern: '^image-[0-9]{1,10}-[0-9]{1,10}$' }
+          additionalProperties:
+            type: string
+            maxLength: 716800
+            pattern: '^data:image/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+={0,2}$'
+        tags:
+          type: array
+          maxItems: 64
+          description: Slugs must be unique.
+          items:
+            type: object
+            additionalProperties: false
+            required: [slug, name]
+            properties:
+              slug: { $ref: "#/components/schemas/Identifier" }
+              name: { type: string, pattern: '\S', maxLength: 256 }
+        tagsEdited: { type: boolean }
+        placement: { $ref: "#/components/schemas/Placement" }
+        summarySuggested: { type: boolean }
+        source: { $ref: "#/components/schemas/Source" }
+      if:
+        required: [tagsEdited]
+        properties: { tagsEdited: { const: true } }
+      then:
+        required: [tags]
+    DraftInput:
+      type: object
+      additionalProperties: false
+      description: Maximum request size is 12 MiB. Empty strings are stored as null.
+      properties:
+        title: { type: string, maxLength: 500 }
+        summary: { type: string, maxLength: 4000 }
+        body: { type: string, maxLength: 1000000 }
+        details: { $ref: "#/components/schemas/DraftDetails" }
+    DraftPatch:
+      type: object
+      additionalProperties: false
+      required: [expected_updated_at]
+      properties:
+        expected_updated_at: { type: string, format: date-time }
+        title: { $ref: "#/components/schemas/DraftInput/properties/title" }
+        summary: { $ref: "#/components/schemas/DraftInput/properties/summary" }
+        body: { $ref: "#/components/schemas/DraftInput/properties/body" }
+        details: { $ref: "#/components/schemas/DraftDetails" }
+    DraftSummary:
+      type: object
+      required: [id, title, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: [string, "null"] }
+        updated_at: { type: string, format: date-time }
+    Draft:
+      type: object
+      required: [id, guide_id, guide_base_id, title, summary, body, status, created_at, updated_at, details]
+      properties:
+        id: { type: string, format: uuid, description: The guide revision id. }
+        guide_id: { type: string, format: uuid }
+        guide_base_id: { type: string, format: uuid }
+        title: { type: [string, "null"] }
+        summary: { type: [string, "null"] }
+        body: { type: [string, "null"] }
+        status: { type: string, const: draft }
+        details: { $ref: "#/components/schemas/DraftDetails" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }

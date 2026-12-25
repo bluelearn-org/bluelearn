@@ -1,0 +1,347 @@
+---
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Download,
+  ExternalLink,
+  FilePen,
+  Focus,
+  Grid2x2,
+  GripVertical,
+  Link,
+  List,
+  Maximize2,
+  Minus,
+  PenLine,
+  Plus,
+  Trash,
+  LinkBroken,
+} from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="desk-start">
+  <section class="dp-start">
+    <h2>What are you trying to understand?</h2>
+    <p>Paste a link or some text straight onto the map.</p>
+    <h3 class="eyebrow"></h3>
+    <div class="dp-picks"></div>
+  </section>
+</template>
+
+<template id="desk-reference">
+  <button type="button">
+    <span>
+      <span class="eyebrow"></span>
+      <span data-title></span>
+    </span>
+    <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+  </button>
+</template>
+
+<template id="desk-editor">
+  <div class="dp-tools">
+    <div class="dp-actions">
+      <button type="button" class="btn primary" data-act="quick" aria-keyshortcuts="N">
+        <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+        Quick card
+      </button>
+      <button type="button" class="btn" data-act="pick">
+        <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
+        Guide or path
+      </button>
+      <button type="button" class="btn" data-act="media">
+        <Link size={18} stroke-width={1.7} aria-hidden="true" />
+        Link or media
+      </button>
+      <button type="button" class="btn" data-act="pick-draft">
+        <FilePen size={18} stroke-width={1.7} aria-hidden="true" />
+        Link draft
+      </button>
+    </div>
+    <div class="dp-views">
+      <button type="button" class="btn plain" data-act="export" title="Download map as JSON">
+        <Download size={18} stroke-width={1.7} aria-hidden="true" />
+        Export
+      </button>
+      <div class="dp-switch" role="group" aria-label="Map view">
+        <button type="button" data-act="canvas">
+          <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
+          Map
+        </button>
+        <button type="button" data-act="focus">
+          <Focus size={18} stroke-width={1.7} aria-hidden="true" />
+          Focus
+        </button>
+        <button type="button" data-act="list">
+          <List size={18} stroke-width={1.7} aria-hidden="true" />
+          List
+        </button>
+      </div>
+
+      <div class="dp-camera" role="group" aria-label="Map zoom">
+        <IconButton data-zoom="out" aria-label="Zoom out" title="Zoom out">
+          <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+        </IconButton>
+        <button
+          type="button"
+          class="btn plain"
+          data-zoom="reset"
+          title="Reset zoom to 100%"
+        >
+          100%
+        </button>
+        <IconButton data-zoom="in" aria-label="Zoom in" title="Zoom in">
+          <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+        </IconButton>
+        <IconButton
+          data-zoom="fit"
+          aria-label="Fit all cards in view"
+          title="Fit all cards in view"
+        >
+          <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
+        </IconButton>
+      </div>
+    </div>
+  </div>
+  <div class="dp-frame">
+    <div class="dp-stage">
+      <div class="dp-surface" tabindex="-1"></div>
+      <div class="dp-selection-bar" data-no-pan role="group" aria-label="Selected cards" hidden>
+        <span data-selection-count aria-live="polite"></span>
+        <button type="button" data-act="group">Make island</button>
+        <div class="dp-washes" role="group" aria-label="Card wash"></div>
+        <button type="button" data-act="remove-selected">Remove</button>
+      </div>
+    </div>
+    <aside class="dp-detail" aria-label="Selected item" tabindex="-1"></aside>
+  </div>
+</template>
+
+<template id="desk-canvas">
+  <div class="dp-board">
+    <svg class="dp-lines" aria-hidden="true">
+      <defs>
+        <marker
+          id="dp-arrow"
+          viewBox="0 0 8 8"
+          refX="8"
+          refY="4"
+          markerWidth="8"
+          markerHeight="8"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M0 0 8 4 0 8Z" fill="var(--accent)" />
+        </marker>
+        <marker
+          id="dp-walk"
+          viewBox="0 0 8 8"
+          refX="8"
+          refY="4"
+          markerWidth="8"
+          markerHeight="8"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M0 0 8 4 0 8Z" fill="var(--mark)" />
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</template>
+<template id="desk-tile">
+  <button
+    type="button"
+    class="dp-node"
+    data-node
+    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+  >
+    <span class="dp-node-kind eyebrow">
+      <GripVertical size={18} stroke-width={1.7} aria-hidden="true" />
+    </span>
+    <span class="dp-node-title"></span>
+    <span class="dp-node-author"></span>
+  </button>
+</template>
+
+<template id="desk-external">
+  <a class="dp-external" target="_blank" rel="noopener noreferrer" data-no-pan>
+    <span></span>
+    <ExternalLink size={14} stroke-width={1.7} aria-hidden="true" />
+  </a>
+</template>
+
+<template id="desk-island">
+  <section class="dp-island">
+    <header
+      class="dp-island-head"
+      role="group"
+      data-island-drag
+      tabindex="0"
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+    >
+      <GripVertical size={18} stroke-width={1.7} aria-hidden="true" />
+      <input type="text" maxlength="100" aria-label="Island title" data-no-pan />
+      <span data-card-count></span>
+      <div class="dp-washes" role="group" aria-label="Island wash" data-no-pan></div>
+      <div class="dp-island-actions">
+        <button type="button" data-act="fold" aria-expanded="true">− Fold</button>
+        <button type="button" data-act="ungroup">Ungroup</button>
+      </div>
+    </header>
+  </section>
+</template>
+<template id="desk-folio">
+  <section
+    class="dp-island dp-folio"
+    data-island-drag
+    tabindex="0"
+    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+  >
+    <h3></h3>
+    <div class="dp-landmarks"></div>
+    <div class="dp-island-actions">
+      <span data-card-count></span>
+      <button type="button" data-act="fold" aria-expanded="false">Open +</button>
+    </div>
+  </section>
+</template>
+
+<template id="desk-port">
+  <button
+    type="button"
+    class="dp-port"
+    data-port
+    title="Drag or select to connect to another card"
+    aria-describedby="desk-link-hint"
+    aria-pressed="false"
+  >
+    <ArrowRight size={24} stroke-width={1.7} aria-hidden="true" />
+  </button>
+</template>
+
+<template id="desk-branch-icon">
+  <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+
+<template id="desk-list">
+  <div class="dp-list">
+    <p class="dp-hint">
+      Reading order follows solid arrows. Related cards can be read in either order.
+    </p>
+    <ol></ol>
+  </div>
+</template>
+<template id="desk-list-row">
+  <li>
+    <button type="button" data-node>
+      <span>
+        <span class="eyebrow"></span>
+        <span data-title></span>
+      </span>
+    </button>
+  </li>
+</template>
+
+<template id="desk-detail">
+  <button type="button" class="dp-return dp-link" data-act="back">
+    <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
+    <span></span>
+  </button>
+  <section>
+    <header>
+      <h2 class="eyebrow dp-kind"></h2>
+      <button type="button" class="icon-btn" data-act="remove">
+        <Trash size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+    </header>
+    <button type="button" class="dp-link" data-act="fold" hidden></button>
+    <h3 class="dp-name"></h3>
+    <a class="dp-credit"></a>
+    <p class="dp-guide-summary" hidden></p>
+    <a class="btn primary" data-open>
+      <span class="bp-forward"></span>
+    </a>
+    <p class="dp-excerpt"></p>
+    <Notice tone="warning" data-unreadable-draft>
+      This card has no available draft.
+    </Notice>
+    <button type="button" class="dp-link" data-act="relink" hidden>Link a draft</button>
+    <button type="button" class="dp-link" data-act="unlink" hidden>Unlink draft</button>
+    <div class="dp-actions">
+      <button type="button" class="btn" data-act="edit">
+        <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+        Edit
+      </button>
+      <button type="button" class="btn" data-act="draft">
+        <span class="bp-forward">Make a draft</span>
+      </button>
+    </div>
+  </section>
+  <section class="dp-trail">
+    <h3 class="eyebrow">Your trail</h3>
+    <ol></ol>
+  </section>
+  <section data-connections>
+    <header>
+      <h3 class="eyebrow">Connections</h3>
+      <button type="button" class="dp-link" data-act="connect">
+        <Link size={18} stroke-width={1.7} aria-hidden="true" />
+        Connect
+      </button>
+    </header>
+    <p class="dp-hint"></p>
+  </section>
+  <section data-nudges>
+    <h3 class="eyebrow">Map controls</h3>
+    <div class="dp-nudge" role="group" aria-label="Move selected card">
+      {["left", "up", "down", "right"].map((dir) => (
+        <button
+          type="button"
+          class={`icon-btn dp-${dir}`}
+          data-move={dir}
+          aria-label={`Move ${dir}`}
+          title={`Move ${dir}`}
+        >
+          <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+    <p class="dp-hint">
+      Drag a card or use the arrow keys to move it. Shift-click to select
+      several cards. Drag empty space to pan.
+    </p>
+    <p class="dp-hint" id="desk-link-hint">
+      Drag the arrow to the next card, or select the arrow and then the next
+      card. Select a wire to label it or change its type. Escape cancels.
+    </p>
+  </section>
+</template>
+<template id="desk-step">
+  <li>
+    <button type="button" data-jump></button>
+    <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
+  </li>
+</template>
+<template id="desk-current-step">
+  <li aria-current="step">
+    <span></span>
+  </li>
+</template>
+<template id="desk-relation">
+  <div class="dp-relation">
+    <button type="button" data-jump>
+      <span class="eyebrow"></span>
+      <span></span>
+    </button>
+    <button type="button" class="icon-btn" data-edit-wire title="Edit connection">
+      <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+    </button>
+    <button type="button" class="icon-btn" data-cut title="Disconnect">
+      <LinkBroken size={18} stroke-width={1.7} aria-hidden="true" />
+    </button>
+  </div>
+</template>

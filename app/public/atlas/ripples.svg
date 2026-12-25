@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="427" height="314" viewBox="0 0 427 314" fill="none" stroke="#74cdda" stroke-linecap="round" stroke-width="1.8">
+  <defs><path id="swell" d="M0 0q5 5 10 0q5 5 10 0m-13 6h6"/></defs>
+  <use href="#swell" x="62" y="92"/><use href="#swell" x="236" y="243"/><use href="#swell" x="360" y="36"/>
+  <path opacity=".7" d="M98 234h24m6 0h5m-31 5h7m195-104h34m-43 0h3m32 6h13M176 51h11m6 0h3M25 176h9m329 104h11m-4-6h9"/>
+  <path stroke="#f7d995" d="M50 267v8m-4-4h8m205-205v6m-3-3h6"/>
+  <path d="M206 158v10m-5-5h10m176 41v6m-3-3h6"/>
+</svg>

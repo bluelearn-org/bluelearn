@@ -1,0 +1,13 @@
+---
+import Desk from "../components/Desk.astro";
+import Screen from "../layouts/Screen.astro";
+---
+
+<Screen page="maps">
+  <Desk page="maps" />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../desk.js";
+    register("maps", render);
+  </script>
+</Screen>

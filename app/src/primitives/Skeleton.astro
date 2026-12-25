@@ -1,0 +1,28 @@
+---
+interface Props {
+  width?: string;
+  height?: string;
+  round?: boolean;
+}
+const { width = "100%", height = "0.85rem", round } = Astro.props;
+---
+
+<span
+  aria-hidden="true"
+  class:list={["skeleton", { round }]}
+  style={{ width, height: round ? "auto" : height }}
+></span>
+
+<style>
+  .skeleton {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    border-radius: var(--control-radius);
+    background: var(--line);
+  }
+  .round {
+    border-radius: 50%;
+    aspect-ratio: 1;
+  }
+</style>

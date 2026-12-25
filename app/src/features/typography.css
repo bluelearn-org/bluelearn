@@ -1,0 +1,36 @@
+:root[data-typeface="system"],
+[data-face="system"] {
+  --sans: system-ui, sans-serif;
+}
+:root[data-typeface="serif"],
+[data-face="serif"] {
+  --sans: Georgia, serif;
+}
+:root[data-typeface="mono"],
+[data-face="mono"] {
+  --sans: var(--mono);
+}
+[data-face="mona"] {
+  --sans: "Mona Sans Variable", Arial, sans-serif;
+}
+[data-face] {
+  font-family: var(--sans);
+}
+:root[data-text-size="14"] {
+  font-size: 14px;
+}
+:root[data-text-size="16"] {
+  font-size: 16px;
+}
+:root[data-text-size="18"] {
+  font-size: 18px;
+}
+:root[data-text-size]:not([data-text-size="auto"]) {
+  --item-size: 1rem;
+  --heading-size: 1.3rem;
+  --title-size: 1.9rem;
+  --meta-size: max(12px, 0.82rem);
+}
+:root[data-text-size]:not([data-text-size="auto"]) .prose {
+  font-size: 1rem;
+}

@@ -1,0 +1,37 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "@fontsource-variable/mona-sans/wght.css";
+import "@fontsource-variable/mona-sans/wght-italic.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
+import "../../style.css";
+
+interface Props {
+  title: string;
+}
+---
+
+<!doctype html>
+<html lang="en" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <ClientRouter fallback="swap" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>{Astro.props.title} · Bluelearn</title>
+    <link rel="icon" href="/assets/adam/adam-cheeky.webp" />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("bp:theme") || "day";
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error;
+        document.documentElement.dataset.theme = "day";
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

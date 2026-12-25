@@ -1,0 +1,26 @@
+---
+import { Funnel, Search } from "@lucide/astro";
+---
+
+<form role="search" class="hero-search">
+  <button type="submit" aria-label="Search">
+    <Search aria-hidden="true" size={18} stroke-width={1.7} />
+  </button>
+  <input
+    type="search"
+    aria-label="Search Bluelearn"
+    autocomplete="off"
+    name="q"
+    placeholder="Search Bluelearn…"
+  />
+  <label class="scope-choice">
+    <Funnel aria-hidden="true" size={18} stroke-width={1.7} />
+    <select name="scope" aria-label="Search scope">
+      <option value="">Everything</option>
+      <option value="maps">Paths</option>
+      <option value="guides">All guides</option>
+      <option value="guides:practical">Practical guides</option>
+      <option value="guides:theoretical">Theoretical guides</option>
+    </select>
+  </label>
+</form>

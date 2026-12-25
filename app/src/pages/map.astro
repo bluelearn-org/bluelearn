@@ -1,0 +1,18 @@
+---
+import AtlasScreen from "../components/AtlasScreen.astro";
+import MapScreen from "../components/MapScreen.astro";
+import Screen from "../layouts/Screen.astro";
+import "../../map.css";
+import "../atlas/atlas.css";
+---
+
+<Screen page="map">
+  <AtlasScreen />
+  <MapScreen />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../map.js";
+
+    register("map", render);
+  </script>
+</Screen>

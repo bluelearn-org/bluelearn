@@ -1,0 +1,218 @@
+---
+import Skeleton from "../primitives/Skeleton.astro";
+import { pages } from "../pages.js";
+
+interface Props {
+  page: keyof typeof pages;
+}
+const { page } = Astro.props;
+const documentPage = page === "guide" || page === "write";
+const cards = page === "teams" || page === "subjects";
+const list = ["library", "history", "requests", "drafts", "maps"].includes(
+  page,
+);
+const widths = ["86%", "62%", "77%", "92%", "69%", "81%"];
+---
+
+<div id="loading" role="status" hidden>
+  <span class="announcement">Loading {pages[page]}…</span>
+  <div class="shapes" aria-hidden="true" inert>
+    {page === "home" ? (
+      <div class="home-layout">
+        <div class="orbit">
+          <Skeleton round width="min(42vw, 36svh)" />
+          <Skeleton width="90%" height="3.5rem" />
+        </div>
+        {[0, 1].map(() => (
+          <div class="home-list">
+            <Skeleton width="48%" height="1.25rem" />
+            {widths.slice(0, 5).map((width) => (
+              <div class="lines">
+                <Skeleton width={width} />
+                <Skeleton width="38%" height="0.65rem" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    ) : documentPage ? (
+      <div class="paper">
+        <Skeleton width="72%" height="var(--title-size)" />
+        <div class="row">
+          <Skeleton round width="2rem" />
+          <Skeleton width="28%" />
+        </div>
+        {[0, 1, 2].map(() => (
+          <div class="lines">
+            {["98%", "92%", "96%", "61%"].map((width) => (
+              <Skeleton width={width} />
+            ))}
+          </div>
+        ))}
+      </div>
+    ) : (
+      <>
+        <div class="heading">
+          <Skeleton width="min(50%, 18rem)" height="var(--title-size)" />
+          <Skeleton width="min(38%, 24rem)" height="2.75rem" />
+        </div>
+        {page === "map" ? (
+          <div class="graph">
+            <Skeleton height="6rem" />
+            <div class="fork"></div>
+            <div class="branches">
+              <Skeleton width="43%" height="6rem" />
+              <Skeleton width="43%" height="6rem" />
+            </div>
+            <div class="fork"></div>
+            <Skeleton height="6rem" />
+          </div>
+        ) : (
+          <div class:list={["results", { list }]}>
+            {widths.map((width) => (
+              <div class="result">
+                {cards && <Skeleton height="clamp(6rem, 10vw, 10rem)" />}
+                <div class="row">
+                  {!cards && (
+                    <Skeleton
+                      round={page === "teacher" || page === "teachers"}
+                      width="2.5rem"
+                      height="2.5rem"
+                    />
+                  )}
+                  <div class="lines">
+                    <Skeleton width={width} />
+                    <Skeleton width="43%" height="0.65rem" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </>
+    )}
+  </div>
+</div>
+
+<style>
+  .announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .shapes {
+    padding: var(--page-top) var(--pad);
+    max-height: var(--room);
+    overflow: clip;
+  }
+  .heading,
+  .row,
+  .branches {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .lines,
+  .paper,
+  .home-list,
+  .results,
+  .home-layout,
+  .orbit,
+  .result {
+    display: grid;
+    gap: var(--section-gap);
+    min-width: 0;
+  }
+  .lines {
+    flex: 1;
+    gap: 0.85rem;
+  }
+  .row {
+    justify-content: flex-start;
+  }
+  .paper {
+    max-width: 44rem;
+    margin: 4svh auto;
+  }
+  .results {
+    margin-top: var(--section-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  .list {
+    grid-template-columns: 1fr;
+    max-width: 48rem;
+  }
+  .result {
+    gap: 1rem;
+  }
+  .home-layout {
+    align-items: center;
+    min-height: calc(var(--room) - 2 * var(--page-top));
+    grid-template-columns: 1fr 1.65fr 1fr;
+  }
+  .orbit {
+    grid-column: 2;
+    grid-row: 1;
+    justify-items: center;
+  }
+  .graph {
+    max-width: 32rem;
+    margin: 6svh auto;
+    display: grid;
+    justify-items: center;
+    grid-template-columns: 1fr;
+  }
+  .graph > :global(.skeleton) {
+    max-width: 43%;
+  }
+  .branches {
+    width: 100%;
+  }
+  .fork {
+    width: 57%;
+    height: 3rem;
+    display: grid;
+    justify-items: center;
+  }
+  .fork::before {
+    content: "";
+    width: 2px;
+    background: var(--line);
+  }
+  .fork::after {
+    content: "";
+    width: 100%;
+    border: 2px solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--control-radius) var(--control-radius) 0 0;
+  }
+  .branches + .fork {
+    transform: rotate(180deg);
+  }
+  @media (max-width: 960px) {
+    .home-layout {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+    .orbit {
+      grid-column: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shapes {
+      animation: breathe var(--motion-loading) var(--motion-ease-in-out)
+        infinite alternate;
+    }
+  }
+  @keyframes breathe {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import { HardDrive, Plus, User } from "@lucide/astro";
+import DraftEntries from "./DraftEntries.astro";
+import PageHeading from "./PageHeading.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="drafts-template">
+  <div class="bpw">
+    <header class="page-head">
+      <PageHeading page="drafts">
+        <h1>Drafts</h1>
+      </PageHeading>
+      <button class="btn primary" data-new-draft>
+        <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+        New draft
+      </button>
+    </header>
+    <Notice data-new-draft-error tone="error" />
+    <div class="draft-shelves">
+      <section>
+        <h2 id="device-heading">
+          <HardDrive size={20} aria-hidden="true" /> On this device
+        </h2>
+        <nav
+          class="bpw-picker bpw-index"
+          aria-labelledby="device-heading"
+          data-device-drafts
+        >
+          <DraftEntries />
+        </nav>
+      </section>
+      <section data-account-drafts>
+        <h2 id="account-heading">
+          <User size={20} aria-hidden="true" />
+          <span>My account</span>
+        </h2>
+        <Notice tone="error" />
+        <p role="status">Checking your account…</p>
+        <button class="btn" type="button" hidden>
+          Sign in
+        </button>
+        <nav
+          class="bpw-picker bpw-index"
+          aria-labelledby="account-heading"
+          hidden
+        >
+          <DraftEntries />
+        </nav>
+        <button class="btn plain" type="button" data-manage hidden>
+          Select drafts
+        </button>
+        <form data-delete-drafts hidden>
+          <fieldset>
+            <legend>Select up to 100 account drafts to delete</legend>
+            <div data-choices></div>
+            <button class="btn" type="submit" disabled>
+              Delete selected
+            </button>
+            <button class="btn plain" type="button" data-cancel>
+              Cancel
+            </button>
+          </fieldset>
+        </form>
+      </section>
+    </div>
+  </div>
+</template>
+
+<style>
+  .draft-shelves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--section-gap);
+    padding: 0 var(--pad) var(--section-gap);
+  }
+  section {
+    border-top: 1px solid var(--rule);
+    min-width: 0;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-block: 20px;
+  }
+  h2 :global(svg) {
+    color: var(--accent);
+  }
+  .draft-shelves .bpw-index {
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    border: none;
+    box-shadow: none;
+  }
+  .draft-shelves :global(.notice:not([hidden])) + p {
+    margin-top: 12px;
+  }
+  [role="status"] {
+    color: var(--muted);
+    font-size: var(--item-size);
+  }
+  section button {
+    margin-top: 12px;
+  }
+  fieldset {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  [data-choices] :global(label) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding-block: 10px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  [data-choices] :global(input) {
+    accent-color: var(--accent);
+  }
+  @container workspace (max-width: 680px) {
+    .draft-shelves {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

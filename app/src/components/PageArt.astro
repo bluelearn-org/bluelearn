@@ -1,0 +1,209 @@
+---
+import type { pages } from "../pages.js";
+
+interface Props {
+  page: keyof typeof pages | "paths";
+}
+const { page } = Astro.props;
+const blue = "#8dcaff",
+  gold = "#ffca70",
+  coral = "#ff9274";
+const leaf = "#95dfbc",
+  lilac = "#c4afff",
+  paper = "#fff9ea";
+---
+
+<svg
+  class="page-art"
+  data-art={page}
+  viewBox="0 0 80 68"
+  aria-hidden="true"
+  fill="none"
+  stroke="#20395b"
+>
+  <g stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    {page === "explore" && (
+      <>
+        <circle cx="40" cy="9" r="6" fill={gold} />
+        <circle cx="40" cy="37" r="27" fill={gold} />
+        <circle cx="40" cy="37" r="21" fill={paper} />
+        <path d="m28 51 7-19 17-9-6 19Z" fill={blue} />
+        <path d="m35 32 17-9-6 19Z" fill={coral} />
+        <path d="M26 31v3m27 6v3m-13 4q3 3 6 0M9 15v9m-4-5h8m55 26 5 3m-7 2 3 5" />
+      </>
+    )}
+    {page === "paths" && (
+      <>
+        <path fill={paper} d="M6 18 27 9l24 9 22-9v42l-22 9-24-9-21 9Z" />
+        <path fill={leaf} d="M6 18 27 9v42L6 60Z" />
+        <path fill={blue} d="M51 18 73 9v42l-22 9Z" />
+        <path d="M14 47c17-17 23 19 48-13" stroke-dasharray="3 5" />
+        <path d="M32 25v3m13 0v3m-10 1q2 4 6 1M11 30l9-3m-9 9 6-2" />
+        <path d="M62 31Q44 9 62 6q18 3 0 25Z" fill={coral} />
+        <circle cx="62" cy="15" r="3" fill={paper} />
+      </>
+    )}
+    {page === "subjects" && (
+      <>
+        <path fill={lilac} d="M8 19q0-5 5-5h18l5 6h32v36H8Z" />
+        <path fill={leaf} d="M21 24 29 4l38 10-7 33Z" />
+        <path fill={paper} d="m14 16 35-7 6 34-34 4Z" />
+        <path d="m22 22 17-4m-16 9 11-2" />
+        <path fill={gold} d="M8 29h28l6-6h31l-5 33q-1 4-6 4H16q-5 0-5-5Z" />
+        <path d="M27 39v4m23-4v4m-16 1q5 6 10 0" />
+      </>
+    )}
+    {page === "teachers" && (
+      <>
+        <path
+          fill={gold}
+          d="M13 8 29 16q11-4 22 0L67 8l-3 22q10 30-24 30T16 30Z"
+        />
+        <path fill={paper} d="M40 28a13 13 0 1 0 0 10 13 13 0 1 0 0-10Z" />
+        <path d="M28 31v5m20-4 6 2-6 2M26 59v4m6-4v4m16-4v4m6-4v4" />
+        <path fill={coral} d="m35 40 5 7 5-7Z" />
+        <path fill={blue} d="m7 12 30-9 22 8-28 9Z" />
+        <path d="M8 13v14m-2 4 2-5 2 5" />
+      </>
+    )}
+    {page === "teacher" && (
+      <>
+        <path
+          fill={leaf}
+          d="M39 37Q5 37 9 10q29 0 30 27ZM40 30Q43 3 70 8q-2 24-30 22Z"
+        />
+        <path d="M40 43Q38 22 56 17M26 23l12 10" />
+        <path fill={coral} d="M20 37h40l-5 25H25Z" />
+        <rect x="17" y="34" width="46" height="8" rx="3" fill={gold} />
+        <path d="M31 49v3m18-3v3m-12 1q3 4 6 0" />
+      </>
+    )}
+    {page === "teams" && (
+      <>
+        <path
+          fill={blue}
+          d="M14 40C-4 25 11 7 31 8S60 31 41 41Q33 46 23 44L11 49Z"
+        />
+        <path d="m18 24 1 3m11-5 1 3m-10 7q4 3 8-1M48 6l-2 5m11-4-5 3" />
+        <path
+          fill={gold}
+          d="M58 56c-13 3-29-4-27-19s22-19 34-11 10 22 2 26l3 9Z"
+        />
+        <path d="m47 36 5 3-5 2m15-4-5 3 4 2m-11 4q4 4 8 0" />
+      </>
+    )}
+    {page === "requests" && (
+      <>
+        <path fill={blue} d="M7 30 38 7q3-2 6 0l30 23v29H7Z" />
+        <path fill={paper} d="m15 15 48-4 3 37-48 4Z" />
+        <path d="M27 26v3m23-5v3m-16 3q5 6 10-1" />
+        <path fill={gold} d="M7 29 40 47 74 29v28q0 5-5 5H12q-5 0-5-5Z" />
+        <path d="m10 59 22-16m39 16L49 43" />
+        <path fill={coral} d="m63 4 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" />
+      </>
+    )}
+    {page === "map" && (
+      <>
+        <circle cx="40" cy="34" r="24" fill={lilac} />
+        <path
+          fill={gold}
+          d="M14 35C-22 66 92 28 64 22l-2-4C109 14-20 85 14 31Z"
+        />
+        <path d="M27 26v4m18-9v4m-12 5q4 4 8-2M43 51l8-4" />
+        <path fill={gold} d="m65 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+        <circle cx="11" cy="13" r="4" fill={leaf} />
+      </>
+    )}
+    {page === "maps" && (
+      <>
+        <path d="M18 19Q52 4 61 23M17 19q-6 38 24 32m20-28q8 26-20 28" />
+        <rect x="4" y="6" width="28" height="23" rx="6" fill={gold} />
+        <rect x="48" y="11" width="27" height="23" rx="6" fill={blue} />
+        <rect x="26" y="39" width="29" height="24" rx="6" fill={leaf} />
+        <path d="M11 14v2m13-2v2m-10 3q3 4 7 0m34 0 3 2-3 1m13-3-3 2 3 1m-10 4q3 3 6 0M34 48v2m13-2v2m-10 4q3 3 7 0" />
+      </>
+    )}
+    {page === "guide" && (
+      <>
+        <path
+          fill={blue}
+          d="M5 16q17-6 35 5 18-11 35-5v43q-18-5-35 3-18-8-35-3Z"
+        />
+        <path
+          fill={paper}
+          d="M10 9q16-5 30 6 14-11 30-6v43q-14-4-30 5-16-9-30-5Z"
+        />
+        <path d="M40 15v42M17 25v4m15-4v4m-11 4q4 4 7 0m20-1 14-3m-14 10 10-2" />
+        <path fill={coral} d="M52 9v15l5-5 5 3V7Z" />
+      </>
+    )}
+    {page === "library" && (
+      <>
+        <rect x="7" y="10" width="19" height="49" rx="4" fill={blue} />
+        <rect x="26" y="5" width="19" height="54" rx="4" fill={gold} />
+        <path fill={coral} d="m46 16 16-4 12 43-16 4Z" />
+        <path d="M8 19h17M8 50h17m2-36h17M27 50h17m5-26 15-4M56 51l15-4M13 30v3m7-3v3m-6 5q3 3 5 0m13-10v3m7-3v3m-7 6 6-2m18-3 2 2m6-4-1 3m-4 5q4 3 7-2" />
+      </>
+    )}
+    {page === "history" && (
+      <>
+        <path d="M24 53 18 62m34-9 6 9M18 20l5 4m35-4-5 4" stroke-width="5" />
+        <path fill={coral} d="M10 24Q4 6 24 6l5 6Zm40-12 5-6q20 0 14 18Z" />
+        <circle cx="39" cy="36" r="24" fill={blue} />
+        <circle cx="39" cy="36" r="19" fill={paper} />
+        <path d="M39 22v12l9-5M25 38q4 4 7 0m13 0q4 4 7 0m-16 7q3 3 6 0" />
+      </>
+    )}
+    {page === "drafts" && (
+      <>
+        <path fill={blue} d="m9 11 43-5 7 52-43 5Z" />
+        <path fill={paper} d="M23 6h32l12 13v42H23Z" />
+        <path fill={gold} d="M55 6v13h12Z" />
+        <path d="M32 24v4m19-4v4m-14 3q4 5 9 0M32 42h24m-24 8h15" />
+        <path d="M18 22V10a5 5 0 0 1 10 0v9q-3 5-5 0v-8" stroke-width="3" />
+      </>
+    )}
+    {page === "notifications" && (
+      <>
+        <circle cx="40" cy="10" r="6" fill={gold} />
+        <circle cx="40" cy="54" r="9" fill={coral} />
+        <path
+          fill={gold}
+          d="M18 33a22 22 0 0 1 44 0q0 10 6 15 5 7-4 7H16q-9 0-4-7 6-5 6-15Z"
+        />
+        <path d="M29 30v4m22-4v4m-16 2q5 6 10 0M9 14l-5 9m11-13-4 5m59-1 5 9m-11-13 4 5M16 48h48" />
+      </>
+    )}
+    {page === "settings" && (
+      <>
+        <path
+          fill={blue}
+          d="m34 4 12 0 2 8 6 3 8-4 8 10-6 6 1 7 8 4-4 12-9-1-5 5v8l-12 3-4-8-7-1-6 6-11-7 3-8-4-6-8-2V27l8-2 4-6-3-8 11-6 6 6Z"
+        />
+        <circle cx="39" cy="34" r="17" fill={paper} />
+        <path d="M30 29v4m18-4v4m-14 5q5 5 10 0" />
+      </>
+    )}
+    {page === "write" && (
+      <>
+        <g transform="rotate(-32 40 34)">
+          <rect x="13" y="21" width="60" height="26" rx="5" fill={coral} />
+          <path fill={gold} d="M19 21h39v26H19Z" />
+          <path fill={paper} d="M19 21 3 34l16 13Zm39 0h6v26h-6Z" />
+          <path d="m3 34 7-5v10Zm25-5v3m20-3v3m-14 4q4 5 8 0" />
+        </g>
+        <path d="M7 61q8-6 17 0t19-1" />
+      </>
+    )}
+    {page === "check" && (
+      <>
+        <rect x="13" y="9" width="48" height="54" rx="6" fill={leaf} />
+        <path fill={paper} d="M19 16h36v40H19Z" />
+        <rect x="26" y="4" width="22" height="15" rx="5" fill={gold} />
+        <path d="M27 29v3m17-3v3m-12 4q4 4 8 0M26 45h12" />
+        <circle cx="58" cy="48" r="15" fill={gold} />
+        <path d="m51 48 5 5 10-11" stroke-width="4" />
+      </>
+    )}
+  </g>
+</svg>

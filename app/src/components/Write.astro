@@ -1,0 +1,261 @@
+---
+import {
+  BookOpen,
+  ChevronDown,
+  Download,
+  Eye,
+  Folder,
+  ImagePlus,
+  Link,
+  List,
+  PenLine,
+  Plus,
+  Search,
+  ArrowRight,
+  X,
+} from "@lucide/astro";
+import DraftEntries from "./DraftEntries.astro";
+import PageHeading from "./PageHeading.astro";
+import WriterInsert from "./WriterInsert.astro";
+import WriterNotices from "./WriterNotices.astro";
+import WriterPreview from "./WriterPreview.astro";
+import WritingGuidelines from "./WritingGuidelines.astro";
+---
+
+<template id="write-template">
+  <div class="bpw">
+    <div class="bpw-work">
+      <div class="bpw-measure bpw-top">
+        <header class="page-head bpw-actions">
+          <a class="btn" href="/drafts/" data-all-drafts hidden>
+            <Folder size={18} stroke-width={1.7} aria-hidden="true" /> Drafts
+          </a>
+          <details class="bpw-drafts">
+            <summary class="btn">
+              <Folder size={18} stroke-width={1.7} aria-hidden="true" />
+              <span>Drafts</span>
+              <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+            </summary>
+            <nav class="bpw-picker" aria-label="Drafts on this device"></nav>
+          </details>
+          <button
+            class="btn plain bpw-new"
+            aria-label="New draft"
+            title="New draft"
+          >
+            <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+            <span>New draft</span>
+          </button>
+          <button
+            class="btn plain bpw-export"
+            aria-label="Export this guide as Markdown"
+            title="Download the guide and its images as Markdown (.md)"
+          >
+            <Download size={18} stroke-width={1.7} aria-hidden="true" />
+            <span>Export</span>
+          </button>
+          <button class="btn bpw-toggle" title="Preview">
+            <Eye size={18} stroke-width={1.7} aria-hidden="true" />
+            <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+            <span>Preview</span>
+          </button>
+          <button class="btn primary bpw-next">
+            Check &amp; place <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </header>
+        <WriterNotices />
+      </div>
+      <div class="bpw-sheet">
+        <div class="bpw-measure bpw-page">
+          <div class="bpw-edit">
+            <div class="bpw-meta">
+              <PageHeading page="write"><h1>Write a guide</h1></PageHeading>
+              <button class="bpw-open" aria-label="Open context">
+                <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
+                <span></span>
+              </button>
+            </div>
+            <label class="bpw-field">
+              Title
+              <textarea
+                class="bpw-title"
+                rows="1"
+                placeholder="Give your guide a title"
+                enterkeyhint="next"
+              ></textarea>
+            </label>
+            <label class="bpw-field">
+              Summary
+              <textarea
+                class="bpw-summary"
+                rows="2"
+                placeholder="What will readers learn?"
+              ></textarea>
+            </label>
+            <div class="bpw-field">
+              <div class="bpw-caption">
+                <label for="guide-body">Guide text</label>
+                <span class="bpw-count"></span>
+              </div>
+              <div class="bpw-manuscript">
+                <div
+                  class="bpw-tools"
+                  role="group"
+                  aria-label="Markdown formatting"
+                >
+                  <div class="bpw-format">
+                    <button
+                      class="icon-btn"
+                      data-tool="heading"
+                      title="Heading"
+                      aria-label="Heading"
+                    >
+                      H₂
+                    </button>
+                    <button
+                      class="icon-btn"
+                      data-tool="bold"
+                      title="Bold (Ctrl / ⌘ B)"
+                      aria-label="Bold (Ctrl / ⌘ B)"
+                    >
+                      <b>B</b>
+                    </button>
+                    <button
+                      class="icon-btn"
+                      data-tool="italic"
+                      title="Italic (Ctrl / ⌘ I)"
+                      aria-label="Italic (Ctrl / ⌘ I)"
+                    >
+                      <i>I</i>
+                    </button>
+                    <button
+                      class="icon-btn"
+                      data-tool="list"
+                      title="Bulleted list"
+                      aria-label="Bulleted list"
+                    >
+                      <List size={18} stroke-width={1.7} aria-hidden="true" />
+                    </button>
+                    <button
+                      class="icon-btn"
+                      data-tool="quote"
+                      title="Block quote"
+                      aria-label="Block quote"
+                    >
+                      “
+                    </button>
+                    <button
+                      class="icon-btn"
+                      data-tool="code"
+                      title="Inline code"
+                      aria-label="Inline code"
+                    >
+                      &lt;/&gt;
+                    </button>
+                    <button
+                      class="icon-btn"
+                      data-tool="math"
+                      title="Inline math"
+                      aria-label="Inline math"
+                    >
+                      ∑
+                    </button>
+                  </div>
+                  <div class="bpw-add">
+                    <button
+                      class="btn plain"
+                      data-tool="link"
+                      aria-haspopup="dialog"
+                      title="Insert link (Ctrl / ⌘ K)"
+                    >
+                      <Link size={17} aria-hidden="true" /> Link
+                    </button>
+                    <button
+                      class="btn plain"
+                      data-tool="image"
+                      aria-haspopup="dialog"
+                      title="Upload an image from this device"
+                    >
+                      <ImagePlus size={18} aria-hidden="true" /> Image
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  id="guide-body"
+                  class="bpw-body prose"
+                  rows="10"
+                  placeholder="Start with an example…"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+          <WriterPreview />
+        </div>
+      </div>
+      <aside class="bpw-side">
+        <div class="bpw-context">
+          <div class="bpw-panel-heading">
+            <h2>Context</h2>
+            <button class="icon-btn" aria-label="Close context">
+              <X size={18} stroke-width={1.7} aria-hidden="true" />
+            </button>
+          </div>
+          <div class="bpw-source"></div>
+          <WritingGuidelines />
+          <template class="bpw-note-template">
+            <section class="bpw-origin">
+              <h3 class="eyebrow">Private note</h3>
+              <p class="bpw-note" tabindex="0"></p>
+              <small>Not in the preview or export.</small>
+              <a class="bpw-source-link" hidden>
+                <span class="bp-forward">Back to the map</span>
+              </a>
+            </section>
+          </template>
+          <template class="bpw-source-template">
+            <section class="bpw-origin">
+              <h3 class="eyebrow"></h3>
+              <a class="bpw-source-link">
+                <span class="bp-forward"></span>
+              </a>
+              <p hidden></p>
+              <small data-source-author hidden></small>
+              <small data-source-variant hidden></small>
+            </section>
+          </template>
+          <section>
+            <h3 class="eyebrow bpw-match-label"></h3>
+            <label class="bpw-find">
+              <Search size={18} stroke-width={1.7} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Find a guide or an open request"
+                placeholder="Guide, subject or request"
+              />
+            </label>
+            <div class="bpw-results"></div>
+          </section>
+          <details class="bpw-help">
+            <summary>
+              Markdown syntax{" "}
+              <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+            </summary>
+            <p>
+              <code>## Heading</code>
+              <code>**Bold** or _italic_</code>
+              <code>[Text](url)</code>
+              <code>$x^2$</code>
+            </p>
+          </details>
+        </div>
+      </aside>
+    </div>
+    <WriterInsert />
+    <dialog class="bpw-drawer" aria-label="Context"></dialog>
+    <template class="bpw-picker-content">
+      <a href="/drafts/"><span class="bp-forward">All drafts</span></a>
+      <div class="bpw-picker-top">On this device only</div>
+      <DraftEntries />
+    </template>
+  </div>
+</template>

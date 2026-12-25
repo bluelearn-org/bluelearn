@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="462" viewBox="0 0 664 462">
+  <defs>
+    <path id="twinkle" d="M0-8Q.8-.9 6 0Q.8.8 0 8Q-.8.8-6 0Q-.8-.9 0-8"/>
+    <g id="dust" fill="#92bded">
+      <circle r="1.2"/><circle cx="38" cy="12" r=".7"/><circle cx="96" cy="-18" r="1"/>
+      <circle cx="-17" cy="36" r=".8"/><circle cx="51" cy="103" r="1"/><circle cx="46" cy="90" r=".6"/>
+      <circle cx="-87" cy="-41" r=".7"/><circle cx="-36" cy="-22" r="1.2"/>
+    </g>
+  </defs>
+  <g opacity=".68">
+    <use href="#dust" x="121" y="52"/><use href="#dust" x="413" y="148"/>
+    <use href="#dust" transform="translate(208 286) rotate(-22)"/>
+    <use href="#dust" transform="translate(541 331) rotate(104)"/>
+    <use href="#dust" transform="translate(606 114) rotate(147)"/>
+    <use href="#dust" transform="translate(83 394) rotate(176)"/>
+    <use href="#dust" transform="translate(295 389) rotate(-90)"/>
+  </g>
+  <g fill="#98d4ff"><use href="#twinkle" x="26" y="135"/><use href="#twinkle" transform="translate(574 227) scale(.65)"/><use href="#twinkle" transform="translate(239 415) scale(.5)"/></g>
+  <g fill="#ffe096"><use href="#twinkle" transform="translate(362 74) scale(.8)"/><use href="#twinkle" transform="translate(147 293) scale(.6)"/><circle cx="540" cy="408" r="1.6"/><circle cx="68" cy="191" r="1.4"/></g>
+  <g fill="#ccbaff"><use href="#twinkle" transform="translate(417 351) scale(.7)"/><circle cx="216" cy="174" r="1.5"/><circle cx="611" cy="56" r="1.4"/></g>
+</svg>

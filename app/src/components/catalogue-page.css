@@ -1,0 +1,28 @@
+.catalogue-page {
+  padding-bottom: var(--section-gap);
+  overflow-wrap: anywhere;
+}
+.catalogue-page :is(a, summary, button, input, select) {
+  scroll-margin-block: calc(var(--bar) + 10px) calc(var(--dock) + 10px);
+}
+.catalogue-count {
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.catalogue-page .page-head .search-field {
+  background: var(--sheet);
+}
+.catalogue-body {
+  margin-inline: var(--pad);
+}
+@container workspace (max-width: 760px) {
+  .catalogue-page .page-head .search-field {
+    width: 100%;
+  }
+}
+@container workspace (max-width: 430px) {
+  .catalogue-page .page-head .search-field {
+    gap: 7px;
+    padding-inline-start: 10px;
+  }
+}

@@ -1,0 +1,49 @@
+---
+import { Compass } from "@lucide/astro";
+import CataloguePage from "./CataloguePage.astro";
+import TeamArtwork from "./TeamArtwork.astro";
+import TeamCard from "./TeamCard.astro";
+---
+
+<template id="teams-page-template">
+  <CataloguePage
+    class="teams-page"
+    page="teams"
+    title="Teams"
+    search={{
+      class: "teams-search",
+      label: "Search teams by path, subject or curator",
+      placeholder: "Path, subject or curator…",
+    }}
+  >
+    <p class="teams-empty">No public paths yet.</p>
+  </CataloguePage>
+</template>
+
+<template id="teams-browser-template">
+  <div class="catalogue-body teams-browser">
+    <div class="teams-picker" role="group" aria-label="Filter teams by subject">
+      <button type="button" data-subject="" aria-pressed="true">
+        <Compass aria-hidden="true" size={18} stroke-width={1.7} />
+        All teams
+      </button>
+      <p class="eyebrow">Subjects</p>
+    </div>
+    <div class="teams-results">
+      <ul id="teams-list" role="list" class="teams-cards"></ul>
+      <div class="teams-empty" hidden>
+        <p>No teams match these filters.</p>
+        <button class="btn" type="button">
+          Clear filters
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="teams-subject-template">
+  <button type="button" aria-pressed="false"></button>
+</template>
+
+<TeamCard />
+<TeamArtwork />

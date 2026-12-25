@@ -1,0 +1,17 @@
+---
+import { User } from "@lucide/astro";
+import "./math.css";
+---
+
+<article class="bpw-preview" hidden></article>
+<template class="bpw-preview-content">
+  <div class="eyebrow">Draft preview · Only on this device</div>
+  <h1></h1>
+  <p class="bpw-deck" hidden></p>
+  <div class="bpw-byline">
+    <User size={18} stroke-width={1.7} aria-hidden="true" /> By you
+  </div>
+  <div class="prose">
+    <p class="muted">Your guide text will appear here.</p>
+  </div>
+</template>

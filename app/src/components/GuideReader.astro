@@ -1,0 +1,232 @@
+---
+import {
+  ArrowLeft,
+  Bookmark,
+  Check,
+  ChevronDown,
+  List,
+  Map,
+  PenLine,
+  ThumbsDown,
+  ThumbsUp,
+} from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+import PageHeading from "./PageHeading.astro";
+---
+
+<template id="guide-template">
+  <div class="rd-reader">
+    <div class="rd-bar">
+      <a>
+        <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} />
+        <span class="rd-long">Explore guides</span>
+        <span class="rd-brief">Explore</span>
+      </a>
+      <button
+        type="button"
+        aria-controls="rd-path"
+        aria-expanded="false"
+        aria-label="Reading order"
+      >
+        <Map aria-hidden="true" size={18} stroke-width={1.7} />
+        <span class="rd-long">Reading order</span>
+        <span class="rd-brief">Order</span>
+      </button>
+      <button
+        type="button"
+        aria-controls="rd-toc"
+        aria-expanded="false"
+        aria-label="On this page"
+      >
+        <List aria-hidden="true" size={18} stroke-width={1.7} />
+        <span class="rd-long">On this page</span>
+        <span class="rd-brief">Sections</span>
+      </button>
+      <button
+        type="button"
+        class="rd-save"
+        aria-pressed="false"
+        aria-label="Save to library"
+      >
+        <Bookmark aria-hidden="true" size={18} stroke-width={1.7} />
+        <span class="rd-long">Save</span>
+      </button>
+    </div>
+    <nav
+      class="rd-panel rd-path"
+      aria-label="Reading order"
+      id="rd-path"
+      hidden
+    >
+      <p class="eyebrow">Reading order</p>
+      <a class="rd-map-title"></a>
+      <ol></ol>
+    </nav>
+    <article class="rd-sheet">
+      <header class="rd-head">
+        <PageHeading page="guide">
+          <h1></h1>
+        </PageHeading>
+        <a class="rd-byline">
+          <span class="rd-stamp" aria-hidden="true"></span>
+          <span class="bp-forward"></span>
+        </a>
+        <div class="rd-meta">
+          <span class="rd-length"></span>
+          <time></time>
+          <span>Official guide</span>
+        </div>
+        <details class="rd-versions">
+          <summary>
+            <span></span>
+            <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+          </summary>
+          <div class="rd-choices"></div>
+          <template>
+            <Check aria-hidden="true" size={18} stroke-width={1.7} />
+          </template>
+        </details>
+      </header>
+      <figure></figure>
+      <div class="rd-copy">
+        <div class="prose"></div>
+      </div>
+      <section class="rd-account" aria-label="Reader actions"></section>
+      <template data-disclaimer>
+        <Notice tone="warning" />
+      </template>
+      <nav class="rd-related" aria-label="Background reading">
+        <p class="eyebrow">Background reading</p>
+      </nav>
+      <nav class="rd-related" aria-label="Read next">
+        <p class="eyebrow">Read next</p>
+      </nav>
+      <footer class="rd-end">
+        <nav class="rd-neighbors" aria-label="Continue on this path">
+          <a class="rd-previous">
+            <span class="eyebrow">Previous in path</span>
+          </a>
+          <a class="rd-next">
+            <span class="eyebrow">Next in path</span>
+          </a>
+        </nav>
+        <div class="rd-end-tools">
+          <a class="text-link">
+            <span class="bp-forward"></span>
+          </a>
+          <a class="btn">
+            <PenLine aria-hidden="true" size={18} stroke-width={1.7} />
+            Teach this your way
+          </a>
+        </div>
+      </footer>
+    </article>
+    <nav class="rd-panel rd-toc" aria-label="On this page" id="rd-toc" hidden>
+      <p class="eyebrow">On this page</p>
+      <ol></ol>
+    </nav>
+  </div>
+</template>
+
+<template id="guide-access-template">
+  <div class="rd-actions">
+    <Notice />
+    <div class="rd-buttons">
+      <button class="btn primary" type="button" hidden></button>
+      <a class="btn" hidden></a>
+    </div>
+  </div>
+</template>
+
+<template id="guide-vote-template">
+  <div class="rd-actions">
+    <h2 class="eyebrow">Did this explanation help?</h2>
+    <div class="rd-buttons">
+      <button class="btn" type="button" data-up aria-pressed="false">
+        <ThumbsUp aria-hidden="true" size={17} /> Upvote <span></span>
+      </button>
+      <button
+        class="btn"
+        type="button"
+        data-down
+        aria-pressed="false"
+        aria-expanded="false"
+        aria-controls="rd-reason"
+      >
+        <ThumbsDown aria-hidden="true" size={17} /> Downvote <span></span>
+      </button>
+      <button class="text-link" type="button" data-remove hidden>
+        Remove vote
+      </button>
+    </div>
+    <form id="rd-reason" hidden autocomplete="off">
+      <label>
+        Reason
+        <select name="reason" required>
+          <option value="">Choose a reason</option>
+          <option value="unclear">Unclear explanation</option>
+          <option value="factually_wrong">Factually wrong</option>
+          <option value="missing_step">Missing step</option>
+          <option value="outdated">Outdated information</option>
+          <option value="broken_link">Broken link</option>
+          <option value="prereq_gap">Missing prerequisite</option>
+          <option value="wrong_level">Wrong difficulty level</option>
+          <option value="scope_creep">Off topic</option>
+        </select>
+      </label>
+      <label>
+        Feedback for the author (optional)
+        <textarea name="note" rows="3" maxlength="1000"></textarea>
+      </label>
+      <p>
+        The author can see your reason and note. Changing your vote won’t recall
+        a notification they already received.
+      </p>
+      <div class="rd-buttons">
+        <button class="btn primary" type="submit"></button>
+        <button class="btn" type="button" data-cancel>
+          Cancel
+        </button>
+      </div>
+    </form>
+    <Notice />
+    <details hidden>
+      <summary>Reader feedback</summary>
+      <ul></ul>
+    </details>
+  </div>
+</template>
+
+<template id="guide-explanation-template">
+  <a>
+    <span>
+      <span></span>
+      <br />
+      <small></small>
+      <small data-score></small>
+    </span>
+  </a>
+</template>
+
+<template id="guide-step-template">
+  <li>
+    <a>
+      <span class="rd-number"></span>
+      <span>
+        <small>Requested guide</small>
+      </span>
+    </a>
+  </li>
+</template>
+
+<template id="guide-heading-template">
+  <li>
+    <button type="button"></button>
+  </li>
+</template>
+
+<template id="guide-related-link-template">
+  <a>
+    <span class="bp-forward"></span>
+  </a>
+</template>

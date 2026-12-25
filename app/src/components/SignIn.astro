@@ -1,0 +1,265 @@
+---
+import { KeyRound, X } from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<dialog
+  id="sign-in"
+  aria-labelledby="sign-in-title"
+  aria-describedby="sign-in-description"
+  transition:persist="sign-in"
+>
+  <form method="dialog" data-astro-reload>
+    <header class="grid-paper">
+      <KeyRound size={25} aria-hidden="true" />
+      <h2 id="sign-in-title">Sign in to Bluelearn</h2>
+      <IconButton aria-label="Close sign in" data-close>
+        <X size={18} aria-hidden="true" />
+      </IconButton>
+    </header>
+    <fieldset class="credentials">
+      <p id="sign-in-description">
+        Open your library, maps and drafts on any device. Signing in does not
+        upload your browser data.
+      </p>
+      <label data-screens="verify" hidden>
+        Username
+        <input
+          name="username"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          pattern="[A-Za-z0-9_\-]{3,30}"
+          maxlength="30"
+          aria-describedby="username-format"
+          required
+          disabled
+        />
+        <small id="username-format">
+          3–30 letters, numbers, underscores or hyphens.
+        </small>
+      </label>
+      <label data-screens="signin signup verify recover reset">
+        Email
+        <input
+          name="email"
+          type="email"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          autofocus
+        />
+      </label>
+      <label data-screens="verify reset confirm-email" hidden>
+        <span data-link-label>Verification link</span>
+        <input
+          name="link"
+          type="url"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          disabled
+        />
+      </label>
+      <label data-screens="signin signup verify reset">
+        <span data-password-label>Password</span>
+        <input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <small data-screens="signup verify reset" hidden>
+          At least 8 characters.
+        </small>
+      </label>
+      <label data-screens="signup verify reset" hidden>
+        Confirm password
+        <input
+          name="confirm"
+          type="password"
+          autocomplete="new-password"
+          required
+          disabled
+        />
+      </label>
+      <label class="policies" data-screens="signup" hidden>
+        <input name="accepted_policies" type="checkbox" required disabled />
+        <span>
+          I agree to the{" "}
+          <a
+            class="text-link"
+            href="https://bluelearn.org/terms"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Terms of Service
+          </a>{" and "}
+          <a
+            class="text-link"
+            href="https://bluelearn.org/privacy"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Privacy Policy
+          </a>
+          .
+        </span>
+      </label>
+      <Notice tone="error" />
+      <footer>
+        <button
+          type="button"
+          class="btn plain"
+          data-switch="signin"
+          data-screens="signup recover verify reset"
+          hidden
+        >
+          Back to sign in
+        </button>
+        <button type="submit" class="btn primary" aria-live="polite">
+          Sign in
+        </button>
+      </footer>
+      <div class="alternatives" data-screens="signin recover verify reset">
+        <button
+          type="button"
+          class="text-link"
+          data-switch="signup"
+          data-screens="signin"
+        >
+          Create account
+        </button>
+        <button
+          type="button"
+          class="text-link"
+          data-switch="recover"
+          data-screens="signin reset"
+        >
+          Forgot password?
+        </button>
+        <button
+          type="button"
+          class="text-link"
+          data-switch="verify"
+          data-screens="signin"
+        >
+          Verify email
+        </button>
+        <button
+          type="button"
+          class="text-link"
+          data-switch="reset"
+          data-screens="recover"
+          hidden
+        >
+          I have a reset link
+        </button>
+        <button
+          type="submit"
+          class="text-link"
+          data-screens="verify"
+          value="resend"
+          formnovalidate
+          hidden
+        >
+          Resend verification email
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+
+<style>
+  dialog {
+    width: min(27rem, 100% - 24px);
+    max-height: calc(100dvh - 24px - var(--dock));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 12px 38px -10px var(--veil);
+    overscroll-behavior: contain;
+    font-size: var(--item-size);
+  }
+  dialog::backdrop {
+    background: var(--veil);
+  }
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 12px 12px 12px 20px;
+  }
+  header > :global(svg) {
+    color: var(--accent);
+    rotate: -8deg;
+  }
+  h2 {
+    flex: 1;
+    font-weight: 600;
+  }
+  .credentials,
+  label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .credentials {
+    min-width: 0;
+    gap: 14px;
+    margin: 0;
+    padding: 20px;
+    border: 0;
+  }
+  p,
+  small {
+    color: var(--muted);
+  }
+  label {
+    gap: 6px;
+    font-weight: 520;
+  }
+  .policies {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    font-size: 14px;
+  }
+  .policies input {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0;
+    accent-color: var(--accent);
+  }
+  input:not([type="checkbox"]) {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--sheet);
+    font: 420 1rem/1.5 var(--sans);
+  }
+  footer {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .alternatives {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .alternatives button {
+    min-height: 42px;
+  }
+</style>

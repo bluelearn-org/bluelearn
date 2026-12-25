@@ -1,0 +1,15 @@
+---
+import Screen from "../layouts/Screen.astro";
+import GuideReader from "../components/GuideReader.astro";
+import "../../reader.css";
+import "../components/math.css";
+---
+
+<Screen page="guide">
+  <GuideReader />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../reader.js";
+    register("guide", render);
+  </script>
+</Screen>

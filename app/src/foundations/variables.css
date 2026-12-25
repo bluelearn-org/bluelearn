@@ -1,0 +1,49 @@
+:root {
+  --paper: #fafaf8;
+  --sheet: #fff;
+  --panel: #f2f4f6;
+  --ink: #1b2533;
+  --muted: #576678;
+  --veil: #0d162575;
+  --line: color-mix(in srgb, var(--ink) 12%, var(--paper));
+  --rule: color-mix(in srgb, var(--ink) 20%, var(--paper));
+  --strong: #77889e;
+  --accent: #315d89;
+  --mark: #b74019;
+  --tint: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  --mono: "JetBrains Mono Variable", monospace;
+  --sans: "Mona Sans Variable", Arial, sans-serif;
+  --pad: clamp(16px, 4vw, 80px);
+  --page-top: clamp(22px, 4svh, 52px);
+  --section-gap: clamp(24px, 3vw, 48px);
+  --title-size: clamp(26px, 2.3vw, 34px);
+  --heading-size: clamp(18px, 1.45vw, 22px);
+  --item-size: clamp(14px, 1.1vw, 16px);
+  --meta-size: clamp(12px, 0.9vw, 14px);
+  --control-radius: 10px;
+  --mast-height: 48px;
+  --bar: calc(10px + var(--mast-height) + 8px);
+  --dock: env(safe-area-inset-bottom, 0px);
+  --room: calc(100svh - var(--bar) - var(--dock));
+
+  --motion-quick: 140ms;
+  --motion-highlight: 160ms;
+  --motion-disclosure: 160ms;
+  --motion-loading: 1.2s;
+  --motion-orbit: 120s;
+  --motion-float: 5s;
+  --motion-ease: ease;
+  --motion-ease-out: ease-out;
+  --motion-ease-in-out: ease-in-out;
+  --motion-ease-linear: linear;
+}
+:root[data-theme="night"] {
+  --paper: #101419;
+  --sheet: var(--panel);
+  --panel: #171d25;
+  --ink: #e7ebef;
+  --muted: #b0bdcd;
+  --strong: #657c96;
+  --accent: #95bfec;
+  --mark: #ff966e;
+}

@@ -1,0 +1,272 @@
+---
+import { Link, Plus, X } from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+
+interface Props {
+  editor: boolean;
+}
+const { editor } = Astro.props;
+---
+
+<template id="desk-dialog">
+  <form>
+    <header>
+      <h2 id="dp-dialog-heading"></h2>
+      <button
+        type="button"
+        class="icon-btn"
+        data-act="close"
+        aria-label="Close"
+      >
+        <X size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+    </header>
+    <Notice tone="error" data-desk-error />
+  </form>
+</template>
+
+<template id="desk-map-name">
+  <label>
+    Map name
+    <input type="text" name="mapName" maxlength="100" required autofocus />
+  </label>
+  <p class="dp-hint" hidden></p>
+  <footer>
+    <button type="button" class="btn" data-act="close">
+      Cancel
+    </button>
+    <button type="submit" class="btn primary"></button>
+  </footer>
+</template>
+
+{editor ? (
+  <>
+    <template id="desk-account-copy">
+      <label>
+        Map name
+        <input type="text" name="mapName" maxlength="100" required autofocus />
+      </label>
+      <p>
+        The original stays in this browser, where anyone using this profile
+        can open it.
+      </p>
+      <p data-draft-warning>
+        Drafts stay on this device. Their cards keep their connections but
+        lose the draft link in the account copy.
+      </p>
+      <footer>
+        <button type="button" class="btn" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary">Save private copy</button>
+      </footer>
+    </template>
+    <template id="desk-choose-draft">
+      <label>
+        Draft
+        <select name="draft" required autofocus></select>
+      </label>
+      <p class="dp-hint"></p>
+      <footer>
+        <button type="button" class="btn" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary">Link draft</button>
+      </footer>
+    </template>
+    <template id="desk-device-draft">
+      <p>
+        This copies the card. Anyone using this browser profile can read the
+        draft, even after sign-out.
+      </p>
+      <footer>
+        <button type="button" class="btn" data-act="close" autofocus>Cancel</button>
+        <button type="submit" class="btn primary">Create device draft</button>
+      </footer>
+    </template>
+    <template id="desk-write-link">
+      <label>
+        Web address
+        <input type="text" name="url" inputmode="url" required autofocus />
+      </label>
+      <label>
+        Notes
+        <textarea name="text" rows="4"></textarea>
+      </label>
+      <footer>
+        <button type="button" class="btn" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary">Save changes</button>
+      </footer>
+    </template>
+    <template id="desk-remove-map">
+      <p class="dp-excerpt"></p>
+      <p>
+        This permanently removes the map and its contents. Your library and
+        drafts won’t change.
+      </p>
+      <footer>
+        <button type="button" class="btn" data-act="close" autofocus>
+          Cancel
+        </button>
+        <button type="submit" class="btn dp-remove">
+          Remove map
+        </button>
+      </footer>
+    </template>
+    <template id="desk-write-note">
+      <div class="dp-types">
+        <label>
+          <input type="radio" name="kind" value="note" /> Note
+        </label>
+        <label>
+          <input type="radio" name="kind" value="question" /> Question
+        </label>
+      </div>
+      <textarea
+        aria-label="Note or question"
+        name="text"
+        rows="7"
+        required
+        autofocus
+      ></textarea>
+      <footer>
+        <button type="button" class="btn" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary"></button>
+      </footer>
+    </template>
+    <template id="desk-composer">
+      <form class="dp-inline-editor" aria-label="Quick card" data-no-pan>
+        <textarea
+          name="text"
+          rows="3"
+          aria-label="Card text or link"
+          placeholder="Write a note, ask a question, or paste a link / YouTube / PDF…"
+          required
+        ></textarea>
+        <p class="dp-hint">Enter saves · Shift+Enter adds a line</p>
+        <footer>
+          <button type="button" class="btn plain" data-act="cancel-panel">Cancel</button>
+          <button type="submit" class="btn primary">Save</button>
+        </footer>
+      </form>
+    </template>
+    <template id="desk-pick">
+      <form class="dp-inline-editor dp-picker" aria-label="Add a guide or path" data-no-pan>
+        <header>
+          <h2>Guide or path</h2>
+          <button type="button" class="icon-btn" data-act="cancel-panel" aria-label="Close">
+            <X size={18} stroke-width={1.7} aria-hidden="true" />
+          </button>
+        </header>
+        <input
+          type="search"
+          name="query"
+          placeholder="Search by title or teacher"
+          aria-label="Search by title or teacher"
+        />
+        <select name="shelf" aria-label="Look in"></select>
+        <div class="dp-results"></div>
+      </form>
+    </template>
+    <template id="desk-wire">
+      <form class="dp-wire-popover" data-no-pan aria-label="Edit connection">
+        <header>
+          <h3>Connection</h3>
+          <button type="button" class="icon-btn" data-act="cancel-panel" aria-label="Close">
+            <X size={18} stroke-width={1.7} aria-hidden="true" />
+          </button>
+        </header>
+        <input
+          type="text"
+          name="label"
+          aria-label="Connection label"
+          maxlength="60"
+          placeholder="Add a short label"
+        />
+        <div class="dp-types">
+          <label><input type="radio" name="kind" value="order" /> Order →</label>
+          <label><input type="radio" name="kind" value="related" /> Related ···</label>
+        </div>
+        <footer>
+          <button type="button" class="btn dp-remove" data-act="disconnect">Disconnect</button>
+          <button type="submit" class="btn primary">Save</button>
+        </footer>
+      </form>
+    </template>
+    <template id="desk-edit-connection">
+      <p class="dp-excerpt"></p>
+      <label>
+        Connection
+        <select name="side">
+          <option value="before">Comes before</option>
+          <option value="after">Comes after</option>
+          <option value="related">Related</option>
+        </select>
+      </label>
+      <label>
+        Label
+        <input type="text" name="label" maxlength="60" autofocus />
+      </label>
+      <footer>
+        <button type="button" class="btn" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary">Save changes</button>
+      </footer>
+    </template>
+    <template id="desk-connect">
+      <p class="dp-excerpt"></p>
+      <label>
+        Connection
+        <select name="side">
+          <option value="before">Comes before</option>
+          <option value="after">Comes after</option>
+          <option value="related">Related ···</option>
+        </select>
+      </label>
+      <label>
+        Other card<select name="other"></select>
+      </label>
+      <footer>
+        <button type="button" class="btn" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary">
+          <Link size={18} stroke-width={1.7} aria-hidden="true" />
+          Connect
+        </button>
+      </footer>
+    </template>
+    <template id="desk-remove-item">
+      <p class="dp-excerpt"></p>
+      <p data-description></p>
+      <footer>
+        <button type="button" class="btn" data-act="close">
+          Cancel
+        </button>
+        <button type="submit" class="btn dp-remove">
+          Remove from map
+        </button>
+      </footer>
+    </template>
+  </>
+) : (
+  <>
+    <template id="desk-choose-map">
+      <p class="dp-excerpt"></p>
+      <ul class="dp-picks"></ul>
+      <footer>
+        <button type="button" class="btn" data-act="close">
+          Cancel
+        </button>
+        <button type="button" class="btn primary" data-create>
+          <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+          New map
+        </button>
+      </footer>
+    </template>
+    <template id="desk-map-choice">
+      <li>
+        <button type="button" data-destination>
+          <span data-map-name></span>
+          <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+          <span class="dp-added" hidden>
+            On map
+          </span>
+        </button>
+      </li>
+    </template>
+  </>
+)}

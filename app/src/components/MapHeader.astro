@@ -1,0 +1,125 @@
+---
+import {
+  Bookmark,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  Grid2x2,
+  RotateCcwClock,
+  List,
+  Map as MapIcon,
+  Users,
+  X,
+} from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+import PageHeading from "./PageHeading.astro";
+---
+
+<template id="mp-study-head-template">
+  <header class="mp-head">
+    <div class="mp-byline">
+      <PageHeading page="paths"><h1></h1></PageHeading>
+      <div class="mp-actions"></div>
+    </div>
+    <p class="mp-summary"></p>
+  </header>
+</template>
+
+<template id="mp-path-head-template">
+  <header class="mp-head">
+    <div class="mp-byline">
+      <PageHeading page="paths"><h1></h1></PageHeading>
+    </div>
+    <div class="mp-byline">
+      <div class="mp-actions"></div>
+    </div>
+    <div class="mp-summary">
+      <div class="mp-meta">
+        <time></time>
+        <span>
+          <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
+          <span data-guides></span>
+        </span>
+        <span data-requests></span>
+        <span>
+          <Clock size={18} stroke-width={1.7} aria-hidden="true" />
+          <span data-duration></span>
+        </span>
+        <a class="text-link bp-forward" data-world>Show on world map</a>
+      </div>
+      <p></p>
+    </div>
+    <dialog aria-labelledby="mp-record-title">
+      <form method="dialog">
+        <h2 id="mp-record-title"></h2>
+        <button class="icon-btn" aria-label="Close">
+          <X size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+      </form>
+      <Notice />
+      <div class="mp-records" aria-live="polite"></div>
+    </dialog>
+  </header>
+</template>
+
+<template id="mp-study-picker-template">
+  <label class="mp-studies">
+    <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
+    Canvas studies
+    <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+    <select aria-label="Canvas studies">
+      <option value="" disabled>
+        Choose a path
+      </option>
+      <option value="shape-test-big-tree">Shape test: big tree</option>
+    </select>
+  </label>
+</template>
+
+<template id="mp-heading-actions-template">
+  <button class="btn primary" data-act="switch">
+    <List size={18} stroke-width={1.7} aria-hidden="true" />
+    <MapIcon size={18} stroke-width={1.7} aria-hidden="true" />
+    <span></span>
+  </button>
+  <button
+    class="btn"
+    data-act="contributors"
+    aria-haspopup="dialog"
+    title="Contributors"
+    aria-label="Contributors"
+  >
+    <Users size={18} stroke-width={1.7} aria-hidden="true" />
+  </button>
+  <button
+    class="btn"
+    data-act="revisions"
+    aria-haspopup="dialog"
+    title="Revision history"
+    aria-label="Revision history"
+  >
+    <RotateCcwClock size={18} stroke-width={1} aria-hidden="true" />
+  </button>
+  <button class="btn mp-save" data-act="save">
+    <Bookmark size={18} stroke-width={1.7} aria-hidden="true" />
+  </button>
+</template>
+
+<template id="mp-author-template">
+  <a class="mp-author">
+    <img width="40" height="40" alt="" />
+    <span></span>
+  </a>
+</template>
+
+<template id="mp-revision-template">
+  <section>
+    <h3></h3>
+    <div class="mp-meta">
+      <time></time>
+      <a class="text-link"></a>
+      <span></span>
+    </div>
+    <p></p>
+  </section>
+</template>

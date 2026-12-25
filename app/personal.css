@@ -1,0 +1,46 @@
+.personal-sheet {
+  margin: 0 var(--pad) var(--section-gap);
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  font-size: var(--item-size);
+}
+.personal-sheet p {
+  max-width: 56ch;
+  color: var(--muted);
+}
+.personal-sheet fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.personal-sheet legend {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 515;
+  letter-spacing: -0.032em;
+}
+.personal-sheet label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  font-weight: 520;
+  cursor: pointer;
+}
+.personal-sheet input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.personal-sheet #history-hint {
+  margin-inline-start: 28px;
+}

@@ -1,0 +1,64 @@
+---
+import {
+  LogIn,
+  LogOut,
+  Moon,
+  PenLine,
+  Search,
+  Sun,
+  User,
+  UserCheck,
+} from "@lucide/astro";
+import ActionLink from "../primitives/ActionLink.astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+import SignIn from "./SignIn.astro";
+---
+
+<header class="mast" transition:persist="masthead">
+  <a href="/" aria-label="Bluelearn home" title="Home" class="brand-icon"></a>
+  <nav class="island" aria-label="Main"></nav>
+  <div class="tools">
+    <IconButton id="quick" aria-label="Search Bluelearn">
+      <Search size={18} stroke-width={1.7} aria-hidden="true" />
+    </IconButton>
+    <IconButton id="theme" aria-label="Change theme">
+      <Moon
+        class="dark-paper"
+        size={18}
+        stroke-width={1.7}
+        aria-hidden="true"
+      />
+      <Sun
+        class="light-paper"
+        size={18}
+        stroke-width={1.7}
+        aria-hidden="true"
+      />
+    </IconButton>
+    <nav class="island" aria-label="Personal">
+      <details name="navigation">
+        <summary class="personal" aria-label="Personal" title="Personal">
+          <User size={19} aria-hidden="true" />
+          <UserCheck size={19} aria-hidden="true" />
+        </summary>
+        <div class="dock-links">
+          <p data-account-status role="status">Checking account…</p>
+          <button type="button" data-account-action hidden>
+            <LogIn size={18} aria-hidden="true" />
+            <LogOut size={18} aria-hidden="true" />
+            <span></span>
+          </button>
+          <Notice tone="error" data-sign-out-error />
+          <hr />
+          <div data-personal-links></div>
+        </div>
+      </details>
+    </nav>
+    <ActionLink class="primary compose" href="/write/" aria-label="Write">
+      <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+      <span>Write</span>
+    </ActionLink>
+  </div>
+</header>
+<SignIn />

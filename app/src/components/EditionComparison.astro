@@ -1,0 +1,28 @@
+---
+import Notice from "../primitives/Notice.astro";
+---
+
+<section
+  class="community-comparison"
+  aria-labelledby="community-changes"
+  hidden
+>
+  <div class="community-row comparison-tools">
+    <h2 id="community-changes" tabindex="-1">
+      Compare editions
+    </h2>
+    <a class="text-link" data-close>
+      Close comparison
+    </a>
+    <button type="button" class="text-link" data-skip>
+      Skip to guide
+    </button>
+  </div>
+  <Notice>
+    <button slot="action" type="button" class="btn" data-retry hidden>
+      Try again
+    </button>
+  </Notice>
+  <p data-result role="status"></p>
+  <ol></ol>
+</section>

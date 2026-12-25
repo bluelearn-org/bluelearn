@@ -2,7 +2,7 @@ name: Deploy beta
 
 on:
   push:
-    branches: [main]
+    branches: [beta]
   workflow_dispatch:
 
 concurrency:
@@ -14,36 +14,46 @@ permissions:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/beta'
     name: deploy · beta
     runs-on: ubuntu-latest
     environment: beta
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      # A moved tag could read the secrets below, so each action is one commit.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Build app
-        run: pnpm --filter app build
-        env:
-          NITRO_PRESET: cloudflare-pages
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
-          VITE_API_BASE: ${{ vars.API_BASE }}
-          VITE_BLUELEARN_OFFICIAL: "true"
-      - name: Apply migrations
-        run: pnpm exec supabase db push --yes --db-url "$SUPABASE_DB_URL"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.105.0
+      - run: bun install --frozen-lockfile
+        working-directory: app
+      - run: bun install --frozen-lockfile
+        working-directory: edge
+      - name: Check
+        run: bun run --cwd app check && bun run --cwd edge check
+      # Before the switch, the database still names the migrations of the first
+      # site. This then stops the run, and nothing after it happens.
+      - name: Apply later migrations
+        run: supabase db push --yes --db-url "$SUPABASE_DB_URL"
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      - name: Deploy API
-        run: pnpm --filter api exec wrangler deploy --env beta --keep-vars
-      - name: Deploy app
-        run: pnpm exec wrangler pages deploy app/dist --project-name "$PAGES_PROJECT" --branch "$PAGES_BRANCH"
+      - name: Read the maps from the database
+        run: node scripts/world-snapshot.mjs beta && node scripts/world-snapshot.mjs community
+        working-directory: app
+      - name: Build app
+        run: bun run build
+        working-directory: app
+      - name: Deploy
+        run: bun run deploy:beta
+        working-directory: edge
         env:
-          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
-          PAGES_BRANCH: ${{ vars.PAGES_BRANCH }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,0 +1,83 @@
+---
+import { ArrowLeft, ArrowRight, ChevronDown, List } from "@lucide/astro";
+---
+
+<section class="bx-results" aria-label="Catalogue results" tabindex="-1">
+  <div class="bx-meta">
+    <span role="status" aria-live="polite"></span>
+    <label class="bx-select">
+      <select name="sort" aria-label="Sort by">
+        <option value="newest">Newest</option>
+        <option value="title">Title A–Z</option>
+        <option value="shortest">Shortest</option>
+        <option value="best" hidden>Best match</option>
+      </select>
+      <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+    </label>
+  </div>
+  <div class="bx-matches">
+    <ul role="list" hidden></ul>
+    <div class="bx-empty" hidden>
+      <h2>No matches</h2>
+      <a class="text-link">Clear search and filters</a>
+    </div>
+  </div>
+  <nav class="bx-pages" aria-label="Result pages" hidden>
+    <button type="button" data-delta="-1">
+      <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} /> Previous
+    </button>
+    <label class="bx-select">
+      <select aria-label="Result page"></select>
+      <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+    </label>
+    <button type="button" data-delta="1">
+      Next <ArrowRight aria-hidden="true" size={18} stroke-width={1.7} />
+    </button>
+  </nav>
+  <template id="explore-result-template">
+    <li class="bx-result">
+      <div class="bx-work">
+        <a class="bx-title"></a>
+        <div class="bx-tags"></div>
+        <span></span>
+      </div>
+    </li>
+  </template>
+  <template id="explore-path-template">
+    <li class="bx-route">
+      <div class="bx-brief">
+        <div>
+          <div class="bx-tags">
+            <a>
+              <List aria-hidden="true" size={18} stroke-width={1.7} />
+            </a>
+          </div>
+          <h2>
+            <a>
+              <span class="bp-forward"></span>
+            </a>
+          </h2>
+          <p></p>
+        </div>
+        <a class="bx-curator">
+          <span>
+            Curated by <strong></strong>
+          </span>
+        </a>
+      </div>
+      <div class="bx-featured">
+        <h3></h3>
+        <ol class="bx-sequence" role="list">
+          <template>
+            <li>
+              <a>
+                <span class="bx-art"></span>
+                <span class="bx-caption"></span>
+              </a>
+            </li>
+          </template>
+        </ol>
+      </div>
+    </li>
+  </template>
+</section>

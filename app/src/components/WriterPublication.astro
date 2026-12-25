@@ -1,0 +1,171 @@
+---
+import { ArrowLeft, Download, Eye, ListChecks } from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+import WriterNotices from "./WriterNotices.astro";
+import WriterPreview from "./WriterPreview.astro";
+import PageHeading from "./PageHeading.astro";
+import WritingGuidelines from "./WritingGuidelines.astro";
+import ReviewTopics from "./ReviewTopics.astro";
+import DraftMap from "./DraftMap.astro";
+import CommunityArticle from "./CommunityArticle.astro";
+import EditionChange from "./EditionChange.astro";
+import EditionComparison from "./EditionComparison.astro";
+---
+
+<template id="check-template">
+  <div class="bpw bpw-review">
+    <header class="page-head bpw-actions">
+      <button class="btn plain bpw-back">
+        <ArrowLeft size={18} aria-hidden="true" />
+        Back to writing
+      </button>
+      <button
+        class="btn plain bpw-export"
+        aria-label="Export this guide as Markdown"
+        title="Download the guide and its images as Markdown (.md)"
+      >
+        <Download size={18} aria-hidden="true" />
+        <span>Export</span>
+      </button>
+      <button class="btn bpw-toggle">
+        <Eye size={18} aria-hidden="true" />
+        <ListChecks size={18} aria-hidden="true" />
+        <span>Preview</span>
+      </button>
+    </header>
+    <WriterNotices />
+    <div class="bpw-check">
+      <header class="bpw-review-title">
+        <PageHeading page="check">
+          <div class="eyebrow">Check your guide</div>
+          <h1></h1>
+        </PageHeading>
+      </header>
+      <div class="bpw-review-columns">
+        <div class="bpw-review-main">
+          <section class="bpw-overview">
+            <label for="check-summary">Summary</label>
+            <span class="bpw-suggestion" hidden>
+              Suggested from your first paragraph
+            </span>
+            <textarea
+              id="check-summary"
+              class="bpw-summary"
+              rows="3"
+              placeholder="What will readers learn?"
+            ></textarea>
+          </section>
+          <ReviewTopics />
+          <DraftMap />
+        </div>
+        <aside class="bpw-review-side">
+          <section class="bpw-placement" hidden>
+            <h2 id="placement-label">Path placement</h2>
+            <p class="bpw-reason"></p>
+            <Notice data-placement-warning tone="warning" />
+            <select aria-labelledby="placement-label">
+              <option value="alone">Stand alone</option>
+              <option value="beside">Beside another guide</option>
+              <option value="between">Between two guides</option>
+            </select>
+            <label hidden>
+              <span>Beside</span>
+              <select></select>
+            </label>
+            <label hidden>
+              After yours<select></select>
+            </label>
+            <div class="bpw-plan" aria-live="polite">
+              <div></div>
+              <strong></strong>
+              <div></div>
+            </div>
+          </section>
+          <WritingGuidelines />
+          <section class="community-publish">
+            <p class="bpw-private" data-device-only>
+              To publish, save this draft to your account and open the saved
+              copy.
+            </p>
+            <div data-publication hidden>
+              <button type="button" class="btn primary" data-public-preview>
+                Review and publish
+              </button>
+              <Notice data-preview-error tone="error" />
+              <a class="text-link" data-published hidden>
+                Read published edition
+              </a>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+    <WriterPreview />
+    <div class="community-sheet" data-disclosure hidden>
+      <header class="community-row">
+        <button class="btn plain" type="button" data-close-public>
+          <ArrowLeft size={18} aria-hidden="true" /> Back to draft
+        </button>
+        <strong data-preview-title>Publication preview</strong>
+        <a class="text-link" data-previous-edition hidden></a>
+      </header>
+      <Notice data-moved tone="warning" />
+      <CommunityArticle>
+        <EditionComparison />
+      </CommunityArticle>
+      <section class="community-decision">
+        <details data-reference-list hidden>
+          <summary data-reference-count></summary>
+          <ul data-references></ul>
+        </details>
+        <p data-answer hidden>
+          This edition will also appear as a Community answer to{" "}
+          <a class="text-link"></a>.
+        </p>
+        <form data-confirm-public>
+          <p id="publication-scope">
+            Anyone can read this edition and see your byline. It stays public if
+            you delete the draft or publish again. Your notes and map stay
+            private.
+          </p>
+          <p data-revision-warning hidden>
+            This edition won’t replace an official guide or inherit
+            verification.
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              required
+              aria-describedby="publication-scope"
+            />
+            I have permission to publish this edition under the terms of
+            service. It’s suitable for all ages.
+          </label>
+          <div class="community-row">
+            <button class="btn plain" type="button" data-close-public>
+              Cancel
+            </button>
+            <button class="btn primary" type="submit" disabled>
+              Publish to Community
+            </button>
+          </div>
+        </form>
+        <Notice data-publish-error tone="error" />
+      </section>
+    </div>
+  </div>
+</template>
+<EditionChange />
+<template id="check-missing">
+  <div class="boot">
+    <PageHeading page="check">
+      <h1>Draft unavailable</h1>
+    </PageHeading>
+    <Notice tone="error">
+      Open a draft from this browser to review it.
+      <a slot="action" class="btn" href="/drafts/">
+        Open drafts
+      </a>
+    </Notice>
+  </div>
+</template>

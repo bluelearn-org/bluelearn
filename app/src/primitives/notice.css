@@ -1,0 +1,237 @@
+/* A printed slip: a die-cut seal, a perforation and a ruled caption. */
+.notice {
+  --seal: var(--accent);
+  container: notice / inline-size;
+  min-width: 0;
+  max-width: 46rem;
+  color: var(--ink);
+  text-align: start;
+  overflow-wrap: anywhere;
+  font: 470 14px/1.48 var(--sans);
+}
+.notice[data-tone="success"] {
+  --seal: oklch(from var(--accent) l c 163);
+}
+.notice[data-tone="warning"] {
+  --seal: oklch(from var(--mark) l c 68);
+}
+.notice[data-tone="error"] {
+  --seal: var(--mark);
+}
+.notice-slip {
+  --rule-ink: color-mix(in srgb, var(--seal) 32%, var(--paper));
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  border: 1px solid var(--rule-ink);
+  border-radius: var(--control-radius);
+  background: color-mix(in srgb, var(--seal) 4%, var(--paper));
+}
+.notice-stamp {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-inline-end: 1px dashed var(--rule-ink);
+  border-radius: var(--control-radius) 0 0 var(--control-radius);
+  background:
+    radial-gradient(circle, var(--rule-ink) 0.65px, transparent 1px) center /
+      6px 6px,
+    color-mix(in srgb, var(--seal) 8%, var(--paper));
+}
+.notice-stamp::before,
+.notice-stamp svg {
+  content: "";
+  grid-area: 1 / 1;
+  rotate: -8deg;
+}
+.notice-stamp::before {
+  width: 31px;
+  aspect-ratio: 1;
+  background: var(--seal);
+  clip-path: circle();
+}
+.notice-stamp svg {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.notice[data-tone="success"] .notice-stamp::before {
+  clip-path: polygon(
+    50% 0,
+    62% 9%,
+    78% 7%,
+    84% 21%,
+    98% 29%,
+    95% 45%,
+    100% 58%,
+    89% 69%,
+    87% 85%,
+    71% 88%,
+    62% 100%,
+    47% 95%,
+    33% 100%,
+    23% 88%,
+    8% 84%,
+    8% 68%,
+    0 56%,
+    6% 42%,
+    4% 27%,
+    19% 20%,
+    26% 6%,
+    40% 9%
+  );
+}
+.notice[data-tone="warning"] .notice-stamp::before {
+  width: 35px;
+  clip-path: polygon(50% 3%, 100% 91%, 0 91%);
+}
+.notice[data-tone="error"] .notice-stamp::before {
+  clip-path: polygon(
+    30% 0,
+    70% 0,
+    100% 30%,
+    100% 70%,
+    70% 100%,
+    30% 100%,
+    0 70%,
+    0 30%
+  );
+}
+.notice-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 16px;
+  padding: 13px 16px;
+}
+.notice-copy > div {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.notice:is([data-tone="info"], [data-tone="success"])
+  .notice-copy
+  > div
+  > strong {
+  display: none;
+}
+.notice-copy > div > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+  font: 700 12px/1.3 var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  color: var(--seal);
+}
+.notice-copy > div > strong::after {
+  content: "";
+  width: 26px;
+  height: 5px;
+  background: repeating-linear-gradient(
+    -60deg,
+    currentColor 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.55;
+}
+.notice-copy :is(.btn, .text-link) {
+  color: var(--seal);
+  border-color: var(--rule-ink);
+  font-weight: 620;
+  max-width: 100%;
+}
+.notice-copy .btn {
+  background: var(--paper);
+}
+.notice [data-notice-dismiss] {
+  align-self: start;
+  margin: 4px 4px 4px 0;
+  color: var(--muted);
+}
+@container notice (max-width: 345px) {
+  .notice-slip {
+    grid-template-columns: 43px minmax(0, 1fr) auto;
+  }
+  .notice-stamp {
+    align-items: start;
+    padding-top: 11px;
+  }
+  .notice-stamp::before,
+  .notice-stamp svg {
+    align-self: start;
+    scale: 0.82;
+  }
+  .notice-stamp svg {
+    margin-top: 5px;
+  }
+  .notice-copy {
+    padding: 11px;
+  }
+}
+.notice[data-passing] {
+  position: fixed;
+  z-index: 50;
+  inset: auto 0 calc(var(--dock) + 16px);
+  margin-inline: auto;
+  width: min(28rem, 100% - 24px);
+  max-height: calc(100dvh - var(--bar) - var(--dock) - 24px);
+  overflow: auto;
+  border-radius: var(--control-radius);
+  box-shadow: 0 12px 38px -10px var(--veil);
+}
+.notice[data-passing][data-above] {
+  inset-block: calc(var(--bar) + 8px) auto;
+}
+/* Keep a passing slip out of layout even as a field loses focus during
+   pointerdown. Moving the submit button here would cancel the click. */
+.notice[data-passing] {
+  pointer-events: none;
+}
+.notice[data-passing] button {
+  pointer-events: auto;
+}
+body:has(dialog:modal) .notice[data-passing] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .notice-slip {
+    animation: slip-in var(--motion-disclosure) var(--motion-ease-out);
+  }
+  .notice-stamp::before,
+  .notice-stamp svg {
+    animation: press-seal calc(2 * var(--motion-quick)) var(--motion-ease-out);
+  }
+  @keyframes slip-in {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+  @keyframes press-seal {
+    from {
+      opacity: 0;
+      transform: rotate(-15deg) scale(1.45);
+    }
+    62% {
+      opacity: 1;
+      transform: rotate(2deg) scale(0.88);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .notice-stamp::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .notice-stamp svg {
+    forced-color-adjust: none;
+    stroke: Canvas;
+  }
+}

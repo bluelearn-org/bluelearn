@@ -1,0 +1,129 @@
+.dir-empty {
+  color: var(--muted);
+  padding-inline: var(--pad);
+}
+.dir-letters {
+  margin-inline: var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-block: 6px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.dir-letters button {
+  flex: none;
+  white-space: nowrap;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  color: var(--accent);
+  font: 540 14px var(--mono);
+}
+.dir-letters button:hover {
+  background: var(--tint);
+}
+.dir-letters [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dir-results {
+  list-style: none;
+  padding: 0;
+  margin: 0 var(--pad);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
+  column-gap: var(--section-gap);
+}
+.dir-results > .muted {
+  padding-top: 24px;
+}
+.dir-subject {
+  display: grid;
+  grid-template-columns: min(36%, 14rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 1.6cqw, 26px);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(18px, 2cqw, 32px);
+  /* The browser lays out a subject when it comes near the view. Its text stays
+     in find-in-page and in the tab order. The margin keeps focus rings whole. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 155px;
+  overflow-clip-margin: 12px;
+}
+.dir-art {
+  height: 100%;
+  min-height: 154px;
+  max-height: 208px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dir-art:hover {
+  outline: 1px solid var(--accent);
+}
+.dir-entry {
+  align-self: center;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  font-size: var(--item-size);
+}
+.dir-entry [data-follow-slug]:disabled {
+  color: var(--muted);
+  cursor: default;
+  text-decoration: none;
+}
+.dir-entry h2 {
+  font-size: clamp(20px, 1.8cqw, 27px);
+}
+.dir-entry a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dir-sample,
+.dir-credit {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.dir-sample {
+  margin-top: 6px;
+  font-weight: 510;
+  line-height: 1.34;
+  color: var(--accent);
+}
+.dir-sample svg {
+  width: 16px;
+}
+.dir-credit {
+  --portrait-size: 27px;
+  min-height: 34px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@container workspace (max-width: 760px) {
+  .dir-letters {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+    padding: 4px 4px 10px;
+  }
+  .dir-subject {
+    contain-intrinsic-block-size: auto 134px;
+  }
+  .dir-art {
+    min-height: 124px;
+  }
+  .dir-credit {
+    --portrait-size: 24px;
+    font-size: 13px;
+  }
+  .dir-sample svg {
+    display: none;
+  }
+}

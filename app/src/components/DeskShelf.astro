@@ -1,0 +1,88 @@
+---
+import { Bookmark, Plus, X } from "@lucide/astro";
+
+interface Props {
+  isHistory: boolean;
+}
+const { isHistory } = Astro.props;
+---
+
+<template id="desk-shelf">
+  <section class="dp-collection dp-shelf">
+    <div class="dp-actions">
+      <a class="dp-link" data-scope></a>
+      {isHistory && (
+        <>
+          <button type="button" class="btn" data-record></button>
+          <button type="button" class="btn" data-clear>
+            Clear history
+          </button>
+        </>
+      )}
+    </div>
+    {isHistory && (
+      <>
+        <p class="dp-hint" data-history-state></p>
+        <dialog aria-labelledby="clear-history-heading" data-confirm-clear>
+          <form method="dialog">
+            <h2 id="clear-history-heading">Clear reading history?</h2>
+            <p class="dp-explain" data-confirm-text></p>
+            <footer class="dp-actions">
+              <button class="btn" type="submit" value="cancel" autofocus>
+                Cancel
+              </button>
+              <button class="btn primary" type="submit" value="clear">
+                Clear history
+              </button>
+            </footer>
+          </form>
+        </dialog>
+      </>
+    )}
+    <h2 class="dp-collection-title">
+      {isHistory ? "Recently opened" : "Saved"}
+      <span class="dp-count"></span>
+    </h2>
+    <ul></ul>
+    <p class="dp-explain">
+      {isHistory
+        ? "Guides you open will appear here. If you follow a path, you can return to the same place."
+        : "Bookmark a guide or path to keep it here."}
+    </p>
+    <a
+      class="dp-link dp-browse"
+      href={isHistory ? "/explore/?type=guides" : "/explore/"}
+    >
+      <span class="bp-forward">
+        {isHistory ? "Find a guide" : "Browse guides and paths"}
+      </span>
+    </a>
+  </section>
+</template>
+
+<template id="desk-shelf-row">
+  <li class="dp-record">
+    <div>
+      <div class="eyebrow dp-kind"></div>
+      <a class="dp-title"></a>
+      <div class="dp-byline">
+        <a class="dp-credit"></a>
+        <a data-path></a>
+      </div>
+    </div>
+    <div class="dp-actions">
+      <button type="button" class="btn" data-place>
+        <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+        <span>Add to map</span>
+      </button>
+      <button type="button" class="icon-btn dp-bookmark" data-save>
+        <Bookmark size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+      {isHistory && (
+        <button type="button" class="icon-btn" data-forget>
+          <X size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  </li>
+</template>

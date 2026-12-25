@@ -1,0 +1,15 @@
+---
+import Screen from "../layouts/Screen.astro";
+import Home from "../components/Home.astro";
+import "../../map.css";
+import "../components/home.css";
+---
+
+<Screen page="home">
+  <Home />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../features/home.js";
+    register("home", render);
+  </script>
+</Screen>

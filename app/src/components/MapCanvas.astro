@@ -1,0 +1,90 @@
+---
+import { Minus, Plus } from "@lucide/astro";
+---
+
+<template id="map-canvas-template">
+  <template id="mp-field-template">
+    <div class="mp-field">
+      <div class="mp-plate">
+        <svg aria-hidden="true"></svg>
+      </div>
+    </div>
+  </template>
+
+  <template id="mp-study-card-template">
+    <button class="mp-card mp-rich">
+      <span class="mp-card-title"></span>
+      <span class="mp-caption"></span>
+    </button>
+  </template>
+
+  <template id="mp-group-template">
+    <button class="mp-card mp-group">
+      <span>
+        <small></small>
+      </span>
+    </button>
+    <button class="mp-fold">
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+    </button>
+  </template>
+
+  <template id="mp-branch-template">
+    <button class="mp-branch" hidden>
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      <span>
+        <small></small>
+      </span>
+    </button>
+  </template>
+
+  <template id="mp-ghost-template">
+    <button class="mp-ghost">
+      <span></span>
+      <small>Near</small>
+    </button>
+  </template>
+
+  <template id="mp-public-card-template">
+    <button class="mp-card mp-rich mp-public">
+      <span class="mp-card-meta">
+        <span data-duration></span>
+      </span>
+      <span class="mp-card-title"></span>
+      <span class="mp-caption"></span>
+    </button>
+  </template>
+
+  <template id="mp-card-template">
+    <button class="mp-card" tabindex="-1">
+      <span class="mp-card-meta">
+        <span>
+          <span class="mp-slash">/</span>
+        </span>
+        <span data-duration></span>
+      </span>
+      <span class="mp-card-title"></span>
+    </button>
+  </template>
+
+  <template id="mp-start-template">
+    <small class="mp-start">Start</small>
+  </template>
+
+  <template id="mp-list-template">
+    <ol class="mp-list"></ol>
+  </template>
+
+  <template id="mp-row-template">
+    <li>
+      <button class="mp-row">
+        <span class="mp-ref"></span>
+        <span>
+          <strong></strong>
+          <span class="mp-line-meta"></span>
+        </span>
+      </button>
+    </li>
+  </template>
+</template>

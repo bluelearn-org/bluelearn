@@ -1,0 +1,847 @@
+---
+import { Minus, Plus } from "@lucide/astro";
+import Document from "../../layouts/Document.astro";
+import "./far.css";
+---
+
+<Document title="Far view">
+  <div class="far">
+    <header class="far-bar">
+      <h1>Far view</h1>
+      <label class="far-size">
+        Guides
+        <select name="points">
+          <option value="500">500</option>
+          <option value="5000">5,000</option>
+          <option value="20000">20,000</option>
+        </select>
+      </label>
+      <p class="far-band" aria-live="polite"></p>
+      <div class="far-zoom">
+        <button
+          class="icon-btn"
+          type="button"
+          data-zoom="out"
+          aria-label="Zoom out"
+        >
+          <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+        <span class="far-scale"></span>
+        <button
+          class="icon-btn"
+          type="button"
+          data-zoom="in"
+          aria-label="Zoom in"
+        >
+          <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+        <button class="btn" type="button" data-zoom="fit">
+          Fit
+        </button>
+      </div>
+    </header>
+    <div class="far-stage" role="region" aria-label="Map" tabindex="0">
+      <canvas></canvas>
+      <div class="far-cards" aria-hidden="true"></div>
+    </div>
+    <aside class="far-side" aria-labelledby="far-count">
+      <section class="far-picked" aria-live="polite"></section>
+      <h2 class="eyebrow" id="far-count"></h2>
+      <ol class="far-list"></ol>
+    </aside>
+  </div>
+  <template id="far-item">
+    <li>
+      <button type="button">
+        <span></span>
+        <small></small>
+      </button>
+    </li>
+  </template>
+  <template id="far-card">
+    <div class="far-card">
+      <strong></strong>
+      <small></small>
+    </div>
+  </template>
+  <script>
+    import { formsAt } from "../../features/map-bands.js";
+    import {
+      between,
+      clamp,
+      fit,
+      hold,
+      pan,
+      settle,
+      toScreen,
+      zoomAt,
+    } from "../../features/map-camera.js";
+    import { mountFar } from "../../features/map-far.js";
+
+    type Camera = { x: number; y: number; scale: number };
+    type Screen = { width: number; height: number };
+    type Spot = { x: number; y: number };
+    type Place = {
+      id: string;
+      name: string;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    };
+    type Point = {
+      id: string;
+      x: number;
+      y: number;
+      place: string;
+      title: string;
+    };
+    type Link = { a: string; b: string; origin: "person" | "automatic" };
+    type Forms = ReturnType<typeof formsAt>;
+    type Drawn = { camera: Camera; screen: Screen; forms: Forms; ms: number };
+
+    const SIZES = [500, 5000, 20000];
+    const SEED = 20261217;
+    // World pixels. A card fits its cell with room left for the jitter.
+    const CARD = { w: 224, h: 112 };
+    const CELL = { w: 320, h: 220 };
+    const JITTER = 40;
+    // The list holds the guides nearest the centre of the view. A reader zooms
+    // in to list the others; a virtual list could hold every guide in view.
+    const LIST_SIZE = 40;
+    const LIST_REST = 150;
+    const HOLD_REST = 180;
+    const TAP_TRAVEL = 8;
+    const KEY_STEP = 0.15;
+    const KEY_ZOOM = 1.5;
+    const WHEEL_ZOOM = 0.002;
+    const FORM_NAMES: Record<string, string> = {
+      dot: "Dots",
+      title: "Titles",
+      card: "Cards",
+    };
+
+    const SUBJECTS = [
+      "Astronomy",
+      "Music",
+      "Algebra",
+      "Geometry",
+      "Chemistry",
+      "Biology",
+      "Programming",
+      "Painting",
+      "History",
+      "Geography",
+      "Statistics",
+      "Mechanics",
+      "Optics",
+      "Poetry",
+      "Economics",
+      "Linguistics",
+      "Ecology",
+      "Robotics",
+      "Typography",
+      "Cooking",
+      "Philosophy",
+      "Electronics",
+      "Calculus",
+      "Logic",
+      "Anatomy",
+      "Architecture",
+      "Photography",
+      "Sculpture",
+      "Game design",
+      "Acoustics",
+      "Cartography",
+      "Botany",
+      "Geology",
+      "Meteorology",
+      "Probability",
+      "Topology",
+      "Woodwork",
+      "Knitting",
+      "Gardening",
+      "Animation",
+    ];
+    const VERBS = [
+      "Reading",
+      "Building",
+      "Measuring",
+      "Drawing",
+      "Tuning",
+      "Sorting",
+      "Tracing",
+      "Mapping",
+      "Testing",
+      "Writing",
+      "Balancing",
+      "Modelling",
+      "Folding",
+      "Counting",
+      "Mixing",
+      "Timing",
+    ];
+    const TOPICS = [
+      "orbits",
+      "chords",
+      "fractions",
+      "vectors",
+      "loops",
+      "rhythms",
+      "proofs",
+      "graphs",
+      "levers",
+      "tides",
+      "cells",
+      "colours",
+      "shadows",
+      "springs",
+      "queues",
+      "trees",
+      "maps",
+      "waves",
+      "knots",
+      "lenses",
+      "seeds",
+      "circuits",
+      "glaciers",
+      "verbs",
+    ];
+    const TAILS = [
+      "",
+      "",
+      "",
+      " by hand",
+      " in three steps",
+      " from first principles",
+      " with a ruler and a stopwatch",
+      " for a quiet afternoon",
+      " on paper",
+      " at the scale of a city",
+    ];
+
+    // mulberry32: the same seed gives the same map on every run.
+    function seeded(seed: number) {
+      return () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function generate(count: number) {
+      const random = seeded(SEED);
+      const pick = (words: string[]) =>
+        words[Math.floor(random() * words.length)];
+      const placeCount = Math.min(
+        120,
+        Math.max(3, Math.round(Math.sqrt(count) / 2)),
+      );
+      const shares = Array.from({ length: placeCount }, () => 0.5 + random());
+      const total = shares.reduce((sum, share) => sum + share, 0);
+      const sizes = shares.map((share) => Math.floor((share / total) * count));
+      let missing = count - sizes.reduce((sum, size) => sum + size, 0);
+
+      for (let k = 0; missing > 0; k++, missing--) sizes[k % placeCount]++;
+
+      const blocks = sizes.map((size) => {
+        const cols = Math.ceil(Math.sqrt(size * 1.5));
+
+        return { size, cols, rows: Math.ceil(size / cols), start: 0 };
+      });
+      const gap = CELL.w * 2;
+      const area = blocks.reduce(
+        (sum, b) => sum + (b.cols * CELL.w + gap) * (b.rows * CELL.h + gap),
+        0,
+      );
+      const shelfWidth = Math.sqrt(area * 1.6);
+      const points: Point[] = [];
+      const links: Link[] = [];
+      const places: Place[] = [];
+      let x = 0;
+      let y = 0;
+      let shelf = 0;
+
+      blocks.forEach((block, k) => {
+        const w = block.cols * CELL.w;
+        const h = block.rows * CELL.h;
+
+        if (x > 0 && x + w > shelfWidth) {
+          x = 0;
+          y += shelf + gap;
+          shelf = 0;
+        }
+
+        const name =
+          k < SUBJECTS.length
+            ? SUBJECTS[k]
+            : `${SUBJECTS[k % SUBJECTS.length]} ${Math.floor(k / SUBJECTS.length) + 1}`;
+        const place = { id: `s${k}`, name, x: x + w / 2, y: y + h / 2, w, h };
+
+        block.start = points.length;
+        places.push(place);
+
+        for (let j = 0; j < block.size; j++) {
+          const col = j % block.cols;
+          const row = Math.floor(j / block.cols);
+          const id = `g${points.length}`;
+
+          points.push({
+            id,
+            x: x + (col + 0.5) * CELL.w + (random() * 2 - 1) * JITTER,
+            y: y + (row + 0.5) * CELL.h + (random() * 2 - 1) * JITTER,
+            place: place.id,
+            title: `${pick(VERBS)} ${pick(TOPICS)}${pick(TAILS)}`,
+          });
+
+          if (col > 0 && random() < 0.55)
+            links.push({
+              a: `g${block.start + j - 1}`,
+              b: id,
+              origin: "person",
+            });
+          if (row > 0 && random() < 0.25)
+            links.push({
+              a: `g${block.start + j - block.cols}`,
+              b: id,
+              origin: "person",
+            });
+        }
+
+        if (k > 0) {
+          const before = blocks[k - 1];
+
+          links.push({
+            a: `g${before.start + Math.floor(random() * before.size)}`,
+            b: `g${block.start + Math.floor(random() * block.size)}`,
+            origin: "person",
+          });
+        }
+
+        x += w + gap;
+        shelf = Math.max(shelf, h);
+      });
+
+      // A guide without a connection gets automatic links to its neighbours.
+      const linked = new Set(links.flatMap((link) => [link.a, link.b]));
+      const pairs = new Set<string>();
+
+      for (const block of blocks)
+        for (let j = 0; j < block.size; j++) {
+          const id = `g${block.start + j}`;
+
+          if (linked.has(id)) continue;
+
+          const col = j % block.cols;
+          const near = [
+            col + 1 < block.cols ? j + 1 : -1,
+            j + block.cols,
+            col > 0 ? j - 1 : -1,
+            j - block.cols,
+          ].filter((n) => n >= 0 && n < block.size);
+
+          for (const n of near.slice(0, 2)) {
+            const other = `g${block.start + n}`;
+            const [a, b] = id < other ? [id, other] : [other, id];
+
+            if (pairs.has(`${a} ${b}`)) continue;
+
+            pairs.add(`${a} ${b}`);
+            links.push({ a, b, origin: "automatic" });
+          }
+        }
+
+      const right = Math.max(...places.map((place) => place.x + place.w / 2));
+      const bottom = Math.max(...places.map((place) => place.y + place.h / 2));
+
+      return {
+        points,
+        links,
+        places,
+        bounds: {
+          x: right / 2,
+          y: bottom / 2,
+          w: right + gap,
+          h: bottom + gap,
+        },
+        byId: new Map(points.map((point) => [point.id, point])),
+        names: new Map(places.map((place) => [place.id, place.name])),
+      };
+    }
+
+    function start(root: HTMLElement, signal: AbortSignal) {
+      const stage = root.querySelector<HTMLElement>(".far-stage")!;
+      const canvas = stage.querySelector("canvas")!;
+      const cardLayer = stage.querySelector<HTMLElement>(".far-cards")!;
+      const list = root.querySelector<HTMLOListElement>(".far-list")!;
+      const count = root.querySelector<HTMLElement>("#far-count")!;
+      const picked = root.querySelector<HTMLElement>(".far-picked")!;
+      const band = root.querySelector<HTMLElement>(".far-band")!;
+      const scale = root.querySelector<HTMLElement>(".far-scale")!;
+      const zoom = root.querySelector<HTMLElement>(".far-zoom")!;
+      const sizes = root.querySelector<HTMLSelectElement>("select")!;
+      const item = document.querySelector<HTMLTemplateElement>("#far-item")!;
+      const card = document.querySelector<HTMLTemplateElement>("#far-card")!;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      const requested = Number(
+        new URLSearchParams(location.search).get("points"),
+      );
+      const cards = new Map<string, HTMLElement>();
+      const pointers = new Map<number, Spot>();
+      const bench = {
+        recording: false,
+        frames: [] as { at: number; ms: number }[],
+      };
+      const rect = canvas.getBoundingClientRect();
+      let world = generate(SIZES.includes(requested) ? requested : 5000);
+      let selected: string | null = null;
+      let focused: string | null = null;
+      let pressed: Element | null = null;
+      let origin: Spot = { x: rect.left, y: rect.top };
+      let travel = 0;
+      let pinched = false;
+      let resting = 0;
+      let listing = 0;
+      let easing = 0;
+
+      // A reader can zoom out to half the scale that shows the whole map.
+      function limitsFor(screen: Screen) {
+        return { min: fit(world.bounds, screen, 24).scale / 2, max: 2 };
+      }
+
+      function home(screen: Screen): Camera {
+        return clamp(
+          fit(world.bounds, screen, 24),
+          world.bounds,
+          limitsFor(screen),
+        );
+      }
+
+      const far = mountFar(canvas, {
+        ...world,
+        camera: home({ width: rect.width, height: rect.height }),
+        signal,
+        onDraw: drawn,
+      });
+
+      function drawn(info: Drawn) {
+        const held = hold(info.camera, info.screen, world.places);
+        const status = [FORM_NAMES[info.forms.guide], held?.place.name]
+          .filter(Boolean)
+          .join(" · ");
+
+        scale.textContent = `${Math.round(info.camera.scale * 100)}%`;
+
+        if (band.textContent !== status) band.textContent = status;
+        if (bench.recording)
+          bench.frames.push({ at: performance.now(), ms: info.ms });
+
+        placeCards(info);
+        clearTimeout(listing);
+        listing = window.setTimeout(listView, LIST_REST);
+      }
+
+      function placeCards({ camera, screen, forms }: Drawn) {
+        if (forms.guide !== "card") {
+          cardLayer.replaceChildren();
+          cards.clear();
+          return;
+        }
+
+        const reach = (Math.max(CARD.w, CARD.h) / 2) * camera.scale;
+        const shown = new Set<string>();
+
+        for (const point of far.visible(reach) as Point[]) {
+          const at = toScreen(camera, screen, point);
+          const element = cards.get(point.id) ?? makeCard(point);
+          const left = at.x - (CARD.w * camera.scale) / 2;
+          const top = at.y - (CARD.h * camera.scale) / 2;
+
+          element.style.transform = `translate(${left}px, ${top}px) scale(${camera.scale})`;
+          element.toggleAttribute("data-current", point.id === selected);
+          shown.add(point.id);
+        }
+
+        for (const [id, element] of cards) {
+          if (shown.has(id)) continue;
+
+          element.remove();
+          cards.delete(id);
+        }
+      }
+
+      function makeCard(point: Point) {
+        const element = card.content.firstElementChild!.cloneNode(
+          true,
+        ) as HTMLElement;
+
+        element.dataset.point = point.id;
+        element.style.width = `${CARD.w}px`;
+        element.style.height = `${CARD.h}px`;
+        element.querySelector("strong")!.textContent = point.title;
+        element.querySelector("small")!.textContent =
+          world.names.get(point.place) ?? "";
+        cards.set(point.id, element);
+        cardLayer.append(element);
+        return element;
+      }
+
+      // Focus stays on its button, so the list waits until focus leaves it.
+      function listView() {
+        if (list.contains(document.activeElement)) return;
+
+        const { x, y } = far.camera();
+        const shown = far.visible() as Point[];
+        const nearest = shown
+          .map((point) => ({
+            point,
+            d: (point.x - x) ** 2 + (point.y - y) ** 2,
+          }))
+          .sort((p, q) => p.d - q.d)
+          .slice(0, LIST_SIZE);
+
+        count.textContent = `${shown.length.toLocaleString("en")} in view`;
+        list.replaceChildren(...nearest.map(({ point }) => listItem(point)));
+      }
+
+      function listItem(point: Point) {
+        const element = item.content.firstElementChild!.cloneNode(
+          true,
+        ) as HTMLLIElement;
+        const button = element.querySelector("button")!;
+
+        button.dataset.point = point.id;
+        button.setAttribute("aria-current", String(point.id === selected));
+        element.querySelector("span")!.textContent = point.title;
+        element.querySelector("small")!.textContent =
+          world.names.get(point.place) ?? "";
+        return element;
+      }
+
+      function select(id: string) {
+        const point = world.byId.get(id)!;
+        const title = document.createElement("strong");
+        const place = document.createElement("span");
+
+        selected = id;
+        far.mark({ selected, focused });
+
+        for (const button of list.querySelectorAll<HTMLElement>("[data-point]"))
+          button.setAttribute(
+            "aria-current",
+            String(button.dataset.point === id),
+          );
+        for (const [key, element] of cards)
+          element.toggleAttribute("data-current", key === id);
+
+        title.textContent = point.title;
+        place.textContent = world.names.get(point.place) ?? "";
+        picked.replaceChildren(title, place);
+      }
+
+      function local(event: { clientX: number; clientY: number }): Spot {
+        return { x: event.clientX - origin.x, y: event.clientY - origin.y };
+      }
+
+      function zoomed(factor: number): Camera {
+        const screen = far.screen();
+        const centre = { x: screen.width / 2, y: screen.height / 2 };
+
+        return zoomAt(far.camera(), screen, centre, factor, limitsFor(screen));
+      }
+
+      function move(camera: Camera) {
+        interrupt();
+        far.view(clamp(camera, world.bounds, limitsFor(far.screen())));
+        holdSoon();
+      }
+
+      function pick(at: Spot) {
+        const touched = pressed?.closest<HTMLElement>("[data-point]");
+        const point = touched
+          ? world.byId.get(touched.dataset.point!)
+          : far.pointAt(at.x, at.y);
+
+        if (point) select(point.id);
+      }
+
+      function release(event: PointerEvent) {
+        if (!pointers.has(event.pointerId)) return;
+
+        pointers.delete(event.pointerId);
+
+        if (event.type === "pointerup" && !pinched && travel < TAP_TRAVEL)
+          pick(local(event));
+        if (pointers.size) return;
+
+        stage.removeAttribute("data-panning");
+        holdSoon();
+      }
+
+      function holdSoon() {
+        clearTimeout(resting);
+        resting = window.setTimeout(holdView, HOLD_REST);
+      }
+
+      function holdView() {
+        if (reduced.matches || pointers.size) return;
+
+        const from = far.camera();
+        const held = hold(from, far.screen(), world.places);
+
+        if (!held) return;
+
+        const to = settle(from, held);
+        const duration = motion("--motion-disclosure");
+        const begin = performance.now();
+
+        function step(now: number) {
+          const t = Math.min(1, Math.max(0, (now - begin) / duration));
+
+          far.view(between(from, to, 1 - (1 - t) ** 3));
+          easing = t < 1 ? requestAnimationFrame(step) : 0;
+        }
+
+        easing = requestAnimationFrame(step);
+      }
+
+      function interrupt() {
+        clearTimeout(resting);
+        cancelAnimationFrame(easing);
+        easing = 0;
+      }
+
+      function motion(name: string) {
+        const value = getComputedStyle(root).getPropertyValue(name).trim();
+
+        return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+      }
+
+      stage.addEventListener(
+        "pointerdown",
+        (event) => {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+
+          const box = canvas.getBoundingClientRect();
+
+          interrupt();
+          origin = { x: box.left, y: box.top };
+          stage.setPointerCapture(event.pointerId);
+          stage.toggleAttribute("data-panning", true);
+          pointers.set(event.pointerId, local(event));
+
+          if (pointers.size > 1) {
+            pinched = true;
+            return;
+          }
+
+          travel = 0;
+          pinched = false;
+          pressed = event.target as Element;
+        },
+        { signal },
+      );
+      stage.addEventListener(
+        "pointermove",
+        (event) => {
+          const last = pointers.get(event.pointerId);
+
+          if (!last) return;
+
+          const now = local(event);
+          const screen = far.screen();
+          const limits = limitsFor(screen);
+          let camera = far.camera();
+
+          if (pointers.size === 1) {
+            camera = pan(camera, now.x - last.x, now.y - last.y);
+          } else {
+            const other = [...pointers].find(
+              ([id]) => id !== event.pointerId,
+            )![1];
+            const before = {
+              x: (last.x + other.x) / 2,
+              y: (last.y + other.y) / 2,
+            };
+            const after = {
+              x: (now.x + other.x) / 2,
+              y: (now.y + other.y) / 2,
+            };
+            const apart = Math.hypot(last.x - other.x, last.y - other.y);
+            const spread = apart
+              ? Math.hypot(now.x - other.x, now.y - other.y) / apart
+              : 1;
+
+            camera = pan(camera, after.x - before.x, after.y - before.y);
+            camera = zoomAt(camera, screen, after, spread, limits);
+          }
+
+          travel += Math.hypot(now.x - last.x, now.y - last.y);
+          pointers.set(event.pointerId, now);
+          far.view(clamp(camera, world.bounds, limits));
+        },
+        { signal },
+      );
+
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+        stage.addEventListener(
+          type,
+          (event) => release(event as PointerEvent),
+          {
+            signal,
+          },
+        );
+
+      stage.addEventListener(
+        "wheel",
+        (event) => {
+          const box = canvas.getBoundingClientRect();
+          const unit =
+            event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? box.height : 1;
+          const factor = Math.exp(-event.deltaY * unit * WHEEL_ZOOM);
+          const screen = far.screen();
+
+          event.preventDefault();
+          origin = { x: box.left, y: box.top };
+          move(
+            zoomAt(
+              far.camera(),
+              screen,
+              local(event),
+              factor,
+              limitsFor(screen),
+            ),
+          );
+        },
+        { passive: false, signal },
+      );
+      stage.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+          const screen = far.screen();
+          const step = Math.min(screen.width, screen.height) * KEY_STEP;
+          const moves: Record<string, [number, number]> = {
+            ArrowLeft: [step, 0],
+            ArrowRight: [-step, 0],
+            ArrowUp: [0, step],
+            ArrowDown: [0, -step],
+          };
+          let camera: Camera;
+
+          if (event.key in moves)
+            camera = pan(far.camera(), ...moves[event.key]);
+          else if (event.key === "+" || event.key === "=")
+            camera = zoomed(KEY_ZOOM);
+          else if (event.key === "-" || event.key === "_")
+            camera = zoomed(1 / KEY_ZOOM);
+          else if (event.key === "0") camera = home(screen);
+          else return;
+
+          event.preventDefault();
+          move(camera);
+        },
+        { signal },
+      );
+      zoom.addEventListener(
+        "click",
+        (event) => {
+          const action = (event.target as Element).closest<HTMLElement>(
+            "[data-zoom]",
+          )?.dataset.zoom;
+
+          if (action === "in") move(zoomed(KEY_ZOOM));
+          if (action === "out") move(zoomed(1 / KEY_ZOOM));
+          if (action === "fit") move(home(far.screen()));
+        },
+        { signal },
+      );
+      list.addEventListener(
+        "click",
+        (event) => {
+          const button = (event.target as Element).closest<HTMLElement>(
+            "[data-point]",
+          );
+
+          if (button) select(button.dataset.point!);
+        },
+        { signal },
+      );
+      list.addEventListener(
+        "focusin",
+        (event) => {
+          const button = (event.target as Element).closest<HTMLElement>(
+            "[data-point]",
+          );
+
+          focused = button?.dataset.point ?? null;
+          far.mark({ selected, focused });
+        },
+        { signal },
+      );
+      list.addEventListener(
+        "focusout",
+        (event) => {
+          if (list.contains(event.relatedTarget as Node | null)) return;
+
+          focused = null;
+          far.mark({ selected, focused });
+          listView();
+        },
+        { signal },
+      );
+      sizes.value = String(world.points.length);
+      sizes.addEventListener(
+        "change",
+        () => {
+          const url = new URL(location.href);
+
+          url.searchParams.set("points", sizes.value);
+          history.replaceState(history.state, "", url);
+          world = generate(Number(sizes.value));
+          selected = null;
+          focused = null;
+          picked.replaceChildren();
+          far.load(world);
+          far.mark({ selected, focused });
+          move(home(far.screen()));
+        },
+        { signal },
+      );
+      signal.addEventListener(
+        "abort",
+        () => {
+          interrupt();
+          clearTimeout(listing);
+          Object.assign(globalThis, { farLab: undefined });
+        },
+        { once: true },
+      );
+      // The lab is a measuring bench: a probe reads these over DevTools.
+      Object.assign(globalThis, {
+        farLab: { far, bench, selected: () => selected, world: () => world },
+      });
+    }
+
+    let mounted: HTMLElement | null = null;
+    let lifetime: AbortController | undefined;
+
+    function mount() {
+      const root = document.querySelector<HTMLElement>(".far");
+
+      if (!root || root === mounted) return;
+
+      mounted = root;
+      lifetime = new AbortController();
+      start(root, lifetime.signal);
+    }
+
+    mount();
+    document.addEventListener("astro:page-load", mount);
+    document.addEventListener("astro:before-swap", () => lifetime?.abort());
+  </script>
+</Document>

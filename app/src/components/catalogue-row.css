@@ -1,0 +1,60 @@
+.catalog-row {
+  display: flex;
+  gap: clamp(14px, 1.2cqw, 24px);
+  align-items: center;
+  padding: clamp(12px, 1.6svh, 22px) 0;
+}
+.catalog-row:hover strong {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.catalog-row > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.catalog-row strong {
+  font-size: var(--item-size);
+  line-height: 1.32;
+  font-weight: 480;
+  letter-spacing: -0.012em;
+}
+.catalog-row small {
+  font-size: var(--meta-size);
+  color: var(--muted);
+}
+.catalog-row small:empty {
+  display: none;
+}
+.catalog-row small span {
+  color: var(--accent);
+}
+.return .catalog-row strong {
+  font-size: 13px;
+}
+.return .catalog-row {
+  min-height: 36px;
+  padding-block: 6px;
+}
+.return .catalog-row > div {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) fit-content(36%);
+  gap: 10px;
+  align-items: baseline;
+}
+.return .catalog-row :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.return .catalog-row small {
+  font-size: 12px;
+}
+
+@container workspace (max-width: 860px) {
+  .catalog-row strong {
+    font-size: 15px;
+  }
+}

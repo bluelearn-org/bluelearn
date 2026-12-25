@@ -1,0 +1,15 @@
+<h2>Confirm your email change</h2>
+<p>
+  Someone asked to change the email of a Bluelearn account from {{ .Email }} to
+  {{ .NewEmail }}. We sent a link to each address. Open both to finish.
+</p>
+<p>
+  <a
+    href="{{ .SiteURL }}/settings/#type=email_change&amp;token_hash={{ .TokenHash }}"
+    >Confirm email change</a
+  >
+</p>
+<p>
+  Is this your account, but you didn’t ask for this? Don’t open the link, and
+  reset your password. Otherwise, ignore this email.
+</p>
