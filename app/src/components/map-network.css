@@ -1,0 +1,15 @@
+.mp-network {
+  fill: none;
+  color: var(--mp-trace);
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+.mp-network .mp-cut {
+  stroke: var(--paper);
+  stroke-width: 4;
+}
+.mp-network .mp-tip {
+  fill: currentColor;
+  stroke: none;
+}

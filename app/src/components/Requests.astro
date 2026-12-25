@@ -1,0 +1,180 @@
+---
+import { ChevronRight, Plus } from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+import CataloguePage from "./CataloguePage.astro";
+import RequestBrief from "./RequestBrief.astro";
+---
+
+<template id="requests-board-template">
+  <CataloguePage
+    class="rq-board"
+    page="requests"
+    title="Guide requests"
+    search={{
+      class: "rq-search",
+      label: "Search requests",
+      placeholder: "Search requests or subjects",
+    }}
+  >
+    <div class="catalogue-body rq-controls">
+      <nav aria-label="Request boards">
+        <a class="btn" data-catalogue></a>
+        <a class="btn" data-community>
+          Community
+        </a>
+      </nav>
+      <button type="button" class="btn primary" data-new-request>
+        <Plus aria-hidden="true" size={17} /> New request
+      </button>
+      <Notice data-board-notice />
+    </div>
+    <div class="catalogue-body paper-sheet rq-layout" hidden>
+      <div class="rq-inbox">
+        <div class="rq-tools">
+          <h2>Newest first</h2>
+          <label class="rq-unclaimed">
+            <input type="checkbox" />
+            Unclaimed only
+          </label>
+        </div>
+        <select aria-label="Filter community requests" hidden>
+          <option value="all">All requests</option>
+          <option value="mine">My requests</option>
+          <option value="answered">My answers</option>
+          <option value="open">Open requests</option>
+          <option value="waiting">No answers yet</option>
+          <option value="resolved">Resolved requests</option>
+        </select>
+        <ol role="list" aria-label="Guide requests"></ol>
+      </div>
+      <article
+        class="rq-brief"
+        id="rq-brief"
+        aria-label="Selected request"
+        aria-live="polite"
+        tabindex="-1"
+      ></article>
+    </div>
+    <div class="rq-empty" hidden>
+      <h2></h2>
+      <button type="button" class="btn" hidden></button>
+      <a class="text-link" hidden></a>
+    </div>
+    <dialog aria-labelledby="rq-new-title" class="rq-new">
+      <form method="dialog" data-astro-reload autocomplete="off">
+        <h2 id="rq-new-title">Request a guide</h2>
+        <p class="muted">
+          Other members will see your request and <strong></strong> on the
+          community board. Leave out private information.
+        </p>
+        <label>
+          Title
+          <input name="topic" maxlength="50" required autofocus />
+          <span class="eyebrow">Up to 50 characters</span>
+        </label>
+        <label>
+          What would you like to learn?
+          <textarea name="summary" rows="4" maxlength="500"></textarea>
+          <span class="eyebrow">Optional · Up to 500 characters</span>
+        </label>
+        <Notice tone="error" />
+        <footer>
+          <button type="button" class="btn plain">
+            Cancel
+          </button>
+          <button type="submit" class="btn primary">
+            Post request
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  </CataloguePage>
+</template>
+
+<template id="requests-ticket-template">
+  <li>
+    <button type="button" aria-pressed="false" aria-controls="rq-brief">
+      <strong></strong>
+      <span></span>
+      <small></small>
+      <ChevronRight aria-hidden="true" size={18} stroke-width={1.7} />
+    </button>
+  </li>
+</template>
+
+<template id="requests-no-matches-template">
+  <li class="rq-empty">No matching requests.</li>
+</template>
+
+<RequestBrief />
+
+<style>
+  :global(.catalogue-page.rq-board) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .rq-controls,
+  .rq-controls nav,
+  .rq-new footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rq-controls {
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .rq-controls :global(.notice) {
+    flex-basis: 100%;
+  }
+  .rq-controls [aria-current="page"] {
+    border-color: var(--accent);
+    box-shadow: inset 0 -2px var(--accent);
+    font-weight: 620;
+  }
+  .rq-inbox:has(select:not([hidden])) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .rq-empty > h2 {
+    margin-bottom: 16px;
+  }
+  .rq-new {
+    width: min(32rem, 100% - 24px);
+    max-height: calc(100dvh - 24px - var(--dock));
+    padding: 20px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overscroll-behavior: contain;
+  }
+  .rq-new::backdrop {
+    background: var(--veil);
+  }
+  .rq-new form,
+  .rq-new label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .rq-new form {
+    gap: 16px;
+  }
+  .rq-new footer {
+    justify-content: flex-end;
+  }
+  .rq-new :is(input, textarea),
+  .rq-inbox select {
+    min-height: 44px;
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--sheet);
+    padding: 8px 12px;
+    font-size: 1rem;
+    resize: vertical;
+  }
+  .rq-inbox select {
+    margin: 8px 14px;
+    min-width: 0;
+  }
+</style>

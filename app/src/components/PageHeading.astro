@@ -1,0 +1,19 @@
+---
+import type { ComponentProps } from "astro/types";
+import PageArt from "./PageArt.astro";
+
+type Props = ComponentProps<typeof PageArt>;
+const { page } = Astro.props;
+---
+
+<div class="page-heading">
+  <PageArt page={page} />
+  {page === "explore" && <PageArt page="paths" />}
+  <div>
+    <slot />
+    {page === "teams" && (
+      <p class="eyebrow">Preview · You can’t join teams yet.</p>
+    )}
+    {page === "teachers" && <p class="eyebrow">Directory preview</p>}
+  </div>
+</div>

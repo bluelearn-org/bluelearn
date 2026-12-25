@@ -1,0 +1,143 @@
+---
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  Focus,
+  Maximize2,
+  Minus,
+  Plus,
+  X,
+} from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+import MapCanvas from "./MapCanvas.astro";
+import MapHeader from "./MapHeader.astro";
+import MapInspector from "./MapInspector.astro";
+---
+
+<template id="map-template">
+  <template id="mp-layout-template">
+    <div class="mp">
+      <div class="mp-work"></div>
+    </div>
+  </template>
+  <template id="mp-copy-guide-template">
+    <button type="button" class="btn mp-copy-guide" data-act="copy-guide" aria-haspopup="dialog">
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      Copy to My maps
+    </button>
+  </template>
+  <template id="mp-copy-template">
+    <dialog class="mp-copy" aria-labelledby="mp-copy-heading">
+      <header>
+        <h2 id="mp-copy-heading">Copy to My maps</h2>
+        <button type="button" class="icon-btn" data-act="cancel-copy" aria-label="Cancel">
+          <X size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+      </header>
+      <p class="mp-copy-title"></p>
+      <p class="eyebrow">Private · This browser</p>
+      <Notice tone="error" />
+      <div class="mp-destinations"></div>
+      <form>
+        <input
+          type="text"
+          name="mapName"
+          maxlength="100"
+          placeholder="New private map…"
+          aria-label="New private map name"
+          required
+        />
+        <button type="submit" class="btn primary">Create &amp; copy</button>
+      </form>
+    </dialog>
+    <Notice class="mp-copied" tone="success" dismiss hidden>
+      <a slot="action" class="text-link bp-forward">Open in My maps</a>
+    </Notice>
+  </template>
+  <template id="mp-unavailable-template">
+    <div class="boot">
+      <h1>Path unavailable</h1>
+      <Notice tone="warning">
+        This link names a path, or a version of it, that can’t be opened.
+        <a slot="action" class="btn" href="/explore/?type=maps">
+          Explore paths
+        </a>
+      </Notice>
+    </div>
+  </template>
+  <template id="mp-empty-template">
+    <Notice class="mp-empty">
+      This path has no guides yet.
+      <a slot="action" class="text-link">
+        <span class="bp-forward">Explore paths</span>
+      </a>
+    </Notice>
+  </template>
+  <template id="mp-stage-template">
+    <div class="mp-stage">
+      <div class="mp-tools">
+        <label class="mp-jump">
+          <span>Jump to</span>
+          <b></b>
+          <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+          <select aria-label="Jump to a map item"></select>
+        </label>
+        <label class="mp-jump mp-direction">
+          <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
+          <span></span>
+          <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+          <select aria-label="Path direction"></select>
+        </label>
+        <button class="mp-focus" data-act="focus">
+          <Focus size={18} stroke-width={1.7} aria-hidden="true" />
+          <span></span>
+        </button>
+        <button data-act="overview">
+          <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
+          <span></span>
+        </button>
+        <button data-act="fold-all" hidden>
+          <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+          Fold all
+        </button>
+      </div>
+      <div class="mp-viewport" role="region" tabindex="0"></div>
+      <div class="mp-foot">
+        <div class="mp-key">
+          <i class="mp-dashes"></i>
+          <span data-reading></span>
+          <i class="mp-arrow"></i>
+          <span data-edge></span>
+        </div>
+        <span class="mp-count"></span>
+        <button class="mp-inspect" data-act="inspect">
+          Details{" "}
+          <ChevronRight size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+        <div class="mp-scale">
+          <button data-act="minus" aria-label="Zoom out">
+            <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+          </button>
+          <button
+            data-act="reset"
+            title="Reset zoom and center selection"
+          ></button>
+          <button data-act="plus" aria-label="Zoom in">
+            <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+          </button>
+          <button
+            data-act="center"
+            title="Center selection"
+            aria-label="Center selection"
+          >
+            <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </template>
+  <MapHeader />
+  <MapInspector />
+</template>
+<MapCanvas />

@@ -1,0 +1,52 @@
+---
+import CataloguePage from "./CataloguePage.astro";
+import SubjectFollows from "./SubjectFollows.astro";
+---
+
+<template id="subjects-template">
+  <CataloguePage
+    class="dir-page"
+    page="subjects"
+    title="Subjects"
+    search={{
+      class: "dir-search",
+      label: "Search subjects",
+      placeholder: "Search subjects…",
+    }}
+  >
+    <SubjectFollows directory />
+    <div class="dir-letters" role="group" aria-label="First letter">
+      <button type="button" data-letter="">
+        All
+      </button>
+    </div>
+    <ul role="list" class="dir-results">
+      <li class="muted">No subjects match your search.</li>
+    </ul>
+    <p class="dir-empty" hidden>
+      No subjects have been published yet.
+    </p>
+  </CataloguePage>
+</template>
+
+<template id="subject-tile-template">
+  <li class="dir-subject">
+    <a class="dir-art"></a>
+    <div class="dir-entry">
+      <h2>
+        <a>
+          <span class="bp-forward"></span>
+        </a>
+      </h2>
+      <p class="eyebrow"></p>
+      <a class="dir-sample">
+        <span></span>
+      </a>
+      <p class="muted"></p>
+      <a class="dir-credit">
+        <span></span>
+      </a>
+      <button class="text-link" type="button" data-follow-slug hidden></button>
+    </div>
+  </li>
+</template>

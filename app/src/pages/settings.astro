@@ -1,0 +1,21 @@
+---
+import Settings from "../components/Settings.astro";
+import Profile from "../components/Profile.astro";
+import Screen from "../layouts/Screen.astro";
+import "../../personal.css";
+---
+
+<Screen page="settings">
+  <Settings />
+  <template id="welcome-template">
+    <header class="page-head">
+      <h1>Welcome to Bluelearn</h1>
+    </header>
+    <Profile welcome />
+  </template>
+  <script>
+    import { register } from "../../main.js";
+    import { renderSettings } from "../features/settings.js";
+    register("settings", renderSettings);
+  </script>
+</Screen>

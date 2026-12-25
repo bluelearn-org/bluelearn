@@ -1,0 +1,160 @@
+---
+import Notice from "../primitives/Notice.astro";
+import "../features/settings.css";
+
+interface Props {
+  welcome?: boolean;
+}
+const { welcome } = Astro.props;
+---
+
+<section
+  class="account-profile"
+  aria-label={welcome ? "Account setup" : "Your profile"}
+>
+  <Notice data-profile-gate>
+    Checking your account…
+    <button type="button" slot="action" class="btn" hidden>
+      Sign in
+    </button>
+  </Notice>
+  <div data-profile-content></div>
+  {welcome && (
+    <a class="text-link" href="/">
+      Skip for now
+    </a>
+  )}
+  <template data-member>
+    {!welcome && (
+      <div data-overview>
+        <Notice data-load>
+          Loading your profile…
+          <button type="button" slot="action" class="btn" hidden>
+            Try again
+          </button>
+        </Notice>
+        <div data-summary hidden>
+          <div class="profile-line">
+            <div>
+              <h2 data-name></h2>
+              <p class="muted" data-member-since></p>
+            </div>
+            <a class="text-link" data-community>
+              My community guides
+            </a>
+            <a class="text-link" data-catalogue>
+              My catalogue guides
+            </a>
+          </div>
+          <p data-bio></p>
+          <p data-roles></p>
+          <dl class="profile-stats">
+            {[
+              ["community_guides", "Community guides"],
+              ["contributions", "Published revisions"],
+              ["verifications", "Editions verified by you"],
+              ["upvotes", "Guide upvotes"],
+              ["downvotes", "Guide downvotes"],
+            ].map(([key, label]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd data-stat={key}></dd>
+              </div>
+            ))}
+          </dl>
+          <details data-edit>
+            <summary>Edit profile</summary>
+            <form autocomplete="off" method="post">
+              <p class="muted">
+                Your username, display name and bio are public.
+              </p>
+              <label>
+                Display name
+                <input
+                  name="display_name"
+                  maxlength="50"
+                  aria-describedby="display-name-hint"
+                />
+              </label>
+              <p class="muted" id="display-name-hint">
+                Leave blank to use your username.
+              </p>
+              <label>
+                Username
+                <input
+                  name="username"
+                  required
+                  minlength="3"
+                  maxlength="30"
+                  pattern="[a-zA-Z0-9_\-]{3,30}"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="handle-rules"
+                />
+              </label>
+              <p class="muted" id="handle-rules">
+                3–30 letters (A–Z), numbers, hyphens or underscores.
+              </p>
+              <label>
+                Bio <textarea name="bio" maxlength="500" rows="4"></textarea>
+              </label>
+              <div class="profile-line">
+                <button type="submit" class="btn primary">
+                  Save profile
+                </button>
+                <button type="button" class="btn" data-cancel>
+                  Cancel
+                </button>
+              </div>
+              <Notice data-save>
+                <button type="button" slot="action" class="btn" hidden>
+                  Load saved profile
+                </button>
+              </Notice>
+            </form>
+          </details>
+        </div>
+      </div>
+    )}
+    <details data-age open={welcome}>
+      <summary>Date of birth (optional)</summary>
+      <p class="muted">
+        Only you can see this date. Bluelearn uses it to check your age for
+        mature content.
+        {welcome && " You can add it later in Settings."}
+      </p>
+      <form autocomplete="off" method="post" hidden>
+        <input
+          type="date"
+          name="date_of_birth"
+          min="0001-01-01"
+          aria-label="Date of birth"
+        />
+        <div class="profile-line">
+          <button type="submit" class="btn primary">
+            {welcome ? "Continue" : "Save date"}
+          </button>
+          <button type="button" class="btn" data-clear hidden>
+            Clear date
+          </button>
+        </div>
+      </form>
+      <Notice>
+        Loading your date of birth…
+        <button type="button" class="btn" slot="action" hidden>
+          Try again
+        </button>
+      </Notice>
+    </details>
+    {!welcome && (
+      <details data-activity>
+        <summary>Account activity</summary>
+        <ol></ol>
+        <Notice />
+        <button type="button" class="btn" hidden>
+          Show more
+        </button>
+      </details>
+    )}
+  </template>
+</section>

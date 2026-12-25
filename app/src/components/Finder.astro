@@ -1,0 +1,22 @@
+---
+import { X } from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<dialog id="finder" aria-label="Search Bluelearn" transition:persist="finder">
+  <form role="search">
+    <input
+      name="q"
+      type="search"
+      placeholder="Search Bluelearn…"
+      aria-label="Search Bluelearn"
+      autocomplete="off"
+    />
+    <IconButton aria-label="Close">
+      <X size={18} stroke-width={1.7} aria-hidden="true" />
+    </IconButton>
+  </form>
+  <Notice />
+  <div class="search-finder-results"></div>
+</dialog>

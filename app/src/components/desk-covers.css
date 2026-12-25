@@ -1,0 +1,61 @@
+.dp-node[data-kind="guide"] .dp-node-kind {
+  gap: 5px;
+  height: 30px;
+  padding-inline: 10px;
+  font-size: 12px;
+}
+.dp-node[data-kind="guide"] > .bp-preview {
+  flex: none;
+  width: auto;
+  height: 63px;
+  margin-inline: 7px;
+  border-radius: calc(var(--control-radius) - 4px);
+  pointer-events: none;
+}
+.dp-node[data-kind="guide"] .dp-node-title {
+  -webkit-line-clamp: 2;
+  margin: 5px 10px 0;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.16;
+}
+.dp-node[data-kind="guide"] .dp-node-author {
+  flex: none;
+  margin: auto 10px 7px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.dp-node-duration {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.dp-node .dp-handle .dp-node-duration + svg {
+  margin-left: 0;
+}
+.dp-node[data-kind="note"] {
+  --dp-annotation: var(--mark);
+}
+.dp-node[data-kind="question"] {
+  --dp-annotation: var(--accent);
+}
+.dp-root
+  .dp-node:is([data-kind="note"], [data-kind="question"]):not(
+    [aria-pressed="true"]
+  ) {
+  background-color: color-mix(in srgb, var(--dp-annotation) 8%, var(--paper));
+}
+.dp-node:is([data-kind="note"], [data-kind="question"]) .dp-node-title {
+  -webkit-line-clamp: 4;
+  margin: 7px 13px 0;
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid var(--dp-annotation);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.dp-guide-summary {
+  margin-top: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+}

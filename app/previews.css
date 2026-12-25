@@ -1,0 +1,61 @@
+.bp-portrait {
+  display: inline-grid;
+  position: relative;
+  place-items: center;
+  flex: none;
+  width: var(--portrait-size, 36px);
+  height: var(--portrait-size, 36px);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+  font: 600 calc(var(--portrait-size, 36px) * 0.36)/1 var(--sans);
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.bp-portrait > img,
+.bp-preview > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--panel);
+  object-fit: cover;
+}
+.bp-preview {
+  --bp-wash: light-dark(
+    oklch(94% 0.032 var(--bp-hue)),
+    oklch(26% 0.042 var(--bp-hue))
+  );
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: light-dark(
+    oklch(40% 0.088 var(--bp-hue)),
+    oklch(83% 0.09 var(--bp-hue))
+  );
+  background-color: var(--bp-wash);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, currentColor 22%, transparent) 0.65px,
+    transparent 0.85px
+  );
+  background-size: 14px 14px;
+  background-position: center;
+}
+.bp-preview > svg {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  stroke-width: 1.75;
+}
+.bp-preview .bp-ink {
+  stroke: var(--mark);
+  stroke-width: 2.25;
+}
+.bp-preview > img {
+  z-index: 1;
+}

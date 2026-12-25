@@ -1,0 +1,27 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<nav class:list={["source-choice", className]} aria-label="Guides">
+  <a class="btn" data-source="">
+    Verified
+  </a>
+  <a class="btn" data-source="community">
+    Community
+  </a>
+</nav>
+
+<style>
+  .source-choice {
+    display: flex;
+    gap: 8px;
+  }
+  .source-choice > [aria-current] {
+    border-color: var(--accent);
+    box-shadow: inset 0 -2px var(--accent);
+    font-weight: 620;
+  }
+</style>

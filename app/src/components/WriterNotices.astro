@@ -1,0 +1,47 @@
+---
+import { CloudUpload } from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<div class="bpw-storage">
+  <span class="bpw-status" role="status"></span>
+  <button type="button" class="btn" data-account-save>
+    <CloudUpload size={17} aria-hidden="true" />
+    <span>Save to my account</span>
+  </button>
+</div>
+<Notice data-account-copy hidden>
+  <div slot="action" class="bpw-copy-actions">
+    <button type="button" class="btn plain" data-cancel-copy hidden>
+      Cancel
+    </button>
+    <button type="button" class="btn primary" data-confirm-copy hidden>
+      Save a copy
+    </button>
+    <a class="btn" hidden>Open account copy</a>
+  </div>
+</Notice>
+<template class="bpw-gate">
+  <div class="boot">
+    <h1>Account draft</h1>
+    <Notice>
+      <div slot="action" class="bpw-copy-actions">
+        <button type="button" class="btn primary" hidden></button>
+        <a class="btn" href="/drafts/">Open drafts</a>
+      </div>
+    </Notice>
+  </div>
+</template>
+<Notice data-draft-message tone="warning" />
+<template class="bpw-conflict">
+  Edited in another tab. Keeping a separate copy here.{" "}
+  <a class="text-link">
+    <span class="bp-forward">View other version</span>
+  </a>
+</template>
+<Notice data-unsaved tone="error" hidden>
+  Not saved. Export before leaving.
+  <button type="button" class="btn" slot="action">
+    Retry save
+  </button>
+</Notice>

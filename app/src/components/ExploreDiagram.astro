@@ -1,0 +1,67 @@
+---
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Map,
+  Maximize2,
+} from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="explore-diagram-template">
+  <div class="bx-origin">
+    <div class="bx-stepper">
+      <IconButton data-move="-1" aria-label="Preview previous subject">
+        <ChevronLeft aria-hidden="true" size={18} stroke-width={1.7} />
+      </IconButton>
+      <span></span>
+      <IconButton data-move="1" aria-label="Preview next subject">
+        <ChevronRight aria-hidden="true" size={18} stroke-width={1.7} />
+      </IconButton>
+    </div>
+    <div aria-live="polite">
+      <h2>
+        <a>
+          <span class="bp-forward"></span>
+        </a>
+      </h2>
+      <p class="eyebrow"></p>
+    </div>
+  </div>
+  <div class="bx-direct grid-paper">
+    <div class="bx-tagged"></div>
+    <p class="muted">No published guides yet.</p>
+  </div>
+  <div class="bx-map-head">
+    <div class="bx-path-choice">
+      <Map aria-hidden="true" size={18} stroke-width={1.7} />
+      <label class="bx-select">
+        <select aria-label="Preview path"></select>
+        <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+      </label>
+      <span></span>
+    </div>
+  </div>
+  <div class="bx-field"></div>
+  <Notice data-loading>Loading guides…</Notice>
+  <template data-error>
+    <Notice tone="error">
+      Couldn’t show this path.
+      <button slot="action" type="button" class="btn" data-retry>
+        Retry
+      </button>
+    </Notice>
+  </template>
+  <a class="bx-viewport grid-paper">
+    <div class="bx-sheet" aria-hidden="true"></div>
+    <span class="bx-expand">
+      <Maximize2 aria-hidden="true" size={18} stroke-width={1.7} /> Open full
+      map
+    </span>
+  </a>
+  <a class="bx-more">
+    <span class="bp-forward"></span>
+  </a>
+</template>

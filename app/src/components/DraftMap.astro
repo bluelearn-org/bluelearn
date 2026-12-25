@@ -1,0 +1,73 @@
+---
+import Notice from "../primitives/Notice.astro";
+---
+
+<div class="draft-map" data-draft-map>
+  <h2 id="draft-map-heading">Private map</h2>
+  <p data-suggestion hidden>
+    Suggested map: <button type="button" class="text-link"></button>.
+    <span></span>
+  </p>
+  <form aria-labelledby="draft-map-heading">
+    <select name="map" aria-labelledby="draft-map-heading">
+      <option value="">No map</option>
+      <option value="new">New private map…</option>
+    </select>
+    <label hidden>
+      Map name
+      <input name="mapName" type="text" maxlength="100" required disabled />
+    </label>
+    <button type="submit" class="btn" disabled>
+      Add to map
+    </button>
+    <a class="btn bp-forward" hidden>
+      Open map
+    </a>
+  </form>
+  <Notice />
+</div>
+
+<style>
+  .draft-map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    overflow-wrap: anywhere;
+  }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+  }
+  form > :is(select, label) {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    font: 560 14px/1.5 var(--sans);
+  }
+  select,
+  input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding-inline: 10px;
+    font: 16px var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    text-overflow: ellipsis;
+  }
+  p {
+    font-size: var(--meta-size);
+  }
+  .text-link {
+    max-width: 100%;
+    text-align: start;
+  }
+</style>

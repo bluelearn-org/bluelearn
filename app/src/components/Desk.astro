@@ -1,0 +1,116 @@
+---
+import {
+  ArrowLeft,
+  BookOpen,
+  Bookmark,
+  CircleQuestionMark,
+  Clock,
+  FilePen,
+  FileText,
+  Link,
+  Map,
+  PenLine,
+  Plus,
+  Upload,
+  Video,
+} from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+import DeskDialogs from "./DeskDialogs.astro";
+import DeskEditor from "./DeskEditor.astro";
+import DeskMapIndex from "./DeskMapIndex.astro";
+import DeskShelf from "./DeskShelf.astro";
+import PageHeading from "./PageHeading.astro";
+import "../../desk.css";
+import "./desk-covers.css";
+
+interface Props {
+  page: "maps" | "library" | "history";
+}
+const { page } = Astro.props;
+const isMaps = page === "maps";
+---
+
+<template id="desk-shell">
+  <div class="dp-root">
+    <header class="page-head">
+      <PageHeading page={page}>
+        {!isMaps && <div class="eyebrow" data-private></div>}
+        {isMaps && (
+          <a class="eyebrow dp-crumb" href="/maps/" hidden>
+            <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
+            My maps
+          </a>
+        )}
+        <h1></h1>
+      </PageHeading>
+      {isMaps ? (
+        <>
+          <div class="dp-actions" data-index-actions>
+            <input type="file" accept=".json,application/json" hidden />
+            <button type="button" class="btn" data-import-map>
+              <Upload size={18} stroke-width={1.7} aria-hidden="true" />
+              Import JSON
+            </button>
+            <button type="button" class="btn primary" data-new-map>
+              <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+              New map
+            </button>
+          </div>
+          <div class="dp-actions" data-map-actions hidden>
+            <span class="dp-hint" data-map-location role="status">This browser</span>
+            <button type="button" class="btn" data-account-map>Save to my account</button>
+          </div>
+        </>
+      ) : page === "history" ? (
+        <a class="btn" href="/library/">
+          <Bookmark size={18} stroke-width={1.7} aria-hidden="true" />
+          Library
+        </a>
+      ) : (
+        <a class="btn" href="/history/">
+          <Clock size={18} stroke-width={1.7} aria-hidden="true" />
+          Reading history
+        </a>
+      )}
+    </header>
+    <Notice tone="error" data-desk-error />
+    {isMaps && <Notice tone="info" data-map-status />}
+    <div class="dp-work"></div>
+    <dialog aria-labelledby="dp-dialog-heading"></dialog>
+  </div>
+</template>
+
+<template id="desk-kind-note">
+  <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-question">
+  <CircleQuestionMark size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-draft">
+  <FilePen size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-link">
+  <Link size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-video">
+  <Video size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-document">
+  <FileText size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-guide">
+  <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-map">
+  <Map size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+
+{isMaps ? (
+  <>
+    <DeskMapIndex />
+    <DeskEditor />
+  </>
+) : (
+  <DeskShelf isHistory={page === "history"} />
+)}
+<DeskDialogs editor={isMaps} />

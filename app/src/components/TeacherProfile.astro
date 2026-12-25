@@ -1,0 +1,50 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import SearchField from "./SearchField.astro";
+import PageArt from "./PageArt.astro";
+---
+
+<template id="teacher-template">
+  <div class="rd-teachers">
+    <header class="page-head rd-profile">
+      <div>
+        <a class="rd-back">
+          <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} /> Teachers
+        </a>
+        <div class="eyebrow">Profile preview</div>
+        <div class="rd-signature">
+          <h1></h1>
+          <PageArt page="teacher" />
+        </div>
+        <small class="muted" data-handle></small>
+        <p></p>
+      </div>
+      <a class="rd-return">
+        <span class="eyebrow">Last opened</span>
+      </a>
+    </header>
+    <div class="rd-filters">
+      <div class="rd-collections"></div>
+      <SearchField
+        class="rd-search"
+        label="Search this teacher’s work"
+        placeholder="Search by title or subject"
+        autocomplete="off"
+      />
+    </div>
+    <div class="rd-results"></div>
+    <p class="rd-empty">No published work to show yet.</p>
+  </div>
+</template>
+
+<template id="teacher-work-template">
+  <a class="catalog-row rd-work">
+    <div>
+      <strong></strong>
+      <small>
+        <time></time>
+      </small>
+    </div>
+    <span class="rd-length"></span>
+  </a>
+</template>

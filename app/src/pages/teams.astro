@@ -1,0 +1,14 @@
+---
+import Screen from "../layouts/Screen.astro";
+import Teams from "../components/Teams.astro";
+import "../../teams.css";
+---
+
+<Screen page="teams">
+  <Teams />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../teams.js";
+    register("teams", render);
+  </script>
+</Screen>

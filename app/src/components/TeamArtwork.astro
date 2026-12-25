@@ -1,0 +1,392 @@
+---
+const kinds = ["arcade", "orbit", "code", "geometry", "music", "lab"];
+---
+
+{kinds.map((kind) => (
+  <template id={`teams-${kind}-badge-template`}>
+    <svg
+      class={`team-badge team-${kind}`}
+      aria-hidden="true"
+      viewBox="0 0 64 64"
+      fill="none"
+    >
+      <g stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        {kind === "arcade" && (
+          <>
+            <path
+              fill="currentColor"
+              d="M20 16h24c8 0 10 8 13 23 3 14-6 16-12 9l-6-7H25l-6 7C13 55 4 53 7 39c3-15 5-23 13-23Z"
+            />
+            <path stroke="var(--badge)" d="M15 29h12m-6-6v12" />
+            <circle fill="#f88b73" cx="40" cy="32" r="3.4" />
+            <circle fill="var(--badge)" cx="47" cy="25" r="3.4" />
+          </>
+        )}
+        {kind === "orbit" && (
+          <>
+            <path fill="currentColor" d="M6 28 56 9 43 55 29 41l-9 9 1-15Z" />
+            <path
+              stroke="var(--badge)"
+              stroke-width="3"
+              d="m20 35 27-18-19 24-8 10"
+            />
+          </>
+        )}
+        {kind === "code" && (
+          <>
+            <rect
+              x="7"
+              y="12"
+              width="50"
+              height="40"
+              rx="9"
+              stroke="currentColor"
+            />
+            <path stroke="currentColor" d="m18 24 8 8-8 8m16 0h11" />
+          </>
+        )}
+        {kind === "geometry" && (
+          <>
+            <path
+              stroke="currentColor"
+              d="m32 6 22 13v26L32 58 10 45V19Zm0 26 22-13M32 32 10 19m22 13v26"
+            />
+            <path fill="currentColor" d="M32 6 10 19l22 13 22-13Z" />
+          </>
+        )}
+        {kind === "music" && (
+          <>
+            <path stroke="currentColor" d="M24 44V18l26-6v26" />
+            <path fill="currentColor" d="M24 18v9l26-6v-9Z" />
+            <ellipse fill="currentColor" cx="17" cy="46" rx="9" ry="7" />
+            <ellipse fill="currentColor" cx="43" cy="40" rx="9" ry="7" />
+          </>
+        )}
+        {kind === "lab" && (
+          <>
+            <path
+              stroke="currentColor"
+              d="M21 9h22M26 9v15L11 47q-3 7 5 7h32q8 0 5-7L38 24V9"
+            />
+            <path fill="currentColor" d="m10 52 10-17q7-4 14 0t10 1l10 16Z" />
+            <circle fill="var(--badge)" cx="27" cy="44" r="3" />
+          </>
+        )}
+      </g>
+    </svg>
+  </template>
+))}
+
+{kinds.map((kind) => (
+  <template id={`teams-${kind}-poster-template`}>
+    <svg class="team-poster" aria-hidden="true" viewBox="0 0 480 160">
+      {kind === "arcade" && (
+        <>
+          <path fill="#ffac8a" d="M0 0h480v160H0z" />
+          <circle cx="320" cy="81" r="65" fill="#ffca8e" />
+          <circle cx="320" cy="81" r="52" fill="#ffecad" />
+          <path
+            fill="#fff1cc"
+            d="M0 43h35V33h16V23h27v10h14v7h18v7H0zm127-25h14v-7h27v8h12v5h-53zm248 31h11V37h20v-9h32v10h22v7h20v9H375zM204 64h22v-6h28v6h26v4h-76z"
+          />
+          <path
+            fill="#ed8085"
+            d="M0 71h30V60h47v9h13v12h18v23h17V92h14V81h12V68h33v18h19v9h48v12h31V97h15V86h61V72h17v-8h26v14h27V63h52v97H0z"
+          />
+          <path
+            fill="#a46190"
+            d="M0 91h52v15h27v20h36v-10h39v-12h35v9h24v16h33v-8h32v-11h20V96h21v13h17v8h31v-16h34V88h33v-8h46v80H0z"
+          />
+          <path
+            fill="#583d74"
+            d="M0 117h63v-9h22v9h19v17h76v15h79v-12h94v-14h49v-15h78v52H0z"
+          />
+          <path
+            fill="#342751"
+            d="M0 94h139v66H0zm323 6h157v60H323zM193 119h78v18h-78z"
+          />
+          <path
+            fill="#6bd5ad"
+            d="M0 92h139v10h-12v6h-11v-6H65v7H54v-7H0zm323 6h157v10h-52v6h-11v-6h-58v6h-11v-6h-25zm-130 19h78v9h-78z"
+          />
+          <path
+            fill="#fff2ad"
+            d="M0 92h139v4H0zm323 6h157v4H323zm-130 19h78v4h-78z"
+          />
+          <path
+            fill="#664471"
+            d="M91 119h9v5h-9zm18 15h11v6h-11zm236-7h12v6h-12zm38 13h8v5h-8zm62-23h13v7h-13zm-41-84h5v65h-5z"
+          />
+          <path fill="#e84765" d="M409 36h35l-9 9 9 9h-35z" />
+          <path fill="#fff7cf" d="M416 42h8v6h-8z" />
+          <path
+            fill="none"
+            stroke="#fff7d3"
+            stroke-width="2.5"
+            stroke-dasharray="5 6"
+            d="M119 83q43-83 98-26M255 63q36 23 65-18"
+          />
+          <path
+            fill="#fff7de"
+            stroke="#392c54"
+            stroke-width="4"
+            d="M207 51h7V33h9v14h12V33h9v18h7v25h-7v8h-9v-6h-12v6h-10V74h-6Z"
+          />
+          <path fill="#392c54" d="M226 57h4v7h-4zm15 0h4v7h-4zm-9 10h6v4h-6z" />
+          <path
+            fill="#ffcf4e"
+            stroke="#ac534f"
+            stroke-width="2.5"
+            d="m311 37 10-13 10 13-10 14Zm-164 5 8-10 8 10-8 10Z"
+          />
+          <path fill="#fff9c2" d="m311 37 10-13v13zm-164 5 8-10v10z" />
+          <path
+            fill="#296571"
+            d="M30 92V73h9v-9h13v12h9v16zm36 0V81h9v-6h11v17zm374 6V84h9v-8h14v9h17v13z"
+          />
+        </>
+      )}
+      {kind === "orbit" && (
+        <>
+          <path fill="#344b9f" d="M0 0h480v160H0z" />
+          <path fill="#485fc0" d="M0 100Q80-1 240 7T480 0v160H0Z" />
+          <path fill="#6277d7" d="M0 144Q88 61 240 45T480 6v154H0Z" />
+          <g fill="#fff7ce">
+            <path d="m52 22 3 9 9 3-9 3-3 9-3-9-9-3 9-3zm171 7 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm206 31 4 12 12 4-12 4-4 12-4-12-12-4 12-4zM68 89l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" />
+            <circle cx="21" cy="78" r="2" />
+            <circle cx="103" cy="21" r="2" />
+            <circle cx="247" cy="15" r="2" />
+            <circle cx="281" cy="84" r="2" />
+            <circle cx="396" cy="31" r="2" />
+            <circle cx="450" cy="45" r="2" />
+            <circle cx="196" cy="104" r="2" />
+          </g>
+          <g transform="rotate(-20 147 69)">
+            <circle cx="147" cy="69" r="44" fill="#ffcf78" />
+            <path
+              d="M105 56q38 14 86 7a44 44 0 0 1-87 15q42 15 79 4-40 5-80-10Z"
+              fill="#f89667"
+            />
+            <path d="M107 50q53 11 77-4a44 44 0 0 0-77 4" fill="#fff3b5" />
+            <path
+              fill="none"
+              stroke="#ffe5b2"
+              stroke-width="6"
+              d="M104 61c-68 9-21 24 43 24s111-15 43-24"
+            />
+          </g>
+          <path
+            d="M14 128C160 75 310 166 282 70c-12-42-82 16-32 32 23 7 49-11 70-31"
+            fill="none"
+            stroke="#eaf4ff"
+            stroke-width="2.5"
+            stroke-dasharray="4 7"
+            stroke-linecap="round"
+          />
+          <path fill="#ffffef" d="m287 56 88-36-19 77-25-24-18 15 1-22Z" />
+          <path fill="#bddffc" d="m313 88 1-22 61-46-44 53Z" />
+          <path fill="#85a8eb" d="m313 88 9-24 53-44-44 53Z" />
+          <path
+            d="M0 126q58-26 147 7t182-9q84-37 151-17v53H0Z"
+            fill="#acb4f6"
+          />
+          <path
+            d="M0 112q46-11 113 19t168 15q115-18 199-12v26H0Z"
+            fill="#253b83"
+          />
+          <path d="M480 113q-51-9-123 22t-147 25h270Z" fill="#8193e5" />
+          <ellipse cx="433" cy="131" rx="14" ry="4" fill="#657ecf" />
+          <ellipse cx="397" cy="145" rx="8" ry="3" fill="#657ecf" />
+        </>
+      )}
+      {kind === "geometry" && (
+        <>
+          <path fill="#ffe097" d="M0 0h480v160H0z" />
+          <path d="M0 120Q102 42 220 111t260-46v95H0" fill="#ffbf72" />
+          <path
+            d="M-10 80C90-70 153 185 279 98S393-24 518 45"
+            fill="none"
+            stroke="#ae6250"
+            stroke-width="2"
+            stroke-dasharray="5 6"
+          />
+          <circle cx="100" cy="73" r="42" fill="#ed725f" />
+          <ellipse
+            cx="100"
+            cy="73"
+            rx="42"
+            ry="13"
+            fill="none"
+            stroke="#faedba"
+            stroke-width="3"
+            transform="rotate(22 100 73)"
+          />
+          <path d="m193 49 54-31 54 31v62l-54 31-54-31Z" fill="#41598c" />
+          <path d="m193 49 54 31 54-31-54-31Z" fill="#90b9ea" />
+          <path d="m247 80 54-31v62l-54 31Z" fill="#628dd1" />
+          <path
+            d="m220 34 54 31v62m-54 0V65l54-31m-81 46 54 31 54-31"
+            fill="none"
+            stroke="#ffefbf"
+            stroke-width="2"
+          />
+          <path d="m381 31-50 78 50 17 52-17Z" fill="#289b8c" />
+          <path d="M381 31v95l52-17Z" fill="#196076" />
+          <path
+            d="M42 26v20m-10-10h20m99 74v22m-11-11h22M438 39v20m-10-10h20"
+            stroke="#fffbe2"
+            stroke-width="5"
+          />
+          <g fill="#a85347">
+            <circle cx="170" cy="36" r="5" />
+            <circle cx="337" cy="52" r="6" />
+            <circle cx="449" cy="122" r="4" />
+          </g>
+        </>
+      )}
+      {kind === "code" && (
+        <>
+          <path fill="#7bd9c8" d="M0 0h480v160H0z" />
+          <path
+            fill="#b6f2d8"
+            d="M0 43h38a26 26 0 0 1 50-5 18 18 0 0 1 26 17H0Zm355 67a18 18 0 0 1 24-17 33 33 0 0 1 65-2h36v19Z"
+          />
+          <path
+            fill="none"
+            stroke="#338d89"
+            stroke-width="7"
+            stroke-linejoin="round"
+            d="m89 83-22 18 22 18m26-44-13 50m28-42 22 18-22 18m244-82h47m-24-23v47"
+          />
+          <g transform="rotate(-5 240 80)">
+            <rect
+              x="163"
+              y="28"
+              width="154"
+              height="110"
+              rx="11"
+              fill="#23516c"
+            />
+            <rect
+              x="173"
+              y="21"
+              width="154"
+              height="108"
+              rx="11"
+              stroke="#23516c"
+              stroke-width="4"
+              fill="#fff3c6"
+            />
+            <path fill="#265a72" d="M174 45h151v73q0 9-9 9H183q-9 0-9-9Z" />
+            <path
+              stroke="#ff9b7b"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-dasharray=".1 12"
+              d="M187 33h27"
+            />
+            <path
+              d="M231 73v9m35-9v9m-34 14q16 18 33 0"
+              stroke="#caffdc"
+              stroke-width="7"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </g>
+          <path
+            d="m299 82 18 49 9-12 16 16 9-9-16-16 13-8Z"
+            fill="#ff986c"
+            stroke="#23516c"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M131 27v24m-12-12h24M424 118v20m-10-10h20"
+            stroke="#fcffcf"
+            stroke-width="5"
+          />
+        </>
+      )}
+      {kind === "music" && (
+        <>
+          <path fill="#ffb5b0" d="M0 0h480v160H0z" />
+          <path fill="#fb8f89" d="M0 109Q95 7 214 93t266-47v114H0Z" />
+          <g fill="none" stroke="#ffe4ac" stroke-width="5">
+            <path d="M0 31Q135 140 240 69T480 37M0 47Q135 156 240 85T480 53M0 63Q135 172 240 101T480 69M0 79Q135 188 240 117T480 85" />
+          </g>
+          <circle cx="245" cy="80" r="67" fill="#483563" />
+          <path
+            d="m245 80 12-65a66 66 0 0 1 43 28Zm0 0-12 65a66 66 0 0 1-43-28Z"
+            fill="#6c5981"
+          />
+          <circle cx="245" cy="80" r="29" fill="#ffcb70" />
+          <circle cx="245" cy="80" r="8" fill="#483563" />
+          <path
+            d="M97 81V37l39-11v43m238 31V49q9 20 29 19"
+            fill="none"
+            stroke="#483563"
+            stroke-width="7"
+          />
+          <g fill="#483563">
+            <ellipse cx="86" cy="83" rx="14" ry="11" />
+            <ellipse cx="125" cy="71" rx="14" ry="11" />
+            <ellipse cx="363" cy="102" rx="14" ry="11" />
+          </g>
+          <path
+            d="M41 85v23m-11-11h22m116-75v20m-10-10h20m253 51v24m-12-12h24"
+            stroke="#fff7d3"
+            stroke-width="5"
+          />
+        </>
+      )}
+      {kind === "lab" && (
+        <>
+          <path fill="#b1a5ea" d="M0 0h480v160H0z" />
+          <path
+            d="M0 85Q84 18 165 79t191-20q74-51 124-24v125H0Z"
+            fill="#9187db"
+          />
+          <path d="M0 117q45-32 135-6t181 1q95-29 164 3v45H0Z" fill="#625da8" />
+          <g fill="none" stroke="#ebd7ff" stroke-width="4">
+            <circle cx="169" cy="36" r="14" />
+            <circle cx="203" cy="16" r="7" />
+            <circle cx="309" cy="70" r="9" />
+            <circle cx="338" cy="30" r="17" />
+          </g>
+          <path
+            d="M223 32v33l-40 59q-6 14 12 14h90q18 0 12-14l-40-59V32Z"
+            fill="#faf3fc"
+          />
+          <path d="M191 130h98l-27-42q-16-5-24 0t-21 1Z" fill="#34bcab" />
+          <path
+            stroke="#faf3fc"
+            stroke-width="10"
+            stroke-linecap="round"
+            d="M216 31h48"
+          />
+          <g fill="#d3ffdc">
+            <circle cx="237" cy="117" r="6" />
+            <circle cx="246" cy="102" r="4" />
+            <circle cx="260" cy="117" r="3" />
+          </g>
+          <path
+            d="m65 61 38 31 19-49m243 79 43-42 31 15"
+            stroke="#473f85"
+            stroke-width="6"
+            fill="none"
+          />
+          <g fill="#ffcb79">
+            <circle cx="65" cy="61" r="12" />
+            <circle cx="122" cy="43" r="15" />
+            <circle cx="365" cy="122" r="14" />
+            <circle cx="439" cy="95" r="11" />
+          </g>
+          <g fill="#473f85">
+            <circle cx="103" cy="92" r="19" />
+            <circle cx="408" cy="80" r="19" />
+          </g>
+        </>
+      )}
+    </svg>
+  </template>
+))}

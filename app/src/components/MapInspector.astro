@@ -1,0 +1,70 @@
+---
+import { ChevronLeft, ChevronRight, MessagesSquare, X } from "@lucide/astro";
+---
+
+<template id="mp-inspector-template">
+  <aside class="mp-inspector" aria-label="Selected item">
+    <div class="mp-nav">
+      <span class="eyebrow" aria-live="polite"></span>
+      <button
+        class="icon-btn"
+        data-act="prev"
+        title="Previous item"
+        aria-label="Previous item"
+      >
+        <ChevronLeft size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+      <button
+        class="icon-btn"
+        data-act="next"
+        title="Next item"
+        aria-label="Next item"
+      >
+        <ChevronRight size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+      <button class="icon-btn" data-act="close" aria-label="Close details">
+        <X size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+    </div>
+    <div class="mp-info"></div>
+  </aside>
+</template>
+
+<template id="mp-detail-template">
+  <div class="mp-detail">
+    <h2 tabindex="-1"></h2>
+    <div class="mp-credit">
+      <a class="text-link"></a>
+      <span></span>
+    </div>
+    <a class="btn primary mp-open" data-guide>
+      <span class="bp-forward">Open guide</span>
+    </a>
+    <a class="btn primary mp-open" data-request>
+      <MessagesSquare size={18} stroke-width={1.7} aria-hidden="true" />
+      Open request
+    </a>
+    <p data-summary></p>
+    <p data-note></p>
+  </div>
+  <div class="mp-links"></div>
+</template>
+
+<template id="mp-related-template">
+  <section class="mp-related">
+    <h3 class="eyebrow"></h3>
+  </section>
+</template>
+
+<template id="mp-related-item-template">
+  <button>
+    <span class="mp-ref"></span>
+    <span>
+      <small></small>
+    </span>
+  </button>
+</template>
+
+<template id="mp-no-prerequisites-template">
+  <p class="mp-none">No prerequisites marked.</p>
+</template>

@@ -1,53 +1,9 @@
-# Security Policy
+# Report a vulnerability
 
-## Reporting a vulnerability
+Use [private vulnerability reporting](https://github.com/bluelearn-org/bluelearn/security/advisories/new) or email [security@bluelearn.org](mailto:security@bluelearn.org). Do not post details in an issue or pull request.
 
-If you believe you've found a security vulnerability in BLUE, please
-report it privately. **Do not open a public GitHub issue.**
+Include the affected version, what happened, who could be affected and the shortest safe reproduction. Remove credentials, cookies and personal data. If you encounter someone else's work, stop. Do not download it as evidence.
 
-Preferred channels (in order):
+Use [local test accounts](api/README.md), not the hosted beta. Do not disrupt services, impersonate users or test a provider's infrastructure. Report provider defects to the provider.
 
-1. **GitHub private vulnerability reporting** — open a report at https://github.com/bluelearn-org/Bluelearn/security/advisories/new
-2. **Email:** `security@bluelearn.org`.
-
-Please include:
-
-- A clear description of the issue and its impact.
-- Steps to reproduce, ideally with a minimal proof of concept.
-- The affected version, branch, or commit.
-- Your name / handle if you'd like credit in the advisory.
-
-## What to expect
-
-- **Acknowledgement:** within 3 business days.
-- **Initial assessment:** within 10 business days.
-- **Fix and disclosure timeline:** depends on severity and complexity.
-We aim for coordinated disclosure: a fix and public advisory together,
-with credit to the reporter unless you ask to remain anonymous.
-
-We will not pursue legal action against good-faith researchers who:
-
-- Report privately and give us a reasonable chance to remediate before
-public disclosure.
-- Avoid privacy violations, service degradation, and destruction of
-data.
-- Do not exfiltrate user data beyond the minimum needed to demonstrate
-the issue.
-
-## Scope
-
-In scope:
-
-- The BLUE web application (`app/`).
-- The BLUE API service (`api/`).
-- Database schema, RLS policies, and auth flows (`supabase/`).
-- Build and deployment configuration in this repository.
-
-Out of scope (please do not test):
-
-- Third-party services BLUE depends on (Supabase, hosting providers,
-CDN). Report those upstream.
-- Denial-of-service against production infrastructure.
-- Social engineering of contributors, maintainers, or users.
-- Physical attacks.
-
+See the [public security policy](https://github.com/bluelearn-org/bluelearn/blob/main/SECURITY.md) for scope, response times, coordinated disclosure and protections for good-faith research.

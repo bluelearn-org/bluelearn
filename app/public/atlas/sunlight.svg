@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-112 -112 224 224">
+  <defs>
+    <path id="rays" d="M0-79v-15M18-77l1-6M34-71l5-11M49-62l4-5M62-49l11-9M71-34l7-3M77-18l10-2"/>
+    <path id="spark" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10Z"/>
+  </defs>
+  <g fill="none" stroke="#ffcb72" stroke-width="3.4" stroke-linecap="round">
+    <use href="#rays"/><use href="#rays" transform="rotate(90)"/>
+    <use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+  </g>
+  <circle r="70" fill="#ffd689" stroke="#ffebbb" stroke-width="3"/>
+  <g fill="#ffda84"><use href="#spark" x="-79" y="-59"/><use href="#spark" x="80" y="56"/><circle cx="42" cy="-94" r="2.8"/><circle cx="-74" cy="49" r="2.8"/></g>
+</svg>

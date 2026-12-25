@@ -1,0 +1,62 @@
+---
+import { X } from "@lucide/astro";
+import type { HTMLAttributes } from "astro/types";
+import IconButton from "./IconButton.astro";
+import { marks } from "./notice.js";
+
+type Props = HTMLAttributes<"div"> & {
+  tone?: keyof typeof marks;
+  passing?: boolean;
+  dismiss?: boolean;
+};
+
+const {
+  tone = "info",
+  passing,
+  dismiss = passing,
+  class: className,
+  hidden = !passing && !Astro.slots.has("default"),
+  ...attrs
+} = Astro.props;
+---
+
+<div
+  class:list={["notice", className]}
+  data-tone={tone}
+  data-passing={passing}
+  role={tone === "error" ? "alert" : "status"}
+  aria-live={passing ? "polite" : undefined}
+  aria-atomic="true"
+  hidden={hidden}
+  {...attrs}
+>
+  <div class="notice-slip" hidden={passing}>
+    <span class="notice-stamp" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        <path d={marks[tone]}></path>
+      </svg>
+    </span>
+    <div class="notice-copy">
+      <div>
+        <strong>{Astro.slots.has("default") && tone}</strong>
+        <div data-message>
+          <slot />
+        </div>
+      </div>
+      {passing ? (
+        <button type="button" class="btn" data-notice-action hidden />
+      ) : (
+        <slot name="action" />
+      )}
+    </div>
+    {dismiss && (
+      <IconButton aria-label="Dismiss message" data-notice-dismiss>
+        <X size={17} aria-hidden="true" />
+      </IconButton>
+    )}
+  </div>
+  <script>
+    import { bindNotices } from "./notice.js";
+    bindNotices();
+  </script>
+</div>

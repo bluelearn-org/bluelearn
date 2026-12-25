@@ -1,0 +1,71 @@
+---
+import { BookOpen, ChevronDown, Clock, Users } from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="teams-card-template">
+  <li class="paper-sheet team-card">
+    <a class="team-path">
+      <div class="team-meta">
+        <span>
+          <BookOpen aria-hidden="true" size={18} stroke-width={1.7} />
+          <span data-guide-count></span>
+        </span>
+        <span data-duration hidden>
+          <Clock aria-hidden="true" size={18} stroke-width={1.7} />
+          <span></span>
+        </span>
+      </div>
+      <h2>
+        <span class="bp-forward"></span>
+      </h2>
+    </a>
+    <p class="team-curator"></p>
+    <p class="team-blurb" hidden></p>
+    <details class="team-authors">
+      <summary>
+        <span class="team-faces"></span>
+        <span class="team-byline" aria-live="polite">
+          Guide authors
+        </span>
+        <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+      </summary>
+      <div class="team-credits">
+        <Notice>
+          <button slot="action" class="btn" type="button" hidden>
+            Try again
+          </button>
+        </Notice>
+        <ul role="list"></ul>
+      </div>
+    </details>
+  </li>
+</template>
+
+<template id="teams-person-template">
+  <a class="team-person">
+    <span></span>
+  </a>
+</template>
+
+<template id="teams-faces-empty-template">
+  <Users aria-hidden="true" size={18} stroke-width={1.7} />
+</template>
+
+<template id="teams-credit-template">
+  <li>
+    <details hidden>
+      <summary>
+        <span></span>
+        <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+      </summary>
+    </details>
+  </li>
+</template>
+
+<template id="teams-work-template">
+  <a class="team-work">
+    <BookOpen aria-hidden="true" size={18} stroke-width={1.7} />
+    <span></span>
+  </a>
+</template>

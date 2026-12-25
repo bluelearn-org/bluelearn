@@ -1,0 +1,13 @@
+---
+import Notifications from "../components/Notifications.astro";
+import Screen from "../layouts/Screen.astro";
+---
+
+<Screen page="notifications">
+  <Notifications />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../features/notifications.js";
+    register("notifications", render);
+  </script>
+</Screen>

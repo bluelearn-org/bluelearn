@@ -1,0 +1,197 @@
+---
+import Notice from "../primitives/Notice.astro";
+---
+
+<section data-account-security hidden aria-labelledby="security-title">
+  <h2 id="security-title">Account security</h2>
+  <p data-current-email></p>
+  <Notice />
+  <button class="btn" type="button" data-retry hidden>
+    Try again
+  </button>
+  <div data-options hidden>
+    <details>
+      <summary>Change email</summary>
+      <form method="post" data-action="email" data-astro-reload>
+        <p>
+          We’ll send a confirmation link to each address. You need both links.
+        </p>
+        <label>
+          New email
+          <input type="email" name="email" autocomplete="email" required />
+        </label>
+        <label>
+          Current password
+          <input
+            type="password"
+            name="current_password"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+        <Notice data-feedback />
+        <button class="btn primary" type="submit">
+          Send confirmation links
+        </button>
+      </form>
+      <form method="post" data-action="confirm-email" data-astro-reload>
+        <h3>Confirm email change</h3>
+        <p>
+          Open the link in each email, or paste them here one at a time. The
+          order doesn’t matter. The second one signs you out on all devices.
+        </p>
+        <label>
+          Confirmation link
+          <input
+            type="url"
+            name="link"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+        </label>
+        <Notice data-feedback />
+        <button class="btn primary" type="submit">
+          Confirm link
+        </button>
+      </form>
+    </details>
+    <details>
+      <summary>Change password</summary>
+      <form method="post" data-action="password" data-astro-reload>
+        <p>
+          Use at least 8 characters. Changing your password signs you out on all
+          devices.
+        </p>
+        <label>
+          Current password
+          <input
+            type="password"
+            name="current_password"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+        <label>
+          New password
+          <input
+            type="password"
+            name="password"
+            autocomplete="new-password"
+            required
+          />
+        </label>
+        <label>
+          Confirm new password
+          <input
+            type="password"
+            name="confirm"
+            autocomplete="new-password"
+            required
+          />
+        </label>
+        <Notice data-feedback />
+        <button class="btn primary" type="submit">
+          Change password
+        </button>
+      </form>
+    </details>
+    <details data-danger>
+      <summary>Delete account</summary>
+      <form method="post" data-action="delete" data-astro-reload>
+        <Notice tone="warning">
+          This permanently deletes your profile, account drafts, library and
+          reading history. You’ll be signed out on all devices. Public work
+          stays online without your profile. Copies saved to this device stay
+          here.
+        </Notice>
+        <label>
+          Current password
+          <input
+            type="password"
+            name="current_password"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+        <label>
+          Type DELETE to confirm
+          <input
+            name="confirmation"
+            autocomplete="off"
+            spellcheck="false"
+            pattern="DELETE"
+            required
+          />
+        </label>
+        <Notice tone="error" data-feedback />
+        <button class="btn" type="submit">
+          Permanently delete account
+        </button>
+      </form>
+    </details>
+  </div>
+</section>
+
+<style>
+  section {
+    margin: 0 var(--pad) var(--section-gap);
+    padding-block-start: 20px;
+    border-block-start: 1px solid var(--line);
+    font-size: var(--item-size);
+    overflow-wrap: anywhere;
+  }
+  [data-current-email] {
+    margin: 6px 0 14px;
+  }
+  p {
+    color: var(--muted);
+  }
+  details {
+    border-block-start: 1px solid var(--line);
+  }
+  summary {
+    cursor: pointer;
+    padding-block: 12px;
+    font-weight: 520;
+  }
+  form,
+  label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  form {
+    max-width: 32rem;
+    gap: 14px;
+    padding-block: 4px 22px;
+  }
+  label {
+    gap: 6px;
+    font-weight: 520;
+  }
+  input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--sheet);
+    font: 420 1rem/1.5 var(--sans);
+  }
+  button {
+    justify-self: start;
+  }
+  [data-danger] summary,
+  [data-danger] button {
+    color: var(--mark);
+  }
+  [data-danger] button {
+    border-color: currentColor;
+  }
+  [data-danger] button:not(:disabled):hover {
+    background: var(--mark);
+    border-color: var(--mark);
+    color: var(--paper);
+  }
+</style>

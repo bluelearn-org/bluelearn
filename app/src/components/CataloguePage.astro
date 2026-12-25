@@ -1,0 +1,24 @@
+---
+import type { ComponentProps } from "astro/types";
+import PageHeading from "./PageHeading.astro";
+import SearchField from "./SearchField.astro";
+
+interface Props {
+  class: string;
+  page: "explore" | "subjects" | "requests" | "teams";
+  title?: string;
+  search: ComponentProps<typeof SearchField>;
+}
+const { class: className, page, title, search } = Astro.props;
+---
+
+<div class:list={["catalogue-page", className]}>
+  <header class="page-head">
+    <PageHeading page={page}>
+      <h1>{title}</h1>
+      <p class="eyebrow catalogue-count" role="status"></p>
+    </PageHeading>
+    <SearchField autocomplete="off" {...search} />
+  </header>
+  <slot />
+</div>

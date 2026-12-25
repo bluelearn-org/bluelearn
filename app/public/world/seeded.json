@@ -1,0 +1,4657 @@
+{
+  "source": "seeded",
+  "guides": [
+    {
+      "slug": "absolute-value-equations",
+      "x": 2.3,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Absolute Value Equations",
+      "summary": "A short maths guide: absolute Value Equations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "acid-and-base-indicators",
+      "x": -2.3,
+      "y": -1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Acid and Base Indicators",
+      "summary": "A short chemistry guide: acid and Base Indicators, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "acids-and-bases-the-ph-scale",
+      "x": -6.9,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Acids and Bases: The pH Scale",
+      "summary": "A short chemistry guide: acids and Bases: The pH Scale, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "adding-and-subtracting-whole-numbers",
+      "x": 4.6,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "Adding and Subtracting Whole Numbers",
+      "summary": "A short maths guide: adding and Subtracting Whole Numbers, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "adding-behavior-with-javascript",
+      "x": 2.3,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Adding Behavior with JavaScript",
+      "summary": "A short programming guide: adding Behavior with JavaScript, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "adding-sound-effects-and-music",
+      "x": 1.15,
+      "y": 2.24,
+      "category": "games",
+      "group": null,
+      "title": "Adding Sound Effects and Music",
+      "summary": "A short game development guide: adding Sound Effects and Music, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "adding-vectors-with-components",
+      "x": -2.3,
+      "y": 2.24,
+      "category": "physics",
+      "group": null,
+      "title": "Adding Vectors with Components",
+      "summary": "A short physics guide: adding Vectors with Components, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "algebra-how-to-express-equations",
+      "x": 3.45,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "How to Express and Manipulate Algebraic Equations",
+      "summary": "Learn how variables, expressions, and equations are used to model and solve mathematical problems.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "alternating-current-basics",
+      "x": -5.75,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Alternating Current Basics",
+      "summary": "A short physics guide: alternating Current Basics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "analyzing-a-pop-song",
+      "x": -2.3,
+      "y": -8.96,
+      "category": "music",
+      "group": null,
+      "title": "Analyzing a Pop Song",
+      "summary": "A short music guide: analyzing a Pop Song, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "angles-and-parallel-lines",
+      "x": 5.75,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Angles and Parallel Lines",
+      "summary": "A short maths guide: angles and Parallel Lines, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "angular-momentum",
+      "x": -9.2,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Angular Momentum",
+      "summary": "A short physics guide: angular Momentum, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "animating-sprites-with-sprite-sheets",
+      "x": 3.45,
+      "y": 5.6,
+      "category": "games",
+      "group": null,
+      "title": "Animating Sprites with Sprite Sheets",
+      "summary": "A short game development guide: animating Sprites with Sprite Sheets, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "area-and-perimeter-of-polygons",
+      "x": 4.6,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Area and Perimeter of Polygons",
+      "summary": "A short maths guide: area and Perimeter of Polygons, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "arithmetic-introduction",
+      "x": 1.15,
+      "y": -1.12,
+      "category": "mathematics",
+      "group": null,
+      "title": "Introduction to Arithmetic",
+      "summary": "Learn the fundamental operations of mathematics, including addition, subtraction, multiplication, and division.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "arithmetic-sequences-and-series",
+      "x": 1.15,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Arithmetic Sequences and Series",
+      "summary": "A short maths guide: arithmetic Sequences and Series, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "arrays-and-linked-lists",
+      "x": 2.3,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Arrays and Linked Lists",
+      "summary": "A short programming guide: arrays and Linked Lists, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "balancing-chemical-equations",
+      "x": -3.45,
+      "y": -1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Balancing Chemical Equations",
+      "summary": "A short chemistry guide: balancing Chemical Equations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "big-o-notation-explained",
+      "x": 3.45,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Big O Notation Explained",
+      "summary": "A short programming guide: big O Notation Explained, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "binary-search",
+      "x": 6.9,
+      "y": -2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Binary Search",
+      "summary": "Find an element in a sorted array in O(log n) by halving the search range each step.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "binary-search-trees",
+      "x": 6.9,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Binary Search Trees",
+      "summary": "A short programming guide: binary Search Trees, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "blender-character-creation",
+      "x": -1.15,
+      "y": -12.32,
+      "category": "general",
+      "group": null,
+      "title": "Blender Character Creation",
+      "summary": "Learn how to create characters in blender starting with the initial sketch to the 3D character.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "branching-and-merging-in-git",
+      "x": 6.9,
+      "y": 7.84,
+      "category": "computing",
+      "group": null,
+      "title": "Branching and Merging in Git",
+      "summary": "A short programming guide: branching and Merging in Git, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "breadth-first-and-depth-first-search",
+      "x": 6.9,
+      "y": 5.6,
+      "category": "computing",
+      "group": null,
+      "title": "Breadth-First and Depth-First Search",
+      "summary": "A short programming guide: breadth-First and Depth-First Search, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "building-a-personal-portfolio-site",
+      "x": 8.05,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Building a Personal Portfolio Site",
+      "summary": "A short programming guide: building a Personal Portfolio Site, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "cadences-and-phrase-endings",
+      "x": -2.3,
+      "y": -5.6,
+      "category": "music",
+      "group": null,
+      "title": "Cadences and Phrase Endings",
+      "summary": "A short music guide: cadences and Phrase Endings, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "calculating-reaction-yields-with-stoichiometry",
+      "x": -11.5,
+      "y": -3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "Calculating Reaction Yields with Stoichiometry",
+      "summary": "A short chemistry guide: calculating Reaction Yields with Stoichiometry, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "calculus-introduction",
+      "x": 5.75,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "Introduction to Calculus",
+      "summary": "Explore the mathematical study of change and accumulation through derivatives and integrals.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "capacitors-and-stored-charge",
+      "x": -1.15,
+      "y": 2.24,
+      "category": "physics",
+      "group": null,
+      "title": "Capacitors and Stored Charge",
+      "summary": "A short physics guide: capacitors and Stored Charge, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "catalysts-and-activation-energy",
+      "x": -6.9,
+      "y": -3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "Catalysts and Activation Energy",
+      "summary": "A short chemistry guide: catalysts and Activation Energy, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "chemical-equilibrium-and-le-chatelier-s-principle",
+      "x": -8.05,
+      "y": -1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Chemical Equilibrium and Le Chatelier's Principle",
+      "summary": "A short chemistry guide: chemical Equilibrium and Le Chatelier's Principle, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "chord-inversions",
+      "x": -1.15,
+      "y": -5.6,
+      "category": "music",
+      "group": null,
+      "title": "Chord Inversions",
+      "summary": "A short music guide: chord Inversions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "chromatography-for-beginners",
+      "x": -9.2,
+      "y": 2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Chromatography for Beginners",
+      "summary": "A short chemistry guide: chromatography for Beginners, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "circles-arcs-chords-and-tangents",
+      "x": 1.15,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Circles: Arcs, Chords and Tangents",
+      "summary": "A short maths guide: circles: Arcs, Chords and Tangents, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "classes-and-objects-in-python",
+      "x": 5.75,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Classes and Objects in Python",
+      "summary": "A short programming guide: classes and Objects in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "concentration-in-moles-per-litre",
+      "x": -5.75,
+      "y": -2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Concentration in Moles per Litre",
+      "summary": "A short chemistry guide: concentration in Moles per Litre, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "concurrency-with-threads",
+      "x": 9.2,
+      "y": 7.84,
+      "category": "computing",
+      "group": null,
+      "title": "Concurrency with Threads",
+      "summary": "A short programming guide: concurrency with Threads, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "conditionals-and-boolean-logic-in-python",
+      "x": 4.6,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Conditionals and Boolean Logic in Python",
+      "summary": "A short programming guide: conditionals and Boolean Logic in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "conservation-of-mechanical-energy",
+      "x": -5.75,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Conservation of Mechanical Energy",
+      "summary": "A short physics guide: conservation of Mechanical Energy, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "counterpoint-in-two-voices",
+      "x": -2.3,
+      "y": -6.72,
+      "category": "music",
+      "group": null,
+      "title": "Counterpoint in Two Voices",
+      "summary": "A short music guide: counterpoint in Two Voices, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "counting-and-place-value",
+      "x": 2.3,
+      "y": -1.12,
+      "category": "mathematics",
+      "group": null,
+      "title": "Counting and Place Value",
+      "summary": "A short maths guide: counting and Place Value, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "counting-particles-with-the-mole",
+      "x": -10.35,
+      "y": -3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "Counting Particles with the Mole",
+      "summary": "A short chemistry guide: counting Particles with the Mole, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "counting-with-permutations-and-combinations",
+      "x": 0,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "Counting with Permutations and Combinations",
+      "summary": "A short maths guide: counting with Permutations and Combinations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "current-resistance-and-ohm-s-law",
+      "x": -3.45,
+      "y": 2.24,
+      "category": "physics",
+      "group": null,
+      "title": "Current, Resistance and Ohm's Law",
+      "summary": "A short physics guide: current, Resistance and Ohm's Law, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "damped-and-driven-oscillations",
+      "x": -5.75,
+      "y": 8.96,
+      "category": "physics",
+      "group": null,
+      "title": "Damped and Driven Oscillations",
+      "summary": "A short physics guide: damped and Driven Oscillations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "data-structures-how-to-choose-structures",
+      "x": -1.15,
+      "y": -7.84,
+      "category": "general",
+      "group": null,
+      "title": "How to Choose the Right Data Structure",
+      "summary": "Understand common data structures and learn when to use each one effectively.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "debounce-search-input",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:javascript",
+      "title": "Debounce a Search Input",
+      "summary": "Delay firing requests until the user stops typing to avoid hammering the API.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "debugging-with-breakpoints",
+      "x": 8.05,
+      "y": 6.72,
+      "category": "computing",
+      "group": null,
+      "title": "Debugging with Breakpoints",
+      "summary": "A short programming guide: debugging with Breakpoints, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "decimals-and-percentages",
+      "x": 9.2,
+      "y": -6.72,
+      "category": "mathematics",
+      "group": null,
+      "title": "Decimals and Percentages",
+      "summary": "A short maths guide: decimals and Percentages, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "defining-functions-in-python",
+      "x": 3.45,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "Defining Functions in Python",
+      "summary": "A short programming guide: defining Functions in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "density-and-buoyancy",
+      "x": 0,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Density and Buoyancy",
+      "summary": "A short physics guide: density and Buoyancy, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "deploy-cloudflare-workers",
+      "x": 6.9,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Deploy to Cloudflare Workers",
+      "summary": "Ship a Hono API to the edge with wrangler: config, secrets, and a first deploy.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "deploying-a-web-app-to-a-server",
+      "x": 9.2,
+      "y": 8.96,
+      "category": "computing",
+      "group": null,
+      "title": "Deploying a Web App to a Server",
+      "summary": "A short programming guide: deploying a Web App to a Server, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "describing-motion-in-one-dimension",
+      "x": -2.3,
+      "y": 1.12,
+      "category": "physics",
+      "group": null,
+      "title": "Describing Motion in One Dimension",
+      "summary": "A short physics guide: describing Motion in One Dimension, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "designing-a-rest-api",
+      "x": 9.2,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Designing a REST API",
+      "summary": "A short programming guide: designing a REST API, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "designing-your-first-level",
+      "x": 4.6,
+      "y": 7.84,
+      "category": "games",
+      "group": null,
+      "title": "Designing Your First Level",
+      "summary": "A short game development guide: designing Your First Level, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "detecting-collisions-between-objects",
+      "x": 3.45,
+      "y": 6.72,
+      "category": "games",
+      "group": null,
+      "title": "Detecting Collisions Between Objects",
+      "summary": "A short game development guide: detecting Collisions Between Objects, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "determinants-and-inverses",
+      "x": 1.15,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "Determinants and Inverses",
+      "summary": "A short maths guide: determinants and Inverses, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "dictionaries-and-sets-in-python",
+      "x": 5.75,
+      "y": 1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Dictionaries and Sets in Python",
+      "summary": "A short programming guide: dictionaries and Sets in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "differential-equations-for-beginners",
+      "x": 1.15,
+      "y": -6.72,
+      "category": "mathematics",
+      "group": null,
+      "title": "Differential Equations for Beginners",
+      "summary": "A short maths guide: differential Equations for Beginners, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "diffraction-and-interference-of-light",
+      "x": -3.45,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "Diffraction and Interference of Light",
+      "summary": "A short physics guide: diffraction and Interference of Light, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "dotted-notes-and-ties",
+      "x": -1.15,
+      "y": -1.12,
+      "category": "music",
+      "group": null,
+      "title": "Dotted Notes and Ties",
+      "summary": "A short music guide: dotted Notes and Ties, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "dynamic-programming-basics",
+      "x": 8.05,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Dynamic Programming Basics",
+      "summary": "A short programming guide: dynamic Programming Basics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "dynamics-and-articulation-markings",
+      "x": -2.3,
+      "y": -3.36,
+      "category": "music",
+      "group": null,
+      "title": "Dynamics and Articulation Markings",
+      "summary": "A short music guide: dynamics and Articulation Markings, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "ear-training-for-chord-progressions",
+      "x": -3.45,
+      "y": -8.96,
+      "category": "music",
+      "group": null,
+      "title": "Ear Training for Chord Progressions",
+      "summary": "A short music guide: ear Training for Chord Progressions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "elastic-and-inelastic-collisions",
+      "x": -8.05,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Elastic and Inelastic Collisions",
+      "summary": "A short physics guide: elastic and Inelastic Collisions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "electric-charge-and-coulomb-s-law",
+      "x": -1.15,
+      "y": 1.12,
+      "category": "physics",
+      "group": null,
+      "title": "Electric Charge and Coulomb's Law",
+      "summary": "A short physics guide: electric Charge and Coulomb's Law, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "electric-fields-and-field-lines",
+      "x": 0,
+      "y": 1.12,
+      "category": "physics",
+      "group": null,
+      "title": "Electric Fields and Field Lines",
+      "summary": "A short physics guide: electric Fields and Field Lines, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "electric-potential-and-voltage",
+      "x": -2.3,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Electric Potential and Voltage",
+      "summary": "A short physics guide: electric Potential and Voltage, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "electrochemical-cells-and-batteries",
+      "x": -9.2,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Electrochemical Cells and Batteries",
+      "summary": "A short chemistry guide: electrochemical Cells and Batteries, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "electromagnetic-induction",
+      "x": -5.75,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Electromagnetic Induction",
+      "summary": "A short physics guide: electromagnetic Induction, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "electronegativity-and-polar-bonds",
+      "x": -5.75,
+      "y": 1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Electronegativity and Polar Bonds",
+      "summary": "A short chemistry guide: electronegativity and Polar Bonds, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "enthalpy-and-energy-in-reactions",
+      "x": -8.05,
+      "y": 2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Enthalpy and Energy in Reactions",
+      "summary": "A short chemistry guide: enthalpy and Energy in Reactions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "entropy-and-the-second-law-of-thermodynamics",
+      "x": 0,
+      "y": 8.96,
+      "category": "physics",
+      "group": null,
+      "title": "Entropy and the Second Law of Thermodynamics",
+      "summary": "A short physics guide: entropy and the Second Law of Thermodynamics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "exponential-and-logarithmic-functions",
+      "x": 21.85,
+      "y": -20.16,
+      "category": "mathematics",
+      "group": null,
+      "title": "Exponential and Logarithmic Functions",
+      "summary": "A short maths guide: exponential and Logarithmic Functions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "exponents-and-powers",
+      "x": 17.25,
+      "y": -15.68,
+      "category": "mathematics",
+      "group": null,
+      "title": "Exponents and Powers",
+      "summary": "A short maths guide: exponents and Powers, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "factoring-polynomials",
+      "x": 18.4,
+      "y": -16.8,
+      "category": "mathematics",
+      "group": null,
+      "title": "Factoring Polynomials",
+      "summary": "A short maths guide: factoring Polynomials, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "fetching-data-from-an-api",
+      "x": 6.9,
+      "y": -1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Fetching Data from an API",
+      "summary": "A short programming guide: fetching Data from an API, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "fluid-flow-and-bernoulli-s-principle",
+      "x": -10.35,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Fluid Flow and Bernoulli's Principle",
+      "summary": "A short physics guide: fluid Flow and Bernoulli's Principle, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "forces-and-free-body-diagrams",
+      "x": -4.6,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Forces and Free-Body Diagrams",
+      "summary": "A short physics guide: forces and Free-Body Diagrams, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "free-fall-and-the-acceleration-of-gravity",
+      "x": -3.45,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Free Fall and the Acceleration of Gravity",
+      "summary": "A short physics guide: free Fall and the Acceleration of Gravity, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "friction-on-flat-and-sloped-surfaces",
+      "x": -3.45,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Friction on Flat and Sloped Surfaces",
+      "summary": "A short physics guide: friction on Flat and Sloped Surfaces, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "functional-groups-in-organic-molecules",
+      "x": -9.2,
+      "y": -4.48,
+      "category": "chemistry",
+      "group": null,
+      "title": "Functional Groups in Organic Molecules",
+      "summary": "A short chemistry guide: functional Groups in Organic Molecules, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "game-ai-systems-how-to-build-ai-behaviours",
+      "x": 2.3,
+      "y": 7.84,
+      "category": "games",
+      "group": null,
+      "title": "How to Build Game AI Behaviours",
+      "summary": "Understand game AI systems and how to develop custom AI behviours.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "game-development-introduction",
+      "x": 2.3,
+      "y": 4.48,
+      "category": "games",
+      "group": null,
+      "title": "Introduction to Game Development",
+      "summary": "Learn how to create and animate game characters and bring them into Unity.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "gas-laws-in-the-laboratory",
+      "x": -9.2,
+      "y": -1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Gas Laws in the Laboratory",
+      "summary": "A short chemistry guide: gas Laws in the Laboratory, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "gauss-elimination-method",
+      "x": -1.15,
+      "y": -13.44,
+      "category": "general",
+      "group": null,
+      "title": "Gauss Elimination Method",
+      "summary": "Readers will learn how to solve systems of linear equations involving any number of variables.",
+      "author": "seeduser",
+      "minutes": 5
+    },
+    {
+      "slug": "geometric-sequences-and-series",
+      "x": 0,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Geometric Sequences and Series",
+      "summary": "A short maths guide: geometric Sequences and Series, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "getting-started-with-python",
+      "x": 2.3,
+      "y": 1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Getting Started with Python",
+      "summary": "A short programming guide: getting Started with Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "graphing-lines-on-the-coordinate-plane",
+      "x": 14.95,
+      "y": -13.44,
+      "category": "mathematics",
+      "group": null,
+      "title": "Graphing Lines on the Coordinate Plane",
+      "summary": "A short maths guide: graphing Lines on the Coordinate Plane, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "greatest-common-divisor-and-least-common-multiple",
+      "x": 1.15,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "Greatest Common Divisor and Least Common Multiple",
+      "summary": "A short maths guide: greatest Common Divisor and Least Common Multiple, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "handling-errors-with-exceptions-in-python",
+      "x": 4.6,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "Handling Errors with Exceptions in Python",
+      "summary": "A short programming guide: handling Errors with Exceptions in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "handling-form-input-in-the-browser",
+      "x": 4.6,
+      "y": -1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Handling Form Input in the Browser",
+      "summary": "A short programming guide: handling Form Input in the Browser, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "harmonic-and-melodic-minor-scales",
+      "x": -1.15,
+      "y": -4.48,
+      "category": "music",
+      "group": null,
+      "title": "Harmonic and Melodic Minor Scales",
+      "summary": "A short music guide: harmonic and Melodic Minor Scales, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "hash-tables-from-scratch",
+      "x": 5.75,
+      "y": 5.6,
+      "category": "computing",
+      "group": null,
+      "title": "Hash Tables from Scratch",
+      "summary": "A short programming guide: hash Tables from Scratch, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "heat-engines-and-efficiency",
+      "x": -5.75,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "Heat Engines and Efficiency",
+      "summary": "A short physics guide: heat Engines and Efficiency, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "heat-transfer-by-conduction-convection-and-radiation",
+      "x": -9.2,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "Heat Transfer by Conduction, Convection and Radiation",
+      "summary": "A short physics guide: heat Transfer by Conduction, Convection and Radiation, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "hooke-s-law-and-springs",
+      "x": -4.6,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "Hooke's Law and Springs",
+      "summary": "A short physics guide: hooke's Law and Springs, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-computers-store-numbers-in-binary",
+      "x": 1.15,
+      "y": 1.12,
+      "category": "computing",
+      "group": null,
+      "title": "How Computers Store Numbers in Binary",
+      "summary": "A short programming guide: how Computers Store Numbers in Binary, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-electric-motors-work",
+      "x": -4.6,
+      "y": 8.96,
+      "category": "physics",
+      "group": null,
+      "title": "How Electric Motors Work",
+      "summary": "A short physics guide: how Electric Motors Work, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-electrons-fill-shells",
+      "x": -5.75,
+      "y": -1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "How Electrons Fill Shells",
+      "summary": "A short chemistry guide: how Electrons Fill Shells, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-html-structures-a-web-page",
+      "x": 3.45,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "How HTML Structures a Web Page",
+      "summary": "A short programming guide: how HTML Structures a Web Page, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-time-signatures-organize-the-beat",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "How Time Signatures Organize the Beat",
+      "summary": "A short music guide: how Time Signatures Organize the Beat, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-to-build-a-major-scale",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "How to Build a Major Scale",
+      "summary": "A short music guide: how to Build a Major Scale, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-to-build-major-and-minor-triads",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "How to Build Major and Minor Triads",
+      "summary": "A short music guide: how to Build Major and Minor Triads, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-to-build-natural-minor-scales",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "How to Build Natural Minor Scales",
+      "summary": "A short music guide: how to Build Natural Minor Scales, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-to-diagnose-why-a-tailscale-connection-falls-back-to-a-relay",
+      "x": -1.15,
+      "y": -11.2,
+      "category": "general",
+      "group": null,
+      "title": "How to Diagnose Why a Tailscale Connection Falls Back to a Relay",
+      "summary": "Explains how to use tailscale netcheck and tailscale ping to determine why two nodes connect through a relay server instead of directly, and how to identify which end of the connection is responsible. Useful when a tunnel between two sites is far slower than the underlying network should allow.",
+      "author": "seeduser",
+      "minutes": 6
+    },
+    {
+      "slug": "how-to-install-github-cli-on-wsl",
+      "x": 6.9,
+      "y": 10.08,
+      "category": "computing",
+      "group": null,
+      "title": "How to install GitHub CLI on WSL",
+      "summary": "This guide covers the steps to install GitHub CLI in WSL (Ubuntu)",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-to-tune-a-guitar-by-ear",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "How to Tune a Guitar by Ear",
+      "summary": "A short music guide: how to Tune a Guitar by Ear, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      "x": -1.15,
+      "y": -14.56,
+      "category": "general",
+      "group": null,
+      "title": "How to Use Barnum Statements to Create Persuasive Character Descriptions",
+      "summary": "This guide explains the psychology behind Barnum statements and provides a method for using them to craft personality descriptions that feel highly personal. It is useful for writers, marketers, and anyone interested in the mechanics of persuasion.",
+      "author": "seeduser",
+      "minutes": 8
+    },
+    {
+      "slug": "indexes-and-query-speed",
+      "x": 10.35,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Indexes and Query Speed",
+      "summary": "A short programming guide: indexes and Query Speed, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "inequalities-and-their-graphs",
+      "x": 3.45,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Inequalities and Their Graphs",
+      "summary": "A short maths guide: inequalities and Their Graphs, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "integer-data-types-in-c",
+      "x": -1.15,
+      "y": -10.08,
+      "category": "general",
+      "group": null,
+      "title": "Integer Data Types in C",
+      "summary": "This guide explains the different sizes of integer data types in C, including char, short, int, long, and long long. You will learn how to use these specific types alongside the unsigned modifier to optimize your computer's memory usage.",
+      "author": "seeduser",
+      "minutes": 6
+    },
+    {
+      "slug": "integration-as-area-under-a-curve",
+      "x": 2.3,
+      "y": -7.84,
+      "category": "mathematics",
+      "group": null,
+      "title": "Integration as Area Under a Curve",
+      "summary": "A short maths guide: integration as Area Under a Curve, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "intermolecular-forces",
+      "x": -8.05,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Intermolecular Forces",
+      "summary": "A short chemistry guide: intermolecular Forces, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "intro-to-game-engines",
+      "x": null,
+      "y": null,
+      "category": "games",
+      "group": "group:games:game-development",
+      "title": "Intro to Game Engines",
+      "summary": "What a game engine actually does, and how to choose one.",
+      "author": "bluelearn",
+      "minutes": 2
+    },
+    {
+      "slug": "introduction-to-matrices",
+      "x": 2.3,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "Introduction to Matrices",
+      "summary": "A short maths guide: introduction to Matrices, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "introduction-to-organic-chemistry",
+      "x": -8.05,
+      "y": -4.48,
+      "category": "chemistry",
+      "group": null,
+      "title": "Introduction to Organic Chemistry",
+      "summary": "A short chemistry guide: introduction to Organic Chemistry, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "ionic-and-covalent-bonds-compared",
+      "x": -6.9,
+      "y": -2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Ionic and Covalent Bonds Compared",
+      "summary": "A short chemistry guide: ionic and Covalent Bonds Compared, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "isotopes-and-atomic-mass",
+      "x": -4.6,
+      "y": -1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Isotopes and Atomic Mass",
+      "summary": "A short chemistry guide: isotopes and Atomic Mass, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "jazz-ii-v-i-progressions",
+      "x": -2.3,
+      "y": -7.84,
+      "category": "music",
+      "group": null,
+      "title": "Jazz ii-V-I Progressions",
+      "summary": "A short music guide: jazz ii-V-I Progressions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "joining-tables-in-sql",
+      "x": 6.9,
+      "y": 8.96,
+      "category": "computing",
+      "group": null,
+      "title": "Joining Tables in SQL",
+      "summary": "A short programming guide: joining Tables in SQL, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "key-signatures-without-memorizing",
+      "x": -1.15,
+      "y": -3.36,
+      "category": "music",
+      "group": null,
+      "title": "Key Signatures Without Memorizing",
+      "summary": "A short music guide: key Signatures Without Memorizing, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "kinetic-and-potential-energy",
+      "x": -4.6,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Kinetic and Potential Energy",
+      "summary": "A short physics guide: kinetic and Potential Energy, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "laboratory-safety-basics",
+      "x": -2.3,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Laboratory Safety Basics",
+      "summary": "A short chemistry guide: laboratory Safety Basics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "latex-usage-101",
+      "x": 14.95,
+      "y": -11.2,
+      "category": "mathematics",
+      "group": null,
+      "title": "Utilizing LaTeX 101",
+      "summary": "A beginner-friendly introduction to writing LaTeX math expressions, covering inline and display syntax, common commands, and argument grouping.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "laying-out-pages-with-flexbox",
+      "x": 8.05,
+      "y": -1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Laying Out Pages with Flexbox",
+      "summary": "A short programming guide: laying Out Pages with Flexbox, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "lenses-and-image-formation",
+      "x": -2.3,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Lenses and Image Formation",
+      "summary": "A short physics guide: lenses and Image Formation, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "limits-and-continuity",
+      "x": 23,
+      "y": -21.28,
+      "category": "mathematics",
+      "group": null,
+      "title": "Limits and Continuity",
+      "summary": "A short maths guide: limits and Continuity, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "list-comprehensions-in-python",
+      "x": 3.45,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "List Comprehensions in Python",
+      "summary": "A short programming guide: list Comprehensions in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "long-division-step-by-step",
+      "x": 6.9,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Long Division Step by Step",
+      "summary": "A short maths guide: long Division Step by Step, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "machine-learning-fundamentals",
+      "x": -1.15,
+      "y": -8.96,
+      "category": "general",
+      "group": null,
+      "title": "Introduction to Machine Learning",
+      "summary": "Learn how machines find patterns in data and make predictions without being explicitly programmed.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "magnetic-fields-around-wires",
+      "x": -3.45,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Magnetic Fields Around Wires",
+      "summary": "A short physics guide: magnetic Fields Around Wires, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "making-http-requests-in-python",
+      "x": 5.75,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Making HTTP Requests in Python",
+      "summary": "A short programming guide: making HTTP Requests in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "making-web-pages-accessible",
+      "x": 9.2,
+      "y": -1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Making Web Pages Accessible",
+      "summary": "A short programming guide: making Web Pages Accessible, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "mass-energy-equivalence",
+      "x": -10.35,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Mass-Energy Equivalence",
+      "summary": "A short physics guide: mass-Energy Equivalence, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "matrix-multiplication",
+      "x": 5.75,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "Matrix Multiplication",
+      "summary": "A short maths guide: matrix Multiplication, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "mean-median-and-mode",
+      "x": 6.9,
+      "y": -7.84,
+      "category": "mathematics",
+      "group": null,
+      "title": "Mean, Median and Mode",
+      "summary": "A short maths guide: mean, Median and Mode, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "measurement-uncertainty-in-experiments",
+      "x": -10.35,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "Measurement Uncertainty in Experiments",
+      "summary": "A short physics guide: measurement Uncertainty in Experiments, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "measuring-physical-quantities-and-units",
+      "x": 0,
+      "y": 0,
+      "category": "physics",
+      "group": null,
+      "title": "Measuring Physical Quantities and Units",
+      "summary": "A short physics guide: measuring Physical Quantities and Units, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "measuring-volume-and-mass-accurately",
+      "x": -4.6,
+      "y": 1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Measuring Volume and Mass Accurately",
+      "summary": "A short chemistry guide: measuring Volume and Mass Accurately, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "mechanics-how-to-apply-newtons-laws",
+      "x": 6.9,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "How to Apply Newton's Laws in Mechanics",
+      "summary": "Apply Newton's laws of motion to understand forces, movement, and physical systems.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "mixtures-and-how-to-separate-them",
+      "x": -5.75,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Mixtures and How to Separate Them",
+      "summary": "A short chemistry guide: mixtures and How to Separate Them, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "modes-of-the-major-scale",
+      "x": -2.3,
+      "y": -4.48,
+      "category": "music",
+      "group": null,
+      "title": "Modes of the Major Scale",
+      "summary": "A short music guide: modes of the Major Scale, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "modulating-to-a-new-key",
+      "x": -3.45,
+      "y": -5.6,
+      "category": "music",
+      "group": null,
+      "title": "Modulating to a New Key",
+      "summary": "A short music guide: modulating to a New Key, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "momentum-and-impulse",
+      "x": -6.9,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Momentum and Impulse",
+      "summary": "A short physics guide: momentum and Impulse, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "multiplying-whole-numbers",
+      "x": 5.75,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Multiplying Whole Numbers",
+      "summary": "A short maths guide: multiplying Whole Numbers, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "naming-hydrocarbons",
+      "x": -10.35,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Naming Hydrocarbons",
+      "summary": "A short chemistry guide: naming Hydrocarbons, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "negative-numbers-on-the-number-line",
+      "x": 11.5,
+      "y": -8.96,
+      "category": "mathematics",
+      "group": null,
+      "title": "Negative Numbers on the Number Line",
+      "summary": "A short maths guide: negative Numbers on the Number Line, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "neutralization-reactions",
+      "x": -6.9,
+      "y": 2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Neutralization Reactions",
+      "summary": "A short chemistry guide: neutralization Reactions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "newton-s-law-of-gravitation",
+      "x": 0,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Newton's Law of Gravitation",
+      "summary": "A short physics guide: newton's Law of Gravitation, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "nuclear-fission-and-fusion",
+      "x": -3.45,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Nuclear Fission and Fusion",
+      "summary": "A short physics guide: nuclear Fission and Fusion, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "orbits-of-planets-and-satellites",
+      "x": -8.05,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "Orbits of Planets and Satellites",
+      "summary": "A short physics guide: orbits of Planets and Satellites, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "orchestration-basics",
+      "x": -3.45,
+      "y": -7.84,
+      "category": "music",
+      "group": null,
+      "title": "Orchestration Basics",
+      "summary": "A short music guide: orchestration Basics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "order-of-operations",
+      "x": 12.65,
+      "y": -10.08,
+      "category": "mathematics",
+      "group": null,
+      "title": "Order of Operations",
+      "summary": "A short maths guide: order of Operations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "oxidation-and-reduction",
+      "x": -5.75,
+      "y": -3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "Oxidation and Reduction",
+      "summary": "A short chemistry guide: oxidation and Reduction, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "photons-and-the-photoelectric-effect",
+      "x": -8.05,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Photons and the Photoelectric Effect",
+      "summary": "A short physics guide: photons and the Photoelectric Effect, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "physical-and-chemical-changes",
+      "x": -3.45,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Physical and Chemical Changes",
+      "summary": "A short chemistry guide: physical and Chemical Changes, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "physics-simulations-how-to-build-basic-simulations",
+      "x": -1.15,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "How to Build Basic Physics Simulations",
+      "summary": "Create simple physics simulations by combining mathematical models with programming.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "player-movement-and-physics",
+      "x": 2.3,
+      "y": 5.6,
+      "category": "games",
+      "group": null,
+      "title": "Player Movement and Physics",
+      "summary": "Move a character with input, gravity, and simple collisions.",
+      "author": "bluelearn",
+      "minutes": 5
+    },
+    {
+      "slug": "plotting-and-reading-experimental-graphs",
+      "x": 0,
+      "y": 10.08,
+      "category": "physics",
+      "group": null,
+      "title": "Plotting and Reading Experimental Graphs",
+      "summary": "A short physics guide: plotting and Reading Experimental Graphs, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "polymers-and-plastics",
+      "x": -9.2,
+      "y": -3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "Polymers and Plastics",
+      "summary": "A short chemistry guide: polymers and Plastics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "power-and-efficiency",
+      "x": -6.9,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Power and Efficiency",
+      "summary": "A short physics guide: power and Efficiency, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "preparing-solutions-of-known-concentration",
+      "x": -6.9,
+      "y": 1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Preparing Solutions of Known Concentration",
+      "summary": "A short chemistry guide: preparing Solutions of Known Concentration, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "pressure-in-fluids",
+      "x": -6.9,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Pressure in Fluids",
+      "summary": "A short physics guide: pressure in Fluids, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "prime-numbers-and-factor-trees",
+      "x": 0,
+      "y": -1.12,
+      "category": "mathematics",
+      "group": null,
+      "title": "Prime Numbers and Factor Trees",
+      "summary": "A short maths guide: prime Numbers and Factor Trees, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "probabilities-how-to-calculate-probability",
+      "x": 2.3,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "How to Calculate Probability",
+      "summary": "Learn how to calculate the likelihood of events and reason about uncertainty.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "programming-fundamentals",
+      "x": 1.15,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Introduction to Programming",
+      "summary": "Learn how to express instructions a computer can run, covering variables, control flow, and functions.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "projectile-motion",
+      "x": -4.6,
+      "y": 2.24,
+      "category": "physics",
+      "group": null,
+      "title": "Projectile Motion",
+      "summary": "A short physics guide: projectile Motion, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "properties-of-triangles",
+      "x": 4.6,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "Properties of Triangles",
+      "summary": "A short maths guide: properties of Triangles, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "publishing-a-static-site",
+      "x": 9.2,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Publishing a Static Site",
+      "summary": "A short programming guide: publishing a Static Site, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "python-lists-and-tuples",
+      "x": 4.6,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Python Lists and Tuples",
+      "summary": "A short programming guide: python Lists and Tuples, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "python-variables-and-types",
+      "x": 3.45,
+      "y": -1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Python Variables and Types",
+      "summary": "A short programming guide: python Variables and Types, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "radioactive-decay-and-half-life",
+      "x": -2.3,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Radioactive Decay and Half-Life",
+      "summary": "A short physics guide: radioactive Decay and Half-Life, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "ratios-and-proportions",
+      "x": 10.35,
+      "y": -7.84,
+      "category": "mathematics",
+      "group": null,
+      "title": "Ratios and Proportions",
+      "summary": "A short maths guide: ratios and Proportions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "react-hooks",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:javascript",
+      "title": "React Hooks",
+      "summary": "useState, useEffect, and friends: managing state and side effects in function components.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reaction-rates-and-collision-theory",
+      "x": -8.05,
+      "y": -2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Reaction Rates and Collision Theory",
+      "summary": "A short chemistry guide: reaction Rates and Collision Theory, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reading-a-lead-sheet",
+      "x": -5.75,
+      "y": -5.6,
+      "category": "music",
+      "group": null,
+      "title": "Reading a Lead Sheet",
+      "summary": "A short music guide: reading a Lead Sheet, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reading-and-writing-files-in-python",
+      "x": 4.6,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Reading and Writing Files in Python",
+      "summary": "A short programming guide: reading and Writing Files in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reading-error-messages-and-stack-traces",
+      "x": 9.2,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Reading Error Messages and Stack Traces",
+      "summary": "A short programming guide: reading Error Messages and Stack Traces, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reading-notes-on-the-bass-clef",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "Reading Notes on the Bass Clef",
+      "summary": "A short music guide: reading Notes on the Bass Clef, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reading-notes-on-the-treble-clef",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "Reading Notes on the Treble Clef",
+      "summary": "A short music guide: reading Notes on the Treble Clef, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reading-the-periodic-table",
+      "x": -4.6,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "Reading the Periodic Table",
+      "summary": "A short chemistry guide: reading the Periodic Table, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "recognizing-intervals-by-ear-and-on-paper",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "Recognizing Intervals by Ear and on Paper",
+      "summary": "A short music guide: recognizing Intervals by Ear and on Paper, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "recursion-step-by-step",
+      "x": 4.6,
+      "y": 6.72,
+      "category": "computing",
+      "group": null,
+      "title": "Recursion Step by Step",
+      "summary": "A short programming guide: recursion Step by Step, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "reflection-and-plane-mirrors",
+      "x": 0,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Reflection and Plane Mirrors",
+      "summary": "A short physics guide: reflection and Plane Mirrors, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "refraction-and-snell-s-law",
+      "x": -1.15,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Refraction and Snell's Law",
+      "summary": "A short physics guide: refraction and Snell's Law, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "relative-velocity",
+      "x": -5.75,
+      "y": 2.24,
+      "category": "physics",
+      "group": null,
+      "title": "Relative Velocity",
+      "summary": "A short physics guide: relative Velocity, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "right-angle-trigonometry",
+      "x": 0,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Right-Angle Trigonometry",
+      "summary": "A short maths guide: right-Angle Trigonometry, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "rolling-motion-without-slipping",
+      "x": -2.3,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "Rolling Motion Without Slipping",
+      "summary": "A short physics guide: rolling Motion Without Slipping, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "roman-numeral-analysis-for-beginners",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "Roman Numeral Analysis for Beginners",
+      "summary": "A short music guide: roman Numeral Analysis for Beginners, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "secondary-dominants",
+      "x": -4.6,
+      "y": -4.48,
+      "category": "music",
+      "group": null,
+      "title": "Secondary Dominants",
+      "summary": "A short music guide: secondary Dominants, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "semiconductors-and-diodes",
+      "x": -3.45,
+      "y": 8.96,
+      "category": "physics",
+      "group": null,
+      "title": "Semiconductors and Diodes",
+      "summary": "A short physics guide: semiconductors and Diodes, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "series-and-parallel-circuits",
+      "x": 0,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Series and Parallel Circuits",
+      "summary": "A short physics guide: series and Parallel Circuits, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "setting-up-your-project",
+      "x": null,
+      "y": null,
+      "category": "games",
+      "group": "group:games:game-development",
+      "title": "Setting Up Your Project",
+      "summary": "Create a project, organise folders, and run your first empty scene.",
+      "author": "bluelearn",
+      "minutes": 3
+    },
+    {
+      "slug": "seventh-chords-and-their-qualities",
+      "x": -3.45,
+      "y": -4.48,
+      "category": "music",
+      "group": null,
+      "title": "Seventh Chords and Their Qualities",
+      "summary": "A short music guide: seventh Chords and Their Qualities, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "shapes-of-molecules-with-vsepr",
+      "x": -4.6,
+      "y": -2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Shapes of Molecules with VSEPR",
+      "summary": "A short chemistry guide: shapes of Molecules with VSEPR, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "sharps-flats-and-naturals-explained",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "Sharps, Flats and Naturals Explained",
+      "summary": "A short music guide: sharps, Flats and Naturals Explained, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "shipping-your-first-game",
+      "x": null,
+      "y": null,
+      "category": "games",
+      "group": "group:games:game-development",
+      "title": "Shipping Your First Game",
+      "summary": "Package a build, test it, and put your game in front of players.",
+      "author": "bluelearn",
+      "minutes": 6
+    },
+    {
+      "slug": "shortest-paths-with-dijkstra-s-algorithm",
+      "x": 6.9,
+      "y": 6.72,
+      "category": "computing",
+      "group": null,
+      "title": "Shortest Paths with Dijkstra's Algorithm",
+      "summary": "A short programming guide: shortest Paths with Dijkstra's Algorithm, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "simple-and-compound-meter",
+      "x": -1.15,
+      "y": -2.24,
+      "category": "music",
+      "group": null,
+      "title": "Simple and Compound Meter",
+      "summary": "A short music guide: simple and Compound Meter, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "simple-harmonic-motion",
+      "x": -5.75,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Simple Harmonic Motion",
+      "summary": "A short physics guide: simple Harmonic Motion, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "simplifying-algebraic-fractions",
+      "x": 0,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "Simplifying Algebraic Fractions",
+      "summary": "A short maths guide: simplifying Algebraic Fractions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "solutions-and-solubility",
+      "x": -6.9,
+      "y": -1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Solutions and Solubility",
+      "summary": "A short chemistry guide: solutions and Solubility, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "solving-linear-equations",
+      "x": 13.8,
+      "y": -12.32,
+      "category": "mathematics",
+      "group": null,
+      "title": "Solving Linear Equations",
+      "summary": "A short maths guide: solving Linear Equations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "solving-quadratic-equations",
+      "x": 19.55,
+      "y": -17.92,
+      "category": "mathematics",
+      "group": null,
+      "title": "Solving Quadratic Equations",
+      "summary": "A short maths guide: solving Quadratic Equations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "song-form-verse-chorus-and-bridge",
+      "x": -5.75,
+      "y": -6.72,
+      "category": "music",
+      "group": null,
+      "title": "Song Form: Verse, Chorus and Bridge",
+      "summary": "A short music guide: song Form: Verse, Chorus and Bridge, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "sorting-with-merge-sort",
+      "x": 5.75,
+      "y": 6.72,
+      "category": "computing",
+      "group": null,
+      "title": "Sorting with Merge Sort",
+      "summary": "A short programming guide: sorting with Merge Sort, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "sorting-with-quicksort",
+      "x": 8.05,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Sorting with Quicksort",
+      "summary": "A short programming guide: sorting with Quicksort, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "sound-waves-and-hearing",
+      "x": -9.2,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Sound Waves and Hearing",
+      "summary": "A short physics guide: sound Waves and Hearing, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "special-relativity-time-dilation",
+      "x": -3.45,
+      "y": 10.08,
+      "category": "physics",
+      "group": null,
+      "title": "Special Relativity: Time Dilation",
+      "summary": "A short physics guide: special Relativity: Time Dilation, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "specific-heat-capacity",
+      "x": -8.05,
+      "y": 8.96,
+      "category": "physics",
+      "group": null,
+      "title": "Specific Heat Capacity",
+      "summary": "A short physics guide: specific Heat Capacity, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "spectroscopy-basics",
+      "x": -10.35,
+      "y": -4.48,
+      "category": "chemistry",
+      "group": null,
+      "title": "Spectroscopy Basics",
+      "summary": "A short chemistry guide: spectroscopy Basics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "sprites-and-assets",
+      "x": 1.15,
+      "y": 3.36,
+      "category": "games",
+      "group": null,
+      "title": "Sprites and Assets",
+      "summary": "Import sprites, build a tileset, and keep your assets tidy.",
+      "author": "bluelearn",
+      "minutes": 4
+    },
+    {
+      "slug": "sql-joins",
+      "x": 6.9,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "SQL Joins",
+      "summary": "Inner, left, right, and full joins: combining rows across tables by matching keys.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "stacks-and-queues",
+      "x": 6.9,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Stacks and Queues",
+      "summary": "A short programming guide: stacks and Queues, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "standard-deviation-and-spread",
+      "x": 2.3,
+      "y": -6.72,
+      "category": "mathematics",
+      "group": null,
+      "title": "Standard Deviation and Spread",
+      "summary": "A short maths guide: standard Deviation and Spread, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "standing-waves-and-resonance",
+      "x": -9.2,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Standing Waves and Resonance",
+      "summary": "A short physics guide: standing Waves and Resonance, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "states-of-matter-and-phase-changes",
+      "x": -3.45,
+      "y": 1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "States of Matter and Phase Changes",
+      "summary": "A short chemistry guide: states of Matter and Phase Changes, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "statistics-how-to-analyse-data",
+      "x": 3.45,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "How to Analyse Data in Statistics",
+      "summary": "Discover how to collect, interpret, and analyse data to uncover meaningful insights.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "storing-data-in-sql-tables",
+      "x": 8.05,
+      "y": 8.96,
+      "category": "computing",
+      "group": null,
+      "title": "Storing Data in SQL Tables",
+      "summary": "A short programming guide: storing Data in SQL Tables, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "styling-pages-with-css",
+      "x": 5.75,
+      "y": -1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Styling Pages with CSS",
+      "summary": "A short programming guide: styling Pages with CSS, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "syncopation-and-off-beat-rhythms",
+      "x": -2.3,
+      "y": -2.24,
+      "category": "music",
+      "group": null,
+      "title": "Syncopation and Off-Beat Rhythms",
+      "summary": "A short music guide: syncopation and Off-Beat Rhythms, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "systems-of-linear-equations",
+      "x": 16.1,
+      "y": -14.56,
+      "category": "mathematics",
+      "group": null,
+      "title": "Systems of Linear Equations",
+      "summary": "A short maths guide: systems of Linear Equations, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "temperature-and-thermal-expansion",
+      "x": -9.2,
+      "y": 8.96,
+      "category": "physics",
+      "group": null,
+      "title": "Temperature and Thermal Expansion",
+      "summary": "A short physics guide: temperature and Thermal Expansion, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "testing-pages-on-small-screens",
+      "x": 10.35,
+      "y": -1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Testing Pages on Small Screens",
+      "summary": "A short programming guide: testing Pages on Small Screens, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "testing-python-code-with-pytest",
+      "x": 5.75,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "Testing Python Code with pytest",
+      "summary": "A short programming guide: testing Python Code with pytest, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-binomial-theorem",
+      "x": 8.05,
+      "y": -6.72,
+      "category": "mathematics",
+      "group": null,
+      "title": "The Binomial Theorem",
+      "summary": "A short maths guide: the Binomial Theorem, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-circle-of-fifths-in-practice",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "The Circle of Fifths in Practice",
+      "summary": "A short music guide: the Circle of Fifths in Practice, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-derivative-as-a-rate-of-change",
+      "x": 24.15,
+      "y": -22.4,
+      "category": "mathematics",
+      "group": null,
+      "title": "The Derivative as a Rate of Change",
+      "summary": "A short maths guide: the Derivative as a Rate of Change, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-doppler-effect",
+      "x": -9.2,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "The Doppler Effect",
+      "summary": "A short physics guide: the Doppler Effect, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-electromagnetic-spectrum",
+      "x": -8.05,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "The Electromagnetic Spectrum",
+      "summary": "A short physics guide: the Electromagnetic Spectrum, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-first-law-of-thermodynamics",
+      "x": -6.9,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "The First Law of Thermodynamics",
+      "summary": "A short physics guide: the First Law of Thermodynamics, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-ideal-gas-law",
+      "x": -5.75,
+      "y": 10.08,
+      "category": "physics",
+      "group": null,
+      "title": "The Ideal Gas Law",
+      "summary": "A short physics guide: the Ideal Gas Law, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-pentatonic-scales",
+      "x": -3.45,
+      "y": -3.36,
+      "category": "music",
+      "group": null,
+      "title": "The Pentatonic Scales",
+      "summary": "A short music guide: the Pentatonic Scales, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-pythagorean-theorem",
+      "x": 2.3,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "The Pythagorean Theorem",
+      "summary": "A short maths guide: the Pythagorean Theorem, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-simple-pendulum",
+      "x": -4.6,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "The Simple Pendulum",
+      "summary": "A short physics guide: the Simple Pendulum, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-structure-of-the-atomic-nucleus",
+      "x": 0,
+      "y": 7.84,
+      "category": "physics",
+      "group": null,
+      "title": "The Structure of the Atomic Nucleus",
+      "summary": "A short physics guide: the Structure of the Atomic Nucleus, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-twelve-bar-blues",
+      "x": -3.45,
+      "y": -6.72,
+      "category": "music",
+      "group": null,
+      "title": "The Twelve-Bar Blues",
+      "summary": "A short music guide: the Twelve-Bar Blues, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "the-unit-circle",
+      "x": 6.9,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "The Unit Circle",
+      "summary": "A short maths guide: the Unit Circle, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "titration-step-by-step",
+      "x": -8.05,
+      "y": 1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Titration Step by Step",
+      "summary": "A short chemistry guide: titration Step by Step, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "torque-and-rotational-equilibrium",
+      "x": -8.05,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Torque and Rotational Equilibrium",
+      "summary": "A short physics guide: torque and Rotational Equilibrium, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "transposing-a-melody",
+      "x": -4.6,
+      "y": -6.72,
+      "category": "music",
+      "group": null,
+      "title": "Transposing a Melody",
+      "summary": "A short music guide: transposing a Melody, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "trigonometric-identities",
+      "x": 5.75,
+      "y": -6.72,
+      "category": "mathematics",
+      "group": null,
+      "title": "Trigonometric Identities",
+      "summary": "A short maths guide: trigonometric Identities, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "understanding-functions",
+      "x": 20.7,
+      "y": -19.04,
+      "category": "mathematics",
+      "group": null,
+      "title": "Understanding Functions",
+      "summary": "A short maths guide: understanding Functions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "understanding-mass-and-weight",
+      "x": 0,
+      "y": 2.24,
+      "category": "physics",
+      "group": null,
+      "title": "Understanding Mass and Weight",
+      "summary": "A short physics guide: understanding Mass and Weight, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "understanding-note-durations-and-rests",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "Understanding Note Durations and Rests",
+      "summary": "A short music guide: understanding Note Durations and Rests, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "uniform-circular-motion",
+      "x": -6.9,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Uniform Circular Motion",
+      "summary": "A short physics guide: uniform Circular Motion, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "unity-character-movement",
+      "x": 3.45,
+      "y": 7.84,
+      "category": "games",
+      "group": null,
+      "title": "How to Create Character Movement in Unity",
+      "summary": "Create player movement systems in Unity using Character Controllers and C# scripts.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "unity-import-character",
+      "x": 2.3,
+      "y": 6.72,
+      "category": "games",
+      "group": null,
+      "title": "How to Import a Character into Unity",
+      "summary": "Bring a rigged 3D character into Unity and set up its materials, avatar, and animation clips.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "using-git-for-version-control",
+      "x": 5.75,
+      "y": 7.84,
+      "category": "computing",
+      "group": null,
+      "title": "Using Git for Version Control",
+      "summary": "A short programming guide: using Git for Version Control, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "using-modules-and-packages-in-python",
+      "x": 4.6,
+      "y": 1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Using Modules and Packages in Python",
+      "summary": "A short programming guide: using Modules and Packages in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "variables-and-expressions",
+      "x": 13.8,
+      "y": -11.2,
+      "category": "mathematics",
+      "group": null,
+      "title": "Variables and Expressions",
+      "summary": "A short maths guide: variables and Expressions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "variables-values-and-memory",
+      "x": 2.3,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Variables, Values and Memory",
+      "summary": "A short programming guide: variables, Values and Memory, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "vectors-introduction",
+      "x": 4.6,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Introduction to Vectors",
+      "summary": "Understand vectors, quantities that have both magnitude and direction, and how they are used in mathematics and physics.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "velocity-and-acceleration-graphs",
+      "x": -4.6,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Velocity and Acceleration Graphs",
+      "summary": "A short physics guide: velocity and Acceleration Graphs, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "voice-leading-for-four-parts",
+      "x": -1.15,
+      "y": -6.72,
+      "category": "music",
+      "group": null,
+      "title": "Voice Leading for Four Parts",
+      "summary": "A short music guide: voice Leading for Four Parts, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "waves-on-a-string",
+      "x": -6.9,
+      "y": 8.96,
+      "category": "physics",
+      "group": null,
+      "title": "Waves on a String",
+      "summary": "A short physics guide: waves on a String, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "what-atoms-are-made-of",
+      "x": -1.15,
+      "y": 0,
+      "category": "chemistry",
+      "group": null,
+      "title": "What Atoms Are Made Of",
+      "summary": "A short chemistry guide: what Atoms Are Made Of, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "work-done-by-a-force",
+      "x": -2.3,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Work Done by a Force",
+      "summary": "A short physics guide: work Done by a Force, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "working-with-dates-and-times-in-python",
+      "x": 4.6,
+      "y": 5.6,
+      "category": "computing",
+      "group": null,
+      "title": "Working with Dates and Times in Python",
+      "summary": "A short programming guide: working with Dates and Times in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "working-with-fractions",
+      "x": 8.05,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "Working with Fractions",
+      "summary": "A short maths guide: working with Fractions, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "working-with-strings-in-python",
+      "x": 3.45,
+      "y": 1.12,
+      "category": "computing",
+      "group": null,
+      "title": "Working with Strings in Python",
+      "summary": "A short programming guide: working with Strings in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "writing-a-melody-over-chords",
+      "x": -4.6,
+      "y": -5.6,
+      "category": "music",
+      "group": null,
+      "title": "Writing a Melody over Chords",
+      "summary": "A short music guide: writing a Melody over Chords, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "writing-chemical-formulas",
+      "x": -8.05,
+      "y": -3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "Writing Chemical Formulas",
+      "summary": "A short chemistry guide: writing Chemical Formulas, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "writing-loops-in-python",
+      "x": 5.75,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Writing Loops in Python",
+      "summary": "A short programming guide: writing Loops in Python, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "writing-unit-tests",
+      "x": 8.05,
+      "y": 7.84,
+      "category": "computing",
+      "group": null,
+      "title": "Writing Unit Tests",
+      "summary": "A short programming guide: writing Unit Tests, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    },
+    {
+      "slug": "writing-your-first-chord-progression",
+      "x": null,
+      "y": null,
+      "category": "music",
+      "group": "group:music:music-theory",
+      "title": "Writing Your First Chord Progression",
+      "summary": "A short music guide: writing Your First Chord Progression, explained step by step with examples.",
+      "author": "seeduser",
+      "minutes": 1
+    }
+  ],
+  "groups": [
+    {
+      "id": "group:computing:javascript",
+      "title": "JavaScript",
+      "category": "computing",
+      "x": 6.9,
+      "y": 1.12,
+      "members": ["debounce-search-input", "react-hooks"]
+    },
+    {
+      "id": "group:games:game-development",
+      "title": "Game Development",
+      "category": "games",
+      "x": 3.45,
+      "y": 8.96,
+      "members": [
+        "intro-to-game-engines",
+        "setting-up-your-project",
+        "shipping-your-first-game"
+      ]
+    },
+    {
+      "id": "group:music:music-theory",
+      "title": "Music Theory",
+      "category": "music",
+      "x": -3.45,
+      "y": -2.24,
+      "members": [
+        "how-time-signatures-organize-the-beat",
+        "how-to-build-a-major-scale",
+        "how-to-build-major-and-minor-triads",
+        "how-to-build-natural-minor-scales",
+        "how-to-tune-a-guitar-by-ear",
+        "reading-notes-on-the-bass-clef",
+        "reading-notes-on-the-treble-clef",
+        "recognizing-intervals-by-ear-and-on-paper",
+        "roman-numeral-analysis-for-beginners",
+        "sharps-flats-and-naturals-explained",
+        "the-circle-of-fifths-in-practice",
+        "understanding-note-durations-and-rests",
+        "writing-your-first-chord-progression"
+      ]
+    }
+  ],
+  "edges": [
+    ["absolute-value-equations", "area-and-perimeter-of-polygons"],
+    ["absolute-value-equations", "the-pythagorean-theorem"],
+    ["acid-and-base-indicators", "titration-step-by-step"],
+    [
+      "acids-and-bases-the-ph-scale",
+      "chemical-equilibrium-and-le-chatelier-s-principle"
+    ],
+    ["adding-and-subtracting-whole-numbers", "multiplying-whole-numbers"],
+    ["adding-behavior-with-javascript", "handling-form-input-in-the-browser"],
+    ["adding-behavior-with-javascript", "how-html-structures-a-web-page"],
+    ["adding-sound-effects-and-music", "designing-your-first-level"],
+    ["adding-vectors-with-components", "forces-and-free-body-diagrams"],
+    [
+      "adding-vectors-with-components",
+      "free-fall-and-the-acceleration-of-gravity"
+    ],
+    ["adding-vectors-with-components", "relative-velocity"],
+    ["algebra-how-to-express-equations", "calculus-introduction"],
+    ["algebra-how-to-express-equations", "machine-learning-fundamentals"],
+    ["algebra-how-to-express-equations", "vectors-introduction"],
+    ["alternating-current-basics", "photons-and-the-photoelectric-effect"],
+    ["alternating-current-basics", "the-electromagnetic-spectrum"],
+    ["angles-and-parallel-lines", "the-unit-circle"],
+    [
+      "animating-sprites-with-sprite-sheets",
+      "detecting-collisions-between-objects"
+    ],
+    ["area-and-perimeter-of-polygons", "matrix-multiplication"],
+    ["arithmetic-introduction", "algebra-how-to-express-equations"],
+    ["arithmetic-introduction", "probabilities-how-to-calculate-probability"],
+    ["arithmetic-sequences-and-series", "area-and-perimeter-of-polygons"],
+    ["arithmetic-sequences-and-series", "breadth-first-and-depth-first-search"],
+    ["arithmetic-sequences-and-series", "circles-arcs-chords-and-tangents"],
+    ["arrays-and-linked-lists", "recursion-step-by-step"],
+    ["arrays-and-linked-lists", "sorting-with-merge-sort"],
+    ["balancing-chemical-equations", "counting-particles-with-the-mole"],
+    ["big-o-notation-explained", "binary-search-trees"],
+    ["big-o-notation-explained", "recursion-step-by-step"],
+    ["binary-search-trees", "dynamic-programming-basics"],
+    ["branching-and-merging-in-git", "joining-tables-in-sql"],
+    ["branching-and-merging-in-git", "storing-data-in-sql-tables"],
+    ["breadth-first-and-depth-first-search", "debugging-with-breakpoints"],
+    ["building-a-personal-portfolio-site", "publishing-a-static-site"],
+    ["cadences-and-phrase-endings", "the-twelve-bar-blues"],
+    ["calculus-introduction", "mechanics-how-to-apply-newtons-laws"],
+    ["capacitors-and-stored-charge", "lenses-and-image-formation"],
+    ["capacitors-and-stored-charge", "refraction-and-snell-s-law"],
+    [
+      "catalysts-and-activation-energy",
+      "functional-groups-in-organic-molecules"
+    ],
+    ["catalysts-and-activation-energy", "polymers-and-plastics"],
+    [
+      "chemical-equilibrium-and-le-chatelier-s-principle",
+      "gas-laws-in-the-laboratory"
+    ],
+    ["chord-inversions", "counterpoint-in-two-voices"],
+    ["circles-arcs-chords-and-tangents", "determinants-and-inverses"],
+    ["circles-arcs-chords-and-tangents", "matrix-multiplication"],
+    ["concentration-in-moles-per-litre", "catalysts-and-activation-energy"],
+    ["concentration-in-moles-per-litre", "reaction-rates-and-collision-theory"],
+    ["conservation-of-mechanical-energy", "waves-on-a-string"],
+    ["counterpoint-in-two-voices", "orchestration-basics"],
+    ["counting-and-place-value", "adding-and-subtracting-whole-numbers"],
+    [
+      "counting-particles-with-the-mole",
+      "calculating-reaction-yields-with-stoichiometry"
+    ],
+    ["current-resistance-and-ohm-s-law", "alternating-current-basics"],
+    ["current-resistance-and-ohm-s-law", "electromagnetic-induction"],
+    [
+      "data-structures-how-to-choose-structures",
+      "game-ai-systems-how-to-build-ai-behaviours"
+    ],
+    ["debugging-with-breakpoints", "concurrency-with-threads"],
+    ["decimals-and-percentages", "ratios-and-proportions"],
+    ["density-and-buoyancy", "newton-s-law-of-gravitation"],
+    [
+      "describing-motion-in-one-dimension",
+      "free-fall-and-the-acceleration-of-gravity"
+    ],
+    [
+      "describing-motion-in-one-dimension",
+      "friction-on-flat-and-sloped-surfaces"
+    ],
+    ["describing-motion-in-one-dimension", "projectile-motion"],
+    ["describing-motion-in-one-dimension", "velocity-and-acceleration-graphs"],
+    ["detecting-collisions-between-objects", "designing-your-first-level"],
+    ["determinants-and-inverses", "differential-equations-for-beginners"],
+    ["determinants-and-inverses", "integration-as-area-under-a-curve"],
+    [
+      "diffraction-and-interference-of-light",
+      "special-relativity-time-dilation"
+    ],
+    ["dotted-notes-and-ties", "dynamics-and-articulation-markings"],
+    ["dotted-notes-and-ties", "syncopation-and-off-beat-rhythms"],
+    ["dynamic-programming-basics", "designing-a-rest-api"],
+    ["dynamics-and-articulation-markings", "modes-of-the-major-scale"],
+    [
+      "dynamics-and-articulation-markings",
+      "seventh-chords-and-their-qualities"
+    ],
+    [
+      "elastic-and-inelastic-collisions",
+      "fluid-flow-and-bernoulli-s-principle"
+    ],
+    ["electric-charge-and-coulomb-s-law", "current-resistance-and-ohm-s-law"],
+    ["electric-charge-and-coulomb-s-law", "electric-potential-and-voltage"],
+    ["electric-fields-and-field-lines", "capacitors-and-stored-charge"],
+    ["electric-fields-and-field-lines", "current-resistance-and-ohm-s-law"],
+    ["electric-fields-and-field-lines", "series-and-parallel-circuits"],
+    ["electric-potential-and-voltage", "electromagnetic-induction"],
+    ["electric-potential-and-voltage", "magnetic-fields-around-wires"],
+    ["electrochemical-cells-and-batteries", "naming-hydrocarbons"],
+    ["electromagnetic-induction", "the-electromagnetic-spectrum"],
+    ["electronegativity-and-polar-bonds", "acids-and-bases-the-ph-scale"],
+    ["electronegativity-and-polar-bonds", "neutralization-reactions"],
+    ["enthalpy-and-energy-in-reactions", "chromatography-for-beginners"],
+    ["exponential-and-logarithmic-functions", "limits-and-continuity"],
+    ["exponents-and-powers", "factoring-polynomials"],
+    ["factoring-polynomials", "solving-quadratic-equations"],
+    ["fetching-data-from-an-api", "building-a-personal-portfolio-site"],
+    ["fetching-data-from-an-api", "laying-out-pages-with-flexbox"],
+    ["forces-and-free-body-diagrams", "hooke-s-law-and-springs"],
+    ["forces-and-free-body-diagrams", "pressure-in-fluids"],
+    [
+      "free-fall-and-the-acceleration-of-gravity",
+      "conservation-of-mechanical-energy"
+    ],
+    [
+      "free-fall-and-the-acceleration-of-gravity",
+      "kinetic-and-potential-energy"
+    ],
+    ["free-fall-and-the-acceleration-of-gravity", "work-done-by-a-force"],
+    ["friction-on-flat-and-sloped-surfaces", "hooke-s-law-and-springs"],
+    ["friction-on-flat-and-sloped-surfaces", "simple-harmonic-motion"],
+    ["friction-on-flat-and-sloped-surfaces", "the-simple-pendulum"],
+    ["game-development-introduction", "unity-import-character"],
+    ["geometric-sequences-and-series", "right-angle-trigonometry"],
+    ["getting-started-with-python", "classes-and-objects-in-python"],
+    ["getting-started-with-python", "conditionals-and-boolean-logic-in-python"],
+    ["getting-started-with-python", "defining-functions-in-python"],
+    ["getting-started-with-python", "dictionaries-and-sets-in-python"],
+    [
+      "getting-started-with-python",
+      "handling-errors-with-exceptions-in-python"
+    ],
+    ["getting-started-with-python", "list-comprehensions-in-python"],
+    ["getting-started-with-python", "making-http-requests-in-python"],
+    ["getting-started-with-python", "python-lists-and-tuples"],
+    ["getting-started-with-python", "python-variables-and-types"],
+    ["getting-started-with-python", "reading-and-writing-files-in-python"],
+    ["getting-started-with-python", "testing-python-code-with-pytest"],
+    ["getting-started-with-python", "using-modules-and-packages-in-python"],
+    ["getting-started-with-python", "working-with-dates-and-times-in-python"],
+    ["getting-started-with-python", "working-with-strings-in-python"],
+    ["getting-started-with-python", "writing-loops-in-python"],
+    ["graphing-lines-on-the-coordinate-plane", "systems-of-linear-equations"],
+    [
+      "greatest-common-divisor-and-least-common-multiple",
+      "absolute-value-equations"
+    ],
+    [
+      "greatest-common-divisor-and-least-common-multiple",
+      "arithmetic-sequences-and-series"
+    ],
+    [
+      "greatest-common-divisor-and-least-common-multiple",
+      "inequalities-and-their-graphs"
+    ],
+    ["handling-form-input-in-the-browser", "fetching-data-from-an-api"],
+    ["handling-form-input-in-the-browser", "styling-pages-with-css"],
+    ["harmonic-and-melodic-minor-scales", "cadences-and-phrase-endings"],
+    ["harmonic-and-melodic-minor-scales", "voice-leading-for-four-parts"],
+    ["hash-tables-from-scratch", "breadth-first-and-depth-first-search"],
+    ["hash-tables-from-scratch", "shortest-paths-with-dijkstra-s-algorithm"],
+    ["hooke-s-law-and-springs", "the-ideal-gas-law"],
+    ["how-computers-store-numbers-in-binary", "arrays-and-linked-lists"],
+    ["how-computers-store-numbers-in-binary", "big-o-notation-explained"],
+    ["how-electrons-fill-shells", "ionic-and-covalent-bonds-compared"],
+    ["how-html-structures-a-web-page", "handling-form-input-in-the-browser"],
+    ["how-html-structures-a-web-page", "styling-pages-with-css"],
+    ["inequalities-and-their-graphs", "angles-and-parallel-lines"],
+    ["inequalities-and-their-graphs", "properties-of-triangles"],
+    ["intermolecular-forces", "electrochemical-cells-and-batteries"],
+    ["introduction-to-matrices", "standard-deviation-and-spread"],
+    ["introduction-to-organic-chemistry", "chromatography-for-beginners"],
+    ["introduction-to-organic-chemistry", "spectroscopy-basics"],
+    ["ionic-and-covalent-bonds-compared", "writing-chemical-formulas"],
+    ["isotopes-and-atomic-mass", "concentration-in-moles-per-litre"],
+    ["isotopes-and-atomic-mass", "solutions-and-solubility"],
+    ["jazz-ii-v-i-progressions", "analyzing-a-pop-song"],
+    ["jazz-ii-v-i-progressions", "ear-training-for-chord-progressions"],
+    ["key-signatures-without-memorizing", "cadences-and-phrase-endings"],
+    ["key-signatures-without-memorizing", "chord-inversions"],
+    ["kinetic-and-potential-energy", "damped-and-driven-oscillations"],
+    ["laboratory-safety-basics", "measuring-volume-and-mass-accurately"],
+    ["laying-out-pages-with-flexbox", "adding-behavior-with-javascript"],
+    ["laying-out-pages-with-flexbox", "making-web-pages-accessible"],
+    ["lenses-and-image-formation", "nuclear-fission-and-fusion"],
+    ["lenses-and-image-formation", "radioactive-decay-and-half-life"],
+    ["limits-and-continuity", "the-derivative-as-a-rate-of-change"],
+    ["long-division-step-by-step", "working-with-fractions"],
+    ["magnetic-fields-around-wires", "diffraction-and-interference-of-light"],
+    ["making-web-pages-accessible", "testing-pages-on-small-screens"],
+    ["matrix-multiplication", "integration-as-area-under-a-curve"],
+    [
+      "measuring-physical-quantities-and-units",
+      "adding-vectors-with-components"
+    ],
+    [
+      "measuring-physical-quantities-and-units",
+      "describing-motion-in-one-dimension"
+    ],
+    ["measuring-physical-quantities-and-units", "momentum-and-impulse"],
+    [
+      "measuring-physical-quantities-and-units",
+      "understanding-mass-and-weight"
+    ],
+    [
+      "measuring-volume-and-mass-accurately",
+      "preparing-solutions-of-known-concentration"
+    ],
+    [
+      "mechanics-how-to-apply-newtons-laws",
+      "physics-simulations-how-to-build-basic-simulations"
+    ],
+    ["mixtures-and-how-to-separate-them", "intermolecular-forces"],
+    ["mixtures-and-how-to-separate-them", "solutions-and-solubility"],
+    ["modes-of-the-major-scale", "modulating-to-a-new-key"],
+    ["modulating-to-a-new-key", "transposing-a-melody"],
+    ["momentum-and-impulse", "sound-waves-and-hearing"],
+    ["momentum-and-impulse", "standing-waves-and-resonance"],
+    ["multiplying-whole-numbers", "long-division-step-by-step"],
+    ["negative-numbers-on-the-number-line", "order-of-operations"],
+    ["neutralization-reactions", "enthalpy-and-energy-in-reactions"],
+    [
+      "newton-s-law-of-gravitation",
+      "entropy-and-the-second-law-of-thermodynamics"
+    ],
+    ["nuclear-fission-and-fusion", "how-electric-motors-work"],
+    ["nuclear-fission-and-fusion", "semiconductors-and-diodes"],
+    ["order-of-operations", "variables-and-expressions"],
+    ["oxidation-and-reduction", "enthalpy-and-energy-in-reactions"],
+    ["oxidation-and-reduction", "introduction-to-organic-chemistry"],
+    ["photons-and-the-photoelectric-effect", "mass-energy-equivalence"],
+    [
+      "photons-and-the-photoelectric-effect",
+      "measurement-uncertainty-in-experiments"
+    ],
+    ["physical-and-chemical-changes", "electronegativity-and-polar-bonds"],
+    ["physical-and-chemical-changes", "isotopes-and-atomic-mass"],
+    ["physical-and-chemical-changes", "shapes-of-molecules-with-vsepr"],
+    ["player-movement-and-physics", "detecting-collisions-between-objects"],
+    ["power-and-efficiency", "sound-waves-and-hearing"],
+    ["power-and-efficiency", "the-doppler-effect"],
+    ["preparing-solutions-of-known-concentration", "titration-step-by-step"],
+    [
+      "pressure-in-fluids",
+      "heat-transfer-by-conduction-convection-and-radiation"
+    ],
+    ["pressure-in-fluids", "specific-heat-capacity"],
+    ["pressure-in-fluids", "temperature-and-thermal-expansion"],
+    ["prime-numbers-and-factor-trees", "inequalities-and-their-graphs"],
+    ["prime-numbers-and-factor-trees", "simplifying-algebraic-fractions"],
+    [
+      "probabilities-how-to-calculate-probability",
+      "statistics-how-to-analyse-data"
+    ],
+    ["programming-fundamentals", "data-structures-how-to-choose-structures"],
+    ["programming-fundamentals", "game-ai-systems-how-to-build-ai-behaviours"],
+    ["programming-fundamentals", "game-development-introduction"],
+    [
+      "programming-fundamentals",
+      "physics-simulations-how-to-build-basic-simulations"
+    ],
+    ["programming-fundamentals", "unity-character-movement"],
+    ["projectile-motion", "momentum-and-impulse"],
+    ["projectile-motion", "power-and-efficiency"],
+    ["properties-of-triangles", "reaction-rates-and-collision-theory"],
+    ["properties-of-triangles", "the-unit-circle"],
+    ["properties-of-triangles", "trigonometric-identities"],
+    ["radioactive-decay-and-half-life", "semiconductors-and-diodes"],
+    ["ratios-and-proportions", "negative-numbers-on-the-number-line"],
+    [
+      "reaction-rates-and-collision-theory",
+      "functional-groups-in-organic-molecules"
+    ],
+    ["reading-error-messages-and-stack-traces", "indexes-and-query-speed"],
+    ["reading-the-periodic-table", "how-electrons-fill-shells"],
+    ["recursion-step-by-step", "photons-and-the-photoelectric-effect"],
+    ["recursion-step-by-step", "using-git-for-version-control"],
+    ["reflection-and-plane-mirrors", "the-structure-of-the-atomic-nucleus"],
+    ["refraction-and-snell-s-law", "radioactive-decay-and-half-life"],
+    ["relative-velocity", "elastic-and-inelastic-collisions"],
+    ["relative-velocity", "momentum-and-impulse"],
+    ["relative-velocity", "torque-and-rotational-equilibrium"],
+    ["right-angle-trigonometry", "counting-with-permutations-and-combinations"],
+    ["secondary-dominants", "reading-a-lead-sheet"],
+    ["series-and-parallel-circuits", "reflection-and-plane-mirrors"],
+    ["series-and-parallel-circuits", "refraction-and-snell-s-law"],
+    ["seventh-chords-and-their-qualities", "modulating-to-a-new-key"],
+    ["seventh-chords-and-their-qualities", "writing-a-melody-over-chords"],
+    ["shapes-of-molecules-with-vsepr", "neutralization-reactions"],
+    ["shapes-of-molecules-with-vsepr", "oxidation-and-reduction"],
+    ["shortest-paths-with-dijkstra-s-algorithm", "debugging-with-breakpoints"],
+    ["shortest-paths-with-dijkstra-s-algorithm", "writing-unit-tests"],
+    ["simple-and-compound-meter", "dynamics-and-articulation-markings"],
+    ["simple-and-compound-meter", "harmonic-and-melodic-minor-scales"],
+    ["simple-and-compound-meter", "key-signatures-without-memorizing"],
+    ["simple-harmonic-motion", "the-first-law-of-thermodynamics"],
+    ["simplifying-algebraic-fractions", "angles-and-parallel-lines"],
+    ["simplifying-algebraic-fractions", "geometric-sequences-and-series"],
+    ["simplifying-algebraic-fractions", "magnetic-fields-around-wires"],
+    ["solutions-and-solubility", "reaction-rates-and-collision-theory"],
+    ["solving-linear-equations", "graphing-lines-on-the-coordinate-plane"],
+    ["solving-quadratic-equations", "understanding-functions"],
+    ["sorting-with-merge-sort", "branching-and-merging-in-git"],
+    ["sorting-with-merge-sort", "using-git-for-version-control"],
+    ["sorting-with-quicksort", "reading-error-messages-and-stack-traces"],
+    ["sprites-and-assets", "animating-sprites-with-sprite-sheets"],
+    ["sprites-and-assets", "player-movement-and-physics"],
+    ["stacks-and-queues", "breadth-first-and-depth-first-search"],
+    ["stacks-and-queues", "sorting-with-quicksort"],
+    ["states-of-matter-and-phase-changes", "isotopes-and-atomic-mass"],
+    ["states-of-matter-and-phase-changes", "mixtures-and-how-to-separate-them"],
+    ["statistics-how-to-analyse-data", "machine-learning-fundamentals"],
+    ["styling-pages-with-css", "fetching-data-from-an-api"],
+    ["styling-pages-with-css", "laying-out-pages-with-flexbox"],
+    ["syncopation-and-off-beat-rhythms", "modes-of-the-major-scale"],
+    ["syncopation-and-off-beat-rhythms", "the-pentatonic-scales"],
+    ["systems-of-linear-equations", "exponents-and-powers"],
+    ["the-electromagnetic-spectrum", "mass-energy-equivalence"],
+    ["the-pentatonic-scales", "secondary-dominants"],
+    ["the-pythagorean-theorem", "introduction-to-matrices"],
+    ["the-simple-pendulum", "heat-engines-and-efficiency"],
+    ["the-simple-pendulum", "the-first-law-of-thermodynamics"],
+    [
+      "the-structure-of-the-atomic-nucleus",
+      "plotting-and-reading-experimental-graphs"
+    ],
+    ["the-twelve-bar-blues", "ear-training-for-chord-progressions"],
+    ["the-unit-circle", "the-binomial-theorem"],
+    ["torque-and-rotational-equilibrium", "temperature-and-thermal-expansion"],
+    ["trigonometric-identities", "mean-median-and-mode"],
+    ["trigonometric-identities", "the-binomial-theorem"],
+    ["understanding-functions", "exponential-and-logarithmic-functions"],
+    ["understanding-mass-and-weight", "density-and-buoyancy"],
+    ["understanding-mass-and-weight", "friction-on-flat-and-sloped-surfaces"],
+    [
+      "understanding-mass-and-weight",
+      "heat-transfer-by-conduction-convection-and-radiation"
+    ],
+    ["uniform-circular-motion", "angular-momentum"],
+    ["uniform-circular-motion", "orbits-of-planets-and-satellites"],
+    ["unity-import-character", "unity-character-movement"],
+    ["using-git-for-version-control", "storing-data-in-sql-tables"],
+    ["variables-and-expressions", "solving-linear-equations"],
+    ["variables-values-and-memory", "arrays-and-linked-lists"],
+    ["variables-values-and-memory", "hash-tables-from-scratch"],
+    ["variables-values-and-memory", "stacks-and-queues"],
+    ["vectors-introduction", "mechanics-how-to-apply-newtons-laws"],
+    ["velocity-and-acceleration-graphs", "uniform-circular-motion"],
+    ["velocity-and-acceleration-graphs", "work-done-by-a-force"],
+    ["voice-leading-for-four-parts", "jazz-ii-v-i-progressions"],
+    ["voice-leading-for-four-parts", "the-twelve-bar-blues"],
+    ["what-atoms-are-made-of", "reading-the-periodic-table"],
+    ["work-done-by-a-force", "angular-momentum"],
+    ["work-done-by-a-force", "rolling-motion-without-slipping"],
+    ["working-with-fractions", "decimals-and-percentages"],
+    ["writing-a-melody-over-chords", "song-form-verse-chorus-and-bridge"],
+    ["writing-a-melody-over-chords", "transposing-a-melody"],
+    ["writing-chemical-formulas", "counting-particles-with-the-mole"],
+    ["writing-unit-tests", "concurrency-with-threads"],
+    ["writing-unit-tests", "deploying-a-web-app-to-a-server"]
+  ],
+  "near": [
+    ["absolute-value-equations", "counting-and-place-value", 0.707],
+    ["absolute-value-equations", "decimals-and-percentages", 0.664],
+    [
+      "absolute-value-equations",
+      "exponential-and-logarithmic-functions",
+      0.535
+    ],
+    [
+      "absolute-value-equations",
+      "probabilities-how-to-calculate-probability",
+      0.461
+    ],
+    ["absolute-value-equations", "properties-of-triangles", 0.664],
+    ["absolute-value-equations", "solving-linear-equations", 0.759],
+    ["absolute-value-equations", "solving-quadratic-equations", 0.701],
+    ["absolute-value-equations", "systems-of-linear-equations", 0.75],
+    ["absolute-value-equations", "vectors-introduction", 0.553],
+    ["acid-and-base-indicators", "acids-and-bases-the-ph-scale", 0.791],
+    ["acid-and-base-indicators", "introduction-to-organic-chemistry", 0.69],
+    ["acid-and-base-indicators", "spectroscopy-basics", 0.666],
+    ["acids-and-bases-the-ph-scale", "balancing-chemical-equations", 0.633],
+    [
+      "acids-and-bases-the-ph-scale",
+      "introduction-to-organic-chemistry",
+      0.623
+    ],
+    ["adding-and-subtracting-whole-numbers", "arithmetic-introduction", 0.655],
+    [
+      "adding-and-subtracting-whole-numbers",
+      "arithmetic-sequences-and-series",
+      0.695
+    ],
+    [
+      "adding-and-subtracting-whole-numbers",
+      "prime-numbers-and-factor-trees",
+      0.675
+    ],
+    ["adding-and-subtracting-whole-numbers", "titration-step-by-step", 0.658],
+    ["adding-behavior-with-javascript", "dynamic-programming-basics", 0.704],
+    ["adding-behavior-with-javascript", "getting-started-with-python", 0.662],
+    ["adding-behavior-with-javascript", "python-variables-and-types", 0.705],
+    [
+      "adding-sound-effects-and-music",
+      "animating-sprites-with-sprite-sheets",
+      0.458
+    ],
+    [
+      "adding-sound-effects-and-music",
+      "detecting-collisions-between-objects",
+      0.469
+    ],
+    ["adding-sound-effects-and-music", "game-development-introduction", 0.522],
+    ["adding-sound-effects-and-music", "how-to-tune-a-guitar-by-ear", 0.645],
+    ["adding-sound-effects-and-music", "orchestration-basics", 0.642],
+    ["adding-sound-effects-and-music", "sound-waves-and-hearing", 0.649],
+    ["adding-vectors-with-components", "introduction-to-matrices", 0.691],
+    [
+      "adding-vectors-with-components",
+      "physics-simulations-how-to-build-basic-simulations",
+      0.541
+    ],
+    ["adding-vectors-with-components", "properties-of-triangles", 0.653],
+    ["adding-vectors-with-components", "systems-of-linear-equations", 0.653],
+    ["algebra-how-to-express-equations", "gauss-elimination-method", 0.713],
+    ["algebra-how-to-express-equations", "latex-usage-101", 0.471],
+    ["algebra-how-to-express-equations", "solving-linear-equations", 0.729],
+    ["algebra-how-to-express-equations", "solving-quadratic-equations", 0.711],
+    ["algebra-how-to-express-equations", "variables-and-expressions", 0.687],
+    ["alternating-current-basics", "dynamic-programming-basics", 0.754],
+    ["alternating-current-basics", "laboratory-safety-basics", 0.744],
+    ["alternating-current-basics", "limits-and-continuity", 0.636],
+    ["alternating-current-basics", "making-web-pages-accessible", 0.652],
+    ["alternating-current-basics", "orchestration-basics", 0.753],
+    [
+      "alternating-current-basics",
+      "physics-simulations-how-to-build-basic-simulations",
+      0.539
+    ],
+    ["alternating-current-basics", "publishing-a-static-site", 0.62],
+    ["alternating-current-basics", "spectroscopy-basics", 0.743],
+    ["alternating-current-basics", "the-doppler-effect", 0.568],
+    ["alternating-current-basics", "the-simple-pendulum", 0.688],
+    ["analyzing-a-pop-song", "how-to-tune-a-guitar-by-ear", 0.654],
+    [
+      "analyzing-a-pop-song",
+      "recognizing-intervals-by-ear-and-on-paper",
+      0.595
+    ],
+    ["analyzing-a-pop-song", "song-form-verse-chorus-and-bridge", 0.64],
+    ["analyzing-a-pop-song", "transposing-a-melody", 0.547],
+    ["angles-and-parallel-lines", "geometric-sequences-and-series", 0.666],
+    [
+      "angles-and-parallel-lines",
+      "graphing-lines-on-the-coordinate-plane",
+      0.652
+    ],
+    ["angles-and-parallel-lines", "right-angle-trigonometry", 0.57],
+    ["angles-and-parallel-lines", "series-and-parallel-circuits", 0.703],
+    ["angular-momentum", "fluid-flow-and-bernoulli-s-principle", 0.483],
+    ["angular-momentum", "hooke-s-law-and-springs", 0.561],
+    ["angular-momentum", "momentum-and-impulse", 0.763],
+    ["angular-momentum", "projectile-motion", 0.704],
+    ["angular-momentum", "relative-velocity", 0.729],
+    ["angular-momentum", "torque-and-rotational-equilibrium", 0.597],
+    [
+      "animating-sprites-with-sprite-sheets",
+      "game-development-introduction",
+      0.496
+    ],
+    ["animating-sprites-with-sprite-sheets", "unity-character-movement", 0.348],
+    ["animating-sprites-with-sprite-sheets", "unity-import-character", 0.34],
+    ["area-and-perimeter-of-polygons", "properties-of-triangles", 0.618],
+    ["area-and-perimeter-of-polygons", "the-unit-circle", 0.556],
+    ["area-and-perimeter-of-polygons", "trigonometric-identities", 0.555],
+    ["arithmetic-introduction", "arithmetic-sequences-and-series", 0.664],
+    ["arithmetic-introduction", "matrix-multiplication", 0.643],
+    ["arithmetic-sequences-and-series", "counting-and-place-value", 0.674],
+    [
+      "arithmetic-sequences-and-series",
+      "counting-with-permutations-and-combinations",
+      0.605
+    ],
+    ["arithmetic-sequences-and-series", "decimals-and-percentages", 0.658],
+    [
+      "arithmetic-sequences-and-series",
+      "exponential-and-logarithmic-functions",
+      0.592
+    ],
+    ["arithmetic-sequences-and-series", "exponents-and-powers", 0.569],
+    [
+      "arithmetic-sequences-and-series",
+      "geometric-sequences-and-series",
+      0.847
+    ],
+    ["arithmetic-sequences-and-series", "limits-and-continuity", 0.624],
+    ["arithmetic-sequences-and-series", "multiplying-whole-numbers", 0.705],
+    [
+      "arithmetic-sequences-and-series",
+      "negative-numbers-on-the-number-line",
+      0.686
+    ],
+    ["arithmetic-sequences-and-series", "order-of-operations", 0.67],
+    ["arithmetic-sequences-and-series", "series-and-parallel-circuits", 0.667],
+    [
+      "arithmetic-sequences-and-series",
+      "simplifying-algebraic-fractions",
+      0.711
+    ],
+    ["arithmetic-sequences-and-series", "understanding-functions", 0.723],
+    ["arithmetic-sequences-and-series", "working-with-fractions", 0.702],
+    ["arrays-and-linked-lists", "indexes-and-query-speed", 0.566],
+    ["arrays-and-linked-lists", "list-comprehensions-in-python", 0.665],
+    ["arrays-and-linked-lists", "python-lists-and-tuples", 0.664],
+    ["arrays-and-linked-lists", "python-variables-and-types", 0.656],
+    ["arrays-and-linked-lists", "stacks-and-queues", 0.555],
+    [
+      "balancing-chemical-equations",
+      "chemical-equilibrium-and-le-chatelier-s-principle",
+      0.563
+    ],
+    [
+      "balancing-chemical-equations",
+      "electrochemical-cells-and-batteries",
+      0.603
+    ],
+    ["balancing-chemical-equations", "how-electrons-fill-shells", 0.601],
+    ["balancing-chemical-equations", "neutralization-reactions", 0.629],
+    ["balancing-chemical-equations", "oxidation-and-reduction", 0.61],
+    ["balancing-chemical-equations", "physical-and-chemical-changes", 0.684],
+    [
+      "balancing-chemical-equations",
+      "preparing-solutions-of-known-concentration",
+      0.643
+    ],
+    [
+      "balancing-chemical-equations",
+      "reaction-rates-and-collision-theory",
+      0.605
+    ],
+    ["balancing-chemical-equations", "solving-linear-equations", 0.747],
+    ["balancing-chemical-equations", "solving-quadratic-equations", 0.702],
+    ["balancing-chemical-equations", "systems-of-linear-equations", 0.726],
+    ["balancing-chemical-equations", "writing-chemical-formulas", 0.734],
+    ["big-o-notation-explained", "limits-and-continuity", 0.612],
+    ["big-o-notation-explained", "orchestration-basics", 0.682],
+    ["big-o-notation-explained", "order-of-operations", 0.659],
+    ["big-o-notation-explained", "the-derivative-as-a-rate-of-change", 0.619],
+    ["big-o-notation-explained", "understanding-functions", 0.73],
+    ["binary-search-trees", "branching-and-merging-in-git", 0.585],
+    ["binary-search-trees", "breadth-first-and-depth-first-search", 0.692],
+    ["binary-search-trees", "list-comprehensions-in-python", 0.658],
+    ["binary-search-trees", "prime-numbers-and-factor-trees", 0.636],
+    ["binary-search-trees", "shortest-paths-with-dijkstra-s-algorithm", 0.555],
+    ["branching-and-merging-in-git", "debugging-with-breakpoints", 0.564],
+    ["branching-and-merging-in-git", "how-to-install-github-cli-on-wsl", 0.482],
+    ["branching-and-merging-in-git", "long-division-step-by-step", 0.603],
+    ["branching-and-merging-in-git", "using-git-for-version-control", 0.753],
+    [
+      "breadth-first-and-depth-first-search",
+      "designing-your-first-level",
+      0.642
+    ],
+    [
+      "breadth-first-and-depth-first-search",
+      "dynamic-programming-basics",
+      0.634
+    ],
+    [
+      "breadth-first-and-depth-first-search",
+      "shortest-paths-with-dijkstra-s-algorithm",
+      0.543
+    ],
+    ["breadth-first-and-depth-first-search", "styling-pages-with-css", 0.58],
+    ["building-a-personal-portfolio-site", "dynamic-programming-basics", 0.603],
+    [
+      "building-a-personal-portfolio-site",
+      "making-web-pages-accessible",
+      0.636
+    ],
+    [
+      "building-a-personal-portfolio-site",
+      "testing-pages-on-small-screens",
+      0.55
+    ],
+    ["cadences-and-phrase-endings", "song-form-verse-chorus-and-bridge", 0.553],
+    ["cadences-and-phrase-endings", "writing-a-melody-over-chords", 0.578],
+    [
+      "cadences-and-phrase-endings",
+      "writing-your-first-chord-progression",
+      0.555
+    ],
+    [
+      "calculating-reaction-yields-with-stoichiometry",
+      "laboratory-safety-basics",
+      0.493
+    ],
+    [
+      "calculating-reaction-yields-with-stoichiometry",
+      "measuring-volume-and-mass-accurately",
+      0.541
+    ],
+    [
+      "calculating-reaction-yields-with-stoichiometry",
+      "reaction-rates-and-collision-theory",
+      0.54
+    ],
+    ["calculus-introduction", "solving-linear-equations", 0.464],
+    ["calculus-introduction", "statistics-how-to-analyse-data", 0.33],
+    ["calculus-introduction", "the-derivative-as-a-rate-of-change", 0.486],
+    ["calculus-introduction", "understanding-functions", 0.52],
+    ["capacitors-and-stored-charge", "electric-charge-and-coulomb-s-law", 0.53],
+    ["capacitors-and-stored-charge", "electric-potential-and-voltage", 0.518],
+    ["capacitors-and-stored-charge", "power-and-efficiency", 0.491],
+    [
+      "catalysts-and-activation-energy",
+      "enthalpy-and-energy-in-reactions",
+      0.55
+    ],
+    [
+      "catalysts-and-activation-energy",
+      "introduction-to-organic-chemistry",
+      0.575
+    ],
+    ["catalysts-and-activation-energy", "kinetic-and-potential-energy", 0.665],
+    ["catalysts-and-activation-energy", "neutralization-reactions", 0.573],
+    [
+      "chemical-equilibrium-and-le-chatelier-s-principle",
+      "introduction-to-organic-chemistry",
+      0.608
+    ],
+    [
+      "chemical-equilibrium-and-le-chatelier-s-principle",
+      "what-atoms-are-made-of",
+      0.553
+    ],
+    ["chord-inversions", "circles-arcs-chords-and-tangents", 0.668],
+    ["chord-inversions", "ear-training-for-chord-progressions", 0.74],
+    ["chord-inversions", "seventh-chords-and-their-qualities", 0.663],
+    ["chord-inversions", "writing-a-melody-over-chords", 0.704],
+    ["chord-inversions", "writing-your-first-chord-progression", 0.744],
+    ["chromatography-for-beginners", "laboratory-safety-basics", 0.538],
+    ["chromatography-for-beginners", "spectroscopy-basics", 0.575],
+    ["chromatography-for-beginners", "writing-chemical-formulas", 0.497],
+    ["circles-arcs-chords-and-tangents", "properties-of-triangles", 0.661],
+    ["circles-arcs-chords-and-tangents", "the-unit-circle", 0.706],
+    ["classes-and-objects-in-python", "dictionaries-and-sets-in-python", 0.73],
+    ["classes-and-objects-in-python", "list-comprehensions-in-python", 0.768],
+    ["classes-and-objects-in-python", "python-variables-and-types", 0.777],
+    ["classes-and-objects-in-python", "working-with-strings-in-python", 0.764],
+    [
+      "concentration-in-moles-per-litre",
+      "counting-particles-with-the-mole",
+      0.677
+    ],
+    ["concentration-in-moles-per-litre", "gas-laws-in-the-laboratory", 0.604],
+    ["concentration-in-moles-per-litre", "writing-chemical-formulas", 0.605],
+    ["concurrency-with-threads", "dynamic-programming-basics", 0.564],
+    ["concurrency-with-threads", "making-http-requests-in-python", 0.555],
+    ["concurrency-with-threads", "writing-loops-in-python", 0.601],
+    [
+      "conditionals-and-boolean-logic-in-python",
+      "defining-functions-in-python",
+      0.635
+    ],
+    [
+      "conditionals-and-boolean-logic-in-python",
+      "list-comprehensions-in-python",
+      0.606
+    ],
+    [
+      "conditionals-and-boolean-logic-in-python",
+      "python-variables-and-types",
+      0.625
+    ],
+    [
+      "conservation-of-mechanical-energy",
+      "damped-and-driven-oscillations",
+      0.514
+    ],
+    ["conservation-of-mechanical-energy", "how-electric-motors-work", 0.671],
+    [
+      "conservation-of-mechanical-energy",
+      "kinetic-and-potential-energy",
+      0.739
+    ],
+    ["conservation-of-mechanical-energy", "mass-energy-equivalence", 0.661],
+    ["conservation-of-mechanical-energy", "power-and-efficiency", 0.685],
+    [
+      "counterpoint-in-two-voices",
+      "how-time-signatures-organize-the-beat",
+      0.537
+    ],
+    ["counterpoint-in-two-voices", "reading-a-lead-sheet", 0.537],
+    ["counterpoint-in-two-voices", "voice-leading-for-four-parts", 0.594],
+    [
+      "counting-and-place-value",
+      "counting-with-permutations-and-combinations",
+      0.652
+    ],
+    [
+      "counting-and-place-value",
+      "probabilities-how-to-calculate-probability",
+      0.507
+    ],
+    ["counting-particles-with-the-mole", "laboratory-safety-basics", 0.535],
+    [
+      "counting-particles-with-the-mole",
+      "preparing-solutions-of-known-concentration",
+      0.538
+    ],
+    [
+      "counting-with-permutations-and-combinations",
+      "multiplying-whole-numbers",
+      0.639
+    ],
+    [
+      "current-resistance-and-ohm-s-law",
+      "entropy-and-the-second-law-of-thermodynamics",
+      0.536
+    ],
+    ["current-resistance-and-ohm-s-law", "relative-velocity", 0.585],
+    [
+      "current-resistance-and-ohm-s-law",
+      "the-first-law-of-thermodynamics",
+      0.556
+    ],
+    ["current-resistance-and-ohm-s-law", "the-ideal-gas-law", 0.592],
+    ["current-resistance-and-ohm-s-law", "work-done-by-a-force", 0.592],
+    ["damped-and-driven-oscillations", "simple-harmonic-motion", 0.505],
+    ["damped-and-driven-oscillations", "work-done-by-a-force", 0.533],
+    ["debounce-search-input", "react-hooks", 0.274],
+    ["debugging-with-breakpoints", "dynamic-programming-basics", 0.567],
+    ["debugging-with-breakpoints", "using-git-for-version-control", 0.558],
+    ["decimals-and-percentages", "mean-median-and-mode", 0.561],
+    [
+      "decimals-and-percentages",
+      "probabilities-how-to-calculate-probability",
+      0.508
+    ],
+    ["decimals-and-percentages", "simplifying-algebraic-fractions", 0.669],
+    ["defining-functions-in-python", "dynamic-programming-basics", 0.738],
+    [
+      "defining-functions-in-python",
+      "handling-errors-with-exceptions-in-python",
+      0.731
+    ],
+    ["defining-functions-in-python", "programming-fundamentals", 0.616],
+    ["defining-functions-in-python", "python-variables-and-types", 0.81],
+    ["defining-functions-in-python", "testing-python-code-with-pytest", 0.698],
+    ["defining-functions-in-python", "understanding-functions", 0.767],
+    ["defining-functions-in-python", "working-with-strings-in-python", 0.779],
+    ["defining-functions-in-python", "writing-loops-in-python", 0.787],
+    [
+      "density-and-buoyancy",
+      "free-fall-and-the-acceleration-of-gravity",
+      0.546
+    ],
+    ["density-and-buoyancy", "momentum-and-impulse", 0.536],
+    ["density-and-buoyancy", "relative-velocity", 0.547],
+    [
+      "deploying-a-web-app-to-a-server",
+      "how-html-structures-a-web-page",
+      0.615
+    ],
+    [
+      "deploying-a-web-app-to-a-server",
+      "how-to-install-github-cli-on-wsl",
+      0.408
+    ],
+    [
+      "deploying-a-web-app-to-a-server",
+      "making-http-requests-in-python",
+      0.602
+    ],
+    ["deploying-a-web-app-to-a-server", "using-git-for-version-control", 0.604],
+    [
+      "describing-motion-in-one-dimension",
+      "dynamics-and-articulation-markings",
+      0.634
+    ],
+    ["describing-motion-in-one-dimension", "modes-of-the-major-scale", 0.604],
+    ["describing-motion-in-one-dimension", "relative-velocity", 0.683],
+    ["designing-a-rest-api", "designing-your-first-level", 0.701],
+    ["designing-a-rest-api", "fetching-data-from-an-api", 0.717],
+    ["designing-a-rest-api", "making-http-requests-in-python", 0.668],
+    ["designing-your-first-level", "dynamic-programming-basics", 0.669],
+    [
+      "designing-your-first-level",
+      "game-ai-systems-how-to-build-ai-behaviours",
+      0.449
+    ],
+    ["designing-your-first-level", "game-development-introduction", 0.551],
+    ["designing-your-first-level", "how-to-build-a-major-scale", 0.668],
+    ["designing-your-first-level", "intro-to-game-engines", 0.358],
+    ["designing-your-first-level", "setting-up-your-project", 0.355],
+    [
+      "detecting-collisions-between-objects",
+      "game-ai-systems-how-to-build-ai-behaviours",
+      0.403
+    ],
+    [
+      "detecting-collisions-between-objects",
+      "game-development-introduction",
+      0.462
+    ],
+    ["determinants-and-inverses", "introduction-to-matrices", 0.592],
+    ["determinants-and-inverses", "negative-numbers-on-the-number-line", 0.565],
+    ["determinants-and-inverses", "solving-linear-equations", 0.591],
+    ["dictionaries-and-sets-in-python", "python-variables-and-types", 0.742],
+    [
+      "dictionaries-and-sets-in-python",
+      "using-modules-and-packages-in-python",
+      0.749
+    ],
+    ["differential-equations-for-beginners", "introduction-to-matrices", 0.712],
+    [
+      "differential-equations-for-beginners",
+      "roman-numeral-analysis-for-beginners",
+      0.611
+    ],
+    ["differential-equations-for-beginners", "solving-linear-equations", 0.721],
+    [
+      "differential-equations-for-beginners",
+      "systems-of-linear-equations",
+      0.721
+    ],
+    [
+      "diffraction-and-interference-of-light",
+      "electromagnetic-induction",
+      0.56
+    ],
+    [
+      "diffraction-and-interference-of-light",
+      "refraction-and-snell-s-law",
+      0.643
+    ],
+    [
+      "diffraction-and-interference-of-light",
+      "semiconductors-and-diodes",
+      0.555
+    ],
+    [
+      "diffraction-and-interference-of-light",
+      "the-electromagnetic-spectrum",
+      0.608
+    ],
+    ["dotted-notes-and-ties", "how-time-signatures-organize-the-beat", 0.579],
+    ["dotted-notes-and-ties", "jazz-ii-v-i-progressions", 0.528],
+    ["dotted-notes-and-ties", "writing-your-first-chord-progression", 0.535],
+    ["dynamic-programming-basics", "getting-started-with-python", 0.739],
+    ["dynamic-programming-basics", "handling-form-input-in-the-browser", 0.641],
+    ["dynamic-programming-basics", "hash-tables-from-scratch", 0.58],
+    ["dynamic-programming-basics", "how-html-structures-a-web-page", 0.614],
+    ["dynamic-programming-basics", "laying-out-pages-with-flexbox", 0.622],
+    ["dynamic-programming-basics", "programming-fundamentals", 0.672],
+    ["dynamic-programming-basics", "publishing-a-static-site", 0.657],
+    [
+      "dynamic-programming-basics",
+      "shortest-paths-with-dijkstra-s-algorithm",
+      0.56
+    ],
+    ["dynamic-programming-basics", "sorting-with-quicksort", 0.559],
+    ["dynamic-programming-basics", "styling-pages-with-css", 0.618],
+    ["dynamic-programming-basics", "using-git-for-version-control", 0.668],
+    ["dynamic-programming-basics", "variables-values-and-memory", 0.653],
+    [
+      "dynamics-and-articulation-markings",
+      "harmonic-and-melodic-minor-scales",
+      0.532
+    ],
+    [
+      "dynamics-and-articulation-markings",
+      "writing-your-first-chord-progression",
+      0.53
+    ],
+    [
+      "ear-training-for-chord-progressions",
+      "how-to-tune-a-guitar-by-ear",
+      0.688
+    ],
+    [
+      "ear-training-for-chord-progressions",
+      "recognizing-intervals-by-ear-and-on-paper",
+      0.657
+    ],
+    [
+      "ear-training-for-chord-progressions",
+      "seventh-chords-and-their-qualities",
+      0.657
+    ],
+    [
+      "ear-training-for-chord-progressions",
+      "writing-a-melody-over-chords",
+      0.672
+    ],
+    [
+      "ear-training-for-chord-progressions",
+      "writing-your-first-chord-progression",
+      0.837
+    ],
+    ["elastic-and-inelastic-collisions", "pressure-in-fluids", 0.477],
+    ["elastic-and-inelastic-collisions", "projectile-motion", 0.485],
+    ["elastic-and-inelastic-collisions", "the-simple-pendulum", 0.476],
+    ["electric-charge-and-coulomb-s-law", "hooke-s-law-and-springs", 0.5],
+    ["electric-charge-and-coulomb-s-law", "how-electric-motors-work", 0.52],
+    [
+      "electric-fields-and-field-lines",
+      "electric-potential-and-voltage",
+      0.668
+    ],
+    ["electric-fields-and-field-lines", "magnetic-fields-around-wires", 0.74],
+    ["electric-fields-and-field-lines", "waves-on-a-string", 0.509],
+    ["electric-potential-and-voltage", "how-electric-motors-work", 0.728],
+    ["electric-potential-and-voltage", "kinetic-and-potential-energy", 0.729],
+    [
+      "electric-potential-and-voltage",
+      "photons-and-the-photoelectric-effect",
+      0.58
+    ],
+    ["electric-potential-and-voltage", "power-and-efficiency", 0.687],
+    [
+      "electrochemical-cells-and-batteries",
+      "gas-laws-in-the-laboratory",
+      0.606
+    ],
+    [
+      "electrochemical-cells-and-batteries",
+      "ionic-and-covalent-bonds-compared",
+      0.513
+    ],
+    ["electrochemical-cells-and-batteries", "writing-chemical-formulas", 0.64],
+    ["electromagnetic-induction", "how-electric-motors-work", 0.665],
+    ["electromagnetic-induction", "magnetic-fields-around-wires", 0.69],
+    ["electromagnetic-induction", "power-and-efficiency", 0.645],
+    ["electromagnetic-induction", "semiconductors-and-diodes", 0.511],
+    ["electronegativity-and-polar-bonds", "how-electrons-fill-shells", 0.486],
+    [
+      "electronegativity-and-polar-bonds",
+      "ionic-and-covalent-bonds-compared",
+      0.549
+    ],
+    [
+      "electronegativity-and-polar-bonds",
+      "shapes-of-molecules-with-vsepr",
+      0.471
+    ],
+    ["enthalpy-and-energy-in-reactions", "gas-laws-in-the-laboratory", 0.565],
+    [
+      "enthalpy-and-energy-in-reactions",
+      "introduction-to-organic-chemistry",
+      0.601
+    ],
+    [
+      "entropy-and-the-second-law-of-thermodynamics",
+      "specific-heat-capacity",
+      0.558
+    ],
+    [
+      "entropy-and-the-second-law-of-thermodynamics",
+      "the-first-law-of-thermodynamics",
+      0.912
+    ],
+    ["exponential-and-logarithmic-functions", "matrix-multiplication", 0.53],
+    ["exponents-and-powers", "power-and-efficiency", 0.603],
+    ["exponents-and-powers", "the-unit-circle", 0.552],
+    ["factoring-polynomials", "prime-numbers-and-factor-trees", 0.736],
+    ["factoring-polynomials", "properties-of-triangles", 0.7],
+    ["factoring-polynomials", "simplifying-algebraic-fractions", 0.733],
+    ["fetching-data-from-an-api", "getting-started-with-python", 0.639],
+    ["fetching-data-from-an-api", "making-http-requests-in-python", 0.705],
+    ["fetching-data-from-an-api", "storing-data-in-sql-tables", 0.567],
+    ["fluid-flow-and-bernoulli-s-principle", "pressure-in-fluids", 0.563],
+    [
+      "fluid-flow-and-bernoulli-s-principle",
+      "the-first-law-of-thermodynamics",
+      0.481
+    ],
+    [
+      "forces-and-free-body-diagrams",
+      "friction-on-flat-and-sloped-surfaces",
+      0.56
+    ],
+    ["forces-and-free-body-diagrams", "intermolecular-forces", 0.609],
+    ["forces-and-free-body-diagrams", "lenses-and-image-formation", 0.608],
+    [
+      "forces-and-free-body-diagrams",
+      "orbits-of-planets-and-satellites",
+      0.496
+    ],
+    ["forces-and-free-body-diagrams", "reading-a-lead-sheet", 0.623],
+    ["forces-and-free-body-diagrams", "the-simple-pendulum", 0.626],
+    ["forces-and-free-body-diagrams", "work-done-by-a-force", 0.678],
+    [
+      "free-fall-and-the-acceleration-of-gravity",
+      "newton-s-law-of-gravitation",
+      0.509
+    ],
+    [
+      "free-fall-and-the-acceleration-of-gravity",
+      "orbits-of-planets-and-satellites",
+      0.5
+    ],
+    ["free-fall-and-the-acceleration-of-gravity", "projectile-motion", 0.702],
+    ["free-fall-and-the-acceleration-of-gravity", "relative-velocity", 0.681],
+    [
+      "free-fall-and-the-acceleration-of-gravity",
+      "velocity-and-acceleration-graphs",
+      0.736
+    ],
+    ["friction-on-flat-and-sloped-surfaces", "relative-velocity", 0.575],
+    [
+      "friction-on-flat-and-sloped-surfaces",
+      "rolling-motion-without-slipping",
+      0.638
+    ],
+    [
+      "functional-groups-in-organic-molecules",
+      "introduction-to-organic-chemistry",
+      0.82
+    ],
+    ["functional-groups-in-organic-molecules", "polymers-and-plastics", 0.621],
+    [
+      "functional-groups-in-organic-molecules",
+      "shapes-of-molecules-with-vsepr",
+      0.605
+    ],
+    ["functional-groups-in-organic-molecules", "spectroscopy-basics", 0.65],
+    [
+      "game-ai-systems-how-to-build-ai-behaviours",
+      "game-development-introduction",
+      0.467
+    ],
+    [
+      "game-ai-systems-how-to-build-ai-behaviours",
+      "unity-character-movement",
+      0.399
+    ],
+    ["game-development-introduction", "intro-to-game-engines", 0.504],
+    ["game-development-introduction", "player-movement-and-physics", 0.367],
+    ["game-development-introduction", "setting-up-your-project", 0.392],
+    ["game-development-introduction", "shipping-your-first-game", 0.457],
+    ["gas-laws-in-the-laboratory", "hooke-s-law-and-springs", 0.611],
+    ["gas-laws-in-the-laboratory", "introduction-to-organic-chemistry", 0.674],
+    ["gas-laws-in-the-laboratory", "laboratory-safety-basics", 0.751],
+    ["gas-laws-in-the-laboratory", "naming-hydrocarbons", 0.607],
+    ["gas-laws-in-the-laboratory", "the-ideal-gas-law", 0.72],
+    ["gauss-elimination-method", "solving-linear-equations", 0.731],
+    ["gauss-elimination-method", "systems-of-linear-equations", 0.688],
+    ["geometric-sequences-and-series", "inequalities-and-their-graphs", 0.542],
+    ["geometric-sequences-and-series", "properties-of-triangles", 0.69],
+    ["geometric-sequences-and-series", "series-and-parallel-circuits", 0.689],
+    ["geometric-sequences-and-series", "systems-of-linear-equations", 0.7],
+    ["geometric-sequences-and-series", "the-binomial-theorem", 0.605],
+    [
+      "getting-started-with-python",
+      "handling-form-input-in-the-browser",
+      0.599
+    ],
+    ["getting-started-with-python", "hash-tables-from-scratch", 0.572],
+    ["getting-started-with-python", "joining-tables-in-sql", 0.641],
+    ["getting-started-with-python", "using-git-for-version-control", 0.638],
+    [
+      "graphing-lines-on-the-coordinate-plane",
+      "integration-as-area-under-a-curve",
+      0.599
+    ],
+    [
+      "graphing-lines-on-the-coordinate-plane",
+      "properties-of-triangles",
+      0.566
+    ],
+    [
+      "greatest-common-divisor-and-least-common-multiple",
+      "multiplying-whole-numbers",
+      0.489
+    ],
+    [
+      "greatest-common-divisor-and-least-common-multiple",
+      "simplifying-algebraic-fractions",
+      0.438
+    ],
+    [
+      "greatest-common-divisor-and-least-common-multiple",
+      "working-with-fractions",
+      0.453
+    ],
+    [
+      "handling-errors-with-exceptions-in-python",
+      "handling-form-input-in-the-browser",
+      0.644
+    ],
+    [
+      "handling-errors-with-exceptions-in-python",
+      "python-variables-and-types",
+      0.733
+    ],
+    [
+      "handling-errors-with-exceptions-in-python",
+      "reading-error-messages-and-stack-traces",
+      0.647
+    ],
+    [
+      "handling-errors-with-exceptions-in-python",
+      "working-with-strings-in-python",
+      0.768
+    ],
+    ["handling-form-input-in-the-browser", "sorting-with-quicksort", 0.542],
+    [
+      "harmonic-and-melodic-minor-scales",
+      "how-to-build-natural-minor-scales",
+      0.699
+    ],
+    ["harmonic-and-melodic-minor-scales", "simple-harmonic-motion", 0.647],
+    [
+      "harmonic-and-melodic-minor-scales",
+      "syncopation-and-off-beat-rhythms",
+      0.508
+    ],
+    ["harmonic-and-melodic-minor-scales", "the-pentatonic-scales", 0.594],
+    [
+      "harmonic-and-melodic-minor-scales",
+      "writing-a-melody-over-chords",
+      0.638
+    ],
+    ["hash-tables-from-scratch", "joining-tables-in-sql", 0.612],
+    ["hash-tables-from-scratch", "storing-data-in-sql-tables", 0.555],
+    [
+      "heat-engines-and-efficiency",
+      "heat-transfer-by-conduction-convection-and-radiation",
+      0.556
+    ],
+    ["heat-engines-and-efficiency", "how-electric-motors-work", 0.65],
+    ["heat-engines-and-efficiency", "power-and-efficiency", 0.813],
+    ["heat-engines-and-efficiency", "specific-heat-capacity", 0.686],
+    ["heat-engines-and-efficiency", "temperature-and-thermal-expansion", 0.576],
+    [
+      "heat-transfer-by-conduction-convection-and-radiation",
+      "specific-heat-capacity",
+      0.571
+    ],
+    [
+      "heat-transfer-by-conduction-convection-and-radiation",
+      "temperature-and-thermal-expansion",
+      0.62
+    ],
+    ["hooke-s-law-and-springs", "work-done-by-a-force", 0.557],
+    ["how-computers-store-numbers-in-binary", "indexes-and-query-speed", 0.545],
+    [
+      "how-computers-store-numbers-in-binary",
+      "multiplying-whole-numbers",
+      0.651
+    ],
+    [
+      "how-computers-store-numbers-in-binary",
+      "negative-numbers-on-the-number-line",
+      0.643
+    ],
+    [
+      "how-computers-store-numbers-in-binary",
+      "prime-numbers-and-factor-trees",
+      0.636
+    ],
+    ["how-electric-motors-work", "magnetic-fields-around-wires", 0.672],
+    ["how-electric-motors-work", "power-and-efficiency", 0.696],
+    ["how-electric-motors-work", "work-done-by-a-force", 0.655],
+    ["how-electrons-fill-shells", "laboratory-safety-basics", 0.599],
+    ["how-electrons-fill-shells", "spectroscopy-basics", 0.678],
+    ["how-html-structures-a-web-page", "making-http-requests-in-python", 0.596],
+    [
+      "how-time-signatures-organize-the-beat",
+      "key-signatures-without-memorizing",
+      0.652
+    ],
+    [
+      "how-time-signatures-organize-the-beat",
+      "mixtures-and-how-to-separate-them",
+      0.612
+    ],
+    [
+      "how-time-signatures-organize-the-beat",
+      "syncopation-and-off-beat-rhythms",
+      0.613
+    ],
+    [
+      "how-to-build-a-major-scale",
+      "how-to-build-major-and-minor-triads",
+      0.735
+    ],
+    ["how-to-build-a-major-scale", "how-to-build-natural-minor-scales", 0.8],
+    ["how-to-build-a-major-scale", "modes-of-the-major-scale", 0.832],
+    ["how-to-build-a-major-scale", "modulating-to-a-new-key", 0.613],
+    [
+      "how-to-build-major-and-minor-triads",
+      "how-to-build-natural-minor-scales",
+      0.711
+    ],
+    ["how-to-build-major-and-minor-triads", "modes-of-the-major-scale", 0.635],
+    ["how-to-build-major-and-minor-triads", "secondary-dominants", 0.617],
+    ["how-to-build-natural-minor-scales", "modes-of-the-major-scale", 0.655],
+    [
+      "how-to-build-natural-minor-scales",
+      "sharps-flats-and-naturals-explained",
+      0.649
+    ],
+    ["how-to-build-natural-minor-scales", "the-pentatonic-scales", 0.56],
+    [
+      "how-to-install-github-cli-on-wsl",
+      "using-git-for-version-control",
+      0.537
+    ],
+    [
+      "how-to-tune-a-guitar-by-ear",
+      "recognizing-intervals-by-ear-and-on-paper",
+      0.611
+    ],
+    ["how-to-tune-a-guitar-by-ear", "song-form-verse-chorus-and-bridge", 0.597],
+    ["how-to-tune-a-guitar-by-ear", "syncopation-and-off-beat-rhythms", 0.544],
+    ["how-to-tune-a-guitar-by-ear", "writing-a-melody-over-chords", 0.666],
+    ["indexes-and-query-speed", "making-web-pages-accessible", 0.56],
+    ["indexes-and-query-speed", "sorting-with-merge-sort", 0.498],
+    [
+      "inequalities-and-their-graphs",
+      "integration-as-area-under-a-curve",
+      0.577
+    ],
+    ["inequalities-and-their-graphs", "ratios-and-proportions", 0.567],
+    ["inequalities-and-their-graphs", "statistics-how-to-analyse-data", 0.343],
+    ["integration-as-area-under-a-curve", "long-division-step-by-step", 0.697],
+    [
+      "integration-as-area-under-a-curve",
+      "standard-deviation-and-spread",
+      0.618
+    ],
+    [
+      "integration-as-area-under-a-curve",
+      "the-derivative-as-a-rate-of-change",
+      0.613
+    ],
+    ["integration-as-area-under-a-curve", "the-unit-circle", 0.726],
+    ["integration-as-area-under-a-curve", "understanding-functions", 0.674],
+    ["intermolecular-forces", "introduction-to-organic-chemistry", 0.572],
+    ["intermolecular-forces", "physical-and-chemical-changes", 0.58],
+    ["intro-to-game-engines", "shipping-your-first-game", 0.436],
+    ["introduction-to-matrices", "matrix-multiplication", 0.792],
+    ["introduction-to-matrices", "systems-of-linear-equations", 0.731],
+    ["introduction-to-matrices", "understanding-functions", 0.721],
+    [
+      "introduction-to-organic-chemistry",
+      "ionic-and-covalent-bonds-compared",
+      0.56
+    ],
+    ["introduction-to-organic-chemistry", "laboratory-safety-basics", 0.709],
+    ["introduction-to-organic-chemistry", "naming-hydrocarbons", 0.591],
+    ["introduction-to-organic-chemistry", "neutralization-reactions", 0.655],
+    ["introduction-to-organic-chemistry", "polymers-and-plastics", 0.606],
+    [
+      "introduction-to-organic-chemistry",
+      "preparing-solutions-of-known-concentration",
+      0.654
+    ],
+    ["introduction-to-organic-chemistry", "solutions-and-solubility", 0.538],
+    [
+      "introduction-to-organic-chemistry",
+      "states-of-matter-and-phase-changes",
+      0.658
+    ],
+    ["introduction-to-organic-chemistry", "what-atoms-are-made-of", 0.673],
+    ["introduction-to-organic-chemistry", "writing-chemical-formulas", 0.721],
+    ["isotopes-and-atomic-mass", "mass-energy-equivalence", 0.615],
+    ["isotopes-and-atomic-mass", "the-structure-of-the-atomic-nucleus", 0.736],
+    ["isotopes-and-atomic-mass", "what-atoms-are-made-of", 0.662],
+    ["jazz-ii-v-i-progressions", "long-division-step-by-step", 0.628],
+    ["jazz-ii-v-i-progressions", "secondary-dominants", 0.636],
+    ["jazz-ii-v-i-progressions", "the-twelve-bar-blues", 0.508],
+    ["jazz-ii-v-i-progressions", "writing-your-first-chord-progression", 0.755],
+    ["joining-tables-in-sql", "storing-data-in-sql-tables", 0.795],
+    ["key-signatures-without-memorizing", "modulating-to-a-new-key", 0.519],
+    [
+      "key-signatures-without-memorizing",
+      "the-circle-of-fifths-in-practice",
+      0.482
+    ],
+    ["kinetic-and-potential-energy", "mass-energy-equivalence", 0.659],
+    ["kinetic-and-potential-energy", "momentum-and-impulse", 0.658],
+    ["kinetic-and-potential-energy", "nuclear-fission-and-fusion", 0.523],
+    ["kinetic-and-potential-energy", "power-and-efficiency", 0.68],
+    [
+      "kinetic-and-potential-energy",
+      "torque-and-rotational-equilibrium",
+      0.607
+    ],
+    ["laboratory-safety-basics", "orchestration-basics", 0.722],
+    ["laboratory-safety-basics", "physical-and-chemical-changes", 0.702],
+    ["laboratory-safety-basics", "pressure-in-fluids", 0.629],
+    ["laboratory-safety-basics", "reaction-rates-and-collision-theory", 0.615],
+    ["laboratory-safety-basics", "simple-and-compound-meter", 0.636],
+    ["laboratory-safety-basics", "spectroscopy-basics", 0.824],
+    ["latex-usage-101", "understanding-functions", 0.472],
+    ["latex-usage-101", "variables-and-expressions", 0.533],
+    ["laying-out-pages-with-flexbox", "using-git-for-version-control", 0.535],
+    ["laying-out-pages-with-flexbox", "writing-unit-tests", 0.55],
+    ["lenses-and-image-formation", "reflection-and-plane-mirrors", 0.525],
+    ["lenses-and-image-formation", "refraction-and-snell-s-law", 0.563],
+    ["lenses-and-image-formation", "relative-velocity", 0.585],
+    ["lenses-and-image-formation", "uniform-circular-motion", 0.568],
+    ["list-comprehensions-in-python", "python-lists-and-tuples", 0.783],
+    [
+      "list-comprehensions-in-python",
+      "reading-and-writing-files-in-python",
+      0.796
+    ],
+    [
+      "list-comprehensions-in-python",
+      "reading-error-messages-and-stack-traces",
+      0.666
+    ],
+    ["list-comprehensions-in-python", "testing-pages-on-small-screens", 0.579],
+    ["list-comprehensions-in-python", "testing-python-code-with-pytest", 0.686],
+    [
+      "list-comprehensions-in-python",
+      "using-modules-and-packages-in-python",
+      0.795
+    ],
+    ["list-comprehensions-in-python", "writing-loops-in-python", 0.8],
+    ["long-division-step-by-step", "mixtures-and-how-to-separate-them", 0.643],
+    ["long-division-step-by-step", "modes-of-the-major-scale", 0.638],
+    ["long-division-step-by-step", "recursion-step-by-step", 0.808],
+    ["long-division-step-by-step", "secondary-dominants", 0.627],
+    ["long-division-step-by-step", "the-binomial-theorem", 0.604],
+    ["long-division-step-by-step", "the-circle-of-fifths-in-practice", 0.647],
+    ["long-division-step-by-step", "the-pythagorean-theorem", 0.555],
+    ["long-division-step-by-step", "the-unit-circle", 0.729],
+    ["long-division-step-by-step", "titration-step-by-step", 0.786],
+    ["machine-learning-fundamentals", "programming-fundamentals", 0.603],
+    ["magnetic-fields-around-wires", "the-electromagnetic-spectrum", 0.649],
+    ["making-http-requests-in-python", "making-web-pages-accessible", 0.672],
+    ["making-http-requests-in-python", "working-with-strings-in-python", 0.752],
+    ["making-http-requests-in-python", "writing-loops-in-python", 0.718],
+    ["making-web-pages-accessible", "publishing-a-static-site", 0.695],
+    ["mass-energy-equivalence", "measuring-volume-and-mass-accurately", 0.629],
+    ["mass-energy-equivalence", "special-relativity-time-dilation", 0.544],
+    ["mass-energy-equivalence", "understanding-mass-and-weight", 0.722],
+    ["matrix-multiplication", "multiplying-whole-numbers", 0.755],
+    ["matrix-multiplication", "simplifying-algebraic-fractions", 0.702],
+    ["mean-median-and-mode", "the-derivative-as-a-rate-of-change", 0.532],
+    ["mean-median-and-mode", "understanding-functions", 0.548],
+    [
+      "measurement-uncertainty-in-experiments",
+      "measuring-physical-quantities-and-units",
+      0.653
+    ],
+    [
+      "measurement-uncertainty-in-experiments",
+      "measuring-volume-and-mass-accurately",
+      0.618
+    ],
+    [
+      "measurement-uncertainty-in-experiments",
+      "special-relativity-time-dilation",
+      0.537
+    ],
+    ["measurement-uncertainty-in-experiments", "the-simple-pendulum", 0.578],
+    [
+      "measuring-physical-quantities-and-units",
+      "measuring-volume-and-mass-accurately",
+      0.707
+    ],
+    ["measuring-physical-quantities-and-units", "vectors-introduction", 0.611],
+    ["measuring-volume-and-mass-accurately", "ratios-and-proportions", 0.617],
+    [
+      "measuring-volume-and-mass-accurately",
+      "understanding-mass-and-weight",
+      0.676
+    ],
+    [
+      "mechanics-how-to-apply-newtons-laws",
+      "newton-s-law-of-gravitation",
+      0.496
+    ],
+    [
+      "mechanics-how-to-apply-newtons-laws",
+      "rolling-motion-without-slipping",
+      0.491
+    ],
+    ["mechanics-how-to-apply-newtons-laws", "simple-harmonic-motion", 0.449],
+    ["mixtures-and-how-to-separate-them", "spectroscopy-basics", 0.628],
+    ["mixtures-and-how-to-separate-them", "what-atoms-are-made-of", 0.622],
+    ["modes-of-the-major-scale", "the-pentatonic-scales", 0.529],
+    ["modulating-to-a-new-key", "orchestration-basics", 0.607],
+    ["modulating-to-a-new-key", "work-done-by-a-force", 0.602],
+    ["momentum-and-impulse", "velocity-and-acceleration-graphs", 0.645],
+    ["multiplying-whole-numbers", "prime-numbers-and-factor-trees", 0.675],
+    ["naming-hydrocarbons", "writing-chemical-formulas", 0.585],
+    [
+      "negative-numbers-on-the-number-line",
+      "prime-numbers-and-factor-trees",
+      0.684
+    ],
+    ["neutralization-reactions", "reaction-rates-and-collision-theory", 0.628],
+    ["newton-s-law-of-gravitation", "work-done-by-a-force", 0.469],
+    ["nuclear-fission-and-fusion", "radioactive-decay-and-half-life", 0.534],
+    [
+      "nuclear-fission-and-fusion",
+      "the-structure-of-the-atomic-nucleus",
+      0.639
+    ],
+    ["orbits-of-planets-and-satellites", "projectile-motion", 0.528],
+    ["orchestration-basics", "order-of-operations", 0.662],
+    ["orchestration-basics", "roman-numeral-analysis-for-beginners", 0.551],
+    ["orchestration-basics", "spectroscopy-basics", 0.765],
+    ["orchestration-basics", "transposing-a-melody", 0.543],
+    ["orchestration-basics", "understanding-note-durations-and-rests", 0.617],
+    ["order-of-operations", "oxidation-and-reduction", 0.618],
+    ["order-of-operations", "recursion-step-by-step", 0.647],
+    ["order-of-operations", "the-binomial-theorem", 0.634],
+    ["order-of-operations", "the-unit-circle", 0.668],
+    ["order-of-operations", "work-done-by-a-force", 0.644],
+    [
+      "oxidation-and-reduction",
+      "preparing-solutions-of-known-concentration",
+      0.627
+    ],
+    ["photons-and-the-photoelectric-effect", "the-doppler-effect", 0.563],
+    [
+      "photons-and-the-photoelectric-effect",
+      "the-electromagnetic-spectrum",
+      0.591
+    ],
+    [
+      "physical-and-chemical-changes",
+      "states-of-matter-and-phase-changes",
+      0.748
+    ],
+    [
+      "physics-simulations-how-to-build-basic-simulations",
+      "series-and-parallel-circuits",
+      0.537
+    ],
+    ["player-movement-and-physics", "unity-character-movement", 0.488],
+    ["player-movement-and-physics", "unity-import-character", 0.361],
+    ["plotting-and-reading-experimental-graphs", "reading-a-lead-sheet", 0.622],
+    [
+      "plotting-and-reading-experimental-graphs",
+      "reading-and-writing-files-in-python",
+      0.604
+    ],
+    [
+      "plotting-and-reading-experimental-graphs",
+      "reading-the-periodic-table",
+      0.601
+    ],
+    [
+      "plotting-and-reading-experimental-graphs",
+      "velocity-and-acceleration-graphs",
+      0.649
+    ],
+    ["polymers-and-plastics", "shapes-of-molecules-with-vsepr", 0.588],
+    ["power-and-efficiency", "semiconductors-and-diodes", 0.513],
+    ["power-and-efficiency", "specific-heat-capacity", 0.655],
+    ["power-and-efficiency", "the-electromagnetic-spectrum", 0.596],
+    [
+      "preparing-solutions-of-known-concentration",
+      "solutions-and-solubility",
+      0.577
+    ],
+    [
+      "preparing-solutions-of-known-concentration",
+      "writing-chemical-formulas",
+      0.671
+    ],
+    ["pressure-in-fluids", "relative-velocity", 0.645],
+    ["pressure-in-fluids", "the-doppler-effect", 0.571],
+    ["pressure-in-fluids", "the-ideal-gas-law", 0.622],
+    ["prime-numbers-and-factor-trees", "ratios-and-proportions", 0.671],
+    ["projectile-motion", "radioactive-decay-and-half-life", 0.503],
+    ["projectile-motion", "relative-velocity", 0.741],
+    ["projectile-motion", "rolling-motion-without-slipping", 0.675],
+    ["projectile-motion", "simple-harmonic-motion", 0.72],
+    ["projectile-motion", "uniform-circular-motion", 0.699],
+    ["projectile-motion", "velocity-and-acceleration-graphs", 0.706],
+    ["properties-of-triangles", "ratios-and-proportions", 0.65],
+    ["properties-of-triangles", "right-angle-trigonometry", 0.617],
+    ["properties-of-triangles", "sharps-flats-and-naturals-explained", 0.635],
+    ["python-lists-and-tuples", "python-variables-and-types", 0.707],
+    ["python-lists-and-tuples", "writing-loops-in-python", 0.706],
+    [
+      "python-variables-and-types",
+      "using-modules-and-packages-in-python",
+      0.788
+    ],
+    ["python-variables-and-types", "variables-and-expressions", 0.696],
+    ["python-variables-and-types", "variables-values-and-memory", 0.752],
+    [
+      "python-variables-and-types",
+      "working-with-dates-and-times-in-python",
+      0.762
+    ],
+    ["python-variables-and-types", "working-with-strings-in-python", 0.812],
+    ["python-variables-and-types", "writing-loops-in-python", 0.803],
+    [
+      "radioactive-decay-and-half-life",
+      "the-structure-of-the-atomic-nucleus",
+      0.575
+    ],
+    ["ratios-and-proportions", "trigonometric-identities", 0.592],
+    ["reading-a-lead-sheet", "reading-notes-on-the-bass-clef", 0.634],
+    ["reading-a-lead-sheet", "reading-notes-on-the-treble-clef", 0.491],
+    ["reading-a-lead-sheet", "reading-the-periodic-table", 0.728],
+    ["reading-a-lead-sheet", "understanding-note-durations-and-rests", 0.575],
+    ["reading-a-lead-sheet", "voice-leading-for-four-parts", 0.603],
+    ["reading-a-lead-sheet", "writing-your-first-chord-progression", 0.645],
+    [
+      "reading-and-writing-files-in-python",
+      "reading-error-messages-and-stack-traces",
+      0.684
+    ],
+    [
+      "reading-and-writing-files-in-python",
+      "working-with-strings-in-python",
+      0.759
+    ],
+    ["reading-and-writing-files-in-python", "writing-loops-in-python", 0.84],
+    ["reading-and-writing-files-in-python", "writing-unit-tests", 0.672],
+    [
+      "reading-notes-on-the-bass-clef",
+      "reading-notes-on-the-treble-clef",
+      0.849
+    ],
+    ["reading-notes-on-the-bass-clef", "simple-and-compound-meter", 0.545],
+    ["reading-notes-on-the-treble-clef", "simple-and-compound-meter", 0.471],
+    ["reading-the-periodic-table", "spectroscopy-basics", 0.601],
+    ["recursion-step-by-step", "titration-step-by-step", 0.751],
+    ["reflection-and-plane-mirrors", "refraction-and-snell-s-law", 0.528],
+    ["reflection-and-plane-mirrors", "the-simple-pendulum", 0.532],
+    ["refraction-and-snell-s-law", "the-ideal-gas-law", 0.529],
+    ["relative-velocity", "special-relativity-time-dilation", 0.555],
+    ["relative-velocity", "the-doppler-effect", 0.586],
+    ["relative-velocity", "the-ideal-gas-law", 0.63],
+    ["relative-velocity", "velocity-and-acceleration-graphs", 0.786],
+    ["right-angle-trigonometry", "trigonometric-identities", 0.679],
+    ["rolling-motion-without-slipping", "simple-harmonic-motion", 0.707],
+    ["rolling-motion-without-slipping", "uniform-circular-motion", 0.664],
+    [
+      "roman-numeral-analysis-for-beginners",
+      "writing-your-first-chord-progression",
+      0.516
+    ],
+    ["secondary-dominants", "voice-leading-for-four-parts", 0.566],
+    ["setting-up-your-project", "sprites-and-assets", 0.358],
+    ["seventh-chords-and-their-qualities", "the-twelve-bar-blues", 0.528],
+    [
+      "seventh-chords-and-their-qualities",
+      "writing-your-first-chord-progression",
+      0.679
+    ],
+    ["shapes-of-molecules-with-vsepr", "what-atoms-are-made-of", 0.62],
+    ["sharps-flats-and-naturals-explained", "spectroscopy-basics", 0.64],
+    ["shipping-your-first-game", "sprites-and-assets", 0.38],
+    ["simple-and-compound-meter", "simple-harmonic-motion", 0.656],
+    ["simple-and-compound-meter", "the-simple-pendulum", 0.693],
+    ["simple-harmonic-motion", "standing-waves-and-resonance", 0.591],
+    ["simple-harmonic-motion", "the-simple-pendulum", 0.753],
+    ["simple-harmonic-motion", "uniform-circular-motion", 0.69],
+    ["simple-harmonic-motion", "waves-on-a-string", 0.647],
+    ["simplifying-algebraic-fractions", "working-with-fractions", 0.782],
+    ["solutions-and-solubility", "titration-step-by-step", 0.547],
+    ["song-form-verse-chorus-and-bridge", "transposing-a-melody", 0.587],
+    ["sorting-with-merge-sort", "sorting-with-quicksort", 0.793],
+    ["sorting-with-merge-sort", "stacks-and-queues", 0.544],
+    ["sound-waves-and-hearing", "standing-waves-and-resonance", 0.743],
+    ["sound-waves-and-hearing", "waves-on-a-string", 0.744],
+    ["specific-heat-capacity", "temperature-and-thermal-expansion", 0.688],
+    ["spectroscopy-basics", "states-of-matter-and-phase-changes", 0.64],
+    ["spectroscopy-basics", "styling-pages-with-css", 0.606],
+    ["spectroscopy-basics", "what-atoms-are-made-of", 0.712],
+    ["sprites-and-assets", "unity-import-character", 0.366],
+    ["stacks-and-queues", "writing-loops-in-python", 0.553],
+    [
+      "standard-deviation-and-spread",
+      "the-derivative-as-a-rate-of-change",
+      0.612
+    ],
+    ["standard-deviation-and-spread", "the-simple-pendulum", 0.6],
+    ["standing-waves-and-resonance", "waves-on-a-string", 0.734],
+    ["statistics-how-to-analyse-data", "understanding-functions", 0.348],
+    ["systems-of-linear-equations", "vectors-introduction", 0.57],
+    [
+      "testing-pages-on-small-screens",
+      "testing-python-code-with-pytest",
+      0.577
+    ],
+    ["testing-pages-on-small-screens", "writing-unit-tests", 0.63],
+    [
+      "testing-python-code-with-pytest",
+      "working-with-strings-in-python",
+      0.683
+    ],
+    ["the-binomial-theorem", "the-pythagorean-theorem", 0.559],
+    ["the-circle-of-fifths-in-practice", "the-unit-circle", 0.745],
+    [
+      "the-circle-of-fifths-in-practice",
+      "writing-your-first-chord-progression",
+      0.637
+    ],
+    ["the-first-law-of-thermodynamics", "the-ideal-gas-law", 0.567],
+    ["the-pythagorean-theorem", "the-unit-circle", 0.553],
+    ["the-structure-of-the-atomic-nucleus", "what-atoms-are-made-of", 0.667],
+    ["the-twelve-bar-blues", "writing-your-first-chord-progression", 0.503],
+    ["the-unit-circle", "working-with-fractions", 0.69],
+    ["torque-and-rotational-equilibrium", "work-done-by-a-force", 0.615],
+    ["trigonometric-identities", "understanding-functions", 0.593],
+    ["understanding-functions", "understanding-mass-and-weight", 0.659],
+    [
+      "understanding-functions",
+      "understanding-note-durations-and-rests",
+      0.665
+    ],
+    ["unity-character-movement", "using-git-for-version-control", 0.366],
+    [
+      "using-modules-and-packages-in-python",
+      "working-with-strings-in-python",
+      0.764
+    ],
+    ["variables-and-expressions", "variables-values-and-memory", 0.745],
+    [
+      "working-with-dates-and-times-in-python",
+      "working-with-strings-in-python",
+      0.8
+    ],
+    [
+      "working-with-dates-and-times-in-python",
+      "writing-loops-in-python",
+      0.766
+    ],
+    ["working-with-strings-in-python", "writing-loops-in-python", 0.824],
+    [
+      "writing-a-melody-over-chords",
+      "writing-your-first-chord-progression",
+      0.793
+    ],
+    ["writing-loops-in-python", "writing-unit-tests", 0.662]
+  ]
+}

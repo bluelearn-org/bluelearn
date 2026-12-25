@@ -1,0 +1,1196 @@
+.atl {
+  --atl-inset: 16px;
+  --atl-tone: var(--accent);
+  --atl-shadow: 0 2px 7px rgb(24 43 66 / 5%);
+  --atl-deep-shadow: 0 10px 36px rgb(24 43 66 / 14%), 0 2px 6px rgb(24 43 66 / 5%);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: max-content minmax(560px, 1fr);
+  min-height: var(--room);
+  isolation: isolate;
+  color: var(--ink);
+  background: var(--paper);
+}
+[data-theme="night"] .atl {
+  --atl-shadow: none;
+  --atl-deep-shadow: 0 10px 40px rgb(0 0 0 / 36%);
+}
+.atl-head,
+.atl-actions,
+.atl-hud,
+.atl-find,
+.atl-tools,
+.atl-options,
+.atl-crumbs,
+.atl-zoom,
+.atl-legend,
+.atl-legend span,
+.atl-card-meta,
+.atl-settings header,
+.atl-popover header,
+.atl-guide-actions,
+.atl-copy header,
+.atl-copy form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.atl-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px var(--pad);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--rule);
+}
+.atl-head h1 {
+  font-size: clamp(23px, 2vw, 30px);
+}
+.atl-summary {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: var(--meta-size);
+  font-variant-numeric: tabular-nums;
+}
+.atl-actions {
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.atl-studies {
+  position: relative;
+  color: var(--accent);
+}
+.atl-studies select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.atl-studies:focus-within {
+  outline: 2px solid var(--mark);
+}
+.atl-actions [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.atl-actions [aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+/* The camera only transforms the world. Its instruments stay on the paper. */
+.atl-work {
+  position: relative;
+  overflow: clip;
+}
+.atl-stage,
+.atl-list,
+.atl-world,
+.atl-scene,
+.atl-sky,
+.atl-wires {
+  position: absolute;
+  inset: 0;
+}
+.atl-stage {
+  --atl-top: 68px;
+  --atl-bottom: 68px;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  cursor: grab;
+  user-select: none;
+}
+.atl-scenery,
+.atl-scenery::before,
+.atl-scenery::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.atl-scenery {
+  background: radial-gradient(ellipse at 50% 45%, light-dark(#edf6ff, #182944), transparent 73%),
+    linear-gradient(150deg, light-dark(#f8f6ff, #14182b), light-dark(#f3faff, #0e1624));
+}
+.atl-scenery::before,
+.atl-scenery::after {
+  content: "";
+  transition: opacity 540ms ease;
+}
+.atl-scenery::before {
+  background: url("/atlas/starlight.svg") center;
+  opacity: .84;
+}
+.atl-scenery::after {
+  background: linear-gradient(light-dark(#e6f7ff66, #10263c88), light-dark(#e6f7ff66, #10263c88)),
+    url("/atlas/ripples.svg") center,
+    radial-gradient(ellipse, light-dark(#c0f2f5, #14475b), light-dark(#e6f7ff, #10263c));
+  opacity: 0;
+}
+.atl-stage:not([data-altitude="orbit"]) .atl-scenery::before {
+  opacity: 0;
+}
+.atl-stage[data-altitude="sea"] .atl-scenery::after {
+  opacity: 1;
+}
+.atl-stage[data-altitude="surface"] .atl-scenery {
+  background: radial-gradient(circle, color-mix(in srgb, var(--strong) 32%, transparent) 1px, transparent 1.3px)
+    center / 24px 24px, color-mix(in srgb, var(--panel) 42%, var(--paper));
+}
+.atl-stage[data-altitude="surface"] .atl-scenery::after {
+  opacity: .08;
+}
+.atl-stage.is-panning {
+  cursor: grabbing;
+}
+.atl-work > :focus-visible {
+  outline-offset: -3px;
+}
+.atl-world,
+.atl-scene {
+  transform-origin: 0 0;
+}
+.atl-defs {
+  position: absolute;
+  pointer-events: none;
+}
+.atl-hud {
+  position: absolute;
+  z-index: 2;
+  inset-inline: var(--atl-inset);
+  justify-content: space-between;
+  pointer-events: none;
+  font: 550 13px/1.25 var(--sans);
+}
+.atl-top {
+  top: var(--atl-inset);
+  flex-wrap: wrap;
+}
+.atl-bottom {
+  bottom: var(--atl-inset);
+}
+.atl-pill,
+.atl-settings,
+.atl-popover {
+  pointer-events: auto;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: var(--atl-shadow);
+}
+.atl-pill {
+  min-height: 42px;
+  border-radius: var(--control-radius);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+.atl-find {
+  min-width: 0;
+  flex: 1 1 330px;
+}
+.atl-crumbs {
+  flex: none;
+  padding-inline: 15px;
+  cursor: default;
+  white-space: nowrap;
+}
+.atl-crumbs svg {
+  flex: none;
+  color: var(--accent);
+}
+.atl-crumbs [data-act="islands"]::before,
+.atl-crumbs [data-current]::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--muted);
+}
+.atl-hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 4px;
+  color: var(--muted);
+  text-shadow: 0 1px 5px var(--paper);
+}
+.atl-hint svg, .atl-zoom [data-act="up"] {
+  color: var(--accent);
+}
+.atl-stage[data-altitude="sea"] .atl-hint svg {
+  display: none;
+}
+.atl-stage[data-altitude="sea"] .atl-hint::before,
+.atl-stage[data-altitude="surface"] .atl-legend::before {
+  content: "";
+  width: 66px;
+  height: 52px;
+  background: url("/atlas/adam-landing.webp") center / 85px auto no-repeat;
+}
+.atl-stage[data-altitude="surface"] .atl-legend::before {
+  width: 46px;
+  height: 36px;
+  background-size: 60px;
+}
+@media (min-width: 980px) {
+  .atl-crumbs [data-current] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .atl-crumbs [data-current]::before {
+    margin: 0;
+    width: 38px;
+    line-height: 28px;
+    background: var(--landmark) right center / 28px auto no-repeat;
+  }
+}
+.atl-crumbs button {
+  height: 40px;
+  color: var(--accent);
+}
+.atl-crumbs button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.atl-jump {
+  min-width: 0;
+  width: clamp(136px, 15vw, 232px);
+  padding-inline: 8px;
+}
+.atl-jump select {
+  width: 100%;
+  height: 40px;
+  padding-inline: 4px;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 18px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.atl-jump:hover,
+.atl-tools .icon-btn:hover,
+.atl-copy-body:hover {
+  border-color: var(--strong);
+  color: var(--accent);
+  background: var(--paper);
+}
+.atl-tools {
+  margin-inline-start: auto;
+}
+.atl-options {
+  gap: 2px;
+  padding: 4px;
+}
+.atl-options button {
+  min-height: 32px;
+  padding-inline: 12px;
+  color: var(--muted);
+  border-radius: 18px;
+  white-space: nowrap;
+}
+.atl-options button:hover,
+.atl-zoom button:hover,
+.atl-destinations button:hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+.atl-options [aria-pressed="true"],
+.atl-options [aria-pressed="true"]:hover,
+.atl-tools [aria-expanded="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.atl-copy-body {
+  padding-inline: 14px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.atl-legend {
+  padding-inline: 15px;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: default;
+}
+.atl-legend span::before {
+  content: "";
+  width: 22px;
+  border-top: 2px solid var(--accent);
+}
+.atl-legend span:nth-child(2)::before {
+  border-top-style: dotted;
+}
+.atl-zoom [data-act="up"] {
+  display: flex;
+  gap: 6px;
+}
+.atl-zoom {
+  gap: 0;
+  padding-inline: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.atl-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 34px;
+  padding-inline: 9px;
+  border-radius: 18px;
+}
+.atl-zoom [data-act="reset"] {
+  min-width: 56px;
+}
+.atl-zoom [data-act="fit"],
+.atl-zoom [data-act="up"] {
+  padding-inline: 12px;
+  color: var(--accent);
+}
+
+/* Keep subject colour in the orbital glyphs. The reading surface uses paper and ink. */
+.atl-planet,
+.atl-asteroid {
+  --atl-tone: light-dark(oklch(42% 0.075 var(--bp-hue)), oklch(78% 0.065 var(--bp-hue)));
+}
+.atl-sky,
+.atl-wires {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+.atl-orbit,
+.atl-chord,
+.atl-wires path {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--strong);
+  stroke-width: 1;
+}
+.atl-orbit {
+  stroke: light-dark(#89a9cc, #7997c9);
+  opacity: .36;
+}
+.atl-orbit.is-belt {
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  opacity: .46;
+}
+.atl-chord {
+  stroke: var(--accent);
+  opacity: 0;
+  stroke-dasharray: 4 6;
+  transition: opacity var(--motion-highlight), stroke-width var(--motion-highlight);
+}
+.atl-chord.is-strong {
+  stroke-dasharray: none;
+}
+.atl-chord.is-active {
+  opacity: 0.92;
+  stroke-width: 2;
+}
+.atl-planet,
+.atl-asteroid,
+.atl-island,
+.atl-tier,
+.atl-card,
+.atl-portal {
+  position: absolute;
+}
+.atl-planet {
+  border-radius: 50%;
+  color: var(--atl-tone);
+}
+.atl-disc {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, currentColor 24%, transparent), transparent);
+}
+.atl-disc img,
+.atl-island img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 320ms var(--motion-ease-out);
+  filter: drop-shadow(0 5px 5px rgb(10 26 60 / 17%));
+}
+.atl-planet.is-sun .atl-disc {
+  background: url("/atlas/sunlight.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 28px rgb(255 198 95 / 24%));
+}
+.atl-planet.is-sun img {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+}
+.atl-caption,
+.atl-island {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: var(--muted);
+  text-align: center;
+  font: 510 clamp(14px, 12px / var(--atl-scale, 1), 21px)/1.2 var(--sans);
+  text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper);
+}
+.atl-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.atl-caption strong,
+.atl-island strong {
+  color: var(--ink);
+  font: 690 clamp(19px, 16px / var(--atl-scale, 1), 26px)/1.15 var(--sans);
+  letter-spacing: -.025em;
+}
+.atl-planet.is-sun strong {
+  font-size: 1.55em;
+}
+.atl-planet:is(:hover, :focus-visible),
+.atl-island:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+.atl-planet:is(:hover, :focus-visible) img {
+  transform: translateY(-4px) rotate(-5deg) scale(1.11);
+}
+.atl-planet:is(:hover, :focus-visible) strong {
+  color: var(--atl-tone);
+}
+.atl-asteroid {
+  border-radius: 50%;
+  color: var(--atl-tone);
+  background: url("/atlas/rock.svg") center / cover no-repeat;
+}
+.atl-asteroid::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100%, 24px / var(--atl-scale, 1));
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.atl-asteroid:is(:hover, :focus-visible, .is-selected) {
+  z-index: 1;
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.atl-planet.is-route .atl-disc,
+.atl-asteroid.is-route {
+  outline: 3px solid var(--mark);
+  outline-offset: 6px;
+}
+.atl-island {
+  align-content: start;
+  border-radius: 25%;
+  color: light-dark(#315b6d, #b0d7e5);
+}
+.atl-island img {
+  width: 81%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.atl-island:is(:hover, :focus-visible) img {
+  transform: translateY(-7px) scale(1.09);
+}
+.atl-island.is-route strong,
+.atl-island:is(:hover, :focus-visible) strong {
+  color: var(--accent);
+}
+.atl-passage {
+  stroke: light-dark(#427d91, #9bd9e7);
+  stroke-linecap: round;
+  stroke-width: 2;
+  stroke-dasharray: 3 8;
+  opacity: .6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Open strata, with one shared origin for cards, tier labels and leaders. */
+.atl-tier {
+  pointer-events: none;
+}
+.atl-tier h2 {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  padding-inline: 10px;
+  color: var(--muted);
+  background: var(--paper);
+  font: 600 14px/25px var(--mono);
+  letter-spacing: -0.02em;
+}
+/* Keep the first card's vertical port clear of the tier heading. */
+@media (min-width: 768px) {
+  .atl:not([data-dir="flow-right"]) .atl-tier h2 {
+    padding: 5px 0;
+    font: 600 12px/17px var(--mono);
+    white-space: nowrap;
+  }
+}
+.atl-wires path {
+  stroke-width: 1.25;
+  stroke-linejoin: miter;
+  stroke: var(--strong);
+}
+.atl-wires .is-near {
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-dasharray: 1 5;
+  stroke: var(--strong);
+  opacity: 0.55;
+}
+.atl-wires.is-tracing path:not(.is-active, .is-route) {
+  opacity: 0.16;
+}
+.atl-wires .is-hidden {
+  display: none;
+}
+.atl-wires .is-route,
+.atl-wires .is-active {
+  opacity: 1;
+  stroke: var(--mark);
+  stroke-width: 2;
+}
+.atl-wires .is-near.is-active {
+  stroke: var(--accent);
+}
+#atl-arrow polygon {
+  fill: var(--accent);
+  fill: context-stroke;
+}
+.atl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: start;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--rule);
+}
+.atl-card:not(.is-request) {
+  --ribbon: light-dark(oklch(64% .13 var(--bp-hue)), oklch(78% .105 var(--bp-hue)));
+  border-color: color-mix(in srgb, var(--ribbon) 36%, var(--rule));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--ribbon) 15%, transparent);
+}
+.atl-card:not(.is-request)::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 14px;
+  width: 14px;
+  height: 20px;
+  background: var(--ribbon);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);
+}
+.atl-card:not(.is-request) .atl-card-meta {
+  padding-right: 24px;
+}
+@media (min-width: 768px) {
+  .atl-world.is-distant .atl-card {
+    justify-content: center;
+    padding: 8px 14px;
+  }
+  .atl-world.is-distant .atl-card-meta {
+    display: none;
+  }
+  .atl-world.is-distant .atl-card strong {
+    font-size: clamp(17px, 14px / var(--atl-scale), 24px);
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+  .atl-world.is-distant .atl-card:not(.is-request) strong {
+    padding-right: 13px;
+  }
+  .atl-world.is-distant .atl-card.is-request strong::before {
+    content: "+ ";
+    color: var(--accent);
+  }
+  .atl-world.is-distant .atl-tier h2 {
+    background: transparent;
+    font: 600 clamp(15px, 12px / var(--atl-scale), 20px)/1.1 var(--sans);
+  }
+}
+.atl-card.is-request {
+  border: 1px dashed var(--strong);
+  background: color-mix(in srgb, var(--panel) 45%, var(--paper));
+  color: var(--muted);
+}
+.atl-card.is-request .atl-card-meta {
+  color: var(--accent);
+}
+.atl-card.is-request:is(:hover, :focus-visible, .is-selected) {
+  color: var(--ink);
+}
+.atl-card.is-independent {
+  border-style: dashed;
+}
+.atl-card-meta {
+  width: 100%;
+  color: var(--muted);
+  font: 540 12px/1.2 var(--mono);
+}
+.atl-card-meta span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.atl-card-meta span + span {
+  flex: none;
+  margin-inline-start: auto;
+}
+.atl-card strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+  font: 600 16px/1.2 var(--sans);
+  letter-spacing: -0.02em;
+}
+.atl[data-density="compact"] .atl-card {
+  padding: 9px 12px;
+  gap: 5px;
+}
+.atl[data-density="compact"] .atl-card strong {
+  font-size: 15px;
+}
+.atl .atl-card:is(.is-linked, :hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.atl .atl-card.is-selected {
+  border-color: var(--mark);
+  box-shadow: inset 0 0 0 1px var(--mark);
+}
+.atl-card.is-route .atl-card-meta,
+.atl-list-row:is(.is-selected, .is-route) {
+  border-inline-start: 4px solid var(--mark);
+  padding-inline-start: 8px;
+}
+.atl-portal,
+.atl-chip {
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  color: var(--accent);
+  background: var(--paper);
+  font: 580 13px/1.3 var(--sans);
+}
+.atl-portal:hover,
+.atl-chip:hover {
+  color: var(--paper);
+  background: var(--atl-tone);
+}
+.atl-empty {
+  padding: 16px;
+  color: var(--muted);
+}
+
+/* Native controls in both floating sheets remain outside the pan gesture. */
+.atl-settings,
+.atl-popover {
+  position: absolute;
+  z-index: 3;
+  max-height: calc(100% - var(--atl-top) - var(--atl-bottom));
+  padding: 0 16px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+  border-radius: 16px;
+  box-shadow: var(--atl-deep-shadow);
+  cursor: auto;
+  user-select: text;
+  font-size: 14px;
+}
+.atl-settings {
+  z-index: 4;
+  top: var(--atl-top);
+  right: var(--atl-inset);
+  width: min(368px, 100% - 2 * var(--atl-inset));
+}
+.atl-settings header,
+.atl-popover header,
+.atl-copy header {
+  justify-content: space-between;
+}
+.atl-settings header,
+.atl-popover header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  margin-inline: -16px;
+  padding: 4px 6px 0 16px;
+}
+.atl-settings h2 {
+  font-size: 18px;
+}
+.atl-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.atl-setting:has([data-pref="calculation"]) {
+  grid-template-columns: 1fr;
+}
+.atl-setting [data-pref="calculation"] {
+  flex: 1;
+}
+.atl-setting h3,
+.atl-links h3 {
+  font: 600 13px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.atl-setting p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.atl-setting .atl-options {
+  padding: 3px;
+  background: var(--panel);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 540 12px/1.25 var(--sans);
+}
+.atl-setting .atl-options button {
+  min-height: 28px;
+  padding-inline: 8px;
+}
+.atl-settings [data-act="defaults"] {
+  min-height: 36px;
+  font-weight: 540;
+}
+.atl-popover {
+  width: min(340px, 100% - 28px);
+}
+.atl-popover:focus {
+  outline: none;
+}
+.atl-eyebrow {
+  color: var(--atl-tone);
+  font: 590 12px/1.4 var(--mono);
+}
+.atl-popover h2 {
+  font-size: 20px;
+  font-weight: 590;
+}
+.atl-byline {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.atl-description {
+  margin-top: 10px;
+  line-height: 1.45;
+}
+.atl-popover p:empty,
+.atl-links:empty {
+  display: none;
+}
+.atl-guide-actions {
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.atl-guide-actions .btn {
+  flex: 1 0 auto;
+  padding-inline: 9px;
+  font-size: 13px;
+}
+.atl-guide-actions .btn.primary {
+  color: var(--paper);
+  background: var(--atl-tone);
+  border-color: var(--atl-tone);
+}
+.atl-guide-actions .btn.primary:hover {
+  background: var(--ink);
+}
+.atl-links {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+.atl-links section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.atl-links h3 {
+  flex: 0 0 100%;
+  color: var(--muted);
+}
+.atl-chip {
+  text-align: start;
+  min-height: 32px;
+}
+
+/* Linear reading and local copies. */
+.atl-list {
+  padding: 16px var(--pad) 56px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.atl-list-body + .atl-list-body {
+  margin-top: 44px;
+}
+.atl-list-body > h2 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.atl-list-row small {
+  color: var(--muted);
+}
+.atl-tier-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.atl-tier-group h3 {
+  color: var(--atl-tone);
+  font: 600 14px/1.4 var(--mono);
+  letter-spacing: normal;
+}
+.atl-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-block-end: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.atl-list-row .btn {
+  padding-inline: 8px;
+  font-size: 13px;
+}
+.atl-copy {
+  width: min(460px, 92vw);
+  max-height: 80dvh;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+.atl-copy::backdrop {
+  background: var(--veil);
+}
+.atl-copy header {
+  margin-bottom: 8px;
+}
+.atl-copy .notice,
+.atl-destinations:not(:empty),
+.atl-copy form {
+  margin-top: 16px;
+}
+.atl-copy form {
+  flex-wrap: wrap;
+}
+.atl-copy input {
+  min-width: 0;
+  min-height: 42px;
+  padding-inline: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--control-radius);
+  flex: 1 1 12rem;
+  font-size: 16px;
+}
+.atl-destinations button {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  text-align: start;
+}
+.atl-copied {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 16px;
+  margin-inline: auto;
+  width: min(36rem, 100% - 16px);
+  max-height: 80%;
+  overflow: auto;
+  border-radius: var(--control-radius);
+  box-shadow: var(--atl-shadow);
+}
+
+@media (max-width: 979px) {
+  .atl {
+    --atl-inset: 10px;
+  }
+  .atl-find {
+    flex-basis: 300px;
+  }
+  .atl-tools .atl-options button {
+    padding-inline: 9px;
+  }
+  .atl-copy-body span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 767px) {
+  body:has(.atl-stage:not([hidden]) .atl-popover:not([hidden])) .notice[data-passing] {
+    inset-block: calc(var(--bar) + 8px) auto;
+  }
+  .atl {
+    --atl-inset: 8px;
+  }
+  .atl-head {
+    gap: 6px;
+    padding: 8px;
+  }
+  .atl-actions {
+    gap: 4px;
+  }
+  .atl-actions .btn {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .atl-top,
+  .atl-tools,
+  .atl-find {
+    gap: 5px;
+  }
+  .atl-top {
+    font-size: 12px;
+  }
+  .atl-find,
+  .atl-tools {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .atl-crumbs {
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 10px;
+  }
+  .atl-stage[data-altitude="surface"] .atl-crumbs {
+    flex: 1 0 100%;
+  }
+  .atl-stage[data-altitude="surface"] .atl-find {
+    flex-wrap: wrap;
+  }
+  .atl-stage[data-altitude="orbit"] .atl-find {
+    flex: 1;
+  }
+  .atl-stage[data-altitude="orbit"] .atl-tools {
+    flex: none;
+  }
+  .atl-crumbs [data-current] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .atl-jump {
+    flex: 1;
+    width: auto;
+    padding-inline: 3px;
+  }
+  .atl-jump select {
+    font-size: 16px;
+  }
+  .atl-tools .atl-options {
+    flex: 1;
+    justify-content: space-between;
+    padding: 2px;
+  }
+  .atl-tools .atl-options button {
+    flex: 1;
+    padding-inline: 5px;
+    min-height: 36px;
+  }
+  .atl-copy-body {
+    padding-inline: 8px;
+  }
+  .atl-bottom {
+    display: none;
+  }
+  .atl-stage {
+    cursor: auto;
+  }
+  .atl-world {
+    inset: var(--atl-top) 0 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .atl-scene,
+  .atl-island,
+  .atl-planet,
+  .atl-asteroid,
+  .atl-caption,
+  .atl-tier,
+  .atl-card,
+  .atl-portal {
+    position: relative;
+    inset: auto;
+  }
+  .atl-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 8px 24px;
+  }
+  .atl-solar,
+  .atl-sea {
+    grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+    gap: 16px 8px;
+  }
+  .atl-planet {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding-block: 8px;
+    border-radius: var(--control-radius);
+  }
+  .atl-cluster {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+  }
+  .atl-cluster.is-sun,
+  .atl-solar > h2,
+  .atl-solar > .atl-asteroid {
+    grid-column: 1 / -1;
+  }
+  .atl-disc {
+    width: 98px;
+    height: 98px;
+  }
+  .atl-planet.is-sun .atl-disc {
+    width: 132px;
+    height: 132px;
+  }
+  .atl-island img {
+    width: 90%;
+  }
+  .atl-island {
+    font-size: 12px;
+    min-width: 0;
+  }
+  .atl-island strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .atl-caption {
+    transform: none;
+    font-size: 12px;
+  }
+  .atl-caption strong {
+    font-size: 16px;
+  }
+  .atl-asteroid,
+  .atl-asteroid:is(:hover, :focus-visible, .is-selected) {
+    min-height: 48px;
+    padding: 10px;
+    min-width: 0;
+    color: var(--muted);
+    border: 1px dashed var(--rule);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    text-align: start;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .atl-asteroid::after {
+    display: none;
+  }
+  .atl-asteroid.is-selected {
+    outline: 2px solid var(--mark);
+    outline-offset: 2px;
+  }
+  .atl-tier {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+    gap: 12px;
+    padding: 8px;
+    pointer-events: auto;
+  }
+  .atl-tier h2 {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+  .atl-card strong {
+    display: block;
+    overflow: visible;
+  }
+  .atl-portal,
+  .atl-chip,
+  .atl-setting .atl-options button {
+    min-height: 40px;
+  }
+  .atl-popover {
+    inset: auto 8px 8px;
+    width: auto;
+    max-height: 44%;
+  }
+  .atl-guide-actions {
+    position: sticky;
+    bottom: -16px;
+    padding-block: 8px;
+    background: var(--paper);
+  }
+  .atl-settings {
+    width: calc(100% - 16px);
+    max-width: 380px;
+  }
+  .atl-list {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 400px) {
+  .atl-studies svg {
+    display: none;
+  }
+  .atl-setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atl-setting .atl-options button {
+    flex: 1;
+  }
+  .atl-tools .atl-options button {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atl *, .atl *::before, .atl *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.atl[data-motion="instant"] *,
+.atl[data-motion="instant"] *::before,
+.atl[data-motion="instant"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

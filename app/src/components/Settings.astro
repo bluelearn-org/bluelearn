@@ -1,0 +1,81 @@
+---
+import AccountSecurity from "./AccountSecurity.astro";
+import PageHeading from "./PageHeading.astro";
+import Profile from "./Profile.astro";
+---
+
+<template id="settings-template">
+  <header class="page-head">
+    <PageHeading page="settings">
+      <h1>Settings</h1>
+    </PageHeading>
+  </header>
+  <Profile />
+  <AccountSecurity />
+  <section class="personal-sheet" aria-label="Reading history">
+    <label>
+      <input
+        type="checkbox"
+        name="rememberHistory"
+        aria-describedby="history-hint"
+      />
+      <span data-history-label>Remember reading history</span>
+    </label>
+    <p id="history-hint"></p>
+  </section>
+  <div class="personal-sheet">
+    <h2>This browser</h2>
+    <p>These choices apply to everyone who uses this browser profile.</p>
+    <fieldset>
+      <legend>Paper</legend>
+      <label>
+        <input type="radio" name="paper" value="day" />
+        Light
+      </label>
+      <label>
+        <input type="radio" name="paper" value="night" />
+        Dark
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Text size</legend>
+      {["auto", "14", "16", "18"].map((size) => (
+        <label>
+          <input type="radio" name="textSize" value={size} />
+          {size === "auto" ? "Automatic" : `${size}px`}
+        </label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Typeface</legend>
+      {[
+        ["mona", "Mona Sans"],
+        ["system", "System sans"],
+        ["serif", "Serif"],
+        ["mono", "JetBrains Mono"],
+      ].map(([value, name]) => (
+        <label data-face={value}>
+          <input type="radio" name="typeface" value={value} />
+          {name}
+        </label>
+      ))}
+    </fieldset>
+    <section class="prose settings-preview" aria-label="Reading preview">
+      <h3>Why do stars twinkle?</h3>
+      <p>
+        Light from a star passes through layers of air at different
+        temperatures. As the air moves, it bends the light just enough to make
+        the star appear to flicker.
+      </p>
+    </section>
+    <fieldset id="path-direction">
+      <legend>Path direction</legend>
+    </fieldset>
+  </div>
+</template>
+
+<template id="path-direction-option">
+  <label>
+    <input type="radio" name="direction" />
+  </label>
+</template>

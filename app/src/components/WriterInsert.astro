@@ -1,0 +1,51 @@
+---
+import Notice from "../primitives/Notice.astro";
+---
+
+<dialog class="bpw-insert" aria-labelledby="bpw-insert-title">
+  <form method="dialog" novalidate>
+    <h2 id="bpw-insert-title">Insert link</h2>
+    <div data-insert-fields="link">
+      <label>
+        <span>Link text</span>
+        <input name="text" type="text" />
+      </label>
+      <label>
+        <span>Web address</span>
+        <input
+          name="url"
+          type="url"
+          placeholder="https://"
+          aria-describedby="bpw-insert-error"
+          required
+        />
+      </label>
+    </div>
+    <div data-insert-fields="image" hidden>
+      <label>
+        <span>Image file</span>
+        <input
+          name="file"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          aria-describedby="bpw-insert-local bpw-insert-error"
+          required
+        />
+      </label>
+      <label>
+        <span>Alt text</span>
+        <input name="alt" type="text" />
+      </label>
+      <p id="bpw-insert-local">Images are saved on this device only.</p>
+    </div>
+    <Notice id="bpw-insert-error" tone="error" />
+    <footer>
+      <button class="btn" type="button">
+        Cancel
+      </button>
+      <button class="btn primary" type="submit">
+        Insert link
+      </button>
+    </footer>
+  </form>
+</dialog>

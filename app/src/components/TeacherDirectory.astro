@@ -1,0 +1,92 @@
+---
+import { ChevronLeft, ChevronRight, Sun } from "@lucide/astro";
+import SearchField from "./SearchField.astro";
+import PageHeading from "./PageHeading.astro";
+---
+
+<template id="teachers-template">
+  <div class="rd-teachers rd-directory">
+    <aside class="rd-roster">
+      <PageHeading page="teachers"><h1>Teachers</h1></PageHeading>
+      <SearchField
+        class="rd-search"
+        label="Search teachers, guides or subjects"
+        placeholder="Teacher, guide or subject"
+        autocomplete="off"
+      />
+      <nav aria-label="Teacher profiles"></nav>
+    </aside>
+    <div class="rd-feed">
+      <section class="rd-daily">
+        <header class="rd-heading">
+          <h2>
+            <Sun aria-hidden="true" size={18} stroke-width={1.7} />
+            Today’s picks
+          </h2>
+          <time></time>
+        </header>
+        <div class="rd-tiles"></div>
+      </section>
+      <p class="rd-matches" role="status"></p>
+      <div class="rd-channels"></div>
+    </div>
+  </div>
+</template>
+
+<template id="teachers-empty-template">
+  <div class="rd-teachers">
+    <header class="page-head">
+      <PageHeading page="teachers"><h1>Teachers</h1></PageHeading>
+    </header>
+    <p class="rd-empty">No published guides to show yet.</p>
+  </div>
+</template>
+
+<template id="teacher-roster-entry-template">
+  <a>
+    <span>
+      <small></small>
+    </span>
+  </a>
+</template>
+
+<template id="teacher-channel-template">
+  <section class="rd-channel">
+    <header class="rd-heading">
+      <h2>
+        <a class="rd-signature">
+          <span class="bp-forward"></span>
+        </a>
+      </h2>
+    </header>
+    <div class="rd-tiles" aria-live="polite"></div>
+  </section>
+</template>
+
+<template id="teacher-channel-controls-template">
+  <div class="rd-turn">
+    <button type="button" class="icon-btn" disabled>
+      <ChevronLeft aria-hidden="true" size={18} stroke-width={1.7} />
+    </button>
+    <button type="button" class="icon-btn">
+      <ChevronRight aria-hidden="true" size={18} stroke-width={1.7} />
+    </button>
+  </div>
+</template>
+
+<template id="teacher-tile-template">
+  <article class="rd-tile">
+    <a class="rd-open">
+      <span class="rd-cover">
+        <small></small>
+      </span>
+      <div>
+        <h3></h3>
+        <p>
+          <time></time>
+        </p>
+      </div>
+    </a>
+    <a class="rd-credit"></a>
+  </article>
+</template>

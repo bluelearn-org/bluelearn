@@ -1,0 +1,158 @@
+---
+import { ArrowLeft, Bookmark, ChevronDown, Copy, PenLine } from "@lucide/astro";
+import Screen from "../layouts/Screen.astro";
+import Notice from "../primitives/Notice.astro";
+import PageHeading from "../components/PageHeading.astro";
+import CommunityArticle from "../components/CommunityArticle.astro";
+import EditionChange from "../components/EditionChange.astro";
+import EditionComparison from "../components/EditionComparison.astro";
+---
+
+<Screen page="community">
+  <template id="community-list">
+    <div class="community-page">
+      <header class="community-row">
+        <PageHeading page="guide">
+          <a class="text-link" href="/community/" hidden>
+            All Community guides
+          </a>
+          <h1>Community</h1>
+        </PageHeading>
+        <a class="btn primary" href="/drafts/">
+          <PenLine size={17} aria-hidden="true" /> My drafts
+        </a>
+      </header>
+      <Notice data-empty />
+      <div data-guides></div>
+      <nav class="community-row" aria-label="Community pages">
+        <a class="btn" hidden>
+          Newer guides
+        </a>
+        <a class="btn" hidden>
+          Older guides
+        </a>
+      </nav>
+    </div>
+  </template>
+  <template id="community-guide">
+    <article class="community-guide">
+      <h2>
+        <a class="bp-forward"></a>
+      </h2>
+      <div class="community-row">
+        <a class="text-link"></a>
+        <span class="eyebrow"></span>
+        <time class="eyebrow"></time>
+      </div>
+      <p></p>
+      <p class="muted"></p>
+    </article>
+  </template>
+  <template id="community-reader">
+    <div class="community-page community-sheet">
+      <nav class="community-row edition-actions" aria-label="Edition actions">
+        <a class="text-link" href="/community/" aria-label="Back to Community">
+          <ArrowLeft size={17} aria-hidden="true" /> <span>Community</span>
+        </a>
+        <button type="button" class="btn" data-save>
+          <Bookmark size={17} aria-hidden="true" /> <span>Save</span>
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-copy
+          aria-label="Copy link to this edition"
+        >
+          <Copy size={17} aria-hidden="true" /> Copy link
+        </button>
+      </nav>
+      <Notice data-share />
+      <CommunityArticle>
+        <nav class="community-history" aria-label="Edition history" hidden>
+          <a class="text-link" data-newest hidden></a>
+          <details>
+            <summary>
+              <span></span>
+              <ChevronDown aria-hidden="true" size={18} />
+            </summary>
+            <form class="community-row" action="/community/" autocomplete="off">
+              <input type="hidden" name="edition" />
+              <label>
+                <span>Compare with</span>
+                <select name="compare"></select>
+              </label>
+              <button class="btn" type="submit">
+                Show changes
+              </button>
+            </form>
+            <ol></ol>
+          </details>
+        </nav>
+        <EditionComparison />
+      </CommunityArticle>
+      <section class="community-decision" hidden aria-label="Verification">
+        <p>
+          Verification applies only to this edition. It does not add the guide
+          to an official path.
+        </p>
+        <form autocomplete="off">
+          <label>
+            <input type="checkbox" required />I checked <strong></strong>{" "}
+            against the{" "}
+            <a
+              class="text-link"
+              href="https://app.bluelearn.org/browse?q=bluelearn+content+standards"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Bluelearn Content Standards
+            </a>
+            . It meets the standards.
+          </label>
+          <button class="btn primary" type="submit" disabled>
+            Verify edition
+          </button>
+        </form>
+      </section>
+      <Notice data-verification />
+    </div>
+  </template>
+  <template id="community-edition">
+    <li>
+      <a>
+        <span>
+          <span data-label></span>
+          <span data-latest hidden>
+            Latest
+          </span>
+        </span>
+        <time></time>
+      </a>
+    </li>
+  </template>
+  <EditionChange />
+  <template id="community-closed">
+    <div class="boot">
+      <h1></h1>
+      <Notice>
+        <button slot="action" type="button" class="btn"></button>
+      </Notice>
+    </div>
+  </template>
+  <template id="community-unavailable">
+    <div class="boot">
+      <h1>Edition unavailable</h1>
+      <Notice tone="warning">
+        This link does not point to a published Community edition.
+        <a slot="action" class="btn" href="/community/">
+          Browse Community
+        </a>
+      </Notice>
+    </div>
+  </template>
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../features/community.js";
+    register("community", render);
+  </script>
+</Screen>

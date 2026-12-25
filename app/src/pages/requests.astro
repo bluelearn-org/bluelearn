@@ -1,0 +1,14 @@
+---
+import Screen from "../layouts/Screen.astro";
+import Requests from "../components/Requests.astro";
+import "../../requests.css";
+---
+
+<Screen page="requests">
+  <Requests />
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../requests.js";
+    register("requests", render);
+  </script>
+</Screen>

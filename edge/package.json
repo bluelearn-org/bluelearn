@@ -1,0 +1,24 @@
+{
+  "name": "bluelearn-edge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "dev": "node scripts/assets.mjs local && wrangler dev --env local",
+    "dev:preview": "node scripts/assets.mjs preview && wrangler dev --env preview",
+    "bundle:beta": "node scripts/assets.mjs beta && wrangler deploy --dry-run --env beta --outdir dist/beta",
+    "deploy:beta": "node scripts/assets.mjs beta && wrangler deploy --env beta --var \"SUPABASE_KEY:${SUPABASE_KEY:?}\"",
+    "bundle:live": "node scripts/assets.mjs live && wrangler deploy --dry-run --env live --outdir dist/live",
+    "check": "tsc"
+  },
+  "dependencies": {
+    "hono": "4.13.28"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "typescript": "6.0.3",
+    "wrangler": "4.177.0"
+  }
+}

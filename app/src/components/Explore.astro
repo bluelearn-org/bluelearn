@@ -1,0 +1,87 @@
+---
+import { ChevronDown, List, Map, X } from "@lucide/astro";
+import ExploreDiagram from "./ExploreDiagram.astro";
+import ExploreResults from "./ExploreResults.astro";
+import CataloguePage from "./CataloguePage.astro";
+import SourceChoice from "./SourceChoice.astro";
+import SubjectFollows from "./SubjectFollows.astro";
+---
+
+<template id="explore-template">
+  <CataloguePage
+    class="bx-index"
+    page="explore"
+    search={{
+      class: "bx-search",
+      name: "q",
+      label: "Search the catalogue",
+      placeholder: "Search titles, subjects or teachers",
+      clearable: true,
+    }}
+  >
+    <div class="bx-filters">
+      <SourceChoice class="bx-from" />
+      <div class="bx-types" role="group" aria-label="Type">
+        <button type="button" data-type="">
+          All <span></span>
+        </button>
+        <button type="button" data-type="maps">
+          Paths <span></span>
+        </button>
+        <div class="bx-guide-types">
+          <button type="button" data-type="guides">
+            Guides <span></span>
+          </button>
+          <div class="bx-reveal" inert>
+            <div class="bx-categories" role="group" aria-label="Guide type">
+              <button type="button" data-category="practical">
+                Practical <span></span>
+              </button>
+              <button type="button" data-category="theoretical">
+                Theoretical <span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <label class="bx-select bx-guide-picker">
+          <select aria-label="Guide type">
+            <option value="" hidden disabled data-label="Guides"></option>
+            <option value="guides" data-label="All guides"></option>
+            <option value="practical" data-label="Practical"></option>
+            <option value="theoretical" data-label="Theoretical"></option>
+          </select>
+          <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+        </label>
+      </div>
+      <div class="bx-tools">
+        <label class="bx-select bx-subject">
+          <select name="subject" aria-label="Subject">
+            <option value="">All subjects</option>
+          </select>
+          <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+        </label>
+        <button type="button" class="bx-toggle" aria-controls="bx-plate">
+          <Map aria-hidden="true" size={18} stroke-width={1.7} />
+          <List aria-hidden="true" size={18} stroke-width={1.7} />
+          <span></span>
+        </button>
+        <a class="bx-reset">
+          <X aria-hidden="true" size={18} stroke-width={1.7} /> Clear
+        </a>
+      </div>
+    </div>
+    <nav class="bx-sources" aria-label="More guides">
+      <a class="text-link bp-forward" href="/community/">Community guides</a>
+      <a class="text-link bp-forward" href="/explore/?local=1">Local guides</a>
+    </nav>
+    <SubjectFollows />
+    <section
+      class="bx-plate"
+      id="bx-plate"
+      aria-label="Subject map"
+      hidden
+    ></section>
+    <ExploreResults />
+  </CataloguePage>
+</template>
+<ExploreDiagram />

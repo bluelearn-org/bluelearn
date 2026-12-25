@@ -1,0 +1,392 @@
+/* The front sheet */
+.landing {
+  --landing-window: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-areas:
+    "hero paths"
+    "hero recent"
+    "community community";
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: clamp(32px, 5svh, 72px) 5cqw;
+  padding: clamp(32px, 6svh, 84px) 4cqw 64px;
+}
+.hero {
+  grid-area: hero;
+  display: grid;
+  justify-items: center;
+  align-self: center;
+  min-width: 0;
+  z-index: 1;
+  overflow-x: clip;
+  overflow-clip-margin: 10px;
+}
+.hero [data-map-error] {
+  width: min(100%, 28rem);
+  margin-top: 16px;
+}
+.hero h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hero-search {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 57%;
+  width: 92%;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 5px 7px;
+  gap: 4px;
+  min-height: 58px;
+  border-radius: 18px;
+  box-shadow: 0 5px 22px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.hero-search:hover {
+  border-color: var(--strong);
+}
+.hero-search:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero-search svg[aria-hidden="true"] {
+  stroke-width: 1.1;
+}
+.hero-search input {
+  border: 0;
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  background: none;
+  font-size: 16px;
+}
+.hero-search input::placeholder {
+  color: var(--muted);
+}
+.scope-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--muted);
+  border-radius: 12px;
+}
+.scope-choice select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.scope-choice:hover,
+.scope-choice:focus-within,
+.scope-choice:has(option:checked:not([value=""])) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.scope-choice:focus-within {
+  outline: 2px solid var(--mark);
+}
+.scope-choice:has(option:checked:not([value=""]))::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--mark);
+  pointer-events: none;
+}
+.hero-search button {
+  color: var(--muted);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+.hero-search button:hover {
+  background: var(--tint);
+}
+.hero-search button svg {
+  width: 24px;
+  height: 24px;
+}
+.suggestions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 1.9cqw, 33px);
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.suggestions a {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--strong);
+}
+.suggestions a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.world-link {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--accent);
+}
+.planet {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 64svh, 740px);
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.planet .dots {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  mask: url("/assets/adam/orbit-dots.webp") center/contain no-repeat;
+  opacity: 0.85;
+}
+.planet img {
+  position: absolute;
+  width: 74%;
+  height: 74%;
+  top: 4.5%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planet .dots {
+    animation: orbit var(--motion-orbit) var(--motion-ease-linear) infinite;
+  }
+  .planet img {
+    animation: float var(--motion-float) var(--motion-ease-in-out) infinite
+      alternate;
+  }
+}
+.map-window {
+  position: absolute;
+  inset: 72px 0 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: var(--control-radius);
+}
+.map-window .mp-viewport {
+  --mp-edge: 48px;
+  height: 100%;
+  scrollbar-width: none;
+  mask:
+    linear-gradient(
+      to right,
+      transparent,
+      black var(--mp-edge) calc(100% - var(--mp-edge)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      black var(--mp-edge) calc(100% - var(--mp-edge)),
+      transparent
+    );
+  mask-composite: intersect;
+}
+.map-window .mp-viewport:focus-visible {
+  outline: none;
+}
+.map-bar {
+  position: absolute;
+  inset: auto 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.map-bar > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+  min-height: 36px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.map-key {
+  color: var(--muted);
+}
+.map-full {
+  margin-left: auto;
+}
+.map-key i {
+  width: 24px;
+  border-top: 2px dotted var(--accent);
+}
+.map-window:has(> :focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.planet.has-window .map-window {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.planet.has-window :is(.dots, img) {
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.92;
+}
+.planet.has-window .hero-search {
+  top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-window,
+  .planet :is(.dots, img) {
+    transition:
+      opacity var(--motion-disclosure) var(--motion-ease-out),
+      scale var(--motion-disclosure) var(--motion-ease-out),
+      visibility 0s var(--motion-disclosure);
+  }
+  .planet.has-window .map-window,
+  .planet:not(.has-window) :is(.dots, img) {
+    transition-delay: 0s;
+  }
+  .hero-search {
+    transition: top var(--motion-disclosure) var(--motion-ease-out);
+  }
+}
+@keyframes orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-2%) rotate(-3deg);
+  }
+}
+.shelf {
+  min-width: 0;
+}
+.paths {
+  grid-area: paths;
+}
+.community {
+  grid-area: community;
+}
+.landing .activity {
+  grid-area: recent;
+}
+.shelf-head {
+  margin-bottom: clamp(12px, 1.3cqw, 24px);
+  font-weight: 570;
+}
+.shelf-head a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  min-height: 34px;
+}
+.shelf-head svg {
+  color: var(--accent);
+  width: 1em;
+  height: 1em;
+}
+.shelf-head a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.return .shelf-head {
+  margin-bottom: 4px;
+}
+.return h2 {
+  font-size: 16px;
+}
+.paths .catalog-row > svg {
+  flex: none;
+  width: clamp(38px, 3.2cqw, 56px);
+  color: var(--accent);
+  stroke-width: 1.15;
+}
+@container workspace (min-width: 1360px) {
+  .landing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+    grid-template-areas:
+      "community hero paths"
+      "community hero recent";
+    grid-template-rows: auto auto;
+    align-content: center;
+    min-height: var(--room);
+    column-gap: 3cqw;
+    padding-block: clamp(32px, 5svh, 80px);
+  }
+}
+@container workspace (min-width: 861px) and (max-width: 1359px) {
+  .community {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 5cqw;
+  }
+  .community .shelf-head {
+    grid-column: 1 / -1;
+  }
+}
+@container workspace (max-width: 860px) {
+  .landing {
+    --landing-window: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px var(--pad) 48px;
+  }
+  .hero {
+    width: 100%;
+  }
+  .planet {
+    width: min(100%, 52svh, 490px);
+  }
+  .map-window .mp-viewport {
+    --mp-edge: 24px;
+  }
+  .hero-search {
+    min-height: 50px;
+    padding: 3px;
+    width: 100%;
+    border-radius: 15px;
+  }
+  .hero-search button {
+    height: 42px;
+    width: 42px;
+  }
+  .suggestions {
+    gap: 6px 16px;
+  }
+  .paths .catalog-row > svg {
+    width: 32px;
+  }
+}
+@container workspace (max-width:385px) {
+  .shelf-head {
+    font-size: 16px;
+  }
+  .shelf-head a {
+    gap: 6px;
+  }
+  .suggestions a {
+    font-size: 12px;
+  }
+}

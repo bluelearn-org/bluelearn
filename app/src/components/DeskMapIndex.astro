@@ -1,0 +1,69 @@
+---
+import { Grid2x2, PenLine, Trash } from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="desk-index">
+  <section class="dp-collection dp-index">
+    <h2 class="dp-collection-title">
+      On this device<span class="dp-count"></span>
+    </h2>
+    <ul></ul>
+    <p class="dp-explain">
+      Collect notes, links and guides on one sheet, then group them into
+      islands.
+    </p>
+  </section>
+</template>
+
+<template id="desk-account-index">
+  <section class="dp-collection dp-index">
+    <h2 class="dp-collection-title">
+      <span data-owner>My account</span><span class="dp-count"></span>
+    </h2>
+    <Notice tone="info" />
+    <button type="button" class="btn" data-retry hidden></button>
+    <ul></ul>
+  </section>
+</template>
+
+<template id="desk-account-gate">
+  <section class="dp-collection">
+    <h1>Account map</h1>
+    <Notice tone="info" />
+    <div class="dp-actions">
+      <a class="dp-link" href="/maps/">My maps</a>
+      <button type="button" class="btn" data-retry hidden></button>
+    </div>
+  </section>
+</template>
+
+<template id="desk-map-row">
+  <li class="dp-record">
+    <a class="dp-map-title">
+      <span class="dp-map-mark">
+        <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
+      </span>
+      <span>
+        <strong></strong>
+        <span class="dp-byline"></span>
+      </span>
+    </a>
+    <div class="dp-actions">
+      <button type="button" class="icon-btn" data-rename title="Rename map">
+        <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+      <button type="button" class="icon-btn" data-remove title="Remove map">
+        <Trash size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+    </div>
+  </li>
+</template>
+
+<template id="desk-missing-map">
+  <div class="dp-collection">
+    <Notice tone="error">
+      This map may have been removed or created in a different browser.
+    </Notice>
+  </div>
+</template>

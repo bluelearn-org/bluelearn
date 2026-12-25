@@ -1,0 +1,46 @@
+---
+import Notice from "../primitives/Notice.astro";
+import MapCanvas from "./MapCanvas.astro";
+import ScopeSearch from "./ScopeSearch.astro";
+---
+
+<template id="home-template">
+  <div class="landing">
+    <section class="hero">
+      <h1></h1>
+      <div class="planet">
+        <div class="dots" aria-hidden="true"></div>
+        <img
+          src="/assets/adam/adam-cheeky.webp"
+          width="1000"
+          height="1000"
+          alt=""
+        />
+        <ScopeSearch />
+        <div class="map-window">
+          <div class="mp-viewport" role="region" tabindex="0"></div>
+          <div class="map-bar">
+            <p class="map-key" hidden>
+              <i aria-hidden="true"></i>Near
+            </p>
+            <a class="text-link map-full" hidden>
+              <span class="bp-forward">Full map</span>
+            </a>
+            <button type="button" class="text-link map-close">Close</button>
+          </div>
+        </div>
+      </div>
+      <div class="suggestions"></div>
+      <a class="btn world-link">
+        <span class="bp-forward">Explore the world map</span>
+      </a>
+      <Notice data-map-error tone="error" dismiss hidden>
+        <a class="text-link bp-forward" slot="action"></a>
+      </Notice>
+    </section>
+    <section class="shelf paths"></section>
+    <section class="shelf community"></section>
+    <section class="shelf activity"></section>
+  </div>
+</template>
+<MapCanvas />

@@ -1,0 +1,73 @@
+---
+import { Plus, X } from "@lucide/astro";
+import SearchField from "./SearchField.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<div class="review-topics">
+  <h2>Subjects</h2>
+  <div class="topic-chips" role="group" aria-label="Selected subjects"></div>
+  <template class="topic-chip">
+    <button type="button" class="btn primary">
+      <span></span>
+      <X size={16} aria-hidden="true" />
+    </button>
+  </template>
+  <Notice data-topic-basis tabindex="-1" />
+  <button type="button" class="text-link topic-reset" hidden>
+    Reset to suggestions
+  </button>
+  <details>
+    <summary class="btn">
+      <Plus size={18} aria-hidden="true" /> Add a subject
+    </summary>
+    <SearchField
+      class="topic-search"
+      label="Search subjects"
+      placeholder="Search subjects…"
+      autocomplete="off"
+    />
+    <p class="topic-count muted" role="status"></p>
+    <div class="topic-results"></div>
+  </details>
+</div>
+
+<style>
+  .review-topics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .topic-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topic-chips:empty {
+    display: none;
+  }
+  button {
+    max-width: 100%;
+    text-align: start;
+  }
+  .topic-reset {
+    justify-self: start;
+    min-height: 32px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(45deg);
+  }
+  .review-topics :global(.topic-search) {
+    width: 100%;
+    margin-block: 12px 8px;
+  }
+  .topic-results {
+    max-height: min(16rem, 40svh);
+    overflow: auto;
+  }
+</style>

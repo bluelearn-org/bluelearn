@@ -1,0 +1,91 @@
+---
+import { BookOpen, MailOpen, Map, PenLine } from "@lucide/astro";
+import Notice from "../primitives/Notice.astro";
+const sourceIcons = { map: Map, guide: BookOpen };
+---
+
+<template id="requests-brief-template">
+  <header>
+    <span>
+      <MailOpen aria-hidden="true" size={19} stroke-width={1.7} />
+      <b data-state></b>
+    </span>
+    <time></time>
+  </header>
+  <h2></h2>
+  <p data-byline class="eyebrow" hidden></p>
+  <p data-summary hidden></p>
+  <div class="rq-topics" hidden></div>
+  <section data-origins hidden>
+    <h3 class="eyebrow">Requested for</h3>
+  </section>
+  <section data-answers hidden>
+    <h3>Answers</h3>
+  </section>
+  <Notice tone="error" />
+  <footer>
+    <button type="button" data-draft class="btn primary">
+      <PenLine aria-hidden="true" size={18} stroke-width={1.7} /> Start draft
+    </button>
+    <button type="button" data-question class="btn">
+      Save to a new map
+    </button>
+    <p class="eyebrow">
+      Drafts and maps stay in this browser. Neither claims the request.
+    </p>
+  </footer>
+</template>
+
+<template id="requests-answer-template">
+  <div class="rq-answer">
+    <a class="text-link"></a>
+    <p class="eyebrow"></p>
+    <strong hidden>Chosen by the requester</strong>
+    <button class="btn" type="button" hidden>
+      Resolve with this edition
+    </button>
+  </div>
+</template>
+
+<style>
+  [data-byline] {
+    margin-block: 12px;
+  }
+  .rq-answer {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .rq-answer + .rq-answer {
+    border-top: 1px solid var(--line);
+  }
+  .rq-answer strong {
+    font-size: var(--item-size);
+  }
+  :global(.rq-brief) button.btn {
+    display: inline-flex;
+    width: auto;
+    padding: 8px 15px;
+    font-size: 14px;
+  }
+  :global(.rq-brief) button.btn :global(svg) {
+    transform: none;
+  }
+  :global(.rq-brief) button.btn:not(.primary) {
+    color: var(--ink);
+  }
+</style>
+
+<template id="requests-topic-template">
+  <a class="text-link"></a>
+</template>
+
+{Object.entries(sourceIcons).map(([type, Icon]) => (
+  <template id={`requests-${type}-source-template`}>
+    <a class="rq-source">
+      <Icon aria-hidden="true" size={18} stroke-width={1.7} />
+      <span class="bp-forward"></span>
+    </a>
+  </template>
+))}

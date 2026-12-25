@@ -1,0 +1,29 @@
+---
+import PageHeading from "./PageHeading.astro";
+import "./community.css";
+import "./math.css";
+---
+
+<article class="community-article">
+  <header>
+    <PageHeading page="guide">
+      <h1></h1>
+    </PageHeading>
+    <a class="community-author">
+      <span aria-hidden="true"></span>
+      <span class="bp-forward"></span>
+    </a>
+    <div class="community-row eyebrow">
+      <span data-edition></span>
+      <strong data-mark hidden>
+        Verified
+      </strong>
+      <time hidden></time>
+    </div>
+    <p class="muted" data-subjects hidden></p>
+    <p data-warnings hidden></p>
+    <p data-summary hidden></p>
+  </header>
+  <slot />
+  <div class="prose"></div>
+</article>

@@ -1,0 +1,51 @@
+---
+import Notice from "../primitives/Notice.astro";
+
+interface Props {
+  directory?: boolean;
+}
+const { directory } = Astro.props;
+---
+
+<section class="subject-follows" aria-label="Subject follows" hidden>
+  {directory && (
+    <>
+      <p class="eyebrow" data-heading></p>
+      <div class="follow-list" aria-live="polite" hidden></div>
+    </>
+  )}
+  <div class="follow-controls">
+    <button type="button" class="text-link" data-sign-in hidden>
+      Sign in to follow subjects
+    </button>
+    {directory ? (
+      <select class="btn" aria-label="Subject to follow" hidden></select>
+    ) : (
+      <a class="text-link bp-forward" href="/subjects/">My subjects</a>
+    )}
+    <button type="button" class="btn" data-follow hidden></button>
+  </div>
+  <Notice tone="error" hidden>
+    <button type="button" class="text-link" slot="action">Try again</button>
+  </Notice>
+</section>
+
+<style>
+  .subject-follows {
+    margin: 10px var(--pad);
+  }
+  .follow-controls,
+  .follow-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .follow-controls select {
+    max-width: 100%;
+  }
+  .follow-list {
+    margin-block: 12px;
+    font-size: var(--item-size);
+  }
+</style>

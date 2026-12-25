@@ -1,0 +1,201 @@
+---
+import {
+  Bookmark,
+  ChevronDown,
+  Grid2x2,
+  Orbit,
+  Compass,
+  Telescope,
+  List,
+  Map as MapIcon,
+  Minus,
+  Plus,
+  Settings,
+  X,
+} from "@lucide/astro";
+import { PREF_OPTIONS } from "../atlas/prefs.js";
+import PageHeading from "./PageHeading.astro";
+import SourceChoice from "./SourceChoice.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="atlas-template">
+  <div class="atl">
+    <header class="atl-head">
+      <PageHeading page="map">
+        <h1>Every guide</h1>
+        <p class="atl-summary"></p>
+      </PageHeading>
+      <SourceChoice />
+      <div class="atl-actions">
+        <label class="atl-studies btn plain" hidden>
+          <Grid2x2 size={18} aria-hidden="true" />
+          Canvas studies
+          <ChevronDown size={16} aria-hidden="true" />
+          <select aria-label="Canvas studies">
+            <option value="" selected disabled>Choose a path</option>
+            <option value="shape-test-big-tree">Shape test: big tree</option>
+          </select>
+        </label>
+        <button type="button" class="btn primary" data-act="switch">
+          <List size={18} aria-hidden="true" />
+          <MapIcon size={18} aria-hidden="true" />
+          <span>View list</span>
+        </button>
+        <button type="button" class="icon-btn" data-act="save" aria-label="Bookmark map">
+          <Bookmark size={18} aria-hidden="true" />
+        </button>
+      </div>
+    </header>
+
+    <div class="atl-work">
+      <div class="atl-stage" role="region" aria-label="World map" tabindex="0">
+        <div class="atl-hud atl-top">
+          <div class="atl-find">
+            <nav class="atl-crumbs atl-pill" aria-label="Map location" data-no-pan>
+              <Orbit size={18} aria-hidden="true" />
+              <span data-home>Solar system</span>
+              <button type="button" data-act="orbit" hidden>Solar system</button>
+              <button type="button" data-act="islands" hidden></button>
+              <span data-current aria-current="page" hidden></span>
+            </nav>
+            <label class="atl-jump atl-pill" data-no-pan>
+              <select aria-label="Jump to a guide">
+                <option value="" disabled>Find a guide…</option>
+              </select>
+            </label>
+          </div>
+          <div class="atl-tools">
+            <button type="button" class="btn atl-pill" data-no-pan data-act="all" hidden>
+              <Grid2x2 size={16} aria-hidden="true" /> Full graph
+            </button>
+            <div class="atl-options atl-pill" role="group" aria-label="Growth orientation" data-no-pan>
+              {PREF_OPTIONS.dir.options.map(({ value, label }) => (
+                <button type="button" data-pref="dir" data-value={value} aria-pressed="false">
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" class="atl-pill atl-copy-body" data-act="copy-body" aria-haspopup="dialog" data-no-pan hidden>
+              + Copy<span> planet</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn atl-pill"
+              data-act="settings"
+              aria-controls="atl-settings"
+              aria-expanded="false"
+              aria-label="Map settings"
+              title="Map settings"
+              data-no-pan
+            >
+              <Settings size={19} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <section class="atl-settings" id="atl-settings" aria-labelledby="atl-settings-title" data-no-pan hidden>
+          <header>
+            <h2 id="atl-settings-title">Map settings</h2>
+            <button type="button" class="icon-btn" data-act="close-settings" aria-label="Close settings">
+              <X size={18} aria-hidden="true" />
+            </button>
+          </header>
+          {Object.entries(PREF_OPTIONS).map(([key, pref]) => (
+            <div class="atl-setting" role="group" aria-label={pref.label} data-setting={key}>
+              <h3>{pref.label}</h3>
+              <div class="atl-options">
+                {pref.options.map((option) => (
+                  <button type="button" data-pref={key} data-value={String(option.value)} aria-pressed="false">
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              {"description" in pref && <p>{pref.description}</p>}
+            </div>
+          ))}
+          <button type="button" class="text-link" data-act="defaults">Reset defaults</button>
+        </section>
+
+        <svg class="atl-defs" width="0" height="0" aria-hidden="true">
+          <defs>
+            <marker id="atl-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <polygon points="0,0 8,4 0,8"></polygon>
+            </marker>
+          </defs>
+        </svg>
+        <div class="atl-scenery" aria-hidden="true"></div>
+        <div class="atl-world"></div>
+
+        <section class="atl-popover" aria-labelledby="atl-guide-title" tabindex="-1" data-no-pan hidden>
+          <header>
+            <p class="atl-eyebrow"></p>
+            <button type="button" class="icon-btn" data-act="dismiss" aria-label="Close guide preview">
+              <X size={18} aria-hidden="true" />
+            </button>
+          </header>
+          <h2 id="atl-guide-title"></h2>
+          <p class="atl-byline"></p>
+          <p class="atl-description"></p>
+          <div class="atl-guide-actions">
+            <a class="btn primary bp-forward">Open guide</a>
+            <button type="button" class="btn" data-act="copy-guide" aria-haspopup="dialog">+ Copy to My maps</button>
+          </div>
+          <nav class="atl-links" aria-label="Connected guides"></nav>
+        </section>
+
+        <div class="atl-hud atl-bottom">
+          <div class="atl-legend atl-pill" data-no-pan>
+            <span data-ordered>Leads to</span>
+            <span>Near</span>
+          </div>
+          <div class="atl-hint">
+            <Telescope size={19} aria-hidden="true" />
+            <span></span>
+          </div>
+          <div class="atl-zoom atl-pill" role="group" aria-label="Map zoom" data-no-pan>
+            <button type="button" data-act="minus" aria-label="Zoom out">
+              <Minus size={18} aria-hidden="true" />
+            </button>
+            <button type="button" data-act="reset" title="Reset zoom">100%</button>
+            <button type="button" data-act="plus" aria-label="Zoom in">
+              <Plus size={18} aria-hidden="true" />
+            </button>
+            <button type="button" data-act="fit" title="Fit to canvas">Fit</button>
+            <button type="button" data-act="up" hidden>
+              <Compass size={16} aria-hidden="true" /> <span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="atl-list" role="region" aria-label="Guide list" tabindex="0" hidden></div>
+    </div>
+
+    <dialog class="atl-copy" aria-labelledby="atl-copy-heading">
+      <header>
+        <h2 id="atl-copy-heading">Copy to My maps</h2>
+        <button type="button" class="icon-btn" data-act="cancel-copy" aria-label="Cancel">
+          <X size={18} aria-hidden="true" />
+        </button>
+      </header>
+      <p class="atl-copy-title"></p>
+      <p class="eyebrow">Private · This browser</p>
+      <Notice tone="error" />
+      <div class="atl-destinations"></div>
+      <form>
+        <input
+          type="text"
+          name="mapName"
+          maxlength="100"
+          placeholder="New private map…"
+          aria-label="New private map name"
+          required
+        />
+        <button type="submit" class="btn primary">Create &amp; copy</button>
+      </form>
+    </dialog>
+    <Notice class="atl-copied" tone="success" dismiss hidden>
+      <a slot="action" class="text-link bp-forward">Open in My maps</a>
+    </Notice>
+  </div>
+</template>

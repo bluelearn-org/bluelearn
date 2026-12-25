@@ -1,0 +1,43 @@
+---
+import Explore from "../components/Explore.astro";
+import CataloguePage from "../components/CataloguePage.astro";
+import Screen from "../layouts/Screen.astro";
+import "../../explore.css";
+---
+
+<Screen page="explore">
+  <Explore />
+  <template id="local-guides">
+    <CataloguePage
+      class="local-guides"
+      page="explore"
+      title="Local guides"
+      search={{
+        class: "local-search",
+        label: "Search local guides by title, subject or author",
+        placeholder: "Title, subject or author…",
+      }}
+    >
+      <div class="catalogue-body">
+        <a class="btn" href="/explore/">
+          Public catalogue
+        </a>
+        <a class="btn" href="/explore/?local=1" data-clear-filter hidden></a>
+        <nav aria-label="Local guides"></nav>
+        <template data-entry>
+          <a class="catalog-row">
+            <div>
+              <strong></strong>
+              <small></small>
+            </div>
+          </a>
+        </template>
+      </div>
+    </CataloguePage>
+  </template>
+  <script>
+    import { register } from "../../main.js";
+    import { render } from "../../explore.js";
+    register("explore", render);
+  </script>
+</Screen>

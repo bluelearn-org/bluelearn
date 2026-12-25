@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"button"> & { "aria-label": string };
+
+const { class: className, type = "button", ...attrs } = Astro.props;
+---
+
+<button class:list={["icon-btn", className]} type={type} {...attrs}>
+  <slot />
+</button>

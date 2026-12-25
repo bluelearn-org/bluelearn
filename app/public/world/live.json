@@ -1,0 +1,3118 @@
+{
+  "source": "live",
+  "guides": [
+    {
+      "slug": "2d-lines-in-theory",
+      "x": 1.15,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "2D Lines in theory",
+      "summary": "Explaining the theory of two dimensional lines.",
+      "author": "SebastianRey",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "arithmetic", "name": "Arithmetic" },
+        { "slug": "art", "name": "Art" },
+        { "slug": "physics", "name": "Physics" }
+      ]
+    },
+    {
+      "slug": "addition",
+      "x": 3.45,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "Addition",
+      "summary": "This introductory guide explains how to combine two amounts of an object (quantities) into a total (sum).",
+      "author": "voltxge3",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "arithmetic", "name": "Arithmetic" },
+        { "slug": "mathematics", "name": "Mathematics" }
+      ]
+    },
+    {
+      "slug": "an-introduction-to-business-process-management-bpm",
+      "x": -1.15,
+      "y": -7.84,
+      "category": "business",
+      "group": null,
+      "title": "An Introduction to Business Process Management (BPM)",
+      "summary": "This guide explains what Business Process Management (BPM) is, covering key terms, its benefits and the BPM lifecycle.\nThis guide is for beginners with no prior knowledge of business processes or BPM.",
+      "author": "MeemuBoi",
+      "minutes": 3,
+      "subjects": [
+        {
+          "slug": "business-process-management",
+          "name": "Business Process Management"
+        },
+        { "slug": "design", "name": "Design" }
+      ]
+    },
+    {
+      "slug": "applying-master-theorem-to-recursive-divide-and-conquer-algorithms",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "Applying Master Theorem to Recursive, Divide and Conquer Algorithms",
+      "summary": "This guide goes over the Master Theorem for deriving the time complexity of divide and conquer algorithms in complexity analysis theory.",
+      "author": "Carter907",
+      "minutes": 1,
+      "subjects": [
+        {
+          "slug": "algorithmic-complexity-analysis",
+          "name": "Algorithmic Complexity Analysis"
+        },
+        { "slug": "computer-science", "name": "Computer Science" }
+      ]
+    },
+    {
+      "slug": "arabic-numerals",
+      "x": 2.3,
+      "y": -1.12,
+      "category": "mathematics",
+      "group": null,
+      "title": "Arabic Numerals",
+      "summary": "This guide explains what Arabic numerals are: the ten symbols 0 through 9. You will use this knowledge whenever you read or write numbers in the standard system.",
+      "author": "silentvisage",
+      "minutes": 1,
+      "subjects": [{ "slug": "numbers", "name": "Numbers" }]
+    },
+    {
+      "slug": "ascii-maps-text-characters-to-numbers",
+      "x": 1.15,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "ASCII Maps: Text Characters to Numbers",
+      "summary": "This guide explains how ASCII encodes a character from written English into an integer from 0 to 127 so that it may be stored by a computer. You'll want to know this if you're ever dealing with text files or comparing characters in programming. This guide also serves as the foundation to later guides on Unicode and UTF-8, and picks up where the Binary Numbers guide leaves off.",
+      "author": "ink1e1391",
+      "minutes": 3,
+      "subjects": [{ "slug": "computer-science", "name": "Computer Science" }]
+    },
+    {
+      "slug": "assignment-definition-and-initialization-in-c",
+      "x": 6.9,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Assignment, Definition and Initialization in C",
+      "summary": "This guide will explain different ways of creating a variable and placing information inside it. You will need this to store and update values in your code.",
+      "author": "Brotus",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "c-programming-language", "name": "C programming language" }
+      ]
+    },
+    {
+      "slug": "atomic-bonds",
+      "x": -3.45,
+      "y": 2.24,
+      "category": "chemistry",
+      "group": null,
+      "title": "Atomic bonds",
+      "summary": "Explains the basic ways atoms interact.",
+      "author": "greenlearn",
+      "minutes": 3,
+      "subjects": [{ "slug": "chemistry", "name": "Chemistry" }]
+    },
+    {
+      "slug": "basic-abbreviations-and-prosigns",
+      "x": 5.75,
+      "y": 6.72,
+      "category": "computing",
+      "group": null,
+      "title": "Basic Abbreviations and Prosigns",
+      "summary": "This guide introduces you to some commonly used Morse code abbreviations and prosigns. This guide is connected to the \"What are Abbreviations and Prosigns\" guide.",
+      "author": "Rowan",
+      "minutes": 3,
+      "subjects": [{ "slug": "morse-code", "name": "Morse code" }]
+    },
+    {
+      "slug": "basic-dendrology-phyllotaxy",
+      "x": null,
+      "y": null,
+      "category": "life",
+      "group": "group:life:dendrology",
+      "title": "Basic Dendrology Phyllotaxy",
+      "summary": "You will learn vital terminology for identifying any tree species.\nThis guide will be applied in every application relating to tree identification (Specifically the learning aspect)\nThis guide Connects to: Every individual tree ID or differentiation",
+      "author": "hogwere",
+      "minutes": 3,
+      "subjects": [{ "slug": "dendrology", "name": "Dendrology" }]
+    },
+    {
+      "slug": "basic-integration",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Basic Integration",
+      "summary": "Integration is the mathematical process of finding the area under a curve or accumulating quantities by adding up tiny pieces",
+      "author": "trinabhchaudhuri",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "calculus", "name": "Calculus" },
+        { "slug": "mathematics", "name": "Mathematics" }
+      ]
+    },
+    {
+      "slug": "basic-musical-scales",
+      "x": -5.75,
+      "y": -2.24,
+      "category": "music",
+      "group": null,
+      "title": "Basic Musical Scales",
+      "summary": "How to identify and spell the major and minor (ionian and aeolian) scales in any key",
+      "author": "billybobbyboy9",
+      "minutes": 2,
+      "subjects": [{ "slug": "music", "name": "Music" }]
+    },
+    {
+      "slug": "basic-structural-representation",
+      "x": null,
+      "y": null,
+      "category": "chemistry",
+      "group": "group:chemistry:organic-chemistry",
+      "title": "Basic Structural Representation",
+      "summary": "Knowing how to read or draw simple condensed and skeletal line formulas (CH3-CH2-CH3)",
+      "author": "davdwo",
+      "minutes": 1,
+      "subjects": [{ "slug": "organic-chemistry", "name": "Organic Chemistry" }]
+    },
+    {
+      "slug": "basics-of-thermodynamics",
+      "x": -2.3,
+      "y": 3.36,
+      "category": "physics",
+      "group": null,
+      "title": "Basics of Thermodynamics",
+      "summary": "This guide explains the foundational concept of a thermodynamic system — the specific matter or region chosen for analysis — along with its surroundings and the boundary that separates the two. This guide is a prerequisite for \"Types of Thermodynamic Systems\" and every later guide in the Basic Thermodynamics sequence",
+      "author": "NeoChi",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "chemistry", "name": "Chemistry" },
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "physics", "name": "Physics" },
+        { "slug": "thermodynamics", "name": "Thermodynamics" }
+      ]
+    },
+    {
+      "slug": "bluelearn-content-standards-introduction",
+      "x": 1.15,
+      "y": 0,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Content Standards | Introduction",
+      "summary": "Introduction to the Official Bluelearn Content Standards, explaining the difference between Rules, Regulations, and Guidelines",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "bluelearn-content-standards-section-1",
+      "x": 2.3,
+      "y": 0,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Content Standards | Section 1",
+      "summary": "Section 1 of the Official Bluelearn Content Standards, giving an overview of the various Rules, Regulations, and Guidelines that writers must follow",
+      "author": "Bluelearn",
+      "minutes": 3,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "bluelearn-content-standards-section-2",
+      "x": 3.45,
+      "y": 0,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Content Standards | Section 2",
+      "summary": "Section 2 of the Official Bluelearn Content Standards, presenting the Four Pedagogical Principles of Bluelearn content.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "bluelearn-content-standards-section-3",
+      "x": 4.6,
+      "y": 0,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Content Standards | Section 3",
+      "summary": "Section 3 of the Official Bluelearn Content Standards, explaining the Content and Scope guides should have.",
+      "author": "Bluelearn",
+      "minutes": 3,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "bluelearn-content-standards-section-4",
+      "x": 5.75,
+      "y": 0,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Content Standards | Section 4",
+      "summary": "Section 4 of the Official Bluelearn Content Standards, detailing the Writing Style guides should have.",
+      "author": "Bluelearn",
+      "minutes": 4,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "bluelearn-content-standards-section-5",
+      "x": 6.9,
+      "y": 2.24,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Content Standards | Section 5",
+      "summary": "Section 5 of the Official Bluelearn Content Standards, defining Required Guide Elements.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "bluelearn-content-standards-section-6",
+      "x": 8.05,
+      "y": 2.24,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Content Standards | Section 6",
+      "summary": "Section 6 of the Official Bluelearn Content Standards, explaining acceptable Formatting and Assets",
+      "author": "Bluelearn",
+      "minutes": 3,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "bluelearn-guide-s-regulations-rules-guidelines",
+      "x": 0,
+      "y": -1.12,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Bluelearn Guide's Regulations, Rules & Guidelines",
+      "summary": "Outlines the differences between the 3 categories of instruction and when to prioritise one over the other.",
+      "author": "silentvisage",
+      "minutes": 2,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "challenges-of-critical-thinking-absolutes",
+      "x": -8.05,
+      "y": -11.2,
+      "category": "mind",
+      "group": null,
+      "title": "Challenges of Critical Thinking (Absolutes)",
+      "summary": "Part 5 of the \"Challenges of Critical Thinking\" series by Sebastian Rey - exploring how the pursuit of absolutes makes critical thinking difficult",
+      "author": "SebastianRey",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "critical-thinking", "name": "Critical Thinking" },
+        { "slug": "philosophy", "name": "Philosophy" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "challenges-of-critical-thinking-time-investment",
+      "x": -9.2,
+      "y": -12.32,
+      "category": "mind",
+      "group": null,
+      "title": "Challenges of Critical Thinking (Time Investment)",
+      "summary": "Part 6 of the \"Challenges of Critical Thinking\" series by Sebastian Rey - exploring how time consuming critical thinking can be",
+      "author": "SebastianRey",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "critical-thinking", "name": "Critical Thinking" },
+        { "slug": "philosophy", "name": "Philosophy" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "choosing-a-drawing-goal",
+      "x": null,
+      "y": null,
+      "category": "art",
+      "group": "group:art:art",
+      "title": "Choosing a Drawing Goal",
+      "summary": "Learn how to set achievable goals for improving your drawing skills.",
+      "author": "TigrisStar",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "art", "name": "Art" },
+        { "slug": "drawing", "name": "Drawing" },
+        { "slug": "visual-art", "name": "Visual Art" }
+      ]
+    },
+    {
+      "slug": "combinations-ncr-counting-unordered-selections",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Combinations (nCr) — Counting Unordered Selections",
+      "summary": "A mathematical combination is a way of picking items from a larger group where the order of selection does not matter",
+      "author": "trinabhchaudhuri",
+      "minutes": 2,
+      "subjects": [{ "slug": "mathematics", "name": "Mathematics" }]
+    },
+    {
+      "slug": "comments-in-c",
+      "x": 3.45,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Comments in C",
+      "summary": "This guide explains how to add comments inside your code for yourself and other programmers. You will learn about single-line and multi-line comments, and how to use them.",
+      "author": "Brotus",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "c-programming-language", "name": "C programming language" }
+      ]
+    },
+    {
+      "slug": "composite-numbers",
+      "x": 0,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Composite Numbers",
+      "summary": "This guide explains what composite numbers are. You will use this when simplifying fractions, finding common divisors, and working with multiples.",
+      "author": "silentvisage",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "numbers", "name": "Numbers" }
+      ]
+    },
+    {
+      "slug": "cursed-problems",
+      "x": -5.75,
+      "y": -3.36,
+      "category": "art",
+      "group": null,
+      "title": "Cursed Problems",
+      "summary": "Unsolvable design problems.",
+      "author": "vennishier",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "design", "name": "Design" },
+        { "slug": "project-managment", "name": "Project Managment " }
+      ]
+    },
+    {
+      "slug": "data-types-in-c",
+      "x": 3.45,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Data types in C",
+      "summary": "This guide explains how to define the size and shape of a storage container in your computer's memory using Data Types. It will also explain how to use the integer data type to create a variable.",
+      "author": "Brotus",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "c-programming-language", "name": "C programming language" }
+      ]
+    },
+    {
+      "slug": "declaring-variables-in-kotlin-with-val-and-var",
+      "x": 0,
+      "y": 6.72,
+      "category": "computing",
+      "group": null,
+      "title": "Declaring Variables in Kotlin with val and var",
+      "summary": "Kotlin has two keywords for declaring variables: val, for values assigned once, and var, for values that can be reassigned. This guide explains the difference, why Kotlin separates them, and how to choose between them. It leads into the \"Type Inference in Kotlin\" guide.\n\nThis guide is for readers new to Kotlin who understand what a variable is in general programming terms. No prior Kotlin experience is required.",
+      "author": "educ4t0r",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "kotlin-programming", "name": "Kotlin Programming" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "determining-the-number-of-possible-gaits-of-a-legged-robot",
+      "x": 2.3,
+      "y": 5.6,
+      "category": "computing",
+      "group": null,
+      "title": "Determining the Number of Possible Gaits of a Legged Robot",
+      "summary": "This guide explains the equation for determining the total number of gait combinations of a mobile, legged robot given the total number of legs a mobile robot has.",
+      "author": "dsavage",
+      "minutes": 1,
+      "subjects": [{ "slug": "robotics", "name": "Robotics" }]
+    },
+    {
+      "slug": "floating-point-data-types-in-c",
+      "x": 2.3,
+      "y": 7.84,
+      "category": "computing",
+      "group": null,
+      "title": "Floating-Point Data Types in C",
+      "summary": "This guide explains how to store decimal and fractional numbers in C, including float, double, and long double. You will learn the differences between them and how to choose the right type based on your program's requirements",
+      "author": "Brotus",
+      "minutes": 5,
+      "subjects": [
+        { "slug": "c-programming-language", "name": "C programming language" }
+      ]
+    },
+    {
+      "slug": "foreword-for-new-artists",
+      "x": null,
+      "y": null,
+      "category": "art",
+      "group": "group:art:art",
+      "title": "Foreword for New Artists",
+      "summary": "An introduction to drawing",
+      "author": "Augs",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "art", "name": "Art" },
+        { "slug": "drawing", "name": "Drawing" },
+        { "slug": "visual-art", "name": "Visual Art" }
+      ]
+    },
+    {
+      "slug": "functions-in-mathematics",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Functions in Mathematics",
+      "summary": "A function is a special rule or machine in math that takes an input, does a specific operation on it, and gives back exactly one unique output",
+      "author": "trinabhchaudhuri",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "calculus", "name": "Calculus" },
+        { "slug": "mathematics", "name": "Mathematics" }
+      ]
+    },
+    {
+      "slug": "futures-contracts-forwards-contracts",
+      "x": -1.15,
+      "y": -4.48,
+      "category": "business",
+      "group": null,
+      "title": "Futures Contracts & Forward Contracts",
+      "summary": "This guide explains what futures and forward contracts are.",
+      "author": "Contribeautor",
+      "minutes": 4,
+      "subjects": [{ "slug": "finance", "name": "Finance" }]
+    },
+    {
+      "slug": "gauss-elimination-method",
+      "x": 1.15,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Gauss Elimination Method",
+      "summary": "Readers will learn how to solve systems of linear equations involving any number of variables.",
+      "author": "Predator",
+      "minutes": 5,
+      "subjects": [{ "slug": "linear-algebra", "name": "Linear Algebra" }]
+    },
+    {
+      "slug": "get-a-real-close-aproximation-of-an-square-root-using-calculus",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Get a Real Close Approximation of a Square Root Using Calculus",
+      "summary": "Linear approximation using a tangent line to calculate a simple square root.",
+      "author": "symphony",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "calculus", "name": "Calculus" },
+        { "slug": "linear-functions", "name": "Linear Functions" },
+        { "slug": "mathematics", "name": "Mathematics" }
+      ]
+    },
+    {
+      "slug": "getting-started-setting-up-your-rust-environment",
+      "x": 8.05,
+      "y": 0,
+      "category": "computing",
+      "group": null,
+      "title": "Getting Started: Setting up your Rust environment",
+      "summary": "This guide will lead you step by step on how to install and set up a proper environment for Rust programming.",
+      "author": "Lso",
+      "minutes": 3,
+      "subjects": [
+        {
+          "slug": "rust-programming-language",
+          "name": "Rust programming language"
+        }
+      ]
+    },
+    {
+      "slug": "getting-started-with-cybersecurity-labs",
+      "x": 9.2,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "Getting Started with Cybersecurity Labs",
+      "summary": "Important information to know before approaching and completing beginner cybersecurity labs.",
+      "author": "Sploash",
+      "minutes": 2,
+      "subjects": [{ "slug": "cybersecurity", "name": "Cybersecurity" }]
+    },
+    {
+      "slug": "godot-3d-how-to-scatter-objects-on-a-surface",
+      "x": -3.45,
+      "y": 10.08,
+      "category": "games",
+      "group": null,
+      "title": "Godot 3D: How to Scatter Objects on a Surface",
+      "summary": "How to scatter multiple instances of a 3D object on a 3D surface with Godot's MultiMeshInstance3D.",
+      "author": "MarshTortuga",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "game-development", "name": "Game Development" },
+        { "slug": "godot", "name": "Godot" },
+        { "slug": "indie-game-dev", "name": "Indie Game Dev" }
+      ]
+    },
+    {
+      "slug": "godot-3d-movment-1-setting-up-the-environment",
+      "x": -3.45,
+      "y": 8.96,
+      "category": "games",
+      "group": null,
+      "title": "Godot 3D Movment #1 - Setting up the Environment",
+      "summary": "This guide will walk you through the practical steps of setting up a 3D playable character.",
+      "author": "mays",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "game-development", "name": "Game Development" },
+        { "slug": "godot", "name": "Godot" }
+      ]
+    },
+    {
+      "slug": "herbalism-1-introduction-to-botanical-healing-and-the-historical-persecution-of-healers",
+      "x": -3.45,
+      "y": 1.12,
+      "category": "life",
+      "group": null,
+      "title": "Herbalism #1: Introduction to Botanical Healing and the Historical Persecution of Healers",
+      "summary": "This guide introduces the foundational principles of herbalism, traces the historical persecution of traditional herbalists, and establishes key safety rules for studying plant medicine.",
+      "author": "Lomtya",
+      "minutes": 4,
+      "subjects": [{ "slug": "herbalism", "name": "Herbalism" }]
+    },
+    {
+      "slug": "herbalism-2-plant-identification-and-basic-botanical-safety",
+      "x": -4.6,
+      "y": 1.12,
+      "category": "life",
+      "group": null,
+      "title": "Herbalism #2: Plant Identification and Basic Botanical Safety",
+      "summary": "This guide teaches fundamental botanical identification techniques, leaf morphology, and critical field protocols to distinguish edible and medicinal plants from dangerous toxic look-alikes.",
+      "author": "Lomtya",
+      "minutes": 6,
+      "subjects": [{ "slug": "herbalism", "name": "Herbalism" }]
+    },
+    {
+      "slug": "herbalism-3-chamomile-matricaria-chamomilla-soothing-phytochemistry-and-safe-infusions",
+      "x": -5.75,
+      "y": 1.12,
+      "category": "life",
+      "group": null,
+      "title": "Herbalism #3: Chamomile (Matricaria chamomilla) - Soothing Phytochemistry and Safe Infusions",
+      "summary": "This guide covers the botanical identification, calming phytochemistry, therapeutic preparation, and safety contraindications of German Chamomile (Matricaria chamomilla).",
+      "author": "Lomtya",
+      "minutes": 5,
+      "subjects": [{ "slug": "herbalism", "name": "Herbalism" }]
+    },
+    {
+      "slug": "hindu-arabic-numerals",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Hindu-Arabic Numerals (The Base Ten System)",
+      "summary": "This guide explains what Hindu-Arabic numerals are: the ten symbols 0 through 9. You will use this knowledge whenever you read or write numbers in the standard system.",
+      "author": "arya",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "arithmetic", "name": "Arithmetic" },
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "numbers", "name": "Numbers" }
+      ]
+    },
+    {
+      "slug": "how-machine-learning-learns-from-data",
+      "x": 8.05,
+      "y": -2.24,
+      "category": "computing",
+      "group": null,
+      "title": "How Machine Learning Learns From Data",
+      "summary": "This guide explains how a machine learning model learns patterns from examples and uses those patterns to make predictions. It builds on the [Machine Learning Basics] guide and focuses on what happens between giving a computer data and getting a prediction.",
+      "author": "arya",
+      "minutes": 4,
+      "subjects": [
+        {
+          "slug": "artificial-intelligence",
+          "name": "Artificial intelligence"
+        },
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "machine-learning", "name": "Machine Learning" }
+      ]
+    },
+    {
+      "slug": "how-network-address-translation-lets-many-devices-share-one-public-address",
+      "x": 13.8,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "How Network Address Translation Lets Many Devices Share One Public Address",
+      "summary": "Explains how Network Address Translation lets many private devices share one public IP address, and why that design lets them reach out but not be reached directly.",
+      "author": "Jack",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "computer-networking", "name": "Computer Networking" }
+      ]
+    },
+    {
+      "slug": "how-repeaters-are-used-in-computer-networking",
+      "x": 10.35,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "How Repeaters are Used in Computer Networking",
+      "summary": "This guide will explain what repeaters are in computer networking. You will also learn how they are a core fundamental of computer networking and will set  you up for hubs.",
+      "author": "adam",
+      "minutes": 1,
+      "subjects": [{ "slug": "computer-science", "name": "Computer Science" }]
+    },
+    {
+      "slug": "how-to-blink-an-led-on-an-arduino",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "How to Blink an LED on an Arduino",
+      "summary": "You will learn how to use an arduino to blink a led. Hardware required: 1 led, 240-330 ohm resistor, two jumper wires, 1 breadboard, 1 Arduino, and a way to upload code",
+      "author": "Kellan",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "arduino-projects", "name": "Arduino projects" },
+        { "slug": "c-programming-language", "name": "C programming language" },
+        { "slug": "computer-science", "name": "Computer Science" }
+      ]
+    },
+    {
+      "slug": "how-to-check-basic-system-information-in-linux",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "How to Check Basic System Information in Linux",
+      "summary": "This guide explains how to find out who you are and what machine you are working on in Linux, using the `whoami`, `hostname`, and `uname` commands. It is useful as the very first step after logging into any new Linux system, before making any changes to it.",
+      "author": "hasseneing",
+      "minutes": 2,
+      "subjects": [{ "slug": "computer-science", "name": "Computer Science" }]
+    },
+    {
+      "slug": "how-to-classify-angles-by-their-size",
+      "x": 2.3,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "How to classify angles by their size",
+      "summary": "This guide explains how to name an angle according to its degree measure. It is useful whenever a corner, turn, or opening must be described with precision.",
+      "author": "silentvisage",
+      "minutes": 2,
+      "subjects": [{ "slug": "geometry", "name": "Geometry" }]
+    },
+    {
+      "slug": "how-to-contribute",
+      "x": 0,
+      "y": 2.24,
+      "category": "bluelearn",
+      "group": null,
+      "title": "How to contribute",
+      "summary": "Contributing is the most direct way to support Bluelearn.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "how-to-contribute-a-guide",
+      "x": -1.15,
+      "y": 3.36,
+      "category": "bluelearn",
+      "group": null,
+      "title": "How to contribute a Guide",
+      "summary": "Learn how to contribute a guide",
+      "author": "Bluelearn",
+      "minutes": 2,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "how-to-contribute-a-variant",
+      "x": 1.15,
+      "y": 3.36,
+      "category": "bluelearn",
+      "group": null,
+      "title": "How to contribute a Variant",
+      "summary": "Learn how to contribute a Variant",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "how-to-contribute-an-objective",
+      "x": -4.6,
+      "y": -3.36,
+      "category": "bluelearn",
+      "group": null,
+      "title": "How to contribute an Objective",
+      "summary": "Learn how to contribute an Objective.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "how-to-count-in-binary",
+      "x": 1.15,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "How to count in binary.",
+      "summary": "Learning how to count using the base 2 number system",
+      "author": "silentvisage",
+      "minutes": 3,
+      "subjects": [{ "slug": "numbers", "name": "Numbers" }]
+    },
+    {
+      "slug": "how-to-detect-signs-of-organisational-decline",
+      "x": -1.15,
+      "y": -6.72,
+      "category": "business",
+      "group": null,
+      "title": "How to detect signs of Organisational Decline",
+      "summary": "This guide explains Albert Hirschman's framework of exit, voice, and loyalty. The guide is for students of economics, management, or political science. Readers should understand basic organisational behaviour. No prior knowledge of Hirschman is required.",
+      "author": "silentvisage",
+      "minutes": 2,
+      "subjects": [{ "slug": "economics", "name": "Economics" }]
+    },
+    {
+      "slug": "how-to-diagnose-why-a-tailscale-connection-falls-back-to-a-relay",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-networking",
+      "title": "How to Diagnose Why a Tailscale Connection Falls Back to a Relay",
+      "summary": "Explains how to use tailscale netcheck and tailscale ping to determine why two nodes connect through a relay server instead of directly, and how to identify which end of the connection is responsible. Useful when a tunnel between two sites is far slower than the underlying network should allow.",
+      "author": "Jack",
+      "minutes": 6,
+      "subjects": [
+        { "slug": "computer-networking", "name": "Computer Networking" }
+      ]
+    },
+    {
+      "slug": "how-to-execute-basic-bash-commands",
+      "x": -8.05,
+      "y": 0,
+      "category": "life",
+      "group": null,
+      "title": "How to Execute Basic Bash Commands",
+      "summary": "This guide explains how to use specific programming syntax to process massive biological datasets. You will be applying basic commands to manipulate and analyze files using a non-graphical interface.. This fundamental skill builds directly upon your understanding of the command-line terminal to help you automate complex file operations.",
+      "author": "Eightense",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "bioinformatics-2", "name": "Bioinformatics" },
+        { "slug": "biology", "name": "Biology" },
+        { "slug": "computational-biology", "name": "Computational Biology" },
+        { "slug": "data-management", "name": "Data Management" }
+      ]
+    },
+    {
+      "slug": "how-to-listen-to-morse-code",
+      "x": 2.3,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "How to Listen to Morse Code",
+      "summary": "This guide teaches you how to listen and understand Morse Code effectively.",
+      "author": "Rowan",
+      "minutes": 3,
+      "subjects": [{ "slug": "morse-code", "name": "Morse code" }]
+    },
+    {
+      "slug": "how-to-make-a-truth-table",
+      "x": 2.3,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "How to make a truth table",
+      "summary": "This guide explains how to build a truth table using a simple example.",
+      "author": "MeemuBoi",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "logic", "name": "Logic" },
+        { "slug": "mathematics", "name": "Mathematics" }
+      ]
+    },
+    {
+      "slug": "how-to-make-an-acid-base-reaction",
+      "x": -3.45,
+      "y": 3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "How to make an acid base reaction",
+      "summary": "How to use common household ingredients to make a very foamy chemical reaction. WARNING: As with any other chemical reaction you should always wear proper PPE. While this is a rather safe experiment you still should not consume anything made today and make sure the chemicals don't get in your eyes or on your skin.",
+      "author": "Kellan",
+      "minutes": 1,
+      "subjects": [{ "slug": "chemistry", "name": "Chemistry" }]
+    },
+    {
+      "slug": "how-to-make-toast",
+      "x": -1.15,
+      "y": -14.56,
+      "category": "general",
+      "group": null,
+      "title": "How to Make Toast",
+      "summary": "A step-by-step guide on making toast",
+      "author": "squeakyduck",
+      "minutes": 1,
+      "subjects": [{ "slug": "food", "name": "Food" }]
+    },
+    {
+      "slug": "how-to-navigate-the-command-line-terminal",
+      "x": -6.9,
+      "y": 0,
+      "category": "life",
+      "group": null,
+      "title": "How to Navigate the Command-Line Terminal",
+      "summary": "This guide explains how to use a text-based interface to control your computer without a mouse. This technique is required for operating resource-heavy graphical operating systems. This fundamental skill serves as a prerequisite for executing automated file operations.",
+      "author": "Eightense",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "bioinformatics", "name": "Bioinformatics" },
+        { "slug": "biology", "name": "Biology" },
+        { "slug": "computational-biology", "name": "Computational Biology" },
+        { "slug": "data-management", "name": "Data Management" }
+      ]
+    },
+    {
+      "slug": "how-to-practice-focused-attention-meditation",
+      "x": -3.45,
+      "y": -8.96,
+      "category": "mind",
+      "group": null,
+      "title": "How to practice Focused Attention Meditation",
+      "summary": "This guide teaches Focused Attention Meditation, a type of meditation where you train your mind to be focused on a single object",
+      "author": "neru",
+      "minutes": 2,
+      "subjects": [{ "slug": "meditation", "name": "Meditation" }]
+    },
+    {
+      "slug": "how-to-send-morse-code",
+      "x": 3.45,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "How to send Morse code",
+      "summary": "This guide teaches you how to correctly send Morse code. Knowing how to properly send Morse code can help increase your message's comprehensibility. This guide assumes you have read the guide \"The definition of Morse code\", or know what Morse code is.",
+      "author": "Rowan",
+      "minutes": 3,
+      "subjects": [{ "slug": "morse-code", "name": "Morse code" }]
+    },
+    {
+      "slug": "how-to-tune-a-guitar",
+      "x": -6.9,
+      "y": -1.12,
+      "category": "music",
+      "group": null,
+      "title": "How to Tune a Guitar",
+      "summary": "Learn how to tune a guitar. This guide is useful anytime you need to tune your guitar or give it a full setup.",
+      "author": "bear",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "guitar", "name": "Guitar" },
+        { "slug": "music", "name": "Music" }
+      ]
+    },
+    {
+      "slug": "how-to-understand-ascii-and-text-encoding",
+      "x": -5.75,
+      "y": 0,
+      "category": "life",
+      "group": null,
+      "title": "How to Understand ASCII and Text Encoding",
+      "summary": "This guide explains how computers store basic text characters without relying on visual styling. You will learn why massive biological sequences are saved as plain text rather than formatted documents. Once you've learned this, you will be able to edit massive amounts of biological information.",
+      "author": "Eightense",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "bioinformatics", "name": "Bioinformatics" },
+        { "slug": "computational-biology", "name": "Computational Biology" },
+        { "slug": "data-management", "name": "Data Management" }
+      ]
+    },
+    {
+      "slug": "how-to-understand-the-field-of-bioinformatics",
+      "x": -9.2,
+      "y": 0,
+      "category": "life",
+      "group": null,
+      "title": "How to Understand the Field of Bioinformatics",
+      "summary": "This guide explains the interdisciplinary field that uses computer science, mathematics,\nand statistics to store, analyze, and disseminate complex biological data such as DNA and\namino acid sequences. This foundational knowledge will prepare you to use specialized\nsoftwares to process large-scale genetic data.",
+      "author": "Eightense",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "bioinformatics-2", "name": "Bioinformatics" },
+        { "slug": "biology", "name": "Biology" },
+        { "slug": "computational-biology-2", "name": "computational biology" },
+        { "slug": "data-management-2", "name": "Data Management" }
+      ]
+    },
+    {
+      "slug": "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      "x": -1.15,
+      "y": -5.6,
+      "category": "business",
+      "group": null,
+      "title": "How to Use Barnum Statements to Create Persuasive Character Descriptions",
+      "summary": "This guide explains the psychology behind Barnum statements and provides a method for using them to craft personality descriptions that feel highly personal. It is useful for writers, marketers, and anyone interested in the mechanics of persuasion.",
+      "author": "silentvisage",
+      "minutes": 8,
+      "subjects": [
+        { "slug": "marketing", "name": "Marketing" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "how-to-use-the-pomodoro-technique",
+      "x": -4.6,
+      "y": -4.48,
+      "category": "mind",
+      "group": null,
+      "title": "How to use the Pomodoro technique",
+      "summary": "This guide will teach how to use the pomodoro technique, a technique aimed at managing energy and by consequence increase time in focus",
+      "author": "neru",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "learning", "name": "Learning" },
+        { "slug": "productivity", "name": "Productivity" }
+      ]
+    },
+    {
+      "slug": "identifying-post-oak-quercus-stellata",
+      "x": null,
+      "y": null,
+      "category": "life",
+      "group": "group:life:dendrology",
+      "title": "Identifying Post Oak (Quercus stellata)",
+      "summary": "This practical field guide provides a foundational overview for identifying Post Oak (Quercus stellata) before moving on to species differentiation guides.\nThis guide is intended for practical field application and serves as a steppingstone to species differentiation guides featuring Post Oak (Quercus stellata).\nThis guide connects directly to Basic Phyllotaxy Terminology and Foliage Architecture: Classifying Simple and Compound Leaf Structures.",
+      "author": "hogwere",
+      "minutes": 4,
+      "subjects": [{ "slug": "dendrology", "name": "Dendrology" }]
+    },
+    {
+      "slug": "integer-data-types-in-c",
+      "x": 2.3,
+      "y": 6.72,
+      "category": "computing",
+      "group": null,
+      "title": "Integer Data Types in C",
+      "summary": "This guide explains the different sizes of integer data types in C, including char, short, int, long, and long long. You will learn how to use these specific types alongside the unsigned modifier to optimize your computer's memory usage.",
+      "author": "Brotus",
+      "minutes": 6,
+      "subjects": [
+        { "slug": "c-programming-language", "name": "C programming language" }
+      ]
+    },
+    {
+      "slug": "intro-to-creative-coding-with-p5-js",
+      "x": -2.3,
+      "y": 8.96,
+      "category": "games",
+      "group": null,
+      "title": "Intro to Creative Coding with p5.js",
+      "summary": "This guide covers the core concepts of p5.js: the canvas, the setup function and the draw loop.",
+      "author": "andyrodrigues30",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "game-development", "name": "Game Development" },
+        { "slug": "indie-game-dev", "name": "Indie Game Dev" },
+        { "slug": "javascript", "name": "JavaScript" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "introduction-to-boolean-logic",
+      "x": 5.75,
+      "y": -5.6,
+      "category": "mathematics",
+      "group": null,
+      "title": "Introduction to Boolean Logic",
+      "summary": "This guide explains how Boolean logic gates work at an introductory level.",
+      "author": "NamedUser",
+      "minutes": 5,
+      "subjects": [{ "slug": "mathematics", "name": "Mathematics" }]
+    },
+    {
+      "slug": "introduction-to-carbon-chain-naming",
+      "x": null,
+      "y": null,
+      "category": "chemistry",
+      "group": "group:chemistry:organic-chemistry",
+      "title": "Introduction to Carbon Chain Naming",
+      "summary": "Provides a comprehensive table and systematic rules mapping carbon chain lengths to their corresponding IUPAC prefixes (stems).",
+      "author": "davdwo",
+      "minutes": 2,
+      "subjects": [{ "slug": "organic-chemistry", "name": "Organic Chemistry" }]
+    },
+    {
+      "slug": "introduction-to-cybersecurity",
+      "x": 8.05,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "Introduction to Cybersecurity",
+      "summary": "Learn what cybersecurity is, how it manages risk, what the field involves, and what to expect when studying or working in cybersecurity.",
+      "author": "Sploash",
+      "minutes": 4,
+      "subjects": [{ "slug": "cybersecurity", "name": "Cybersecurity" }]
+    },
+    {
+      "slug": "ip-addresses",
+      "x": 12.65,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "IP Addresses",
+      "summary": "The article explains what an IP Addresses is and how they are utilized in the real world.",
+      "author": "Rein",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "computer-networking", "name": "Computer Networking" },
+        { "slug": "computer-science", "name": "Computer Science" }
+      ]
+    },
+    {
+      "slug": "iupac-priority-rules-for-organic-functional-groups",
+      "x": -1.15,
+      "y": 1.12,
+      "category": "chemistry",
+      "group": null,
+      "title": "Guide to Organic Chemistry Nomenclature",
+      "summary": "How to properly name an organic molecule based on its molecular structure and stereochemistry",
+      "author": "davdwo",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "organic-chemistry-2", "name": "Organic Chemistry" }
+      ]
+    },
+    {
+      "slug": "large-language-models-generate-text-one-token-at-a-time",
+      "x": 9.2,
+      "y": -2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Large language models generate text one token at a time",
+      "summary": "This guide explains what a large language model is by tracing how it turns an unfinished sentence into a response. It is intended for chatbot users who want to understand the prediction process behind generated text.",
+      "author": "sacred",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "artificial-intelligence", "name": "Artificial intelligence" }
+      ]
+    },
+    {
+      "slug": "machine-learning-basics",
+      "x": 6.9,
+      "y": -2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Machine Learning Basics",
+      "summary": "This guide explains what machine learning is, why it is useful, and how it helps computers make predictions using data.",
+      "author": "arya",
+      "minutes": 1,
+      "subjects": [
+        {
+          "slug": "artificial-intelligence",
+          "name": "Artificial intelligence"
+        },
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "machine-learning", "name": "Machine Learning" }
+      ]
+    },
+    {
+      "slug": "maintaining-consistency",
+      "x": -2.3,
+      "y": -6.72,
+      "category": "business",
+      "group": null,
+      "title": "Maintaining Consistency",
+      "summary": "Learn how to stay motivated and consistent as you progress towards your goals. This guide is intended to be applicable to everyone on Bluelearn, regardless of desired subject or objective.",
+      "author": "TigrisStar",
+      "minutes": 2,
+      "subjects": [{ "slug": "soft-skills", "name": "Soft Skills" }]
+    },
+    {
+      "slug": "making-compost",
+      "x": -4.6,
+      "y": 2.24,
+      "category": "life",
+      "group": null,
+      "title": "Making Compost",
+      "summary": "A basic guide to the process of creating compost, which is a widely accessible form of natural fertilizer.",
+      "author": "PinkChemist",
+      "minutes": 4,
+      "subjects": [{ "slug": "agriculture", "name": "Agriculture" }]
+    },
+    {
+      "slug": "mao-s-method-for-converting-weakness-into-strength",
+      "x": -1.15,
+      "y": -13.44,
+      "category": "general",
+      "group": null,
+      "title": "Mao's Method for Converting Weakness into Strength",
+      "summary": "This guide explains how a numerically inferior force defeats a superior opponent by manipulating time and space to exhaust the enemy. It details the strategy of Strategic Defensive and the use of mobility to invert the balance of power over time. This guide connects to the mechanics of attrition and the mobilisation of support.",
+      "author": "silentvisage",
+      "minutes": 3,
+      "subjects": [{ "slug": "military-strategy", "name": "Military Strategy" }]
+    },
+    {
+      "slug": "measures-of-central-tendency",
+      "x": 4.6,
+      "y": -2.24,
+      "category": "mathematics",
+      "group": null,
+      "title": "Measures of Central Tendency",
+      "summary": "Measures of central tendency are single numbers that describe the center or typical value of a data set.",
+      "author": "trinabhchaudhuri",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "statistics-2", "name": "Statistics" }
+      ]
+    },
+    {
+      "slug": "metric-spaces",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Metric Spaces",
+      "summary": "Definition of a Metric and a Metric space",
+      "author": "Contribeautor",
+      "minutes": 1,
+      "subjects": [{ "slug": "mathematics", "name": "Mathematics" }]
+    },
+    {
+      "slug": "mineral-field-identification",
+      "x": -3.45,
+      "y": 6.72,
+      "category": "physics",
+      "group": null,
+      "title": "Mineral Field Identification",
+      "summary": "An introductory lesson to the tools and techniques for identifying minerals in the field.",
+      "author": "PinkChemist",
+      "minutes": 7,
+      "subjects": [{ "slug": "geology", "name": "Geology" }]
+    },
+    {
+      "slug": "musical-notes",
+      "x": -4.6,
+      "y": -1.12,
+      "category": "music",
+      "group": null,
+      "title": "Musical Notes",
+      "summary": "The reader will learn the musical notes and the different sounds and pitches.",
+      "author": "CountDuncan",
+      "minutes": 2,
+      "subjects": [{ "slug": "music", "name": "Music" }]
+    },
+    {
+      "slug": "numbers",
+      "x": 1.15,
+      "y": -1.12,
+      "category": "mathematics",
+      "group": null,
+      "title": "Numbers",
+      "summary": "This guide explains what is a number and when we use numbers.  You will use this idea whenever you describe an amount, size, distance, time, or quantity.",
+      "author": "silentvisage",
+      "minutes": 1,
+      "subjects": [{ "slug": "numbers", "name": "Numbers" }]
+    },
+    {
+      "slug": "ohm-s-law",
+      "x": -4.6,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Ohm's Law",
+      "summary": "Definition and implications of Ohm's law",
+      "author": "Lab7",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "electric-circuits", "name": "Electric Circuits" },
+        { "slug": "physics", "name": "Physics" }
+      ]
+    },
+    {
+      "slug": "oxidation-numbers",
+      "x": -4.6,
+      "y": 3.36,
+      "category": "chemistry",
+      "group": null,
+      "title": "Oxidation Numbers",
+      "summary": "Explaining what Oxidation Numbers are and how to calculate them.",
+      "author": "greenlearn",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "chemistry", "name": "Chemistry" },
+        { "slug": "electrochemistry", "name": "Electrochemistry" },
+        { "slug": "inorganic-chemistry", "name": "Inorganic Chemistry" }
+      ]
+    },
+    {
+      "slug": "packets-inside-computer-networks",
+      "x": 11.5,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Packets Inside Computer Networks",
+      "summary": "The article explains what a Packet inside a computer network is. Use this guide if you want to understand what Packets are.",
+      "author": "Rein",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "computer-networking", "name": "Computer Networking" },
+        { "slug": "computer-science", "name": "Computer Science" }
+      ]
+    },
+    {
+      "slug": "physical-quantities-and-their-units",
+      "x": -3.45,
+      "y": 5.6,
+      "category": "physics",
+      "group": null,
+      "title": "Physical quantities and their units",
+      "summary": "Physical quantities and their units are essential in using physics in the real world. This guide will explain what units and quantities are and how to use them in physics. This guide is for anyone with no or minimal knowledge in physics.",
+      "author": "EetuM",
+      "minutes": 4,
+      "subjects": [{ "slug": "physics", "name": "Physics" }]
+    },
+    {
+      "slug": "positional-notation",
+      "x": 2.3,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Positional notation",
+      "summary": "This guide explains positional notation, the rule that a symbol's position changes its value. You will use this rule whenever you read any multi digit number.",
+      "author": "silentvisage",
+      "minutes": 2,
+      "subjects": [{ "slug": "numbers", "name": "Numbers" }]
+    },
+    {
+      "slug": "practice-warm-up-for-sewing",
+      "x": -6.9,
+      "y": -3.36,
+      "category": "art",
+      "group": null,
+      "title": "Practice (warm up) for sewing",
+      "summary": "When you just started to sew its hard to be precise or to fully know where you are sewing, so here is a quick guide of templates to practice to improve this skill.",
+      "author": "eteran50",
+      "minutes": 2,
+      "subjects": [{ "slug": "fashion-design", "name": "Fashion Design" }]
+    },
+    {
+      "slug": "prime-numbers",
+      "x": 0,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Prime numbers",
+      "summary": "This guide explains what prime numbers are. You will use this idea when you factor numbers, simplify fractions, or find the greatest common divisor of two numbers.",
+      "author": "silentvisage",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "numbers", "name": "Numbers" }
+      ]
+    },
+    {
+      "slug": "proof-by-contraposition",
+      "x": 8.05,
+      "y": -4.48,
+      "category": "mathematics",
+      "group": null,
+      "title": "Proof by Contraposition",
+      "summary": "Proof technique that assumes that if a conclusion is false, then its premise is false",
+      "author": "visor",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "logic", "name": "Logic" },
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "proofs", "name": "Proofs" }
+      ]
+    },
+    {
+      "slug": "red-buckeye-vs-ohio-buckeye",
+      "x": null,
+      "y": null,
+      "category": "life",
+      "group": "group:life:dendrology",
+      "title": "Red Buckeye vs Ohio Buckeye",
+      "summary": "You will learn how to differentiate between Red buckeye (Aesculus pavia) and Ohio buckeye. (Aesculus glabra)\nThe purpose of this guide is to aid future dendrologist, foresters, arborists, hikers and everyone in between with differentiating these \"similar\" species.\nThis guide connects to:\nBasic Dendrology Terminology\nRed Buckeye Identification\nOhio Buckeye Identification\n...",
+      "author": "hogwere",
+      "minutes": 3,
+      "subjects": [{ "slug": "dendrology", "name": "Dendrology" }]
+    },
+    {
+      "slug": "reduction-and-oxidation",
+      "x": -5.75,
+      "y": 4.48,
+      "category": "chemistry",
+      "group": null,
+      "title": "Reduction and Oxidation",
+      "summary": "Explains the difference between Reduction- & Oxidation-Reactions.",
+      "author": "greenlearn",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "chemistry", "name": "Chemistry" },
+        { "slug": "electrochemistry", "name": "Electrochemistry" },
+        { "slug": "inorganic-chemistry", "name": "Inorganic Chemistry" }
+      ]
+    },
+    {
+      "slug": "shortcuts-to-writing-a-good-bluelearn-guide",
+      "x": 5.75,
+      "y": -2.24,
+      "category": "bluelearn",
+      "group": null,
+      "title": "Shortcuts to writing a good Bluelearn Guide",
+      "summary": "Tips and tricks to cover the requirements and to follow the spirit of the Bluelearn guides",
+      "author": "silentvisage",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "stretch-routines-for-artists",
+      "x": null,
+      "y": null,
+      "category": "art",
+      "group": "group:art:art",
+      "title": "Stretch routines for Artists",
+      "summary": "Avoiding Repetitive Strain Injuries (RSI) by prevention",
+      "author": "Axil101",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "art", "name": "Art" },
+        { "slug": "stretching", "name": "Stretching" }
+      ]
+    },
+    {
+      "slug": "tetravalency-of-carbon",
+      "x": null,
+      "y": null,
+      "category": "chemistry",
+      "group": "group:chemistry:organic-chemistry",
+      "title": "Tetravalency of Carbon",
+      "summary": "Understanding that carbon forms four bonds, enabling it to string together into continuous chains",
+      "author": "davdwo",
+      "minutes": 1,
+      "subjects": [{ "slug": "organic-chemistry", "name": "Organic Chemistry" }]
+    },
+    {
+      "slug": "the-3-basic-laws-of-thermodynamics",
+      "x": -3.45,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "The 3 basic laws of thermodynamics",
+      "summary": "The goal of this guide is to explain the 3 basic principles that govern any thermodynamic system. They serve as the axioms of this corner of science.",
+      "author": "greenlearn",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "chemistry", "name": "Chemistry" },
+        { "slug": "physics", "name": "Physics" },
+        { "slug": "thermodynamics", "name": "Thermodynamics" }
+      ]
+    },
+    {
+      "slug": "the-cia-triad-confidentiality-integrity-and-availability",
+      "x": 9.2,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "The CIA Triad: Confidentiality, Integrity, and Availability",
+      "summary": "This guide explains the CIA triad: confidentiality, integrity, and availability. It shows how each describes a different security goal and how a system can protect one while still failing another.",
+      "author": "Vulphaeros",
+      "minutes": 3,
+      "subjects": [{ "slug": "cybersecurity", "name": "Cybersecurity" }]
+    },
+    {
+      "slug": "the-definition-of-morse-code",
+      "x": 2.3,
+      "y": 3.36,
+      "category": "computing",
+      "group": null,
+      "title": "The definition of Morse code",
+      "summary": "In this guide, you will learn about what Morse code entails.",
+      "author": "Rowan",
+      "minutes": 1,
+      "subjects": [{ "slug": "morse-code", "name": "Morse code" }]
+    },
+    {
+      "slug": "the-verification-checklist",
+      "x": 0,
+      "y": -2.24,
+      "category": "bluelearn",
+      "group": null,
+      "title": "The Verification Checklist",
+      "summary": "Verifiers use this checklist for every review. Writers should use it before submission.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "thermodynamic-properties-intensive-vs-extensive",
+      "x": -1.15,
+      "y": 2.24,
+      "category": "physics",
+      "group": null,
+      "title": "Thermodynamic Properties: Intensive vs Extensive",
+      "summary": "This guide explains what a thermodynamic property is, and splits properties into two kinds intensive\nand extensive based on whether their value depends on how much of the system you have.",
+      "author": "NeoChi",
+      "minutes": 1,
+      "subjects": [{ "slug": "thermodynamics", "name": "Thermodynamics" }]
+    },
+    {
+      "slug": "truth-tables",
+      "x": 6.9,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "Truth Tables",
+      "summary": "This guide explains what truth tables are and what they're used for.",
+      "author": "MeemuBoi",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "logic", "name": "Logic" },
+        { "slug": "mathematics", "name": "Mathematics" }
+      ]
+    },
+    {
+      "slug": "type-inference-in-kotlin",
+      "x": 0,
+      "y": 4.48,
+      "category": "computing",
+      "group": null,
+      "title": "Type Inference in Kotlin",
+      "summary": "Type inference is the Kotlin compiler's ability to work out a variable's type from its value, so the type doesn't have to be written out. This guide explains how inference works, where Kotlin can and cannot infer types, and when writing the type explicitly is still the better choice. It builds on \"Declaring Variables in Kotlin with val and var.\"",
+      "author": "educ4t0r",
+      "minutes": 5,
+      "subjects": [
+        { "slug": "kotlin-programming", "name": "Kotlin Programming" }
+      ]
+    },
+    {
+      "slug": "types-of-networks",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-networking",
+      "title": "Types of Networks",
+      "summary": "This guide explains the two different ways networks can be categorised (geography and access) as well as defining and giving examples of PANs, LANs, and WANs how they are used and the differences between the internet, intranet and extranet.",
+      "author": "Sploash",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "computer-networking", "name": "Computer Networking" }
+      ]
+    },
+    {
+      "slug": "types-of-statistics",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Types of Statistics",
+      "summary": "Statistics is a branch of mathematics that helps you collect, analyze, interpret, and present data. In this guide, we're specifically gonna talk about descriptive and inferential statistics.",
+      "author": "trinabhchaudhuri",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "statistics", "name": "Statistics" }
+      ]
+    },
+    {
+      "slug": "types-of-systems-and-types-of-processes",
+      "x": -2.3,
+      "y": 4.48,
+      "category": "physics",
+      "group": null,
+      "title": "Types of Systems and Types of Processes",
+      "summary": "This guide classifies thermodynamic systems as open, closed, or isolated based on what crosses their\nboundary, and introduces the four commonly named processes- isothermal, isobaric, isochoric, and\nadiabatic each defined by which property stays constant.",
+      "author": "NeoChi",
+      "minutes": 3,
+      "subjects": [{ "slug": "thermodynamics", "name": "Thermodynamics" }]
+    },
+    {
+      "slug": "uart-protocol",
+      "x": 8.05,
+      "y": -3.36,
+      "category": "computing",
+      "group": null,
+      "title": "UART Protocol",
+      "summary": "This guide explains the fundamentals of UART, a hardware communication protocol. It covers UART data frames, cable connections and different communication modes.",
+      "author": "Brotus",
+      "minutes": 4,
+      "subjects": [{ "slug": "embedded-systems", "name": "Embedded Systems" }]
+    },
+    {
+      "slug": "using-r-to-retrieve-data-from-a-database",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:programming-in-r",
+      "title": "Using R to retrieve data from a database",
+      "summary": "This is a simplified guide explains how to connect R to a relational database and retrieve data using a basic SQL query. It is intended for learners who already understand basic R syntax and the fundamentals of relational databases.",
+      "author": "Isa",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "programming", "name": "Programming" },
+        { "slug": "programming-in-r", "name": "Programming in R" }
+      ]
+    },
+    {
+      "slug": "variables-in-c",
+      "x": 2.3,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Variables in  C",
+      "summary": "This guide explains how to store temporary information in a computer's memory using variables. It will also explain the rules of naming a variable in C programming language.",
+      "author": "Brotus",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "c-programming-language", "name": "C programming language" }
+      ]
+    },
+    {
+      "slug": "variables-in-java",
+      "x": 1.15,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "Variables in Java",
+      "summary": "This guide explains how to create, name and use variables in Java.",
+      "author": "balls",
+      "minutes": 2,
+      "subjects": [
+        {
+          "slug": "java-programming-language",
+          "name": "Java programming language"
+        }
+      ]
+    },
+    {
+      "slug": "what-are-abbreviations-and-prosigns",
+      "x": 4.6,
+      "y": 5.6,
+      "category": "computing",
+      "group": null,
+      "title": "What are Abbreviations and Prosigns?",
+      "summary": "This guide explains what Morse abbreviations and prosigns are. Understanding and utilizing these two concepts can help you send you message more efficiently. This guide is connected to the \"How to send Morse code\" guide.",
+      "author": "Rowan",
+      "minutes": 1,
+      "subjects": [{ "slug": "morse-code", "name": "Morse code" }]
+    },
+    {
+      "slug": "what-are-quadratic-equations",
+      "x": 4.6,
+      "y": -3.36,
+      "category": "mathematics",
+      "group": null,
+      "title": "What are Quadratic Equations",
+      "summary": "A quadratic equation is a second-order polynomial with the standard form ax² + bx + c = 0, where a, b, and c are numbers and a ≠ 0.",
+      "author": "trinabhchaudhuri",
+      "minutes": 2,
+      "subjects": [{ "slug": "mathematics", "name": "Mathematics" }]
+    },
+    {
+      "slug": "what-are-triads-chords-and-what-does-it-involve",
+      "x": -6.9,
+      "y": -2.24,
+      "category": "music",
+      "group": null,
+      "title": "What are Triads Chords and what does it involve?",
+      "summary": "The basics of Triads Chords in music theory including intervals and chord progression notation bravely.",
+      "author": "symphony",
+      "minutes": 3,
+      "subjects": [{ "slug": "music", "name": "Music" }]
+    },
+    {
+      "slug": "what-is-a-byte",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a Byte?",
+      "summary": "Defines and explains the concept of a byte, including how it bytes are used and how to interpret bytes.",
+      "author": "Ankit",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "numbers", "name": "Numbers" }
+      ]
+    },
+    {
+      "slug": "what-is-a-computer",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a Computer?",
+      "summary": "Explains what a computer is: a machine that follows instructions exactly, with no understanding of their purpose and no ability to improvise. Useful before learning about programs or programming languages.",
+      "author": "Barry",
+      "minutes": 3,
+      "subjects": [{ "slug": "computer-science", "name": "Computer Science" }]
+    },
+    {
+      "slug": "what-is-a-computer-network",
+      "x": 10.35,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "What is a Computer Network?",
+      "summary": "The article explains what a computer network is, alongside the devices needed to form it, and how we effectively categorize these devices.",
+      "author": "Rein",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "computer-networking", "name": "Computer Networking" },
+        { "slug": "computer-science", "name": "Computer Science" }
+      ]
+    },
+    {
+      "slug": "what-is-a-conditional",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a Conditional?",
+      "summary": "Explains how a program chooses between groups of steps by checking a condition that is either true or false. Builds on the true or false type from “What is a Data Type?”.",
+      "author": "Barry",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-a-cpu",
+      "x": 0,
+      "y": 5.6,
+      "category": "computing",
+      "group": null,
+      "title": "What is a CPU?",
+      "summary": "Learn what a CPU, CPU Clock and Instruction Set is.",
+      "author": "labrynther",
+      "minutes": 1,
+      "subjects": [{ "slug": "computer-science", "name": "Computer Science" }]
+    },
+    {
+      "slug": "what-is-a-data-type",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a Data Type?",
+      "summary": "Explains what a data type is and why the same symbols act differently on numbers and text. Covers the three types found in most programs: number, text, and true or false.",
+      "author": "Barry",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-a-gpu",
+      "x": 0,
+      "y": 7.84,
+      "category": "computing",
+      "group": null,
+      "title": "What is A GPU?",
+      "summary": "Explains the concept of a GPU (Graphics Processing Unit). This guide will help both developers learning how to write code for GPUs, as well as hardware engineers who want to learn about the GPU hardware component.",
+      "author": "jayyymie",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "computer-engineering", "name": "Computer Engineering" },
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "gpu-programming", "name": "GPU Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-a-graph",
+      "x": -1.15,
+      "y": -1.12,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is a Graph?",
+      "summary": "The model behind how Bluelearn structures knowledge",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-a-guide",
+      "x": 0,
+      "y": 1.12,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is a Guide?",
+      "summary": "Guides are the most fundamental unit of knowledge",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-a-knowledge-graph",
+      "x": -2.3,
+      "y": -2.24,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is a Knowledge Graph?",
+      "summary": "The universal structure housing all knowledge on Bluelearn.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-a-list",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a List?",
+      "summary": "Explains how a list holds an ordered collection of values under one name, and how numbered positions pick out single values.",
+      "author": "Barry",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-a-loop",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a Loop?",
+      "summary": "Explains how a loop repeats steps for as long as a condition is true, and why it must be able to stop. Builds on conditions from “What is a Conditional?”.",
+      "author": "Barry",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-a-program",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a Program?",
+      "summary": "Explains what a program is: an ordered list of exact instructions that tells a computer what to do, and why the exactness and order of those instructions matter. Useful before writing any actual code, and connects forward to \"What is a Programming Language?\"",
+      "author": "Barry",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-a-stock-share-finance",
+      "x": -1.15,
+      "y": -3.36,
+      "category": "business",
+      "group": null,
+      "title": "What is a Stock/Share? (Finance)",
+      "summary": "Defining what Stocks and Shares are, and explaining their function in Corporate Finance",
+      "author": "SebastianRey",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "corporate-finance", "name": "Corporate Finance" },
+        { "slug": "finance", "name": "Finance" }
+      ]
+    },
+    {
+      "slug": "what-is-a-subject",
+      "x": 2.3,
+      "y": 1.12,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is a Subject?",
+      "summary": "A flat tag for categorizing guide content.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-a-target-guide",
+      "x": -2.3,
+      "y": -5.6,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is a Target Guide?",
+      "summary": "The definition for 'Target Guide'",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-a-variable",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is a Variable?",
+      "summary": "Explains what a variable is: a name that refers to a stored value. Shows why programs need variables to keep results and to work with values that are not known in advance. Builds on “What is a Programming Language?”.",
+      "author": "Barry",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-a-variant",
+      "x": -2.3,
+      "y": 1.12,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is a Variant?",
+      "summary": "An alternative guide",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-a-visual-novel",
+      "x": -2.3,
+      "y": 10.08,
+      "category": "games",
+      "group": null,
+      "title": "What is a visual novel?",
+      "summary": "This guide will detail what a visual novel video game is, as well as common variations on the format.",
+      "author": "tedsybear",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "game-development", "name": "Game Development" },
+        { "slug": "indie-game-dev", "name": "Indie Game Dev" }
+      ]
+    },
+    {
+      "slug": "what-is-a-walkthrough",
+      "x": -2.3,
+      "y": -4.48,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is a Walkthrough?",
+      "summary": "Guides linked by prerequisite edges.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-an-ide",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:computer-science",
+      "title": "What is an IDE?",
+      "summary": "Explains the concept of an IDE (Integrated Development Environment). After reading this guide, you will gain an understanding of what an IDE is and be able to start searching for an IDE that is perfect for you.",
+      "author": "jayyymie",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "computer-science", "name": "Computer Science" },
+        { "slug": "programming", "name": "Programming" }
+      ]
+    },
+    {
+      "slug": "what-is-an-objective",
+      "x": -3.45,
+      "y": -2.24,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is an Objective?",
+      "summary": "Objectives are comprehensive multi-guide walk-throughs for navigating the Knowledge Graph.",
+      "author": "Bluelearn",
+      "minutes": 1,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-anatomy",
+      "x": -3.45,
+      "y": 0,
+      "category": "life",
+      "group": null,
+      "title": "What is Anatomy?",
+      "summary": "Definition of anatomy, anatomy at different scales, fields of anatomy, techniques for studying anatomy",
+      "author": "Dtimer",
+      "minutes": 2,
+      "subjects": [
+        { "slug": "anatomy", "name": "Anatomy" },
+        { "slug": "biology", "name": "Biology" }
+      ]
+    },
+    {
+      "slug": "what-is-biology",
+      "x": -2.3,
+      "y": 0,
+      "category": "life",
+      "group": null,
+      "title": "What is Biology?",
+      "summary": "Defines Biology, the different fields of Biology and how it's applied in practice.",
+      "author": "Bigge77477",
+      "minutes": 2,
+      "subjects": [{ "slug": "biology", "name": "Biology" }]
+    },
+    {
+      "slug": "what-is-bluelearn",
+      "x": 0,
+      "y": 0,
+      "category": "bluelearn",
+      "group": null,
+      "title": "What is Bluelearn?",
+      "summary": "A free, community-build knowledge base",
+      "author": "Bluelearn",
+      "minutes": 2,
+      "subjects": [{ "slug": "bluelearn", "name": "Bluelearn" }]
+    },
+    {
+      "slug": "what-is-computer-networking",
+      "x": 9.2,
+      "y": 2.24,
+      "category": "computing",
+      "group": null,
+      "title": "What is Computer Networking?",
+      "summary": "The article provides a head start into the technical field of computer networking, requiring no prior experience.",
+      "author": "Rein",
+      "minutes": 1,
+      "subjects": [{ "slug": "computer-science", "name": "Computer Science" }]
+    },
+    {
+      "slug": "what-is-critical-thinking-j-dewey-modified",
+      "x": -3.45,
+      "y": -5.6,
+      "category": "mind",
+      "group": null,
+      "title": "What is Critical Thinking? (J. Dewey, Modified)",
+      "summary": "A modified version of John Dewey's definition of \"Critical Thinking\"",
+      "author": "SebastianRey",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "definition", "name": "Definition" },
+        { "slug": "philosophy", "name": "Philosophy" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "what-is-frequency-in-a-sound-wave",
+      "x": -3.45,
+      "y": -1.12,
+      "category": "music",
+      "group": null,
+      "title": "What Is Frequency in a Sound Wave?",
+      "summary": "This guide explains what frequency is, how it is measured, and how it relates to the sound waves covered in the Sound Waves guide. It connects to What Is Pitch in Sound?, which explains how frequency is experienced by a listener.",
+      "author": "squeakyduck",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "guitar", "name": "Guitar" },
+        { "slug": "music", "name": "Music" },
+        { "slug": "physics", "name": "Physics" }
+      ]
+    },
+    {
+      "slug": "what-is-godot-engine",
+      "x": -2.3,
+      "y": 7.84,
+      "category": "games",
+      "group": null,
+      "title": "What is Godot Engine?",
+      "summary": "An open source game engine for everyone",
+      "author": "justin10407",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "game-development", "name": "Game Development" },
+        { "slug": "godot", "name": "Godot" },
+        { "slug": "indie-game-dev", "name": "Indie Game Dev" }
+      ]
+    },
+    {
+      "slug": "what-is-interoceptive-and-exteroceptive-focus",
+      "x": -3.45,
+      "y": -7.84,
+      "category": "mind",
+      "group": null,
+      "title": "What is Interoceptive and Exteroceptive Focus?",
+      "summary": "This guide will explain what interoceptive and exteroceptive focus are and the differences between them, which is neccesary to know when choosing what type of meditation one will practice",
+      "author": "neru",
+      "minutes": 2,
+      "subjects": [{ "slug": "meditation", "name": "Meditation" }]
+    },
+    {
+      "slug": "what-is-meditation",
+      "x": -3.45,
+      "y": -6.72,
+      "category": "mind",
+      "group": null,
+      "title": "What is Meditation?",
+      "summary": "This guide will describe what meditation is and its benefits",
+      "author": "neru",
+      "minutes": 1,
+      "subjects": [{ "slug": "meditation", "name": "Meditation" }]
+    },
+    {
+      "slug": "what-is-pitch-in-sound",
+      "x": -5.75,
+      "y": -1.12,
+      "category": "music",
+      "group": null,
+      "title": "What Is Pitch in Sound?",
+      "summary": "This guide explains what pitch is, how it differs from frequency, and why it matters to musicians. It builds on What Is Frequency in a Sound Wave?",
+      "author": "squeakyduck",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "music", "name": "Music" },
+        { "slug": "physics", "name": "Physics" }
+      ]
+    },
+    {
+      "slug": "what-is-r-programming-language",
+      "x": null,
+      "y": null,
+      "category": "computing",
+      "group": "group:computing:programming-in-r",
+      "title": "What is R (Programming Language)?",
+      "summary": "This guide explains what the R programming language is, what it was designed for and why it is commonly used for working with data. It provides the foundation needed before learning how to write programs or analyse data using R.",
+      "author": "Isa",
+      "minutes": 4,
+      "subjects": [{ "slug": "programming-in-r", "name": "Programming in R" }]
+    },
+    {
+      "slug": "what-is-semiotics-a-dialogue",
+      "x": -5.75,
+      "y": -4.48,
+      "category": "mind",
+      "group": null,
+      "title": "What is Semiotics (A Dialogue)",
+      "summary": "A dialogue where a dad discovers that emojis do not always mean what they look like, leading to an introduction of semiotics",
+      "author": "abstractworks",
+      "minutes": 3,
+      "subjects": [{ "slug": "semiotics", "name": "Semiotics" }]
+    },
+    {
+      "slug": "what-is-standard-deviation-in-statistics",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "What is Standard Deviation in Statistics",
+      "summary": "Standard deviation is a statistical measure that shows how spread out the numbers in a data set are from their average.",
+      "author": "trinabhchaudhuri",
+      "minutes": 3,
+      "subjects": [
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "statistics-3", "name": "Statistics" }
+      ]
+    },
+    {
+      "slug": "why-critical-thinking-is-hard-emotional-attachments-belief-systems",
+      "x": -6.9,
+      "y": -10.08,
+      "category": "mind",
+      "group": null,
+      "title": "Challenges of Critical Thinking (Emotional Attachments to Beliefs)",
+      "summary": "Part 4 of the \"Challenges of Critical Thinking\" series by Sebastian Rey - exploring how emotional attachments and belief systems make critical thinking more difficult",
+      "author": "SebastianRey",
+      "minutes": 7,
+      "subjects": [
+        { "slug": "critical-thinking", "name": "Critical Thinking" },
+        { "slug": "philosophy", "name": "Philosophy" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "why-critical-thinking-is-hard-factorial-analysis",
+      "x": -4.6,
+      "y": -7.84,
+      "category": "mind",
+      "group": null,
+      "title": "Challenges of Critical Thinking (Factorial Analysis)",
+      "summary": "Part 2 of the \"Challenges of Critical Thinking\" series by Sebastian Rey - exploring how the understanding and analysis of various factors presents one of the most difficult challenges for critical thinking",
+      "author": "SebastianRey",
+      "minutes": 5,
+      "subjects": [
+        { "slug": "critical-thinking", "name": "Critical Thinking" },
+        { "slug": "philosophy", "name": "Philosophy" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "why-critical-thinking-is-hard-human-bias",
+      "x": -5.75,
+      "y": -8.96,
+      "category": "mind",
+      "group": null,
+      "title": "Challenges of Critical Thinking (Human Bias)",
+      "summary": "Part 3 of the \"Challenges of Critical Thinking\" series by Sebastian Rey - exploring how human bias and the learned nature of Critical Thinking makes it especially difficult",
+      "author": "SebastianRey",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "critical-thinking", "name": "Critical Thinking" },
+        { "slug": "philosophy", "name": "Philosophy" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "why-critical-thinking-is-hard-situationality",
+      "x": -4.6,
+      "y": -6.72,
+      "category": "mind",
+      "group": null,
+      "title": "Challenges of Critical Thinking (Situationality)",
+      "summary": "Part 1 of the \"Challenges of Critical Thinking\" series by Sebastian Rey - exploring how situations vary, and why this presents a challenge for the critical thinker",
+      "author": "SebastianRey",
+      "minutes": 4,
+      "subjects": [
+        { "slug": "critical-thinking", "name": "Critical Thinking" },
+        { "slug": "philosophy", "name": "Philosophy" },
+        { "slug": "psychology", "name": "Psychology" }
+      ]
+    },
+    {
+      "slug": "why-eastern-answers-don-t-answer-western-questions",
+      "x": -5.75,
+      "y": -6.72,
+      "category": "mind",
+      "group": null,
+      "title": "Why Eastern Answers Don't Answer Western Questions",
+      "summary": "Western and Eastern philosophy ask different questions. This guide examines why their answers diverge and why that gap is a matter of trade-offs, not triumph.",
+      "author": "silentvisage",
+      "minutes": 2,
+      "subjects": [{ "slug": "philosophy", "name": "Philosophy" }]
+    },
+    {
+      "slug": "wiener-process",
+      "x": null,
+      "y": null,
+      "category": "mathematics",
+      "group": "group:mathematics:mathematics",
+      "title": "Wiener Process",
+      "summary": "Definition of a Wiener Process in the context of time series analysis (not rigorous).",
+      "author": "Contribeautor",
+      "minutes": 1,
+      "subjects": [
+        { "slug": "definition", "name": "Definition" },
+        { "slug": "finance", "name": "Finance" },
+        { "slug": "mathematics", "name": "Mathematics" },
+        { "slug": "time-series-analysis", "name": "Time Series Analysis" }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "group:art:art",
+      "title": "Art",
+      "category": "art",
+      "x": -4.6,
+      "y": -2.24,
+      "members": [
+        "choosing-a-drawing-goal",
+        "foreword-for-new-artists",
+        "stretch-routines-for-artists"
+      ]
+    },
+    {
+      "id": "group:chemistry:organic-chemistry",
+      "title": "Organic Chemistry",
+      "category": "chemistry",
+      "x": -2.3,
+      "y": 2.24,
+      "members": [
+        "basic-structural-representation",
+        "introduction-to-carbon-chain-naming",
+        "tetravalency-of-carbon"
+      ]
+    },
+    {
+      "id": "group:computing:computer-networking",
+      "title": "Computer Networking",
+      "category": "computing",
+      "x": 1.15,
+      "y": 5.6,
+      "members": [
+        "how-to-diagnose-why-a-tailscale-connection-falls-back-to-a-relay",
+        "types-of-networks"
+      ]
+    },
+    {
+      "id": "group:computing:computer-science",
+      "title": "Computer Science",
+      "category": "computing",
+      "x": 6.9,
+      "y": -1.12,
+      "members": [
+        "applying-master-theorem-to-recursive-divide-and-conquer-algorithms",
+        "how-to-blink-an-led-on-an-arduino",
+        "how-to-check-basic-system-information-in-linux",
+        "what-is-a-byte",
+        "what-is-a-computer",
+        "what-is-a-conditional",
+        "what-is-a-data-type",
+        "what-is-a-list",
+        "what-is-a-loop",
+        "what-is-a-program",
+        "what-is-a-variable",
+        "what-is-an-ide"
+      ]
+    },
+    {
+      "id": "group:computing:programming-in-r",
+      "title": "Programming in R",
+      "category": "computing",
+      "x": 0,
+      "y": 3.36,
+      "members": [
+        "using-r-to-retrieve-data-from-a-database",
+        "what-is-r-programming-language"
+      ]
+    },
+    {
+      "id": "group:life:dendrology",
+      "title": "Dendrology",
+      "category": "life",
+      "x": -4.6,
+      "y": 0,
+      "members": [
+        "basic-dendrology-phyllotaxy",
+        "identifying-post-oak-quercus-stellata",
+        "red-buckeye-vs-ohio-buckeye"
+      ]
+    },
+    {
+      "id": "group:mathematics:mathematics",
+      "title": "Mathematics",
+      "category": "mathematics",
+      "x": 3.45,
+      "y": -3.36,
+      "members": [
+        "basic-integration",
+        "combinations-ncr-counting-unordered-selections",
+        "functions-in-mathematics",
+        "get-a-real-close-aproximation-of-an-square-root-using-calculus",
+        "hindu-arabic-numerals",
+        "metric-spaces",
+        "types-of-statistics",
+        "what-is-standard-deviation-in-statistics",
+        "wiener-process"
+      ]
+    }
+  ],
+  "edges": [
+    ["2d-lines-in-theory", "how-to-classify-angles-by-their-size"],
+    ["addition", "measures-of-central-tendency"],
+    ["addition", "what-are-quadratic-equations"],
+    ["arabic-numerals", "physical-quantities-and-their-units"],
+    [
+      "ascii-maps-text-characters-to-numbers",
+      "how-to-understand-ascii-and-text-encoding"
+    ],
+    ["ascii-maps-text-characters-to-numbers", "integer-data-types-in-c"],
+    [
+      "assignment-definition-and-initialization-in-c",
+      "integer-data-types-in-c"
+    ],
+    ["atomic-bonds", "oxidation-numbers"],
+    ["atomic-bonds", "reduction-and-oxidation"],
+    ["basic-musical-scales", "what-are-triads-chords-and-what-does-it-involve"],
+    ["basics-of-thermodynamics", "the-3-basic-laws-of-thermodynamics"],
+    ["basics-of-thermodynamics", "types-of-systems-and-types-of-processes"],
+    [
+      "bluelearn-content-standards-introduction",
+      "bluelearn-content-standards-section-1"
+    ],
+    [
+      "bluelearn-content-standards-section-1",
+      "bluelearn-content-standards-section-2"
+    ],
+    [
+      "bluelearn-content-standards-section-2",
+      "bluelearn-content-standards-section-3"
+    ],
+    [
+      "bluelearn-content-standards-section-3",
+      "bluelearn-content-standards-section-4"
+    ],
+    [
+      "bluelearn-content-standards-section-4",
+      "bluelearn-content-standards-section-5"
+    ],
+    [
+      "bluelearn-content-standards-section-5",
+      "bluelearn-content-standards-section-6"
+    ],
+    [
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      "the-verification-checklist"
+    ],
+    [
+      "challenges-of-critical-thinking-absolutes",
+      "challenges-of-critical-thinking-time-investment"
+    ],
+    [
+      "godot-3d-movment-1-setting-up-the-environment",
+      "godot-3d-how-to-scatter-objects-on-a-surface"
+    ],
+    [
+      "herbalism-1-introduction-to-botanical-healing-and-the-historical-persecution-of-healers",
+      "herbalism-2-plant-identification-and-basic-botanical-safety"
+    ],
+    [
+      "herbalism-2-plant-identification-and-basic-botanical-safety",
+      "herbalism-3-chamomile-matricaria-chamomilla-soothing-phytochemistry-and-safe-infusions"
+    ],
+    ["how-to-contribute", "how-to-contribute-a-guide"],
+    ["how-to-contribute", "how-to-contribute-a-variant"],
+    ["how-to-count-in-binary", "ascii-maps-text-characters-to-numbers"],
+    ["how-to-make-a-truth-table", "introduction-to-boolean-logic"],
+    [
+      "how-to-navigate-the-command-line-terminal",
+      "how-to-execute-basic-bash-commands"
+    ],
+    ["how-to-send-morse-code", "what-are-abbreviations-and-prosigns"],
+    [
+      "how-to-understand-ascii-and-text-encoding",
+      "how-to-navigate-the-command-line-terminal"
+    ],
+    ["integer-data-types-in-c", "floating-point-data-types-in-c"],
+    [
+      "introduction-to-cybersecurity",
+      "getting-started-with-cybersecurity-labs"
+    ],
+    [
+      "ip-addresses",
+      "how-network-address-translation-lets-many-devices-share-one-public-address"
+    ],
+    ["machine-learning-basics", "how-machine-learning-learns-from-data"],
+    ["musical-notes", "basic-musical-scales"],
+    ["numbers", "addition"],
+    ["oxidation-numbers", "reduction-and-oxidation"],
+    ["packets-inside-computer-networks", "ip-addresses"],
+    ["prime-numbers", "composite-numbers"],
+    ["the-definition-of-morse-code", "how-to-listen-to-morse-code"],
+    ["the-definition-of-morse-code", "how-to-send-morse-code"],
+    ["truth-tables", "introduction-to-boolean-logic"],
+    ["truth-tables", "proof-by-contraposition"],
+    [
+      "type-inference-in-kotlin",
+      "declaring-variables-in-kotlin-with-val-and-var"
+    ],
+    ["variables-in-c", "data-types-in-c"],
+    ["what-are-abbreviations-and-prosigns", "basic-abbreviations-and-prosigns"],
+    ["what-is-a-computer-network", "ip-addresses"],
+    ["what-is-a-computer-network", "packets-inside-computer-networks"],
+    ["what-is-a-cpu", "what-is-a-gpu"],
+    ["what-is-a-gpu", "what-is-godot-engine"],
+    ["what-is-a-graph", "what-is-a-knowledge-graph"],
+    ["what-is-a-graph", "what-is-a-walkthrough"],
+    ["what-is-a-graph", "what-is-an-objective"],
+    ["what-is-a-guide", "how-to-contribute"],
+    ["what-is-a-guide", "how-to-contribute-a-guide"],
+    ["what-is-a-guide", "what-is-a-knowledge-graph"],
+    ["what-is-a-guide", "what-is-a-subject"],
+    ["what-is-a-guide", "what-is-a-target-guide"],
+    ["what-is-a-guide", "what-is-a-variant"],
+    ["what-is-a-guide", "what-is-a-walkthrough"],
+    ["what-is-a-guide", "what-is-an-objective"],
+    ["what-is-a-knowledge-graph", "what-is-a-walkthrough"],
+    ["what-is-a-knowledge-graph", "what-is-an-objective"],
+    ["what-is-a-stock-share-finance", "futures-contracts-forwards-contracts"],
+    ["what-is-a-subject", "how-to-contribute-a-guide"],
+    ["what-is-a-variant", "how-to-contribute-a-variant"],
+    ["what-is-a-walkthrough", "what-is-a-target-guide"],
+    ["what-is-an-objective", "how-to-contribute-an-objective"],
+    ["what-is-an-objective", "what-is-a-target-guide"],
+    ["what-is-biology", "what-is-anatomy"],
+    ["what-is-bluelearn", "how-to-contribute"],
+    ["what-is-bluelearn", "how-to-contribute-a-guide"],
+    ["what-is-bluelearn", "how-to-contribute-an-objective"],
+    ["what-is-bluelearn", "what-is-a-graph"],
+    [
+      "what-is-computer-networking",
+      "how-repeaters-are-used-in-computer-networking"
+    ],
+    ["what-is-computer-networking", "ip-addresses"],
+    ["what-is-computer-networking", "packets-inside-computer-networks"],
+    ["what-is-computer-networking", "what-is-a-computer-network"],
+    [
+      "what-is-critical-thinking-j-dewey-modified",
+      "why-critical-thinking-is-hard-situationality"
+    ],
+    ["what-is-frequency-in-a-sound-wave", "what-is-pitch-in-sound"],
+    ["what-is-godot-engine", "godot-3d-movment-1-setting-up-the-environment"],
+    ["what-is-godot-engine", "intro-to-creative-coding-with-p5-js"],
+    [
+      "what-is-interoceptive-and-exteroceptive-focus",
+      "how-to-practice-focused-attention-meditation"
+    ],
+    ["what-is-meditation", "what-is-interoceptive-and-exteroceptive-focus"],
+    [
+      "why-critical-thinking-is-hard-emotional-attachments-belief-systems",
+      "challenges-of-critical-thinking-absolutes"
+    ],
+    [
+      "why-critical-thinking-is-hard-factorial-analysis",
+      "why-critical-thinking-is-hard-human-bias"
+    ],
+    [
+      "why-critical-thinking-is-hard-human-bias",
+      "why-critical-thinking-is-hard-emotional-attachments-belief-systems"
+    ],
+    [
+      "why-critical-thinking-is-hard-situationality",
+      "why-critical-thinking-is-hard-factorial-analysis"
+    ]
+  ],
+  "near": [
+    ["2d-lines-in-theory", "addition", 0.349],
+    ["2d-lines-in-theory", "choosing-a-drawing-goal", 0.236],
+    ["2d-lines-in-theory", "foreword-for-new-artists", 0.325],
+    ["2d-lines-in-theory", "ohm-s-law", 0.23],
+    ["2d-lines-in-theory", "physical-quantities-and-their-units", 0.306],
+    ["2d-lines-in-theory", "stretch-routines-for-artists", 0.043],
+    ["addition", "basic-integration", 0.518],
+    ["addition", "composite-numbers", 0.482],
+    ["addition", "how-to-make-a-truth-table", 0.473],
+    ["addition", "introduction-to-boolean-logic", 0.386],
+    ["addition", "truth-tables", 0.358],
+    [
+      "an-introduction-to-business-process-management-bpm",
+      "cursed-problems",
+      0.006
+    ],
+    [
+      "applying-master-theorem-to-recursive-divide-and-conquer-algorithms",
+      "how-machine-learning-learns-from-data",
+      0.471
+    ],
+    [
+      "applying-master-theorem-to-recursive-divide-and-conquer-algorithms",
+      "machine-learning-basics",
+      0.389
+    ],
+    [
+      "applying-master-theorem-to-recursive-divide-and-conquer-algorithms",
+      "what-is-a-computer",
+      0.341
+    ],
+    ["arabic-numerals", "ascii-maps-text-characters-to-numbers", 0.618],
+    ["arabic-numerals", "hindu-arabic-numerals", 0.935],
+    ["arabic-numerals", "how-to-count-in-binary", 0.502],
+    ["arabic-numerals", "numbers", 0.601],
+    ["arabic-numerals", "positional-notation", 0.582],
+    ["arabic-numerals", "prime-numbers", 0.562],
+    ["ascii-maps-text-characters-to-numbers", "numbers", 0.607],
+    ["ascii-maps-text-characters-to-numbers", "what-is-a-data-type", 0.58],
+    ["ascii-maps-text-characters-to-numbers", "what-is-a-list", 0.408],
+    ["assignment-definition-and-initialization-in-c", "comments-in-c", 0.47],
+    ["assignment-definition-and-initialization-in-c", "data-types-in-c", 0.677],
+    ["assignment-definition-and-initialization-in-c", "variables-in-c", 0.713],
+    [
+      "assignment-definition-and-initialization-in-c",
+      "what-is-a-variable",
+      0.613
+    ],
+    ["atomic-bonds", "basics-of-thermodynamics", 0.274],
+    ["atomic-bonds", "how-to-make-an-acid-base-reaction", 0.414],
+    ["atomic-bonds", "the-3-basic-laws-of-thermodynamics", 0.358],
+    ["basic-abbreviations-and-prosigns", "how-to-listen-to-morse-code", 0.365],
+    [
+      "basic-dendrology-phyllotaxy",
+      "identifying-post-oak-quercus-stellata",
+      0.641
+    ],
+    ["basic-dendrology-phyllotaxy", "red-buckeye-vs-ohio-buckeye", 0.361],
+    ["basic-integration", "composite-numbers", 0.425],
+    [
+      "basic-integration",
+      "get-a-real-close-aproximation-of-an-square-root-using-calculus",
+      0.507
+    ],
+    ["basic-musical-scales", "how-to-tune-a-guitar", 0.191],
+    ["basic-musical-scales", "what-is-frequency-in-a-sound-wave", 0.202],
+    ["basic-musical-scales", "what-is-pitch-in-sound", 0.228],
+    [
+      "basic-structural-representation",
+      "introduction-to-carbon-chain-naming",
+      0.362
+    ],
+    ["basic-structural-representation", "tetravalency-of-carbon", 0.361],
+    ["basics-of-thermodynamics", "introduction-to-boolean-logic", 0.349],
+    ["basics-of-thermodynamics", "oxidation-numbers", 0.326],
+    ["basics-of-thermodynamics", "physical-quantities-and-their-units", 0.458],
+    ["basics-of-thermodynamics", "reduction-and-oxidation", 0.25],
+    [
+      "basics-of-thermodynamics",
+      "thermodynamic-properties-intensive-vs-extensive",
+      0.689
+    ],
+    ["basics-of-thermodynamics", "types-of-statistics", 0.412],
+    [
+      "bluelearn-content-standards-introduction",
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      0.788
+    ],
+    [
+      "bluelearn-content-standards-introduction",
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      0.567
+    ],
+    ["bluelearn-content-standards-introduction", "what-is-bluelearn", 0.529],
+    [
+      "bluelearn-content-standards-section-1",
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      0.721
+    ],
+    [
+      "bluelearn-content-standards-section-1",
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      0.586
+    ],
+    [
+      "bluelearn-content-standards-section-1",
+      "the-verification-checklist",
+      0.231
+    ],
+    ["bluelearn-content-standards-section-1", "what-is-bluelearn", 0.463],
+    ["bluelearn-content-standards-section-2", "how-to-contribute", 0.439],
+    [
+      "bluelearn-content-standards-section-2",
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      0.577
+    ],
+    ["bluelearn-content-standards-section-2", "what-is-a-graph", 0.562],
+    [
+      "bluelearn-content-standards-section-2",
+      "what-is-a-knowledge-graph",
+      0.578
+    ],
+    ["bluelearn-content-standards-section-2", "what-is-bluelearn", 0.615],
+    [
+      "bluelearn-content-standards-section-3",
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      0.634
+    ],
+    [
+      "bluelearn-content-standards-section-3",
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      0.616
+    ],
+    ["bluelearn-content-standards-section-3", "what-is-a-graph", 0.498],
+    ["bluelearn-content-standards-section-3", "what-is-a-guide", 0.478],
+    ["bluelearn-content-standards-section-3", "what-is-a-subject", 0.394],
+    ["bluelearn-content-standards-section-3", "what-is-bluelearn", 0.573],
+    [
+      "bluelearn-content-standards-section-4",
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      0.59
+    ],
+    [
+      "bluelearn-content-standards-section-4",
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      0.653
+    ],
+    ["bluelearn-content-standards-section-4", "what-is-bluelearn", 0.55],
+    [
+      "bluelearn-content-standards-section-5",
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      0.624
+    ],
+    [
+      "bluelearn-content-standards-section-5",
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      0.579
+    ],
+    ["bluelearn-content-standards-section-5", "what-is-a-guide", 0.418],
+    [
+      "bluelearn-content-standards-section-5",
+      "what-is-a-knowledge-graph",
+      0.513
+    ],
+    ["bluelearn-content-standards-section-5", "what-is-a-subject", 0.394],
+    ["bluelearn-content-standards-section-5", "what-is-bluelearn", 0.562],
+    [
+      "bluelearn-content-standards-section-6",
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      0.574
+    ],
+    [
+      "bluelearn-content-standards-section-6",
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      0.522
+    ],
+    [
+      "bluelearn-content-standards-section-6",
+      "what-is-a-knowledge-graph",
+      0.51
+    ],
+    ["bluelearn-content-standards-section-6", "what-is-bluelearn", 0.559],
+    [
+      "bluelearn-guide-s-regulations-rules-guidelines",
+      "what-is-a-target-guide",
+      0.416
+    ],
+    [
+      "challenges-of-critical-thinking-absolutes",
+      "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      0.207
+    ],
+    [
+      "challenges-of-critical-thinking-absolutes",
+      "why-eastern-answers-don-t-answer-western-questions",
+      0.191
+    ],
+    [
+      "challenges-of-critical-thinking-time-investment",
+      "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      0.235
+    ],
+    [
+      "challenges-of-critical-thinking-time-investment",
+      "why-eastern-answers-don-t-answer-western-questions",
+      0.19
+    ],
+    ["choosing-a-drawing-goal", "foreword-for-new-artists", 0.415],
+    ["choosing-a-drawing-goal", "stretch-routines-for-artists", 0.174],
+    [
+      "combinations-ncr-counting-unordered-selections",
+      "composite-numbers",
+      0.369
+    ],
+    [
+      "combinations-ncr-counting-unordered-selections",
+      "functions-in-mathematics",
+      0.352
+    ],
+    ["combinations-ncr-counting-unordered-selections", "prime-numbers", 0.369],
+    ["comments-in-c", "data-types-in-c", 0.433],
+    ["comments-in-c", "integer-data-types-in-c", 0.385],
+    ["comments-in-c", "variables-in-c", 0.477],
+    ["composite-numbers", "floating-point-data-types-in-c", 0.605],
+    ["composite-numbers", "functions-in-mathematics", 0.38],
+    ["composite-numbers", "numbers", 0.614],
+    ["composite-numbers", "what-are-quadratic-equations", 0.428],
+    ["data-types-in-c", "floating-point-data-types-in-c", 0.666],
+    ["data-types-in-c", "how-to-understand-the-field-of-bioinformatics", 0.613],
+    ["data-types-in-c", "integer-data-types-in-c", 0.755],
+    ["data-types-in-c", "machine-learning-basics", 0.653],
+    ["data-types-in-c", "numbers", 0.616],
+    ["data-types-in-c", "using-r-to-retrieve-data-from-a-database", 0.612],
+    ["data-types-in-c", "what-is-r-programming-language", 0.681],
+    [
+      "declaring-variables-in-kotlin-with-val-and-var",
+      "what-is-a-conditional",
+      0.371
+    ],
+    ["declaring-variables-in-kotlin-with-val-and-var", "what-is-a-list", 0.378],
+    [
+      "declaring-variables-in-kotlin-with-val-and-var",
+      "what-is-a-variable",
+      0.536
+    ],
+    ["floating-point-data-types-in-c", "what-is-a-data-type", 0.631],
+    ["foreword-for-new-artists", "stretch-routines-for-artists", 0.148],
+    [
+      "functions-in-mathematics",
+      "get-a-real-close-aproximation-of-an-square-root-using-calculus",
+      0.509
+    ],
+    ["functions-in-mathematics", "what-are-quadratic-equations", 0.462],
+    ["futures-contracts-forwards-contracts", "wiener-process", 0.064],
+    [
+      "get-a-real-close-aproximation-of-an-square-root-using-calculus",
+      "proof-by-contraposition",
+      0.279
+    ],
+    [
+      "get-a-real-close-aproximation-of-an-square-root-using-calculus",
+      "what-are-quadratic-equations",
+      0.546
+    ],
+    [
+      "get-a-real-close-aproximation-of-an-square-root-using-calculus",
+      "wiener-process",
+      0.278
+    ],
+    [
+      "getting-started-with-cybersecurity-labs",
+      "the-cia-triad-confidentiality-integrity-and-availability",
+      0.258
+    ],
+    [
+      "godot-3d-how-to-scatter-objects-on-a-surface",
+      "intro-to-creative-coding-with-p5-js",
+      0.289
+    ],
+    [
+      "godot-3d-how-to-scatter-objects-on-a-surface",
+      "what-is-a-visual-novel",
+      0.302
+    ],
+    [
+      "godot-3d-movment-1-setting-up-the-environment",
+      "intro-to-creative-coding-with-p5-js",
+      0.253
+    ],
+    [
+      "godot-3d-movment-1-setting-up-the-environment",
+      "what-is-a-visual-novel",
+      0.351
+    ],
+    ["hindu-arabic-numerals", "how-to-count-in-binary", 0.505],
+    ["hindu-arabic-numerals", "numbers", 0.546],
+    ["hindu-arabic-numerals", "positional-notation", 0.56],
+    ["hindu-arabic-numerals", "prime-numbers", 0.527],
+    [
+      "how-machine-learning-learns-from-data",
+      "large-language-models-generate-text-one-token-at-a-time",
+      0.605
+    ],
+    ["how-machine-learning-learns-from-data", "variables-in-c", 0.637],
+    ["how-machine-learning-learns-from-data", "what-is-a-byte", 0.473],
+    ["how-machine-learning-learns-from-data", "what-is-a-computer", 0.683],
+    ["how-machine-learning-learns-from-data", "what-is-a-gpu", 0.4],
+    ["how-machine-learning-learns-from-data", "what-is-an-ide", 0.4],
+    [
+      "how-machine-learning-learns-from-data",
+      "what-is-computer-networking",
+      0.457
+    ],
+    [
+      "how-machine-learning-learns-from-data",
+      "what-is-r-programming-language",
+      0.644
+    ],
+    [
+      "how-network-address-translation-lets-many-devices-share-one-public-address",
+      "how-to-diagnose-why-a-tailscale-connection-falls-back-to-a-relay",
+      0.325
+    ],
+    [
+      "how-network-address-translation-lets-many-devices-share-one-public-address",
+      "types-of-networks",
+      0.364
+    ],
+    ["how-repeaters-are-used-in-computer-networking", "ip-addresses", 0.408],
+    [
+      "how-repeaters-are-used-in-computer-networking",
+      "machine-learning-basics",
+      0.601
+    ],
+    [
+      "how-repeaters-are-used-in-computer-networking",
+      "packets-inside-computer-networks",
+      0.655
+    ],
+    [
+      "how-repeaters-are-used-in-computer-networking",
+      "what-is-a-computer-network",
+      0.612
+    ],
+    ["how-repeaters-are-used-in-computer-networking", "what-is-a-cpu", 0.457],
+    [
+      "how-to-blink-an-led-on-an-arduino",
+      "how-to-check-basic-system-information-in-linux",
+      0.322
+    ],
+    ["how-to-blink-an-led-on-an-arduino", "what-is-a-cpu", 0.257],
+    ["how-to-blink-an-led-on-an-arduino", "what-is-a-gpu", 0.292],
+    [
+      "how-to-check-basic-system-information-in-linux",
+      "how-to-execute-basic-bash-commands",
+      0.604
+    ],
+    [
+      "how-to-check-basic-system-information-in-linux",
+      "machine-learning-basics",
+      0.547
+    ],
+    [
+      "how-to-check-basic-system-information-in-linux",
+      "what-is-a-computer",
+      0.514
+    ],
+    ["how-to-contribute", "how-to-contribute-an-objective", 0.497],
+    ["how-to-contribute", "shortcuts-to-writing-a-good-bluelearn-guide", 0.505],
+    ["how-to-contribute-a-guide", "how-to-contribute-a-variant", 0.669],
+    ["how-to-contribute-a-guide", "how-to-contribute-an-objective", 0.693],
+    ["how-to-contribute-a-guide", "the-verification-checklist", 0.315],
+    ["how-to-contribute-a-guide", "what-is-a-target-guide", 0.483],
+    ["how-to-contribute-a-guide", "what-is-a-walkthrough", 0.429],
+    ["how-to-contribute-a-variant", "how-to-contribute-an-objective", 0.607],
+    ["how-to-contribute-a-variant", "the-verification-checklist", 0.243],
+    ["how-to-count-in-binary", "numbers", 0.591],
+    [
+      "how-to-diagnose-why-a-tailscale-connection-falls-back-to-a-relay",
+      "packets-inside-computer-networks",
+      0.396
+    ],
+    [
+      "how-to-diagnose-why-a-tailscale-connection-falls-back-to-a-relay",
+      "types-of-networks",
+      0.53
+    ],
+    [
+      "how-to-diagnose-why-a-tailscale-connection-falls-back-to-a-relay",
+      "what-is-a-computer-network",
+      0.452
+    ],
+    [
+      "how-to-execute-basic-bash-commands",
+      "how-to-understand-the-field-of-bioinformatics",
+      0.556
+    ],
+    ["how-to-execute-basic-bash-commands", "what-is-a-computer", 0.621],
+    ["how-to-execute-basic-bash-commands", "what-is-a-program", 0.604],
+    ["how-to-execute-basic-bash-commands", "what-is-anatomy", 0.227],
+    ["how-to-execute-basic-bash-commands", "what-is-biology", 0.285],
+    [
+      "how-to-execute-basic-bash-commands",
+      "what-is-r-programming-language",
+      0.625
+    ],
+    ["how-to-listen-to-morse-code", "how-to-send-morse-code", 0.812],
+    [
+      "how-to-listen-to-morse-code",
+      "what-are-abbreviations-and-prosigns",
+      0.616
+    ],
+    ["how-to-make-a-truth-table", "machine-learning-basics", 0.62],
+    ["how-to-make-a-truth-table", "proof-by-contraposition", 0.27],
+    ["how-to-make-a-truth-table", "truth-tables", 0.788],
+    ["how-to-make-an-acid-base-reaction", "reduction-and-oxidation", 0.326],
+    [
+      "how-to-make-an-acid-base-reaction",
+      "the-3-basic-laws-of-thermodynamics",
+      0.281
+    ],
+    [
+      "how-to-navigate-the-command-line-terminal",
+      "how-to-understand-the-field-of-bioinformatics",
+      0.444
+    ],
+    [
+      "how-to-navigate-the-command-line-terminal",
+      "machine-learning-basics",
+      0.605
+    ],
+    ["how-to-navigate-the-command-line-terminal", "what-is-a-computer", 0.632],
+    ["how-to-navigate-the-command-line-terminal", "what-is-anatomy", 0.22],
+    ["how-to-navigate-the-command-line-terminal", "what-is-biology", 0.201],
+    ["how-to-tune-a-guitar", "musical-notes", 0.377],
+    [
+      "how-to-tune-a-guitar",
+      "what-are-triads-chords-and-what-does-it-involve",
+      0.402
+    ],
+    ["how-to-tune-a-guitar", "what-is-frequency-in-a-sound-wave", 0.437],
+    ["how-to-tune-a-guitar", "what-is-pitch-in-sound", 0.444],
+    ["how-to-understand-the-field-of-bioinformatics", "what-is-anatomy", 0.446],
+    ["how-to-understand-the-field-of-bioinformatics", "what-is-biology", 0.513],
+    [
+      "how-to-understand-the-field-of-bioinformatics",
+      "what-is-r-programming-language",
+      0.609
+    ],
+    [
+      "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      "what-is-critical-thinking-j-dewey-modified",
+      0.182
+    ],
+    [
+      "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      "why-critical-thinking-is-hard-emotional-attachments-belief-systems",
+      0.334
+    ],
+    [
+      "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      "why-critical-thinking-is-hard-factorial-analysis",
+      0.335
+    ],
+    [
+      "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      "why-critical-thinking-is-hard-human-bias",
+      0.225
+    ],
+    [
+      "how-to-use-barnum-statements-to-create-persuasive-character-descriptions",
+      "why-critical-thinking-is-hard-situationality",
+      0.272
+    ],
+    [
+      "identifying-post-oak-quercus-stellata",
+      "red-buckeye-vs-ohio-buckeye",
+      0.331
+    ],
+    ["integer-data-types-in-c", "variables-in-c", 0.543],
+    [
+      "intro-to-creative-coding-with-p5-js",
+      "using-r-to-retrieve-data-from-a-database",
+      0.425
+    ],
+    ["intro-to-creative-coding-with-p5-js", "what-is-a-loop", 0.342],
+    ["intro-to-creative-coding-with-p5-js", "what-is-a-program", 0.435],
+    ["intro-to-creative-coding-with-p5-js", "what-is-a-visual-novel", 0.334],
+    ["introduction-to-boolean-logic", "proof-by-contraposition", 0.321],
+    ["introduction-to-carbon-chain-naming", "tetravalency-of-carbon", 0.529],
+    [
+      "introduction-to-cybersecurity",
+      "the-cia-triad-confidentiality-integrity-and-availability",
+      0.304
+    ],
+    ["ip-addresses", "machine-learning-basics", 0.334],
+    ["ip-addresses", "types-of-networks", 0.389],
+    [
+      "large-language-models-generate-text-one-token-at-a-time",
+      "machine-learning-basics",
+      0.563
+    ],
+    ["machine-learning-basics", "packets-inside-computer-networks", 0.554],
+    ["machine-learning-basics", "what-is-a-byte", 0.476],
+    ["machine-learning-basics", "what-is-a-computer", 0.726],
+    ["machine-learning-basics", "what-is-a-computer-network", 0.558],
+    ["machine-learning-basics", "what-is-a-gpu", 0.428],
+    ["machine-learning-basics", "what-is-an-ide", 0.421],
+    ["machine-learning-basics", "what-is-computer-networking", 0.487],
+    ["machine-learning-basics", "what-is-r-programming-language", 0.688],
+    ["measures-of-central-tendency", "metric-spaces", 0.433],
+    ["measures-of-central-tendency", "types-of-statistics", 0.513],
+    [
+      "measures-of-central-tendency",
+      "what-is-standard-deviation-in-statistics",
+      0.592
+    ],
+    ["metric-spaces", "what-is-standard-deviation-in-statistics", 0.392],
+    ["metric-spaces", "wiener-process", 0.309],
+    ["musical-notes", "what-is-frequency-in-a-sound-wave", 0.442],
+    ["musical-notes", "what-is-pitch-in-sound", 0.509],
+    ["numbers", "oxidation-numbers", 0.662],
+    ["numbers", "positional-notation", 0.496],
+    ["numbers", "prime-numbers", 0.714],
+    ["ohm-s-law", "physical-quantities-and-their-units", 0.234],
+    ["ohm-s-law", "the-3-basic-laws-of-thermodynamics", 0.335],
+    ["oxidation-numbers", "the-3-basic-laws-of-thermodynamics", 0.357],
+    ["packets-inside-computer-networks", "types-of-networks", 0.573],
+    ["packets-inside-computer-networks", "what-is-a-byte", 0.479],
+    [
+      "physical-quantities-and-their-units",
+      "the-3-basic-laws-of-thermodynamics",
+      0.452
+    ],
+    [
+      "physical-quantities-and-their-units",
+      "what-is-frequency-in-a-sound-wave",
+      0.345
+    ],
+    ["physical-quantities-and-their-units", "what-is-pitch-in-sound", 0.39],
+    ["prime-numbers", "types-of-statistics", 0.468],
+    ["reduction-and-oxidation", "the-3-basic-laws-of-thermodynamics", 0.21],
+    ["shortcuts-to-writing-a-good-bluelearn-guide", "what-is-a-graph", 0.505],
+    ["shortcuts-to-writing-a-good-bluelearn-guide", "what-is-a-guide", 0.477],
+    ["shortcuts-to-writing-a-good-bluelearn-guide", "what-is-a-variant", 0.378],
+    [
+      "shortcuts-to-writing-a-good-bluelearn-guide",
+      "what-is-a-walkthrough",
+      0.499
+    ],
+    ["shortcuts-to-writing-a-good-bluelearn-guide", "what-is-bluelearn", 0.567],
+    [
+      "the-3-basic-laws-of-thermodynamics",
+      "thermodynamic-properties-intensive-vs-extensive",
+      0.528
+    ],
+    [
+      "the-3-basic-laws-of-thermodynamics",
+      "types-of-systems-and-types-of-processes",
+      0.486
+    ],
+    [
+      "thermodynamic-properties-intensive-vs-extensive",
+      "types-of-systems-and-types-of-processes",
+      0.527
+    ],
+    ["truth-tables", "types-of-statistics", 0.403],
+    ["types-of-networks", "what-is-a-computer-network", 0.551],
+    ["types-of-statistics", "what-is-standard-deviation-in-statistics", 0.535],
+    ["types-of-statistics", "wiener-process", 0.298],
+    ["using-r-to-retrieve-data-from-a-database", "what-is-a-program", 0.456],
+    [
+      "using-r-to-retrieve-data-from-a-database",
+      "what-is-r-programming-language",
+      0.618
+    ],
+    ["variables-in-c", "variables-in-java", 0.763],
+    ["variables-in-c", "what-is-a-variable", 0.729],
+    ["variables-in-java", "what-is-a-variable", 0.642],
+    [
+      "what-are-triads-chords-and-what-does-it-involve",
+      "what-is-frequency-in-a-sound-wave",
+      0.279
+    ],
+    [
+      "what-are-triads-chords-and-what-does-it-involve",
+      "what-is-pitch-in-sound",
+      0.316
+    ],
+    ["what-is-a-computer", "what-is-a-cpu", 0.493],
+    ["what-is-a-computer", "what-is-a-gpu", 0.429],
+    ["what-is-a-computer", "what-is-a-program", 0.721],
+    ["what-is-a-computer", "what-is-an-ide", 0.446],
+    ["what-is-a-computer", "what-is-computer-networking", 0.514],
+    ["what-is-a-computer", "what-is-r-programming-language", 0.673],
+    ["what-is-a-conditional", "what-is-a-data-type", 0.637],
+    ["what-is-a-conditional", "what-is-a-loop", 0.639],
+    ["what-is-a-conditional", "what-is-a-variable", 0.516],
+    ["what-is-a-cpu", "what-is-a-program", 0.479],
+    ["what-is-a-list", "what-is-a-variable", 0.528],
+    ["what-is-a-loop", "what-is-a-program", 0.468],
+    ["what-is-a-loop", "what-is-a-variable", 0.506],
+    ["what-is-a-program", "what-is-r-programming-language", 0.611],
+    ["what-is-a-stock-share-finance", "wiener-process", 0.152],
+    ["what-is-a-subject", "what-is-an-objective", 0.398],
+    ["what-is-a-target-guide", "what-is-a-variant", 0.422],
+    ["what-is-a-variant", "what-is-an-objective", 0.431],
+    ["what-is-a-visual-novel", "what-is-godot-engine", 0.135],
+    ["what-is-a-walkthrough", "what-is-an-objective", 0.434],
+    [
+      "what-is-critical-thinking-j-dewey-modified",
+      "why-eastern-answers-don-t-answer-western-questions",
+      0.105
+    ],
+    ["what-is-critical-thinking-j-dewey-modified", "wiener-process", 0.193],
+    [
+      "why-critical-thinking-is-hard-emotional-attachments-belief-systems",
+      "why-eastern-answers-don-t-answer-western-questions",
+      0.247
+    ],
+    [
+      "why-critical-thinking-is-hard-factorial-analysis",
+      "why-eastern-answers-don-t-answer-western-questions",
+      0.269
+    ],
+    [
+      "why-critical-thinking-is-hard-human-bias",
+      "why-eastern-answers-don-t-answer-western-questions",
+      0.26
+    ],
+    [
+      "why-critical-thinking-is-hard-situationality",
+      "why-eastern-answers-don-t-answer-western-questions",
+      0.276
+    ]
+  ]
+}
