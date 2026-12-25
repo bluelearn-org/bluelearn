@@ -18,7 +18,8 @@ A push to the branch `beta` runs [`deploy-beta.yml`](../../.github/workflows/dep
 - The branch must hold only the Next migrations. Delete the migrations of the first site from it.
 - Add each later change as a new file in `supabase/migrations`. The site that is already live must work with it, because it runs before the new site is there.
 - Before the switch, the step "Apply later migrations" fails and the run stops there. That is correct.
-- A deploy takes `beta.bluelearn.org` away from Cloudflare Pages without a question. Do not push to `beta` between the way back and a new switch.
+- The deploy cannot take `beta.bluelearn.org` from Cloudflare Pages while its DNS record exists. It then uploads the Worker and fails. Step 5 of the switch removes both first.
+- Do not push to `beta` between the way back and a new switch.
 
 ### What must exist first
 
@@ -61,8 +62,8 @@ Every command shows a sentence that you must type before it opens the hosted bet
 | 2 | `bun tools/switch.ts copy "$FOLDER"` | It prints `"verdict": "pass"`. |
 | 3 | `bun tools/switch.ts open "$FOLDER"` | It prints `"state": "open"`. |
 | 4 | Turn on the Data API with `app_api` as the only schema. Copy the [emails and Auth settings](database.md#sign-in-emails-and-auth-settings). Leave sign-ups off. | The first command below prints 200. |
-| 5 | Push Next to `beta`, or run the workflow. | The workflow is green. |
-| 6 | Turn on sign-ups. Open `beta.bluelearn.org`. Sign in with an old password, open an old draft with an image, publish a test guide, and sign up with a new address. | All four work. |
+| 5 | In Cloudflare, remove `beta.bluelearn.org` from the Pages project and delete its DNS record. Then push Next to `beta`, or run the workflow. | The workflow is green. |
+| 6 | Turn on sign-ups. The saved setting can be on while Auth still refuses, so wait until `$SUPABASE_URL/auth/v1/settings` shows `"disable_signup":false`, and save it again if it does not. Open `beta.bluelearn.org`. Sign in with an old password, open an old draft with an image, publish a test guide, and sign up with a new address. | All four work. |
 
 ```sh
 # Step 4: Next answers.
