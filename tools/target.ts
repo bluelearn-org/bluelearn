@@ -78,5 +78,6 @@ export function openStorage() {
   // A proxy would receive the service key and the private bytes.
   expect(!HTTP_PROXY && !http_proxy, "Unset HTTP_PROXY for this command.");
 
-  return { base: url.origin + path, key: STORAGE_KEY };
+  // The runbook gives the address of the project, and Storage answers below it.
+  return { base: `${url.origin}/storage/v1`, key: STORAGE_KEY };
 }
