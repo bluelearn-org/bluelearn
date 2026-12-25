@@ -62,8 +62,8 @@
     },
     // Beta reads its guides from the database of its accounts, so
     // CATALOGUE_ORIGIN must stay unset. The deploy workflow adds SUPABASE_KEY,
-    // the publishable key. A deploy takes the address away from the old site,
-    // because Wrangler replaces its DNS record without a question in a workflow.
+    // the publishable key. The address must have no DNS record of another site,
+    // or the deploy fails after it has uploaded the Worker.
     "beta": {
       "name": "bluelearn-next-beta",
       "routes": [{ "pattern": "beta.bluelearn.org", "custom_domain": true }],
