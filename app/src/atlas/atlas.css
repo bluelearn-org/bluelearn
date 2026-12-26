@@ -530,12 +530,10 @@
   letter-spacing: -0.02em;
 }
 /* Keep the first card's vertical port clear of the tier heading. */
-@media (min-width: 768px) {
-  .atl:not([data-dir="flow-right"]) .atl-tier h2 {
-    padding: 5px 0;
-    font: 600 12px/17px var(--mono);
-    white-space: nowrap;
-  }
+.atl:not([data-dir="flow-right"]) .atl-tier h2 {
+  padding: 5px 0;
+  font: 600 12px/17px var(--mono);
+  white-space: nowrap;
 }
 .atl-wires path {
   stroke-width: 1.25;
@@ -598,30 +596,28 @@
 .atl-card:not(.is-request) .atl-card-meta {
   padding-right: 24px;
 }
-@media (min-width: 768px) {
-  .atl-world.is-distant .atl-card {
-    justify-content: center;
-    padding: 8px 14px;
-  }
-  .atl-world.is-distant .atl-card-meta {
-    display: none;
-  }
-  .atl-world.is-distant .atl-card strong {
-    font-size: clamp(17px, 14px / var(--atl-scale), 24px);
-    line-height: 1.14;
-    text-wrap: balance;
-  }
-  .atl-world.is-distant .atl-card:not(.is-request) strong {
-    padding-right: 13px;
-  }
-  .atl-world.is-distant .atl-card.is-request strong::before {
-    content: "+ ";
-    color: var(--accent);
-  }
-  .atl-world.is-distant .atl-tier h2 {
-    background: transparent;
-    font: 600 clamp(15px, 12px / var(--atl-scale), 20px)/1.1 var(--sans);
-  }
+.atl-world.is-distant .atl-card {
+  justify-content: center;
+  padding: 8px 14px;
+}
+.atl-world.is-distant .atl-card-meta {
+  display: none;
+}
+.atl-world.is-distant .atl-card strong {
+  font-size: clamp(17px, 14px / var(--atl-scale), 24px);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.atl-world.is-distant .atl-card:not(.is-request) strong {
+  padding-right: 13px;
+}
+.atl-world.is-distant .atl-card.is-request strong::before {
+  content: "+ ";
+  color: var(--accent);
+}
+.atl-world.is-distant .atl-tier h2 {
+  background: transparent;
+  font: 600 clamp(15px, 12px / var(--atl-scale), 20px)/1.1 var(--sans);
 }
 .atl-card.is-request {
   border: 1px dashed var(--strong);
@@ -962,6 +958,7 @@
   }
   .atl {
     --atl-inset: 8px;
+    grid-template-rows: max-content minmax(360px, 1fr);
   }
   .atl-head {
     gap: 6px;
@@ -973,6 +970,14 @@
   .atl-actions .btn {
     padding-inline: 8px;
     font-size: 13px;
+  }
+  .atl-head [data-act="switch"] span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .atl-zoom button {
+    height: 40px;
+    min-width: 40px;
   }
   .atl-top,
   .atl-tools,
@@ -1031,126 +1036,29 @@
     padding-inline: 8px;
   }
   .atl-bottom {
+    justify-content: center;
+  }
+  .atl-hint,
+  .atl-legend {
     display: none;
-  }
-  .atl-stage {
-    cursor: auto;
-  }
-  .atl-world {
-    inset: var(--atl-top) 0 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-  .atl-scene,
-  .atl-island,
-  .atl-planet,
-  .atl-asteroid,
-  .atl-caption,
-  .atl-tier,
-  .atl-card,
-  .atl-portal {
-    position: relative;
-    inset: auto;
-  }
-  .atl-scene {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 10px 8px 24px;
-  }
-  .atl-solar,
-  .atl-sea {
-    grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
-    gap: 16px 8px;
-  }
-  .atl-planet {
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    padding-block: 8px;
-    border-radius: var(--control-radius);
-  }
-  .atl-cluster {
-    display: grid;
-    align-content: start;
-    gap: 4px;
-    min-width: 0;
-  }
-  .atl-cluster.is-sun,
-  .atl-solar > h2,
-  .atl-solar > .atl-asteroid {
-    grid-column: 1 / -1;
-  }
-  .atl-disc {
-    width: 98px;
-    height: 98px;
-  }
-  .atl-planet.is-sun .atl-disc {
-    width: 132px;
-    height: 132px;
-  }
-  .atl-island img {
-    width: 90%;
-  }
-  .atl-island {
-    font-size: 12px;
-    min-width: 0;
-  }
-  .atl-island strong {
-    font-size: 16px;
-    overflow-wrap: anywhere;
   }
   .atl-caption {
-    transform: none;
-    font-size: 12px;
+    font-size: clamp(14px, 11px / var(--atl-scale, 1), 27px);
   }
   .atl-caption strong {
-    font-size: 16px;
-  }
-  .atl-asteroid,
-  .atl-asteroid:is(:hover, :focus-visible, .is-selected) {
-    min-height: 48px;
-    padding: 10px;
-    min-width: 0;
-    color: var(--muted);
-    border: 1px dashed var(--rule);
-    border-radius: var(--control-radius);
-    background: var(--paper);
-    text-align: start;
-    overflow-wrap: anywhere;
-    font-size: 14px;
+    font-size: clamp(19px, 14px / var(--atl-scale, 1), 34px);
   }
   .atl-asteroid::after {
-    display: none;
+    width: max(100%, 44px / var(--atl-scale, 1));
   }
-  .atl-asteroid.is-selected {
-    outline: 2px solid var(--mark);
-    outline-offset: 2px;
-  }
-  .atl-tier {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
-    gap: 12px;
-    padding: 8px;
-    pointer-events: auto;
-  }
-  .atl-tier h2 {
-    grid-column: 1 / -1;
-    padding-inline: 0;
-  }
-  .atl-card strong {
-    display: block;
-    overflow: visible;
-  }
-  .atl-portal,
   .atl-chip,
   .atl-setting .atl-options button {
     min-height: 40px;
   }
   .atl-popover {
-    inset: auto 8px 8px;
+    inset: auto 8px var(--atl-bottom);
     width: auto;
-    max-height: 44%;
+    max-height: calc((100% - var(--atl-top) - var(--atl-bottom)) * .55);
   }
   .atl-guide-actions {
     position: sticky;

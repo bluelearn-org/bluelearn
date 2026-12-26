@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { sampleRequests } from "../src/data/sample-requests.js";
+import { layoutIslands } from "../src/atlas/islands.js";
 import { layoutSurface } from "../src/atlas/layout.js";
 import { buildGravityModel, projectIsland } from "../src/atlas/model.js";
+import { layoutSolar } from "../src/atlas/solar.js";
 import { buildSurfaceWires } from "../src/atlas/wires.js";
 
 let checked = 0;
@@ -14,8 +16,12 @@ for (const name of ["live", "seeded", "community"]) {
   for (const calculation of ["total", "depth"]) for (const belt of [true, false]) {
     const model = buildGravityModel(snapshot, [], { belt, calculation });
 
+    for (const density of ["airy", "compact"])
+      checkPortraitSky(model, density, `${name} ${calculation} ${density} belt=${belt} portrait`);
+
     for (const body of model.bodyById.values()) {
       if (body.islands.length) {
+        checkPortraitIslands(body.islands, `${name}/${body.id} portrait islands`);
         const members = body.islands.flatMap(place => place.guides.map(guide => guide.slug));
         assert.deepEqual(members.sort(), body.guides.map(guide => guide.slug).sort());
 
@@ -62,6 +68,75 @@ for (const name of ["live", "seeded", "community"]) {
 }
 
 console.log(`Atlas: checked ranks, bends, crossings and card clearance on ${checked} surfaces.`);
+
+// Check the sky as it is, then every number of planets at the largest size
+// and with the longest category name.
+function checkPortraitSky(model, density, label) {
+  const largest = { title: "Mathematics", mass: 999 };
+
+  for (let run = -1; run <= model.planets.length; run++) {
+    const count = run < 0 ? model.planets.length : run;
+    const inner = Math.min(4, Math.ceil(count / 2));
+    const planets = run < 0 ? model.planets : model.planets.slice(0, count)
+      .map((body, i) => ({ ...body, ...largest, orbitRing: i < inner ? 1 : 2 }));
+    const sun = run < 0 ? model.sun : model.sun && { ...model.sun, ...largest };
+    const allBodies = sun ? [sun, ...planets] : planets;
+    const ids = new Set(allBodies.map(body => body.id));
+    const bridges = model.bridges.filter(({ fromId, toId }) => ids.has(fromId) && ids.has(toId));
+    const { bodies, asteroids, bounds } = layoutSolar({ ...model, planets, allBodies, bridges }, { density }, true);
+    const shapes = [];
+
+    assert.equal(bodies.length, allBodies.length, `${label}: lost a planet`);
+    assert.equal(asteroids.length, model.belt.length, `${label}: lost a rock`);
+    assert.equal(bounds.x + bounds.width / 2, 0, `${label}: sun off centre`);
+    assert.equal(bounds.y + bounds.height / 2, 0, `${label}: sun off centre`);
+
+    for (const { id, title, isSun, x, y, r } of bodies) {
+      if (isSun) assert(x === 0 && y === 0, `${label}: sun off centre`);
+
+      // The largest phone type in atlas.css: 34px names (42px for the sun)
+      // over 27px counts, with a generous width for each character.
+      const w = Math.max(150, title.length * (isSun ? 24.5 : 19.8));
+      const h = isSun ? 84 : 75;
+      shapes.push({ owner: id, x, y, r, w: 0, h: 0 });
+      shapes.push({ owner: id, x: x - w / 2, y: y + r + 4, r: 0, w, h });
+    }
+
+    for (const { slug, x, y, r } of asteroids) shapes.push({ owner: slug, x, y, r, w: 0, h: 0 });
+
+    for (const [i, a] of shapes.entries()) {
+      assert(a.x - a.r >= bounds.x && a.x + a.w + a.r <= bounds.x + bounds.width
+        && a.y - a.r >= bounds.y && a.y + a.h + a.r <= bounds.y + bounds.height,
+      `${label}: ${a.owner} leaves the sky with ${count} planets`);
+
+      for (const b of shapes.slice(0, i)) {
+        if (a.owner === b.owner) continue;
+
+        const dx = Math.max(a.x - b.x - b.w, b.x - a.x - a.w, 0);
+        const dy = Math.max(a.y - b.y - b.h, b.y - a.y - a.h, 0);
+        assert(Math.hypot(dx, dy) > a.r + b.r, `${label}: ${a.owner} overlaps ${b.owner} with ${count} planets`);
+      }
+    }
+  }
+}
+
+function checkPortraitIslands(islands, label) {
+  const { boxes, places, bounds } = layoutIslands(islands, true);
+  // The art, then a name and a count that each wrap once.
+  const height = 252;
+
+  assert.equal(places.size, islands.length, `${label}: lost an island`);
+  for (const island of islands)
+    for (const id of island.connections.keys()) assert(places.has(id), `${label}: passage to missing ${id}`);
+
+  for (const [i, a] of boxes.entries()) {
+    assert(a.x >= bounds.x && a.x + a.w <= bounds.x + bounds.width
+      && a.y >= bounds.y && a.y + height <= bounds.y + bounds.height, `${label}: ${a.island.id} leaves the sea`);
+
+    for (const b of boxes.slice(0, i))
+      assert(Math.abs(a.x - b.x) >= a.w || Math.abs(a.y - b.y) >= height, `${label}: ${a.island.id} overlaps ${b.island.id}`);
+  }
+}
 
 function checkCompanions(companions, { cards, cardBySlug, dir }, mode, label) {
   const axis = dir === "flow-right" ? "x" : "y";

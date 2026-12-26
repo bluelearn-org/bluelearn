@@ -1,3 +1,5 @@
+const DRAG_SLOP = 6;
+
 // Rectangles use their top-left world corner. The camera translates in screen pixels.
 export function createCamera(
   viewportEl,
@@ -13,6 +15,10 @@ export function createCamera(
   let scale = clamp(1);
   let drag = null;
   let traveling = false;
+  // Last handled client point of each finger, in landing order.
+  const touches = new Map();
+  let touchPanning = false;
+  let suppressClick = false;
 
   viewportEl.style.touchAction = "none";
   worldEl.style.transformOrigin = "0 0";
@@ -23,6 +29,7 @@ export function createCamera(
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     viewportEl.addEventListener(type, finish, { signal });
   }
+  viewportEl.addEventListener("click", click, { capture: true, signal });
   window.addEventListener("blur", release, { signal });
   viewportEl.addEventListener("wheel", wheel, { passive: false, signal });
   worldEl.addEventListener("transitionend", (event) => {
@@ -117,7 +124,9 @@ export function createCamera(
   }
 
   function start(event) {
-    if (drag || !event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    if (event.pointerType === "touch") return startTouch(event);
+    if (drag || touches.size || !event.isPrimary || event.button !== 0) return;
     if (event.target.closest("button, a, input, select, textarea, [data-no-pan]")) return;
 
     event.preventDefault();
@@ -127,17 +136,119 @@ export function createCamera(
     viewportEl.classList.add("is-panning");
   }
 
+  function startTouch(event) {
+    // A primary touch means no other finger is down, so any left here are stale.
+    if (event.isPrimary) releaseTouches();
+    if (drag || event.target.closest("[data-no-pan]")) return;
+
+    touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (touches.size > 1) panTouches();
+  }
+
+  // Capturing any earlier would retarget a tap's click away from its button.
+  function panTouches() {
+    touchPanning = true;
+    takeOver();
+    viewportEl.classList.add("is-panning");
+    for (const id of touches.keys()) viewportEl.setPointerCapture(id);
+  }
+
+  function moveTouch(event) {
+    const point = touches.get(event.pointerId);
+    const dx = event.clientX - point.x;
+    const dy = event.clientY - point.y;
+
+    if (!touchPanning) {
+      if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+      panTouches();
+    }
+
+    const [first, second] = touches.values();
+    const before = second && pinch(first, second);
+    point.x = event.clientX;
+    point.y = event.clientY;
+
+    // Two fingers steer; extra ones wait to take over.
+    if (point !== first && point !== second) return;
+
+    takeOver();
+    if (!second) return place(x + dx, y + dy, scale, false);
+
+    const after = pinch(first, second);
+    const nextScale = clamp(scale * (after.distance / before.distance));
+    const nextX = x + after.x - before.x;
+    const nextY = y + after.y - before.y;
+
+    if (nextScale === scale) return place(nextX, nextY, scale, false);
+
+    x = nextX;
+    y = nextY;
+    const view = viewportEl.getBoundingClientRect();
+    zoomAt(nextScale, after.x - view.left, after.y - view.top, false);
+  }
+
+  function pinch(a, b) {
+    return {
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+    };
+  }
+
+  function finishTouch(event) {
+    // Moving capture to the viewport makes the pressed element lose its implicit capture.
+    if (event.type === "lostpointercapture" && event.target !== viewportEl) return;
+
+    // Some browsers drop the native click even for a sub-threshold move.
+    const start = touches.get(event.pointerId);
+    const tap = !touchPanning && event.type === "pointerup" &&
+      (event.clientX !== start.x || event.clientY !== start.y) &&
+      Math.hypot(event.clientX - start.x, event.clientY - start.y) < DRAG_SLOP &&
+      event.target.closest("button");
+    touches.delete(event.pointerId);
+    suppressClick = touchPanning || Boolean(tap);
+    if (!touches.size) releaseTouches();
+    if (tap) tap.click();
+  }
+
+  function releaseTouches() {
+    const ids = [...touches.keys()];
+    touches.clear();
+
+    if (touchPanning) {
+      touchPanning = false;
+      viewportEl.classList.remove("is-panning");
+    }
+
+    for (const id of ids) {
+      if (viewportEl.hasPointerCapture(id)) viewportEl.releasePointerCapture(id);
+    }
+  }
+
+  // Keyboard and assistive clicks have no detail and never end a drag.
+  function click(event) {
+    if (!suppressClick || !event.detail) return;
+
+    suppressClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
   function move(event) {
+    if (touches.has(event.pointerId)) return moveTouch(event);
     if (event.pointerId !== drag?.id) return;
 
     place(event.clientX - drag.dx, event.clientY - drag.dy, scale, false);
   }
 
   function finish(event) {
-    if (event.pointerId === drag?.id) release();
+    if (touches.has(event.pointerId)) finishTouch(event);
+    else if (event.pointerId === drag?.id) release();
   }
 
   function release() {
+    if (touchPanning) suppressClick = true;
+    releaseTouches();
     if (!drag) return;
 
     const { id } = drag;
@@ -152,7 +263,7 @@ export function createCamera(
 
     event.preventDefault();
 
-    if (drag || !event.deltaY) return;
+    if (drag || touches.size || !event.deltaY) return;
 
     takeOver();
     const view = viewportEl.getBoundingClientRect();
