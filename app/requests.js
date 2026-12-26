@@ -23,8 +23,8 @@ const date = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 const catalogueName = import.meta.env.BLUEPRINT_LIVE
-  ? "Live catalogue"
-  : "Sample catalogue";
+  ? "Official requests"
+  : "Sample requests";
 const template = (name) =>
   document.getElementById(`requests-${name}-template`).content.cloneNode(true);
 
@@ -83,7 +83,7 @@ export function render({
     if (!rows.length) {
       unavailable(
         community ? "No community requests yet" : "No open requests",
-        community ? "Browse the catalogue" : "Browse community requests",
+        community ? catalogueName : "Browse community requests",
         community ? catalogue.href : local.href,
       );
       return;

@@ -45,6 +45,7 @@ export type Database = {
         Returns: undefined
       }
       delete_drafts: { Args: { p_drafts: Json }; Returns: string[] }
+      edition_draft: { Args: { p_id: string }; Returns: string }
       find_edition: {
         Args: { p_revision: string; p_slug: string; p_variant: string }
         Returns: string

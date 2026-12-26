@@ -14,19 +14,31 @@ export function fillDraftLinks(list, items, current, account = false) {
   const links = document.createDocumentFragment();
 
   for (const item of items) {
-    const link = template.content.firstElementChild.cloneNode(true);
+    const entry = template.content.cloneNode(true);
+    const link = entry.querySelector("a");
+    const remove = entry.querySelector("[data-delete-draft]");
+    const saved = date.format(
+      account ? Date.parse(item.updated_at) : item.updated,
+    );
     link.href = account
       ? href("write", "", { account: item.id })
       : href("write", item.id);
     link.querySelector("[data-draft-title]").textContent = draftName(item);
-    link.querySelector("small").textContent = date.format(
-      account ? Date.parse(item.updated_at) : item.updated,
-    );
+    link.querySelector("small").textContent = saved;
 
     if (item.id === current) link.setAttribute("aria-current", "page");
     else link.querySelector("svg").remove();
 
-    links.append(link);
+    if (remove) {
+      remove.value = item.id;
+      remove.dataset.updated = item.updated;
+      remove.setAttribute(
+        "aria-label",
+        `Delete draft: ${draftName(item)}, ${saved}`,
+      );
+    }
+
+    links.append(...entry.children);
   }
 
   list.querySelector("[data-draft-empty]").hidden = items.length !== 0;

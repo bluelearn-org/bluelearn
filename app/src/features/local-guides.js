@@ -45,7 +45,7 @@ export async function renderLocalGuides({ root, signal, params }) {
     row.querySelector("small").textContent = [
       guide.author && `@${guide.author}`,
       ...guide.tags.map((tag) => tag.name),
-      !guide.is_canonical && "Alternate explanation",
+      !guide.is_canonical && "Alternate variant",
       guide.mature && "Mature content",
     ]
       .filter(Boolean)
@@ -66,7 +66,7 @@ export async function renderLocalGuides({ root, signal, params }) {
     }
 
     count.textContent = matches
-      ? `${matches} ${matches === 1 ? "explanation" : "explanations"}`
+      ? `${matches} ${matches === 1 ? "variant" : "variants"}`
       : "No matching local guides";
   }
 

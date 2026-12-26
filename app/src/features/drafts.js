@@ -36,6 +36,25 @@ export function openDraft(onError, source) {
   navigate(href("write", next.id));
 }
 
+// The record holds the text and its images, so removing it removes both.
+// Returns false, and keeps the record, if another tab saved it after listing.
+export function deleteDraft(id, updated) {
+  const key = draftKey(id);
+  const record = localStorage.getItem(key);
+
+  if (!record) return false;
+  try {
+    if (JSON.parse(record).updated !== updated) return false;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return false;
+  }
+
+  localStorage.removeItem(key);
+
+  return true;
+}
+
 export function readDrafts() {
   const items = [];
   let unreadable = false;

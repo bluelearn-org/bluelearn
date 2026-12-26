@@ -257,7 +257,7 @@ async function teacher(ctx) {
   const curated = objectives.filter((item) => item.curator === name);
   const shelves = [
     ["Guides", authored.map((item) => candidate("guide", item))],
-    ["Explanations", alternatives.map((item) => candidate("guide", item))],
+    ["Variants", alternatives.map((item) => candidate("guide", item))],
     ["Paths", curated.map((item) => candidate("path", item))],
   ].filter(([, works]) => works.length);
   const page = clone("teacher-template");
@@ -422,12 +422,12 @@ function showExplanations(details, variants, slug, selected, placement) {
 
   const label =
     main && selected && selected !== main.slug
-      ? `Explaining “${main.title}”`
+      ? `Variant of “${main.title}”`
       : "Main guide";
   details.open = choosing;
   details.querySelector("summary span").textContent = main
-    ? `${label} · ${variants.length} explanations`
-    : `Explanations · ${variants.length}`;
+    ? `${label} · ${variants.length} variants`
+    : `Variants · ${variants.length}`;
   const choices = details.querySelector(".rd-choices");
   const check = details.querySelector("template");
   for (const item of variants) {
@@ -831,7 +831,7 @@ async function guide(ctx) {
     setNotice(
       panel.querySelector(".notice"),
       local
-        ? "This explanation isn’t published in the local catalogue."
+        ? "This variant isn’t published in the local catalogue."
         : "This guide isn’t available. It may have been withdrawn.",
       "warning",
     );
@@ -846,11 +846,11 @@ async function guide(ctx) {
     const list = document.createElement("nav");
     setNotice(
       panel.querySelector(".notice"),
-      "This topic has no main guide yet. Choose an explanation.",
+      "This topic has no main guide yet. Choose a variant.",
       "info",
     );
     list.className = "rd-choices";
-    list.setAttribute("aria-label", "Explanations");
+    list.setAttribute("aria-label", "Variants");
     list.append(
       ...data.choices.map((item) =>
         explanation(item, ctx.id, "", {

@@ -2,6 +2,7 @@ import { passNotice, setNotice } from "./src/primitives/notice.js";
 import { navigate } from "astro:transitions/client";
 import { href } from "./shared.js";
 import { mountAccountDrafts } from "./src/features/account-drafts.js";
+import { mountDeviceDrafts } from "./src/features/device-drafts.js";
 import { guardEdits } from "./src/features/guard-edits.js";
 import { publicRequest } from "./src/data/account.js";
 import { draftName, fillDraftLinks } from "./src/features/draft-links.js";
@@ -98,7 +99,7 @@ function renderSource(context, source) {
     const request = source.kind === "request";
     origin.querySelector("h3").textContent = request
       ? "Answering a request"
-      : "Another explanation of";
+      : "Variant of";
 
     const link = origin.querySelector("a");
     link.href = request
@@ -249,20 +250,11 @@ function draftIndex(ctx) {
   ctx.root.replaceChildren(
     document.getElementById("drafts-template").content.cloneNode(true),
   );
-  const list = ctx.root.querySelector("[data-device-drafts]");
   const error = ctx.root.querySelector("[data-new-draft-error]");
-
-  try {
-    fillDraftLinks(list, readDrafts());
-  } catch (failure) {
-    if (!(failure instanceof DOMException)) throw failure;
-
-    list.hidden = true;
-    setNotice(error, "Could not open drafts on this device.");
-  }
 
   ctx.root.querySelector("[data-new-draft]").onclick = () =>
     openDraft((text) => setNotice(error, text));
+  mountDeviceDrafts(ctx);
   mountAccountDrafts(ctx);
 }
 
@@ -810,8 +802,10 @@ function editor(
 
 function sourceLabel(source) {
   return (
-    { request: "Request", guide: "Source", note: "Private note" }[
-      source?.kind
-    ] || "Context"
+    {
+      request: "Request & guidelines",
+      guide: "Source & guidelines",
+      note: "Note & guidelines",
+    }[source?.kind] || "Writing guidelines"
   );
 }

@@ -26,6 +26,11 @@ async function read(c: Ctx) {
   return c.json(edition);
 }
 
+async function edit(c: Ctx) {
+  const draft = await call(c, "edition_draft", { p_id: c.req.param("id")! });
+  return c.json({ draft });
+}
+
 async function verify(c: Ctx) {
   const { standards_checked } = await fields(c, {
     standards_checked: "boolean",
@@ -69,6 +74,7 @@ async function publish(c: Ctx) {
 export const community: Route[] = [
   { method: "GET", path: "/community", who: "anyone", run: list },
   { method: "GET", path: "/community/:id", who: "anyone", run: read },
+  { method: "GET", path: "/community/:id/draft", run: edit },
   {
     method: "GET",
     path: "/community/:id/images/:name",

@@ -5,6 +5,7 @@ import { readMap } from "../data/graph.js";
 import { mapVariant } from "../data/map-variant.js";
 import { bindMapBookmark } from "../features/map-bookmark.js";
 import { copyFromWorldToMap, readMaps } from "../features/desk-maps.js";
+import { openDraft } from "../features/drafts.js";
 import { showSources } from "../features/source.js";
 import { passNotice, setNotice } from "../primitives/notice.js";
 import { buildGravityModel } from "./model.js";
@@ -282,6 +283,11 @@ export async function renderAtlas(ctx) {
         return gear.focus({ preventScroll: true });
       case "defaults":
         return configure(DEFAULT_PREFS);
+      case "write-guide": {
+        const { requestId: id, title, summary } = model.guideBySlug.get(selectedSlug);
+
+        return openDraft((error) => passNotice(error, "error"), { kind: "request", id, title, summary });
+      }
       case "copy-guide":
         return copy.guide(model.guideBySlug.get(selectedSlug));
       case "copy-body":

@@ -9,6 +9,7 @@ import {
   List,
   Map as MapIcon,
   Minus,
+  PenLine,
   Plus,
   Settings,
   X,
@@ -138,6 +139,9 @@ import Notice from "../primitives/Notice.astro";
           <p class="atl-byline"></p>
           <p class="atl-description"></p>
           <div class="atl-guide-actions">
+            <button type="button" class="btn primary" data-act="write-guide" hidden>
+              <PenLine size={16} aria-hidden="true" /> Write this guide
+            </button>
             <a class="btn primary bp-forward">Open guide</a>
             <button type="button" class="btn" data-act="copy-guide" aria-haspopup="dialog">+ Copy to My maps</button>
           </div>
