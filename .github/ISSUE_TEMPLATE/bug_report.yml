@@ -32,8 +32,8 @@ body:
         Minimal, ordered steps. A repo or code snippet that
         reproduces the issue is ideal.
       placeholder: |
-        1. Run `pnpm dev:app`
-        2. Open http://localhost:3000
+        1. Run `bun tools/dev.ts` from the repository root
+        2. Open http://127.0.0.1:3045/
         3. Click "..."
         4. Observe ...
     validations:
@@ -70,6 +70,7 @@ body:
       options:
         - app (frontend)
         - api (backend)
+        - edge (Cloudflare Worker)
         - supabase / database
         - build / tooling
         - docs
