@@ -8,6 +8,14 @@ const controls = `
   button:not(.dp-node, [data-port], [data-island-drag])
 `;
 
+function span(a, b) {
+  return {
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+    distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+  };
+}
+
 export function canvasGestures(
   work,
   { signal, move, connect, moveIsland, quickCreate, selectMulti },
@@ -18,6 +26,8 @@ export function canvasGestures(
   let gesture;
   let source;
   let suppressClick = false;
+  // Last handled client point of each finger on the surface, in landing order.
+  const touches = new Map();
 
   function mount(board, nodes, editable) {
     cancel();
@@ -50,7 +60,77 @@ export function canvasGestures(
     view.camera.reveal(node, port);
   }
 
+  function land(event) {
+    // A primary touch means no other finger is down, so any left here are stale.
+    if (event.isPrimary && touches.size) interrupt();
+    if (!view?.surface.contains(event.target)) return;
+
+    // A mouse or pen gesture keeps the board to itself.
+    if (gesture && gesture.mode !== "pinch" && !touches.has(gesture.pointer))
+      return;
+
+    touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (touches.size > 1) beginPinch();
+  }
+
+  function beginPinch() {
+    const { surface, camera } = view;
+
+    if (gesture?.mode !== "pinch") {
+      const linking = gesture?.mode === "link" && gesture.moved;
+
+      release(true);
+      // A tapped port stays armed, so its next card can be found by zooming.
+      if (linking) setSource();
+
+      gesture = {
+        mode: "pinch",
+        handle: surface,
+        origin: camera.origin(),
+        moved: true,
+      };
+    }
+
+    for (const id of touches.keys()) surface.setPointerCapture(id);
+  }
+
+  // Each move is relative to the last, so fingers can join or leave mid-gesture.
+  function steer(event) {
+    const point = touches.get(event.pointerId);
+
+    if (!point) return;
+
+    const [first, second] = touches.values();
+    const before = second && span(first, second);
+    const dx = event.clientX - point.x;
+    const dy = event.clientY - point.y;
+    point.x = event.clientX;
+    point.y = event.clientY;
+
+    // Two fingers steer; extra ones wait to take over.
+    if (point !== first && point !== second) return;
+
+    if (second) view.camera.pinch(before, span(first, second), gesture.origin);
+    else view.camera.pan(pose.x + dx, pose.y + dy);
+  }
+
+  function finish(event) {
+    const { pointerId, type, target } = event;
+
+    if (gesture?.mode === "pinch") {
+      // Moving capture to the surface makes the pressed element lose its own.
+      if (type === "lostpointercapture" && target !== view.surface) return;
+      if (touches.delete(pointerId) && !touches.size) release();
+
+      return;
+    }
+
+    touches.delete(pointerId);
+    if (gesture?.pointer === pointerId) interrupt();
+  }
+
   function press(event) {
+    if (event.pointerType === "touch") land(event);
     if (gesture || !event.isPrimary || event.button !== 0) return;
 
     suppressClick = false;
@@ -90,6 +170,19 @@ export function canvasGestures(
   function track(event) {
     const g = gesture;
 
+    if (g?.mode === "pinch") {
+      if (event.type === "pointermove") steer(event);
+
+      return;
+    }
+
+    const point = touches.get(event.pointerId);
+
+    if (point) {
+      point.x = event.clientX;
+      point.y = event.clientY;
+    }
+
     if (!g || g.pointer !== event.pointerId) return;
 
     const dx = event.clientX - g.startX;
@@ -125,8 +218,9 @@ export function canvasGestures(
     // Pointer capture can send a click to the original button even after a drag.
     suppressClick = cancelled || g.moved;
 
-    if (g.handle.hasPointerCapture(g.pointer))
-      g.handle.releasePointerCapture(g.pointer);
+    for (const id of g.mode === "pinch" ? touches.keys() : [g.pointer]) {
+      if (g.handle.hasPointerCapture(id)) g.handle.releasePointerCapture(id);
+    }
 
     g.root?.classList.remove("dp-moving");
     g.target?.classList.remove("dp-target");
@@ -137,6 +231,7 @@ export function canvasGestures(
 
   function interrupt() {
     release(true);
+    touches.clear();
     setSource();
   }
 
@@ -301,7 +396,9 @@ export function canvasGestures(
   }
 
   function click(event) {
-    const button = event.target.closest("button, .dp-node, [data-island-drag]");
+    const button = event.target.closest(
+      "a, button, .dp-node, [data-island-drag]",
+    );
 
     if (!button || !view?.board.isConnected) return;
 
@@ -313,8 +410,7 @@ export function canvasGestures(
       return;
     }
 
-    if (!view.editable || !view.board.contains(button)) return;
-    if (event.target.closest(controls)) return;
+    if (!view.board.contains(button)) return;
 
     if (gesture || (suppressClick && event.detail)) {
       event.preventDefault();
@@ -323,6 +419,7 @@ export function canvasGestures(
       return;
     }
 
+    if (!view.editable || event.target.closest(controls)) return;
     if (!button.matches(".dp-node, [data-port]")) return;
 
     if (event.shiftKey && selectMulti && button.matches(".dp-node")) {
@@ -406,11 +503,9 @@ export function canvasGestures(
     { passive: false },
   );
 
-  for (const type of ["pointercancel", "lostpointercapture"]) {
-    on(document, type, (event) => {
-      if (gesture?.pointer === event.pointerId) interrupt();
-    });
-  }
+  // On the document, these run after the board has handled its own pointerup.
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+    on(document, type, finish);
 
   on(document, "keydown", (event) => {
     if (event.key === "Escape") interrupt();

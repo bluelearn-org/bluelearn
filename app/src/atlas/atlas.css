@@ -1002,7 +1002,10 @@
     flex: 1 0 100%;
   }
   .atl-stage[data-altitude="surface"] .atl-find {
-    flex-wrap: wrap;
+    display: contents;
+  }
+  .atl-stage[data-altitude="surface"] .atl-tools {
+    flex: none;
   }
   .atl-stage[data-altitude="orbit"] .atl-find {
     flex: 1;
@@ -1023,14 +1026,7 @@
     font-size: 16px;
   }
   .atl-tools .atl-options {
-    flex: 1;
-    justify-content: space-between;
-    padding: 2px;
-  }
-  .atl-tools .atl-options button {
-    flex: 1;
-    padding-inline: 5px;
-    min-height: 36px;
+    display: none;
   }
   .atl-copy-body {
     padding-inline: 8px;
@@ -1083,10 +1079,6 @@
   }
   .atl-setting .atl-options button {
     flex: 1;
-  }
-  .atl-tools .atl-options button {
-    padding-inline: 3px;
-    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

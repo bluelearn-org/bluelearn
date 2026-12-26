@@ -1186,12 +1186,39 @@ button.dp-wire-pill:is(:hover, :focus-visible) {
   }
 }
 @container workspace (max-width: 720px) {
+  .dp-map-editor .page-head {
+    gap: 6px 12px;
+    padding-block: 12px 10px;
+  }
+  .dp-map-editor .page-art {
+    display: none;
+  }
+  .dp-map-editor .page-head h1 {
+    font-size: 22px;
+  }
+  .dp-map-editor .page-head .eyebrow + h1 {
+    margin-top: 2px;
+  }
+  .dp-map-editor [data-map-actions] .btn {
+    min-height: 38px;
+    padding-block: 6px;
+  }
+  .dp-tools {
+    padding-bottom: 12px;
+  }
   .dp-tools .dp-actions,
   .dp-views {
     width: 100%;
   }
+  .dp-root .dp-tools .dp-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
   .dp-tools .dp-actions .btn {
-    flex: auto;
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: 13px;
   }
   .dp-views {
     gap: 10px;
@@ -1199,35 +1226,108 @@ button.dp-wire-pill:is(:hover, :focus-visible) {
   .dp-switch {
     flex: 1 0 auto;
   }
+  .dp-unwritten::before {
+    content: "Tap Quick card to start";
+  }
   .dp-switch button {
     flex: auto;
     justify-content: center;
     min-width: 42px;
     padding-inline: 7px;
   }
+}
+/* The toolbar and frame boxes dissolve here, so the zoom controls can share the
+   stage's grid area. They stay outside the surface and never start a pan. */
+@container workspace (max-width: 600px) {
+  .dp-map-editor .dp-work {
+    display: grid;
+    grid-template:
+      "actions actions"
+      "switch export"
+      "stage stage"
+      "detail detail" / minmax(0, 1fr) auto;
+    align-content: start;
+  }
+  .dp-tools,
+  .dp-views,
+  .dp-frame {
+    display: contents;
+  }
+  .dp-root [data-map-actions] {
+    width: 100%;
+  }
+  .dp-root [data-map-location] {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  .dp-root .dp-tools .dp-actions {
+    grid-area: actions;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: auto;
+    margin: 0 var(--pad) 6px;
+  }
+  .dp-switch {
+    grid-area: switch;
+    min-width: 0;
+    margin: 0 6px 10px var(--pad);
+  }
+  .dp-switch button {
+    flex: 1;
+    gap: 5px;
+    padding-inline: 2px;
+  }
+  .dp-views > [data-act="export"] {
+    grid-area: export;
+    width: 42px;
+    height: 42px;
+    margin-right: var(--pad);
+    padding: 0;
+  }
+  .dp-views > [data-act="export"] span {
+    display: none;
+  }
+  .dp-stage {
+    grid-area: stage;
+    height: clamp(360px, 56svh, 560px);
+  }
+  .dp-detail {
+    grid-area: detail;
+  }
   .dp-camera {
-    margin-inline: auto;
+    grid-area: stage;
+    place-self: end center;
+    z-index: 1;
+    margin-bottom: 10px;
+    background: var(--paper);
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    box-shadow: 0 5px 20px -7px var(--veil);
+    touch-action: manipulation;
+  }
+  .dp-camera button {
+    min-height: 40px;
+  }
+  .dp-camera .icon-btn {
+    width: 40px;
+  }
+  .dp-camera [data-zoom="reset"] {
+    width: 48px;
+    font-size: 13px;
+  }
+  .dp-work:has(.dp-stage form) .dp-camera {
+    visibility: hidden;
+  }
+  .dp-stage .dp-selection-bar {
+    bottom: 60px;
+  }
+}
+@media (pointer: coarse) {
+  .dp-unwritten::before {
+    content: "Tap Quick card to start";
   }
 }
 @container workspace (max-width: 460px) {
-  .dp-root .dp-tools .dp-actions {
-    gap: 5px;
-  }
-  .dp-tools .dp-actions .btn {
-    padding-inline: 6px;
-    font-size: 13px;
-  }
-  .dp-tools .dp-actions .btn svg,
-  .dp-switch button svg {
-    display: none;
-  }
-  .dp-switch button {
-    padding-inline: 5px;
-  }
-  .dp-views > .btn {
-    gap: 4px;
-    padding-inline: 4px;
-  }
   .dp-shelf .dp-record {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
