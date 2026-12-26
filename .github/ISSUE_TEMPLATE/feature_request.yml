@@ -42,6 +42,7 @@ body:
       options:
         - app (frontend)
         - api (backend)
+        - edge (Cloudflare Worker)
         - supabase / database
         - verifier system
         - content pipeline

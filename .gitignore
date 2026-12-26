@@ -5,10 +5,7 @@ node_modules/
 logs/
 *.log
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
 # environment & local secrets
 .env
@@ -16,19 +13,18 @@ lerna-debug.log*
 !.env.example
 !.env.*.example
 
-# Wrangler local secrets (api/)
+# Wrangler local secrets
 .dev.vars
+.dev.vars.*
 !.dev.vars.example
 
 # build outputs & caches
 dist/
-dist-ssr/
 build/
 coverage/
-.turbo/
-*.tsbuildinfo
+.astro/
 
-# Cloudflare Workers / Wrangler (api/)
+# Cloudflare Workers / Wrangler
 .wrangler/
 
 # OS / editor
