@@ -19,8 +19,10 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   const panel = find(".atl-popover");
   const readout = find('[data-act="reset"]');
   const phone = window.matchMedia("(max-width: 767px)");
+  const isPortrait = () => viewport.clientWidth < 768 && viewport.clientHeight > viewport.clientWidth;
+  let portrait;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let view, layout, camera, space, anchor, panelSize, departure, arrival;
+  let view, layout, space, anchor, panelSize, departure, arrival;
   const returnViews = new Map();
   let cooldown = 0;
   let press, approach;
@@ -28,6 +30,7 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   const smooth = () => view.prefs.motion === "smooth" && !reduced.matches;
   const observer = new ResizeObserver(() => {
     if (!view || viewport.hidden) return;
+    if (portrait !== isPortrait()) return render(view, true);
 
     const previous = space;
     measure();
@@ -41,7 +44,6 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   observer.observe(viewport);
   observer.observe(top);
   observer.observe(bottom);
-  phone.addEventListener("change", changeScreen, { signal });
   reduced.addEventListener("change", stopTransition, { signal });
   viewport.addEventListener("pointerdown", (event) => {
     approach = null;
@@ -59,7 +61,7 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
     world.addEventListener(type, traceCard, { signal });
   // Keep the tail of a trackpad gesture from zooming through two worlds.
   viewport.addEventListener("wheel", event => {
-    if (!camera || event.target.closest("[data-no-pan]")) return;
+    if (event.target.closest("[data-no-pan]")) return;
 
     const now = performance.now();
 
@@ -78,28 +80,12 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   signal.addEventListener("abort", () => {
     observer.disconnect();
     stopTransition();
-    camera?.destroy();
+    camera.destroy();
   }, { once: true });
-  changeScreen();
+  // enough: 1%-240% covers the largest surfaces and detailed card reading; revisit for denser or variable-size cards.
+  const camera = createCamera(viewport, world, { minScale: 0.01, maxScale: 2.4, onChange: moved });
 
   return { render };
-
-  function changeScreen() {
-    camera?.destroy();
-    camera = null;
-    world.style.removeProperty("transform");
-    world.style.removeProperty("transition");
-    world.scrollTop = 0;
-    panel.style.removeProperty("left");
-    panel.style.removeProperty("top");
-    panel.style.removeProperty("max-height");
-
-    // enough: 1%–240% covers the largest surfaces and detailed card reading; revisit for denser or variable-size cards.
-    if (!phone.matches)
-      camera = createCamera(viewport, world, { minScale: 0.01, maxScale: 2.4, onChange: moved });
-
-    if (view) render(view, true);
-  }
 
   function render(next, reset = false) {
     const previous = view;
@@ -116,7 +102,7 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
 
     if (rebuild || !smooth()) stopTransition();
     const animate = previous && !reset && smooth() && !viewport.hidden;
-    const outgoing = switched && camera && {
+    const outgoing = switched && {
       scene: world.firstElementChild,
       layout,
       pose: camera.getView(),
@@ -153,21 +139,21 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
 
     if (rebuild) {
       let scene;
+      portrait = isPortrait();
 
       if (altitude === "orbit") {
-        layout = layoutSolar(model, prefs);
-        scene = solarScene(layout, view, phone.matches);
+        layout = layoutSolar(model, prefs, portrait);
+        scene = solarScene(layout, view);
       } else if (altitude === "sea") {
-        layout = layoutIslands(body.islands);
-        scene = islandScene(layout, view, phone.matches);
+        layout = layoutIslands(body.islands, portrait);
+        scene = islandScene(layout, view);
       } else {
         const surface = island ? projectIsland(body, island, model) : body;
         layout = layoutSurface(surface, prefs);
-        scene = surfaceScene(layout, { ...view, body: surface }, phone.matches);
+        scene = surfaceScene(layout, { ...view, body: surface });
       }
 
       world.replaceChildren(scene);
-      world.scrollTop = 0;
     }
 
     if (guide) {
@@ -184,7 +170,12 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
 
     if (viewport.hidden) return;
 
+    const before = space;
     measure();
+    // The screen can turn or resize while the list covers the map.
+    const resized = before && (before.width !== space.width || before.height !== space.height);
+
+    if (resized) returnViews.clear();
 
     if (rebuild) {
       const into = outgoing && locationBox(outgoing.layout, next);
@@ -202,7 +193,8 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
       if (animate && outgoing) fly(outgoing, into, back);
       else if (animate) arrival = world.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], 240);
     } else if (guide && guide !== previous.guide) frame(animate, true);
-    else if (camera && guide) positionPanel(camera.getView());
+    else if (resized) frame(false);
+    else if (guide) positionPanel(camera.getView());
   }
 
   function locationBox(map, target) {
@@ -261,42 +253,31 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   function measure() {
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
-    const wideSky = !phone.matches && !view.body && !view.guide && width > 1080;
+    const wideSky = !view.body && !view.guide && width > 1080;
     const start = wideSky ? 4 : top.offsetTop + top.offsetHeight + 10;
-    const end = phone.matches ? height - 10 : wideSky ? height - 4 : bottom.offsetTop - 10;
+    const end = wideSky ? height - 4 : bottom.offsetTop - 10;
     space = { width, height, start, end };
     viewport.style.setProperty("--atl-top", `${top.offsetTop + top.offsetHeight + 10}px`);
-    viewport.style.setProperty("--atl-bottom", `${phone.matches ? 10 : height - bottom.offsetTop + 10}px`);
+    viewport.style.setProperty("--atl-bottom", `${height - bottom.offsetTop + 10}px`);
+
+    // On a phone the stylesheet docks the preview as a bottom sheet.
+    if (phone.matches) {
+      panel.style.removeProperty("left");
+      panel.style.removeProperty("top");
+    }
 
     if (!panel.hidden) {
       panel.style.removeProperty("max-height");
       panelSize = { width: panel.offsetWidth, height: panel.offsetHeight };
     }
-
-    if (phone.matches) world.style.bottom = panel.hidden ? "" : `${panelSize.height + gap}px`;
-    else world.style.removeProperty("bottom");
   }
 
   function frame(animate, keepVisible = false) {
-    if (!camera) {
-      const card = world.querySelector(".is-selected");
-
-      if (card) {
-        const offset = card.getBoundingClientRect().top - world.getBoundingClientRect().top;
-        world.scrollTo({
-          top: world.scrollTop + offset - (world.clientHeight - card.offsetHeight) / 2,
-          behavior: animate ? "smooth" : "instant",
-        });
-      }
-
-      return;
-    }
-
     const { width, height, start, end } = space;
     const rect = anchor ?? boundsRect(layout.bounds);
 
     // A click on a readable card (or rock) shouldn't move it under the pointer.
-    if (keepVisible && anchor) {
+    if (keepVisible && anchor && !phone.matches) {
       const pose = camera.getView();
       const x = pose.x + rect.x * pose.scale;
       const y = pose.y + rect.y * pose.scale;
@@ -308,17 +289,19 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
         return positionPanel(pose);
     }
 
-    const reserved = anchor ? panelSize.width + gap : 0;
+    // The preview sits beside its card, or below it on a phone.
+    const beside = anchor && !phone.matches ? panelSize.width + gap : 0;
+    const below = anchor && phone.matches ? panelSize.height + gap : 0;
     const scale = Math.min(
-      (width - reserved - 2 * gap) / rect.w,
-      (end - start) / rect.h,
+      (width - beside - 2 * gap) / rect.w,
+      (end - below - start) / rect.h,
       anchor ? 1 : 1.35,
     );
     // Offset the focus, not the card: keep both it and the preview visible.
     camera.focusRect({
       ...rect,
-      x: rect.x + reserved / (2 * scale),
-      y: rect.y + (height - start - end) / (2 * scale),
+      x: rect.x + beside / (2 * scale),
+      y: rect.y + (height - start - end + below) / (2 * scale),
     }, scale, animate);
   }
 
@@ -335,6 +318,8 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   }
 
   function positionPanel({ x, y, scale }) {
+    if (phone.matches) return;
+
     const { width, start, end } = space;
     const { width: w, height: h } = panelSize;
     let left = (width - w) / 2;
@@ -368,7 +353,7 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   }
 
   function wheel(event) {
-    if (!camera || !event.defaultPrevented || !viewport.contains(event.target)) return;
+    if (!event.defaultPrevented || !viewport.contains(event.target)) return;
     if (performance.now() < cooldown || event.target.closest("[data-no-pan]")) return;
 
     const { x, y, scale } = camera.getView();
@@ -430,7 +415,7 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   }
 
   function traceCard(event) {
-    if (!camera || !view.body || view.guide || event.pointerType === "touch") return;
+    if (!view.body || view.guide || event.pointerType === "touch") return;
 
     const leaving = event.type === "pointerout" || event.type === "focusout";
     const card = event.target.closest(".atl-card");
@@ -441,7 +426,7 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   }
 
   function followFocus({ target }) {
-    if (!camera || !target.matches("button:focus-visible")) return;
+    if (!target.matches("button:focus-visible")) return;
 
     const rect = target.getBoundingClientRect();
     const canvas = viewport.getBoundingClientRect();
@@ -463,37 +448,34 @@ function planetArt(body) {
   return "/atlas/planet-soon.svg";
 }
 
-function solarScene(layout, { route }, phone) {
+function solarScene(layout, { route }) {
   const scene = element("div", "atl-scene atl-solar");
   const chords = new Map();
 
-  if (!phone) {
-    const sky = svg("svg", "atl-sky");
-    sky.setAttribute("aria-hidden", "true");
+  const sky = svg("svg", "atl-sky");
+  sky.setAttribute("aria-hidden", "true");
 
-    for (const { r, rx, ry, kind } of layout.orbits) {
-      const orbit = svg("ellipse", `atl-orbit is-${kind}`);
-      orbit.setAttribute("rx", rx ?? r);
-      orbit.setAttribute("ry", ry ?? r);
-      sky.append(orbit);
-    }
-    for (const chord of layout.chords) {
-      const path = svg("path", "atl-chord");
-      path.setAttribute("d", chord.path);
-      path.classList.toggle("is-strong", chord.strong);
-      sky.append(path);
-
-      for (const id of [chord.fromId, chord.toId]) {
-        if (!chords.has(id)) chords.set(id, []);
-
-        chords.get(id).push(path);
-      }
-    }
-
-    scene.append(sky);
+  for (const { r, rx, ry, kind } of layout.orbits) {
+    const orbit = svg("ellipse", `atl-orbit is-${kind}`);
+    orbit.setAttribute("rx", rx ?? r);
+    orbit.setAttribute("ry", ry ?? r);
+    sky.append(orbit);
   }
 
-  const clusters = new Map();
+  for (const chord of layout.chords) {
+    const path = svg("path", "atl-chord");
+    path.setAttribute("d", chord.path);
+    path.classList.toggle("is-strong", chord.strong);
+    sky.append(path);
+
+    for (const id of [chord.fromId, chord.toId]) {
+      if (!chords.has(id)) chords.set(id, []);
+
+      chords.get(id).push(path);
+    }
+  }
+
+  scene.append(sky);
 
   for (const body of layout.bodies) {
     const planet = control("planet", body.id, null, "atl-planet");
@@ -509,20 +491,14 @@ function solarScene(layout, { route }, phone) {
 
     if (route && body.body.guides.some(({ slug }) => route.slugs.has(slug)))
       planet.classList.add("is-route");
-    if (!phone) place(planet, circleBox(body));
+    place(planet, circleBox(body));
 
     disc.append(art);
 
     caption.append(element("strong", "", body.title), element("span", "", countLabel(body.count)));
     planet.append(disc, caption);
 
-    if (phone) {
-      const cluster = element("div", "atl-cluster");
-      cluster.classList.toggle("is-sun", body.isSun);
-      clusters.set(body.id, cluster);
-      cluster.append(planet);
-      scene.append(cluster);
-    } else scene.append(planet);
+    scene.append(planet);
 
     const links = chords.get(body.id);
 
@@ -538,30 +514,25 @@ function solarScene(layout, { route }, phone) {
     }
   }
 
-  if (phone && layout.asteroids.some(item => !item.nearestBodyId))
-    scene.append(element("h2", "", "Astral belt"));
-
   for (const item of layout.asteroids) {
-    const asteroid = control("guide", item.slug, phone ? item.title : null, "atl-asteroid");
+    const asteroid = control("guide", item.slug, null, "atl-asteroid");
     asteroid.title = `${item.title} · ${item.subject}`;
     asteroid.setAttribute("aria-label", asteroid.title);
     asteroid.style.setProperty("--bp-hue", item.hue);
 
     if (route?.slugs.has(item.slug)) asteroid.classList.add("is-route");
-    if (!phone) place(asteroid, circleBox(item));
-
-    (clusters.get(item.nearestBodyId) ?? scene).append(asteroid);
+    scene.append(place(asteroid, circleBox(item)));
   }
 
   return scene;
 }
 
-function islandScene(layout, { route }, phone) {
+function islandScene(layout, { route }) {
   const scene = element("div", "atl-scene atl-sea");
   const routes = svg("svg", "atl-sky");
   routes.setAttribute("aria-hidden", "true");
 
-  if (!phone) scene.append(routes);
+  scene.append(routes);
 
   for (const box of layout.boxes) {
     const { island, x, y, w } = box;
@@ -575,11 +546,7 @@ function islandScene(layout, { route }, phone) {
     button.append(art, element("strong", "", island.title), element("span", "", meta));
 
     if (route && island.guides.some(({ slug }) => route.slugs.has(slug))) button.classList.add("is-route");
-    if (!phone) place(button, box);
-
-    scene.append(button);
-
-    if (phone) continue;
+    scene.append(place(button, box));
 
     for (const [id] of island.connections) {
       const other = layout.places.get(id);
@@ -593,9 +560,8 @@ function islandScene(layout, { route }, phone) {
   return scene;
 }
 
-function surfaceScene(layout, { body, prefs, route }, phone) {
+function surfaceScene(layout, { body, prefs, route }) {
   const scene = element("div", "atl-scene atl-surface");
-  const tiers = new Map();
 
   for (const tier of layout.tiers) {
     const band = element("section", "atl-tier");
@@ -603,33 +569,28 @@ function surfaceScene(layout, { body, prefs, route }, phone) {
     heading.title = countLabel(tier.count);
     band.append(heading);
 
-    if (phone) tiers.set(tier.level, band);
-    else place(band, tier);
-
-    scene.append(band);
+    scene.append(place(band, tier));
   }
 
-  if (!phone) {
-    const wires = buildSurfaceWires(body, layout, prefs);
-    const layer = svg("svg", "atl-wires");
-    layer.setAttribute("aria-hidden", "true");
+  const wires = buildSurfaceWires(body, layout, prefs);
+  const layer = svg("svg", "atl-wires");
+  layer.setAttribute("aria-hidden", "true");
 
-    for (const { from, to, path, breaks } of wires.prereq) {
-      const line = leader(from, to, path, "is-prereq");
-      line.setAttribute("marker-end", "url(#atl-arrow)");
+  for (const { from, to, path, breaks } of wires.prereq) {
+    const line = leader(from, to, path, "is-prereq");
+    line.setAttribute("marker-end", "url(#atl-arrow)");
 
-      if (breaks.length)
-        line.setAttribute("stroke-dasharray", breaks.map((at, i) => at - (breaks[i - 1] ?? 0)).join(" "));
+    if (breaks.length)
+      line.setAttribute("stroke-dasharray", breaks.map((at, i) => at - (breaks[i - 1] ?? 0)).join(" "));
 
-      if (route?.links.has(`${from} ${to}`)) line.classList.add("is-route");
+    if (route?.links.has(`${from} ${to}`)) line.classList.add("is-route");
 
-      layer.append(line);
-    }
-
-    for (const { a, b, path } of wires.near) layer.append(leader(a, b, path, "is-near"));
-
-    scene.append(layer);
+    layer.append(line);
   }
+
+  for (const { a, b, path } of wires.near) layer.append(leader(a, b, path, "is-near"));
+
+  scene.append(layer);
 
   for (const box of layout.cards) {
     const { guide, slug } = box;
@@ -649,8 +610,7 @@ function surfaceScene(layout, { body, prefs, route }, phone) {
 
     card.append(meta, element("strong", "", guide.title));
 
-    if (phone) tiers.get(box.level).append(card);
-    else scene.append(place(card, box));
+    scene.append(place(card, box));
   }
 
   if (!layout.cards.length)
@@ -660,9 +620,7 @@ function surfaceScene(layout, { body, prefs, route }, phone) {
     const label = `→ ${portal.title} · ${portal.count}`;
     const button = control("planet", portal.targetId, label, "atl-portal");
 
-    if (!phone) place(button, portal);
-
-    scene.append(button);
+    scene.append(place(button, portal));
   }
 
   return scene;

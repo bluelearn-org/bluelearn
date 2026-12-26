@@ -117,10 +117,11 @@ export function partition(body) {
   return islands;
 }
 
-export function layoutIslands(islands) {
-  const columns = Math.min(4, Math.ceil(Math.sqrt(islands.length * 1.6)), islands.length);
+export function layoutIslands(islands, portrait = false) {
+  const columns = Math.min(portrait ? 2 : 4, Math.ceil(Math.sqrt(islands.length * 1.6)), islands.length);
   const rows = Math.ceil(islands.length / columns);
-  const pitch = 272, step = 256;
+  // Two columns stack more islands, so leave room for captions that wrap.
+  const pitch = 272, step = portrait ? 292 : 256;
   const places = new Map();
   const boxes = [];
 
@@ -138,7 +139,7 @@ export function layoutIslands(islands) {
   }
 
   const width = columns * pitch + 80;
-  const bounds = { x: -width / 2, y: -54, width, height: rows * step + 28 };
+  const bounds = { x: -width / 2, y: -54, width, height: rows * step + (portrait ? 44 : 28) };
 
   return { places, boxes, bounds };
 }
