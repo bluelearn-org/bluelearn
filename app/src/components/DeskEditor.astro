@@ -62,9 +62,15 @@ import Notice from "../primitives/Notice.astro";
       </button>
     </div>
     <div class="dp-views">
-      <button type="button" class="btn plain" data-act="export" title="Download map as JSON">
+      <button
+        type="button"
+        class="btn plain"
+        data-act="export"
+        aria-label="Export map"
+        title="Download map as JSON"
+      >
         <Download size={18} stroke-width={1.7} aria-hidden="true" />
-        Export
+        <span>Export</span>
       </button>
       <div class="dp-switch" role="group" aria-label="Map view">
         <button type="button" data-act="canvas">

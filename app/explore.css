@@ -181,11 +181,11 @@
   text-underline-offset: 3px;
 }
 
-.bx-sources {
+.bx-from {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 8px var(--bx-gap);
-  margin: 10px var(--pad);
+  gap: 6px 14px;
   font-size: 14px;
 }
 .bx-plate {
@@ -686,10 +686,10 @@
     display: block;
   }
   .bx-from {
-    margin-bottom: 14px;
+    margin-bottom: 6px;
   }
   .bx-tools {
-    min-height: 52px;
+    min-height: 44px;
     gap: 14px;
   }
   .bx-subject {

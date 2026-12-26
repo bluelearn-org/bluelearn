@@ -20,7 +20,10 @@ import SubjectFollows from "./SubjectFollows.astro";
     }}
   >
     <div class="bx-filters">
-      <SourceChoice class="bx-from" />
+      <div class="bx-from">
+        <SourceChoice />
+        <a class="text-link bp-forward" href="/explore/?local=1">Local guides</a>
+      </div>
       <div class="bx-types" role="group" aria-label="Type">
         <button type="button" data-type="">
           All <span></span>
@@ -70,10 +73,6 @@ import SubjectFollows from "./SubjectFollows.astro";
         </a>
       </div>
     </div>
-    <nav class="bx-sources" aria-label="More guides">
-      <a class="text-link bp-forward" href="/community/">Community guides</a>
-      <a class="text-link bp-forward" href="/explore/?local=1">Local guides</a>
-    </nav>
     <SubjectFollows />
     <section
       class="bx-plate"

@@ -26,13 +26,19 @@ export function deskCamera(board, readout, pose) {
     return { x: -x / zoom, y: -y / zoom, width: surface.clientWidth / zoom };
   }
 
-  function local(event) {
+  function origin() {
     const rect = surface.getBoundingClientRect();
 
     return {
-      x: event.clientX - rect.left - surface.clientLeft,
-      y: event.clientY - rect.top - surface.clientTop,
+      x: rect.left + surface.clientLeft,
+      y: rect.top + surface.clientTop,
     };
+  }
+
+  function local(event) {
+    const { x, y } = origin();
+
+    return { x: event.clientX - x, y: event.clientY - y };
   }
 
   function world(event) {
@@ -44,15 +50,32 @@ export function deskCamera(board, readout, pose) {
     };
   }
 
-  function scale(value, cx, cy) {
+  function limit(value) {
     // Fit can go below the manual minimum. Zooming out mustn't zoom back in.
     const minimum = Math.min(0.1, pose.zoom);
-    const zoom = Math.max(minimum, Math.min(2, value));
+
+    return Math.max(minimum, Math.min(2, value));
+  }
+
+  function scale(value, cx, cy) {
+    const zoom = limit(value);
 
     if (zoom === pose.zoom) return;
 
     const ratio = zoom / pose.zoom;
     place(cx - (cx - pose.x) * ratio, cy - (cy - pose.y) * ratio, zoom);
+  }
+
+  // Keep the board point under the old midpoint beneath the new one. The caller
+  // holds the surface origin, so a pinch never forces layout between moves.
+  function pinch(before, after, from) {
+    const zoom = limit(pose.zoom * (after.distance / before.distance));
+    const ratio = zoom / pose.zoom;
+    const x = after.x - from.x - (before.x - from.x - pose.x) * ratio;
+    const y = after.y - from.y - (before.y - from.y - pose.y) * ratio;
+
+    if (zoom === pose.zoom) pan(x, y);
+    else place(x, y, zoom);
   }
 
   function wheel(event) {
@@ -116,5 +139,5 @@ export function deskCamera(board, readout, pose) {
 
   place(pose.x, pose.y, pose.zoom);
 
-  return { pan, viewport, world, wheel, adjust, reveal };
+  return { pan, pinch, origin, viewport, world, wheel, adjust, reveal };
 }
