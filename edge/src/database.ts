@@ -43,6 +43,7 @@ export type Preview =
 type Corrections = {
   community: { Returns: CommunityPage };
   community_edition: { Returns: { access: string; article: Article; history: Dated[] } | null };
+  edition_draft: { Returns: string | null };
   find_edition: { Returns: string | null };
   guide_image: { Returns: string | null };
   preview_draft: { Returns: Preview };

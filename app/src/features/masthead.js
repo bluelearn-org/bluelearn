@@ -17,7 +17,7 @@ export function mountMasthead({ quick, labels, writeLocal }) {
   const problem = $("[data-sign-out-error]");
   const narrow = window.matchMedia("(max-width: 460px)");
   const expandedMenus = [
-    matchMedia("(min-width: 900px)"),
+    matchMedia("(min-width: 1024px)"),
     matchMedia("(min-width: 1380px)"),
   ];
   const openGroup = () => $(".island details[open]");
@@ -182,6 +182,7 @@ export function mountMasthead({ quick, labels, writeLocal }) {
         labels.explore,
         nav("explore", "compass", beta) +
           nav("world", "map") +
+          nav("maps", "grid-2x2") +
           nav("subjects", "book-open") +
           nav("paths", "route"),
         "compass",
@@ -189,8 +190,6 @@ export function mountMasthead({ quick, labels, writeLocal }) {
       [
         "Community",
         nav("community", "book-open") +
-          nav("teachers", "user", beta) +
-          nav("teams", "users", beta) +
           nav(
             "requests",
             "messages-square",
@@ -206,7 +205,6 @@ export function mountMasthead({ quick, labels, writeLocal }) {
 
     $("[data-personal-links]").innerHTML =
       nav("library", "bookmark") +
-      nav("maps", "grid-2x2") +
       nav("drafts", "notebook-pen") +
       nav("history", "clock") +
       "<hr>" +

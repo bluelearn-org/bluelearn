@@ -10,6 +10,9 @@ import DraftMap from "./DraftMap.astro";
 import CommunityArticle from "./CommunityArticle.astro";
 import EditionChange from "./EditionChange.astro";
 import EditionComparison from "./EditionComparison.astro";
+
+const publicationPath =
+  "Readers can use your guide in Community as soon as you publish it, and reviewers can then verify that edition and add it to the Verified catalogue.";
 ---
 
 <template id="check-template">
@@ -83,6 +86,7 @@ import EditionComparison from "./EditionComparison.astro";
           </section>
           <WritingGuidelines />
           <section class="community-publish">
+            <p>{publicationPath}</p>
             <p class="bpw-private" data-device-only>
               To publish, save this draft to your account and open the saved
               copy.
@@ -123,6 +127,7 @@ import EditionComparison from "./EditionComparison.astro";
           <a class="text-link"></a>.
         </p>
         <form data-confirm-public>
+          <p>{publicationPath}</p>
           <p id="publication-scope">
             Anyone can read this edition and see your byline. It stays public if
             you delete the draft or publish again. Your notes and map stay

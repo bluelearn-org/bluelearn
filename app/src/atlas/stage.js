@@ -639,13 +639,13 @@ function surfaceScene(layout, { body, prefs, route }, phone) {
     card.classList.toggle("is-request", Boolean(guide.requestId));
     card.classList.toggle("is-independent", box.isStandalone);
     card.title = [guide.title, guide.author, guide.readTime ? `${guide.readTime} min` : ""].filter(Boolean).join(" · ");
-    meta.append(element("span", "", guide.requestId ? "＋ Open request" :
+    meta.append(element("span", "", guide.requestId ? "＋ Unwritten · Request" :
       [level, guide.author].filter(Boolean).join(" · ")));
 
     if (guide.readTime) meta.append(element("span", "", `${guide.readTime} min`));
     if (route?.slugs.has(slug)) card.classList.add("is-route");
 
-    if (guide.requestId) card.setAttribute("aria-label", `Open request: ${guide.title}`);
+    if (guide.requestId) card.setAttribute("aria-label", `Unwritten · Request: ${guide.title}`);
 
     card.append(meta, element("strong", "", guide.title));
 
@@ -744,12 +744,14 @@ function preview(panel, { body, guide, model, route }) {
     ? `Astral belt · ${belt.subject}` : `${body.title} · ${guide.requestId ? "Request" : guide.levelLabel}`;
   panel.querySelector("h2").textContent = guide.title;
   panel.querySelector(".atl-byline").textContent = guide.requestId
-    ? "Open request"
+    ? "No guide written for this topic yet. Want to write it?"
     : [guide.author || (guide.edition && authorName()), minutes].filter(Boolean).join(" · ");
   panel.querySelector(".atl-description").textContent = guide.summary;
   const action = panel.querySelector("a");
-  action.textContent = guide.requestId ? "Open request" : "Open guide";
+  action.textContent = guide.requestId ? "View request" : "Open guide";
+  action.classList.toggle("primary", !guide.requestId);
   action.href = destination(guide, route);
+  panel.querySelector('[data-act="write-guide"]').hidden = !guide.requestId;
   panel.querySelector('[data-act="copy-guide"]').hidden = Boolean(guide.requestId);
   panel.scrollTop = 0;
   links.replaceChildren();

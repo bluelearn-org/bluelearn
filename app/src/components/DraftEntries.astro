@@ -1,5 +1,12 @@
 ---
-import { PenLine } from "@lucide/astro";
+import { PenLine, Trash } from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
+
+interface Props {
+  removable?: boolean;
+}
+
+const { removable } = Astro.props;
 ---
 
 <template class="bpw-draft-entry">
@@ -10,5 +17,16 @@ import { PenLine } from "@lucide/astro";
     </span>
     <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
   </a>
+  {
+    removable && (
+      <IconButton
+        data-delete-draft
+        aria-label="Delete draft"
+        title="Delete draft"
+      >
+        <Trash size={18} stroke-width={1.7} aria-hidden="true" />
+      </IconButton>
+    )
+  }
 </template>
 <p data-draft-empty>Start writing to save your first draft here.</p>

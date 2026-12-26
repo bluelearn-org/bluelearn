@@ -22,12 +22,13 @@ import Notice from "../primitives/Notice.astro";
         <h2 id="device-heading">
           <HardDrive size={20} aria-hidden="true" /> On this device
         </h2>
+        <Notice data-device-notice tone="error" />
         <nav
           class="bpw-picker bpw-index"
           aria-labelledby="device-heading"
           data-device-drafts
         >
-          <DraftEntries />
+          <DraftEntries removable />
         </nav>
       </section>
       <section data-account-drafts>
@@ -95,6 +96,11 @@ import Notice from "../primitives/Notice.astro";
     overflow: visible;
     border: none;
     box-shadow: none;
+  }
+  .draft-shelves [data-device-drafts] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
   }
   .draft-shelves :global(.notice:not([hidden])) + p {
     margin-top: 12px;

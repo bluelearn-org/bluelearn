@@ -81,7 +81,7 @@ function unavailable(reader, gated) {
 
   prompt(
     reader,
-    "This mature explanation isn’t available in the local catalogue.",
+    "This mature guide isn’t available in the local catalogue.",
     "Browse local guides",
     href("explore", "", { local: "1" }),
     "warning",
@@ -93,7 +93,7 @@ function loadError(reader, error) {
   prompt(
     reader,
     stale
-      ? "This explanation or your vote has changed. Reopen it to continue."
+      ? "This guide or your vote has changed. Reopen it to continue."
       : error.message,
     stale ? "Reopen guide" : "Try again",
     () => location.reload(),
@@ -147,8 +147,8 @@ export async function bindReaderActions(ctx, data, draw) {
     if (!user) {
       const tally = current && score(current.votes || current);
       const message = data.gated
-        ? "Sign in to confirm your age before reading this explanation."
-        : [tally, "Sign in to vote on this explanation."]
+        ? "Sign in to confirm your age before reading this guide."
+        : [tally, "Sign in to vote on this guide."]
             .filter(Boolean)
             .join(" · ");
 
@@ -159,7 +159,7 @@ export async function bindReaderActions(ctx, data, draw) {
     async function load(confirm = false) {
       prompt(
         reader,
-        confirm ? "Opening explanation…" : "Checking reader access…",
+        confirm ? "Opening guide…" : "Checking reader access…",
       );
       let status;
 
@@ -188,7 +188,7 @@ export async function bindReaderActions(ctx, data, draw) {
         case "underage":
           return prompt(
             reader,
-            "You must be at least 18 to read this explanation.",
+            "You must be at least 18 to read this guide.",
             "Browse guides",
             href(
               "explore",
@@ -200,7 +200,7 @@ export async function bindReaderActions(ctx, data, draw) {
         case "confirmation_required":
           return prompt(
             reader,
-            "This explanation contains mature content for readers aged 18 and over.",
+            "This guide contains mature content for readers aged 18 and over.",
             "Show mature content",
             () => load(true),
             "warning",

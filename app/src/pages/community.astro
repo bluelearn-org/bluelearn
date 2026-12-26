@@ -54,6 +54,15 @@ import EditionComparison from "../components/EditionComparison.astro";
         <a class="text-link" href="/community/" aria-label="Back to Community">
           <ArrowLeft size={17} aria-hidden="true" /> <span>Community</span>
         </a>
+        <a
+          class="btn"
+          data-edit
+          aria-label="Edit / new edition"
+          title="Edit your draft for a new edition"
+          hidden
+        >
+          <PenLine size={17} aria-hidden="true" /> <span>Edit / new edition</span>
+        </a>
         <button type="button" class="btn" data-save>
           <Bookmark size={17} aria-hidden="true" /> <span>Save</span>
         </button>

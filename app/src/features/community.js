@@ -52,7 +52,7 @@ function showClosed(ctx, id, { access, article }) {
   const age = () => navigate(href("settings", "", { section: "age" }));
   const [text, label, run] = {
     sign_in_required: [
-      "Sign in to confirm your age before reading this explanation.",
+      "Sign in to confirm your age before reading this guide.",
       "Sign in",
       async () => {
         if ((await openSignIn()) && !ctx.signal.aborted) openEdition(ctx, id);
@@ -64,12 +64,12 @@ function showClosed(ctx, id, { access, article }) {
       age,
     ],
     underage: [
-      "You must be at least 18 to read this explanation.",
+      "You must be at least 18 to read this guide.",
       "Browse Community",
       () => navigate(href("community")),
     ],
     confirmation_required: [
-      "This explanation contains mature content for readers aged 18 and over.",
+      "This guide contains mature content for readers aged 18 and over.",
       "Show mature content",
       () => openEdition(ctx, id, true),
     ],
@@ -121,6 +121,11 @@ async function openEdition(ctx, id, confirmed) {
   root.replaceChildren(page);
   document.title = `${article.title} · Edition ${edition.number} · Bluelearn`;
   bindShelf(ctx, article, edition);
+
+  // The draft continues the latest edition. The server refuses a new edition of
+  // a guide with warnings.
+  if (edition === history[0] && !article.warnings.length)
+    offerEdit(ctx, article, edition);
 
   if (!edition.verified_at) offerVerification(ctx, article, edition);
 
@@ -263,6 +268,38 @@ async function bindShelf(ctx, article, { id }) {
     }
   };
   ctx.visit(item);
+}
+
+// Only the original account draft continues this edition. A source link
+// would start a separate guide instead.
+function offerEdit({ root, signal }, article, edition) {
+  const link = root.querySelector("[data-edit]");
+  let search;
+
+  watchAccount(async (user) => {
+    search?.abort();
+    link.hidden = true;
+    link.removeAttribute("href");
+
+    if (!user || user.username !== article.author) return;
+
+    search = new AbortController();
+    const current = AbortSignal.any([signal, search.signal]);
+
+    try {
+      const { draft: account } = await accountRequest(
+        `/community/${edition.id}/draft`,
+        { userId: user.id, signal: current },
+      );
+
+      if (!account || current.aborted) return;
+
+      link.href = href("write", "", { account });
+      link.hidden = false;
+    } catch (error) {
+      if (!current.aborted) console.error(error);
+    }
+  }, signal);
 }
 
 function offerVerification({ root, signal }, article, edition) {
