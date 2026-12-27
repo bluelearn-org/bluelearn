@@ -1,0 +1,216 @@
+---
+import Button from "../primitives/Button.astro";
+import Field from "../primitives/Field.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="requests-form-template">
+  <dialog aria-labelledby="rq-new-title" class="rq-new">
+    <form method="dialog" data-astro-reload autocomplete="off">
+      <h2 id="rq-new-title">Request a guide</h2>
+      <p class="muted">
+        Posting as <strong></strong> on the community board. Omit private
+        details.
+      </p>
+      <label>
+        Title
+        <Field name="topic" maxlength="50" required autofocus />
+        <span class="eyebrow">Up to 50 characters</span>
+      </label>
+      <label>
+        What would you like to learn?
+        <textarea
+          class="field"
+          name="summary"
+          rows="4"
+          maxlength="500"
+        ></textarea>
+        <span class="eyebrow">Optional · Up to 500 characters</span>
+      </label>
+      <Notice tone="error" />
+      <footer>
+        <Button class="plain">Cancel</Button>
+        <Button type="submit" class="primary">
+          Post request
+        </Button>
+      </footer>
+    </form>
+  </dialog>
+</template>
+<script type="module">
+  import { provide } from "../../main.js";
+  import { navigate } from "astro:transitions/client";
+  import { href } from "../../shared.js";
+  import { watchAccount, accountRequest, getAccount } from "../data/account.js";
+  import { openSignIn } from "../features/account-dialog.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function mountRequestForm(board, signal) {
+    const trigger = board.querySelector("[data-new-request]");
+    const dialog = board.querySelector(".rq-new");
+    const form = dialog.querySelector("form");
+    const submit = form.querySelector('[type="submit"]');
+    const cancel = form.querySelector('[type="button"]');
+    const notice = form.querySelector(".notice");
+    const { topic, summary } = form.elements;
+    let owner;
+    let posting;
+
+    function busy(value) {
+      topic.readOnly =
+        summary.readOnly =
+        submit.disabled =
+        cancel.disabled =
+          value;
+      submit.textContent = value ? "Posting…" : "Post request";
+    }
+
+    function close() {
+      posting?.abort();
+      posting = owner = null;
+      dialog.close();
+      form.reset();
+      form.querySelector("strong").textContent = "";
+      busy(false);
+      setNotice(notice, "");
+    }
+
+    watchAccount((user) => {
+      if (!owner || owner.id === user?.id) return;
+
+      const message = posting
+        ? "Account changed. Check My requests before posting again."
+        : "Account changed. The unsent request was cleared.";
+      close();
+      setNotice(board.querySelector("[data-board-notice]"), message, "warning");
+    }, signal);
+
+    trigger.onclick = async () => {
+      trigger.disabled = true;
+      try {
+        const user = await getAccount();
+
+        if (signal.aborted) return;
+
+        owner = user ?? (await openSignIn());
+
+        if (!owner || signal.aborted) return;
+
+        form.querySelector("strong").textContent = `@${owner.username}`;
+        dialog.showModal();
+        topic.focus();
+      } catch (error) {
+        if (!signal.aborted)
+          setNotice(
+            board.querySelector("[data-board-notice]"),
+            error.message,
+            "error",
+          );
+      } finally {
+        trigger.disabled = false;
+      }
+    };
+
+    const dirty = () => dialog.open && (topic.value || summary.value);
+    window.addEventListener(
+      "beforeunload",
+      (event) => {
+        if (dirty()) event.preventDefault();
+      },
+      { signal },
+    );
+    window.addEventListener("pagehide", close, { signal });
+    signal.addEventListener("abort", close, { once: true });
+    cancel.onclick = () => dialog.requestClose();
+    dialog.oncancel = (event) => {
+      event.preventDefault();
+
+      if (!posting && (!dirty() || window.confirm("Discard this request?")))
+        close();
+    };
+
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+
+      if (!owner || posting) return;
+
+      const title = topic.value.trim();
+
+      if (!title) {
+        setNotice(notice, "Enter a title for your request.");
+        topic.focus();
+        return;
+      }
+
+      posting = new AbortController();
+      const pending = posting.signal;
+      setNotice(notice, "");
+      busy(true);
+      let created;
+      try {
+        created = await accountRequest("/requests", {
+          method: "POST",
+          userId: owner.id,
+          body: { title, summary: summary.value.trim() },
+          signal: pending,
+        });
+      } catch (error) {
+        if (pending.aborted) return;
+
+        posting = null;
+        busy(false);
+        setNotice(
+          notice,
+          error.status === 0 || error.status >= 500
+            ? "Couldn’t confirm the post. Check My requests before posting again."
+            : error.message,
+        );
+        return;
+      }
+
+      if (pending.aborted) return;
+
+      close();
+      navigate(href("requests", "", { request: `local-${created.id}` }));
+    };
+  }
+
+  provide("RequestForm", mountRequestForm);
+</script>
+
+<style>
+  .rq-new footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .rq-new {
+    width: min(32rem, 100% - 24px);
+    max-height: calc(100dvh - 24px - var(--dock));
+    padding: 20px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    overscroll-behavior: contain;
+  }
+  .rq-new::backdrop {
+    background: var(--veil);
+  }
+  .rq-new form,
+  .rq-new label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .rq-new form {
+    gap: var(--space-3);
+  }
+  .rq-new footer {
+    justify-content: flex-end;
+  }
+  .rq-new textarea {
+    resize: vertical;
+  }
+</style>

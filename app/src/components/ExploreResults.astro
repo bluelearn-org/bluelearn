@@ -1,79 +1,343 @@
 ---
-import { ArrowLeft, ArrowRight, List } from "@lucide/astro";
+import { ArrowLeft, ArrowRight } from "@lucide/astro";
+import ExplorePathResult from "./ExplorePathResult.astro";
 import Button from "../primitives/Button.astro";
 import Select from "../primitives/Select.astro";
 ---
 
-<section class="bx-results" aria-label="Catalogue results" tabindex="-1">
-  <div class="bx-meta">
-    <span role="status" aria-live="polite"></span>
-    <Select name="sort" aria-label="Sort by">
+<template id="explore-results-template">
+  <section class="bx-results" aria-label="Catalogue results" tabindex="-1">
+    <div class="bx-meta">
+      <span role="status" aria-live="polite"></span>
+      <Select name="sort" aria-label="Sort by">
         <option value="newest">Newest</option>
         <option value="title">Title A–Z</option>
         <option value="shortest">Shortest</option>
-        <option value="best" hidden>Best match</option>
+        <option value="best" hidden>
+          Best match
+        </option>
       </Select>
-  </div>
-  <div class="bx-matches">
-    <ul role="list" hidden></ul>
-    <div class="bx-empty" hidden>
-      <h2>No matches</h2>
-      <a class="text-link">Clear search and filters</a>
     </div>
-  </div>
-  <nav class="bx-pages" aria-label="Result pages" hidden>
-    <Button data-delta="-1">
-      <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} /> Previous
-    </Button>
-    <Select aria-label="Result page" />
-    <Button data-delta="1">
-      Next <ArrowRight aria-hidden="true" size={18} stroke-width={1.7} />
-    </Button>
-  </nav>
-  <template id="explore-result-template">
-    <li class="bx-result">
-      <div class="bx-work">
-        <a class="bx-title"></a>
-        <div class="bx-tags"></div>
-        <span></span>
+    <div class="bx-matches">
+      <ul role="list" hidden></ul>
+      <div class="bx-empty" hidden>
+        <h2>No matches</h2>
+        <a class="text-link">Clear search and filters</a>
       </div>
-    </li>
-  </template>
-  <template id="explore-path-template">
-    <li class="bx-route">
-      <div class="bx-brief">
-        <div>
-          <div class="bx-tags">
-            <a>
-              <List aria-hidden="true" size={18} stroke-width={1.7} />
-            </a>
-          </div>
-          <h2>
-            <a>
-              <span class="bp-forward"></span>
-            </a>
-          </h2>
-          <p></p>
+    </div>
+    <nav class="bx-pages" aria-label="Result pages" hidden>
+      <Button data-delta="-1">
+        <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} /> Previous
+      </Button>
+      <Select aria-label="Result page" />
+      <Button data-delta="1">
+        Next <ArrowRight aria-hidden="true" size={18} stroke-width={1.7} />
+      </Button>
+    </nav>
+    <template id="explore-result-template">
+      <li class="bx-result">
+        <div class="bx-work">
+          <a class="bx-title"></a>
+          <div class="bx-tags"></div>
+          <span></span>
         </div>
-        <a class="bx-curator">
-          <span>
-            Curated by <strong></strong>
-          </span>
-        </a>
-      </div>
-      <div class="bx-featured">
-        <h3></h3>
-        <ol class="bx-sequence" role="list">
-          <template>
-            <li>
-              <a>
-                <span class="bx-art"></span>
-                <span class="bx-caption"></span>
-              </a>
-            </li>
-          </template>
-        </ol>
-      </div>
-    </li>
-  </template>
-</section>
+      </li>
+    </template>
+  </section>
+</template>
+
+<ExplorePathResult />
+
+<style>
+  .bx-meta,
+  .bx-pages {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bx-gap);
+    padding-inline: var(--pad);
+  }
+  .bx-results :global(.bx-tags a:hover),
+  .bx-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* The title covers the row; subject and teacher links stay independent. */
+  .bx-results {
+    scroll-margin-top: var(--bar);
+    outline: none;
+  }
+  .bx-meta {
+    min-height: 48px;
+    margin-top: 12px;
+  }
+  .bx-meta [role="status"],
+  .bx-work {
+    font-size: var(--meta-size);
+    color: var(--muted);
+  }
+  .bx-matches > ul {
+    padding: 0 var(--pad) var(--section-gap);
+  }
+  .bx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 0 var(--section-gap);
+  }
+  .bx-result {
+    position: relative;
+    min-width: 0;
+    border-top: 1px solid var(--line);
+    padding-block: clamp(12px, 1.6svh, 22px);
+  }
+  .bx-title {
+    display: block;
+    width: fit-content;
+    margin-bottom: 5px;
+    color: var(--ink);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.012em;
+    line-height: 1.32;
+  }
+  .bx-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .bx-results :global(.bx-tags a) {
+    position: relative;
+  }
+  .bx-title:hover,
+  .bx-results :global(.bx-tags a:not(.bx-by)),
+  .bx-results :global(.bx-tags .bx-by:hover) {
+    color: var(--accent);
+  }
+  .bx-pages {
+    min-height: 88px;
+  }
+  .bx-empty {
+    padding: 12px var(--pad);
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+
+  @container workspace (max-width: 520px) {
+    .bx-pages {
+      gap: var(--space-2);
+    }
+    .bx-pages :global(.btn) {
+      padding-inline: 10px;
+    }
+  }
+</style>
+
+<script type="module">
+  import { newestFirst } from "../../catalogue.js";
+  import { provide } from "../../main.js";
+  import { count, esc, href } from "../../shared.js";
+  import {
+    authorLink,
+    authorName,
+    editionLabel,
+    publishedOn,
+  } from "../features/editions.js";
+  import { guideLink } from "../features/search.js";
+
+  const pageSize = 20;
+  const byTitle = new Intl.Collator("en", {
+    numeric: true,
+    sensitivity: "base",
+  });
+
+  function result(
+    template,
+    { item, kind, tags, url: workURL },
+    subject,
+    topicURL,
+  ) {
+    const path = kind === "path";
+    const { edition } = item;
+    const author = path ? item.curator : item.author;
+    const row = template.cloneNode(true);
+    const title = row.querySelector(".bx-title");
+    title.href = !path && subject ? guideLink({ ...item, subject }) : workURL;
+    title.textContent = item.title;
+    const links = tags.map(
+      (tag) => `<a href="${esc(topicURL(tag.slug))}">${esc(tag.name)}</a>`,
+    );
+
+    if (author)
+      links.push(
+        `<a class="bx-by" href="${edition ? esc(authorLink(author)) : esc(href("teacher", author))}">@${esc(author)}</a>`,
+      );
+    else if (edition) links.push(esc(authorName(author, item.byline)));
+
+    row.querySelector(".bx-tags").innerHTML = links.join(" · ");
+    row.querySelector(".bx-work > span").textContent = [
+      path ? "Path" : "Guide",
+      path ? count(item.guides_total, "guide") : item.knowledge_type,
+      item.duration_minutes && `${item.duration_minutes} min`,
+      edition && editionLabel(item),
+      item.mature && "18+",
+      edition && publishedOn(item.created_at),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    return row;
+  }
+
+  // The results own the order and the page. `onSort` must search again, and
+  // `onPage` runs after a reader opens another page.
+  function mount({
+    pathResult,
+    params,
+    isEmpty,
+    hasLengths,
+    clearURL,
+    topicURL,
+    onSort,
+    onPage,
+  }) {
+    const view = document
+      .getElementById("explore-results-template")
+      .content.firstElementChild.cloneNode(true);
+    const find = (selector) => view.querySelector(selector);
+    const sort = find("[name=sort]");
+    const pages = find(".bx-pages");
+    const pagePicker = pages.querySelector("select");
+    const [previous, next] = pages.querySelectorAll("button");
+    const status = find(".bx-meta [role=status]");
+    const list = find(".bx-matches ul");
+    const empty = find(".bx-empty");
+    const rowTemplate = find("#explore-result-template").content
+      .firstElementChild;
+    const bestMatch = sort.querySelector('[value="best"]');
+    const sortKey = params.get("sort");
+    let page = Number.parseInt(params.get("p"), 10) || 1;
+    let matches;
+    let shown;
+    sort.querySelector('[value="shortest"]').hidden = !hasLengths;
+
+    if (["title", "newest", hasLengths && "shortest", "best"].includes(sortKey))
+      sort.value = sortKey;
+
+    if (isEmpty) {
+      empty.querySelector("h2").textContent = "The catalogue is empty";
+      empty.querySelector("a").remove();
+    } else {
+      empty.querySelector("a").href = clearURL;
+    }
+
+    function compare({ item: a }, { item: b }) {
+      const key = sort.value;
+
+      if (key === "newest") {
+        const order = newestFirst(a, b);
+
+        if (order) return order;
+      }
+
+      if (key === "shortest") {
+        const first = a.duration_minutes || Infinity;
+        const second = b.duration_minutes || Infinity;
+
+        if (first !== second) return first - second;
+      }
+
+      return byTitle.compare(a.title, b.title);
+    }
+
+    function display() {
+      const paths = shown.type === "maps";
+      const total = matches.length;
+      const last = Math.ceil(total / pageSize);
+      page = Math.max(1, Math.min(last, page));
+      const offset = (page - 1) * pageSize;
+      const end = Math.min(offset + pageSize, total);
+      const range =
+        last > 1
+          ? `${offset + 1}–${end} of ${total}`
+          : count(total, paths ? "path" : "result");
+      status.textContent = shown.isPreview ? `All subjects · ${range}` : range;
+      sort.parentElement.hidden = total < 2;
+      empty.hidden = total > 0;
+      list.hidden = !total;
+      list.className = paths ? "bx-routes" : "bx-grid";
+
+      if (total) {
+        const rows = document.createDocumentFragment();
+        for (let i = offset; i < end; i++)
+          rows.append(
+            paths
+              ? pathResult(matches[i], topicURL)
+              : result(rowTemplate, matches[i], shown.slug, topicURL),
+          );
+
+        list.replaceChildren(rows);
+      } else list.replaceChildren();
+
+      pages.hidden = last < 2;
+
+      if (!pages.hidden) {
+        if (pagePicker.options.length !== last) {
+          pagePicker.replaceChildren();
+          for (let n = 1; n <= last; n++)
+            pagePicker.add(new Option(`${n} / ${last}`, n));
+        }
+
+        pagePicker.selectedIndex = page - 1;
+        previous.disabled = page === 1;
+        next.disabled = page === last;
+      }
+    }
+
+    function goTo(next) {
+      page = next;
+      display();
+      onPage();
+      view.focus({ preventScroll: true });
+      view.scrollIntoView({ block: "start" });
+    }
+    pages.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (button) goTo(page + Number(button.dataset.delta));
+    });
+    pages.addEventListener("change", (event) =>
+      goTo(Number(event.target.value)),
+    );
+    sort.addEventListener("change", onSort);
+
+    return {
+      view,
+      get sort() {
+        return sort.value;
+      },
+      get page() {
+        return page;
+      },
+      firstPage() {
+        page = 1;
+      },
+      // `isPreview` says that the map above shows one subject of the whole list.
+      show(hits, { q, type, slug, isPreview }) {
+        bestMatch.hidden = !q;
+
+        if (!q && sort.value === "best") sort.value = "newest";
+
+        view.hidden = type === "subjects";
+
+        if (view.hidden) return;
+
+        shown = { type, slug, isPreview };
+        matches = sort.value === "best" ? hits : hits.toSorted(compare);
+        display();
+      },
+    };
+  }
+
+  provide("ExploreResults", { mount });
+</script>

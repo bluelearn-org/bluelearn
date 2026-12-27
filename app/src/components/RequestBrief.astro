@@ -5,6 +5,16 @@ import Notice from "../primitives/Notice.astro";
 const sourceIcons = { map: Map, guide: BookOpen };
 ---
 
+<template id="requests-panel-template">
+  <article
+    class="rq-brief"
+    id="rq-brief"
+    aria-label="Selected request"
+    aria-live="polite"
+    tabindex="-1"
+  ></article>
+</template>
+
 <template id="requests-brief-template">
   <header>
     <span>
@@ -28,9 +38,7 @@ const sourceIcons = { map: Map, guide: BookOpen };
     <Button data-draft class="primary">
       <PenLine aria-hidden="true" size={18} stroke-width={1.7} /> Start draft
     </Button>
-    <Button data-question>
-      Save to a new map
-    </Button>
+    <Button data-question>Save to a new map</Button>
     <p class="eyebrow">
       Drafts and maps stay in this browser. Neither claims the request.
     </p>
@@ -42,9 +50,7 @@ const sourceIcons = { map: Map, guide: BookOpen };
     <a class="text-link"></a>
     <p class="eyebrow"></p>
     <strong hidden>Chosen by the requester</strong>
-    <Button hidden>
-      Resolve with this edition
-    </Button>
+    <Button hidden>Resolve with this edition</Button>
   </div>
 </template>
 
@@ -78,3 +84,239 @@ const sourceIcons = { map: Map, guide: BookOpen };
     </a>
   </template>
 ))}
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { navigate } from "astro:transitions/client";
+  import { href } from "../../shared.js";
+  import {
+    newMap,
+    readMaps,
+    withItem,
+    writeMaps,
+  } from "../features/desk-maps.js";
+  import { openDraft } from "../features/drafts.js";
+  import { setNotice } from "../primitives/notice.js";
+  import {
+    requestDate as date,
+    requestSummary as summary,
+  } from "../features/request-labels.js";
+
+  const template = (name) =>
+    document
+      .getElementById(`requests-${name}-template`)
+      .content.cloneNode(true);
+
+  function brief(request, resolve) {
+    const content = template("brief");
+    const time = content.querySelector("time");
+    time.dateTime = request.created_at;
+    time.textContent = date.format(new Date(request.created_at));
+    content.querySelector("h2").textContent = request.title;
+    content.querySelector("[data-state]").textContent =
+      request.resolved_edition_id ? "Resolved" : "Open request";
+    const byline = content.querySelector("[data-byline]");
+
+    if (request.username)
+      byline.textContent = `Requested by @${request.username}`;
+    else if (!request.localId) byline.textContent = summary(request);
+
+    byline.hidden = !byline.textContent;
+
+    if (request.summary) {
+      const text = content.querySelector("[data-summary]");
+      text.hidden = false;
+      text.textContent = request.summary;
+    }
+
+    sources(content, request);
+    const notice = content.querySelector(".notice");
+    const section = content.querySelector("[data-answers]");
+    for (const answer of request.answers || []) {
+      section.hidden = false;
+      const item = template("answer").firstElementChild;
+      const link = item.querySelector("a");
+      link.href = href("community", "", { edition: answer.edition_id });
+      link.textContent = answer.title;
+      item.querySelector("p").textContent =
+        `${answer.credit} · Edition ${answer.number} · ${date.format(new Date(answer.published_at))}`;
+      item.querySelector("strong").hidden =
+        request.resolved_edition_id !== answer.edition_id;
+
+      if (request.mine && !request.resolved_edition_id) {
+        const button = item.querySelector("button");
+        button.hidden = false;
+        button.onclick = () => resolve(request, answer, notice, section);
+      }
+      section.append(item);
+    }
+
+    const { id, title, summary: description } = request;
+    const draft = content.querySelector("[data-draft]");
+    draft.hidden = request.status !== "open";
+    draft.setAttribute("aria-label", `Start a draft for ${title}`);
+    draft.onclick = () =>
+      openDraft((error) => setNotice(notice, error), {
+        kind: "request",
+        id,
+        title,
+        summary: description,
+      });
+    content.querySelector("[data-question]").onclick = () => {
+      const stored = readMaps();
+
+      if (stored.message) return setNotice(notice, stored.message);
+
+      const map = newMap(title);
+      map.board = withItem(map.board, {
+        kind: "question",
+        requestId: id,
+        text: description ? `${title}\n\n${description}` : title,
+      });
+      const error = writeMaps(stored, [...stored.maps, map]);
+
+      if (error) return setNotice(notice, error);
+
+      navigate(href("maps", map.id));
+    };
+
+    return content;
+  }
+
+  function sources(content, request) {
+    const topics = content.querySelector(".rq-topics");
+    for (const tag of request.subjects) {
+      topics.hidden = false;
+      const label = tag.slug
+        ? template("topic").firstElementChild
+        : document.createElement("span");
+
+      if (tag.slug) label.href = href("explore", "", { subject: tag.slug });
+
+      label.textContent = tag.name;
+      topics.append(label);
+    }
+
+    const section = content.querySelector("[data-origins]");
+
+    function origin(type, title, slug) {
+      if (!title) return;
+
+      section.hidden = false;
+      // A local catalogue slug must never open a different upstream work.
+      if (!slug) {
+        const text = document.createElement("p");
+        text.textContent = `${title} · Local ${type}`;
+        section.append(text);
+        return;
+      }
+
+      const link = template(`${type}-source`).firstElementChild;
+      link.href = href(type, slug);
+      link.querySelector(".bp-forward").textContent = title;
+      section.append(link);
+    }
+
+    for (const path of request.objectives) origin("map", path.title, path.slug);
+    if (!request.objectives.length)
+      origin("map", request.objective_title, request.objective_slug);
+    origin("guide", request.guide_title, request.guide_slug);
+  }
+
+  provide("RequestBrief", brief);
+</script>
+
+<style>
+  .rq-brief header,
+  .rq-brief header span,
+  .rq-brief footer,
+  .rq-topics,
+  .rq-source {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rq-brief {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .rq-brief:focus-visible {
+    outline-offset: -3px;
+  }
+  .rq-brief {
+    max-width: calc(44rem + 2 * var(--pad));
+    padding: var(--space-3) var(--pad) var(--space-4);
+    font-size: var(--item-size);
+  }
+  .rq-brief header,
+  .rq-brief footer,
+  .rq-topics {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .rq-brief header {
+    justify-content: space-between;
+  }
+  .rq-brief header span {
+    gap: 7px;
+    border: 1px solid currentColor;
+    border-radius: var(--small-radius);
+    color: var(--mark);
+    padding: 4px 9px;
+    font-weight: var(--weight-medium);
+  }
+  .rq-brief h2 {
+    margin-block: 20px 16px;
+    font-size: var(--title-size);
+    font-weight: var(--weight-strong);
+    text-wrap: pretty;
+  }
+  .rq-brief > p {
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+  .rq-topics {
+    margin-top: 18px;
+  }
+  .rq-brief section {
+    margin-top: 28px;
+    padding: 16px 20px 8px;
+    border-radius: var(--control-radius);
+    background: var(--tint);
+  }
+  .rq-source {
+    min-height: 44px;
+    padding-block: var(--space-2);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    color: var(--accent);
+  }
+  .rq-source:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rq-brief footer {
+    margin-top: var(--space-4);
+  }
+  .rq-brief footer p {
+    flex: 1 1 15rem;
+    max-width: 36ch;
+  }
+  @container workspace (max-width: 820px) {
+    .rq-brief {
+      overflow: visible;
+    }
+    .rq-brief {
+      max-width: none;
+      padding: 20px var(--space-3);
+    }
+    .rq-brief header {
+      margin-bottom: 16px;
+    }
+    .rq-brief h2 {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,383 @@
+---
+import { List, Map, X } from "@lucide/astro";
+import ActionLink from "../primitives/ActionLink.astro";
+import Button from "../primitives/Button.astro";
+import SegmentedControl from "../primitives/SegmentedControl.astro";
+import Select from "../primitives/Select.astro";
+import SourceChoice from "./SourceChoice.astro";
+---
+
+<template id="explore-filters-template">
+  <div class="bx-filters">
+    <div class="bx-from">
+      <SourceChoice />
+      <ActionLink href="/explore/?local=1">Local guides</ActionLink>
+    </div>
+    <SegmentedControl class="bx-types" aria-label="Type">
+      <Button data-type="">
+        All <span></span>
+      </Button>
+      <div class="segments bx-guide-types">
+        <Button data-type="guides">
+          Guides <span></span>
+        </Button>
+        <div class="bx-reveal" inert>
+          <SegmentedControl class="bx-categories" aria-label="Guide type">
+            <Button data-category="practical">
+              Practical <span></span>
+            </Button>
+            <Button data-category="theoretical">
+              Theoretical <span></span>
+            </Button>
+          </SegmentedControl>
+        </div>
+      </div>
+      <Select wrapperClass="bx-guide-picker" aria-label="Guide type">
+        <option value="" hidden disabled data-label="Guides"></option>
+        <option value="guides" data-label="All guides"></option>
+        <option value="practical" data-label="Practical"></option>
+        <option value="theoretical" data-label="Theoretical"></option>
+      </Select>
+      <Button data-type="maps">
+        Paths <span></span>
+      </Button>
+      <Button data-type="subjects">
+        Subjects <span></span>
+      </Button>
+    </SegmentedControl>
+    <div class="bx-tools">
+      <Select wrapperClass="bx-subject" name="subject" aria-label="Subject">
+        <option value="">All subjects</option>
+      </Select>
+      <Button class="bx-toggle" aria-controls="bx-plate">
+        <Map aria-hidden="true" size={18} stroke-width={1.7} />
+        <List aria-hidden="true" size={18} stroke-width={1.7} />
+        <span></span>
+      </Button>
+      <a class="btn bx-reset">
+        <X aria-hidden="true" size={18} stroke-width={1.7} /> Clear
+      </a>
+    </div>
+  </div>
+</template>
+
+<style>
+  .bx-filters,
+  .bx-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bx-gap);
+  }
+  .bx-filters {
+    flex-wrap: wrap;
+    padding-inline: var(--pad);
+  }
+  .bx-tools {
+    margin-inline-start: auto;
+    gap: var(--space-2);
+  }
+  .bx-types {
+    flex: none;
+    white-space: nowrap;
+  }
+  .bx-types .bx-guide-types {
+    gap: 0;
+    border-radius: var(--control-radius);
+  }
+  .bx-guide-types:has(.bx-reveal:not([inert])) {
+    background: var(--panel);
+  }
+  .bx-reveal {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-inline-start: var(--space-1);
+  }
+  .bx-reveal[inert] {
+    grid-template-columns: 0fr;
+    margin-inline-start: 0;
+    opacity: 0;
+  }
+  .bx-categories {
+    min-width: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  .bx-categories button {
+    flex: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bx-reveal {
+      transition:
+        grid-template-columns var(--motion-disclosure) var(--motion-ease-out),
+        margin var(--motion-disclosure) var(--motion-ease-out),
+        opacity var(--motion-quick) var(--motion-ease);
+    }
+  }
+  .bx-types button span {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-regular);
+  }
+  .bx-types :global(.bx-guide-picker) {
+    display: none;
+  }
+  .bx-tools :global(.bx-subject) {
+    max-width: 16rem;
+  }
+  .bx-toggle,
+  .bx-reset {
+    flex: none;
+  }
+  .bx-from {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  /* Below this width the open guide types do not fit beside the source. */
+  @container workspace (max-width: 1400px) {
+    .bx-from {
+      flex-basis: 100%;
+    }
+  }
+  @container workspace (max-width: 900px) {
+    .bx-filters {
+      display: block;
+    }
+    .bx-from {
+      margin-bottom: var(--space-2);
+    }
+    .bx-tools {
+      min-height: 44px;
+      margin-top: var(--space-2);
+    }
+    .bx-tools :global(.bx-subject) {
+      margin-inline-end: auto;
+    }
+  }
+
+  @container workspace (max-width: 720px) {
+    .bx-types {
+      flex-wrap: wrap;
+    }
+    .bx-types .bx-guide-types {
+      display: none;
+    }
+    .bx-types :global(.bx-guide-picker) {
+      display: inline-flex;
+    }
+    .bx-types :global(.bx-guide-picker select) {
+      field-sizing: content;
+    }
+    .bx-types
+      :global(
+        .bx-guide-picker:has(option:checked:not([disabled])) :is(select, svg)
+      ) {
+      color: var(--accent);
+    }
+    .bx-types
+      :global(.bx-guide-picker select:has(option:checked:not([disabled]))) {
+      background: var(--tint);
+      border-color: var(--accent);
+      font-weight: var(--weight-strong);
+    }
+  }
+
+  /* The types take two even columns, so no type is alone on a short row. */
+  @container workspace (max-width: 520px) {
+    .bx-types > :global(*) {
+      flex: 1 1 calc(50% - var(--space-1));
+    }
+    .bx-types :global(.bx-guide-picker select) {
+      width: 100%;
+    }
+    .bx-from > :global(*),
+    .bx-from :global(.btn) {
+      flex: 1 1 auto;
+    }
+    .bx-from :global(.btn),
+    .bx-tools :global(.btn) {
+      padding-inline: 10px;
+    }
+    .bx-tools :global(.bx-subject) {
+      flex: 1;
+      max-width: none;
+    }
+    .bx-tools :global(.bx-subject select) {
+      width: 100%;
+    }
+    .bx-reset :global(svg) {
+      display: none;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+
+  const kindByType = { maps: "path", guides: "guide" };
+
+  // The filters own the chosen type, guide type and subject, and whether the map
+  // is open. `onType` receives the type that the reader left.
+  function mount({
+    params,
+    subjects,
+    bySlug,
+    hasPaths,
+    hasKinds,
+    clearURL,
+    onType,
+    onSubject,
+    onToggle,
+  }) {
+    const view = document
+      .getElementById("explore-filters-template")
+      .content.firstElementChild.cloneNode(true);
+    const find = (selector) => view.querySelector(selector);
+    const hasGuides = hasPaths || hasKinds;
+    let slug = params.get("subject") || "";
+
+    // A chosen subject shows its works, never the list of subjects.
+    let type = [
+      hasPaths && "maps",
+      hasGuides && "guides",
+      !slug && "subjects",
+    ].includes(params.get("type"))
+      ? params.get("type")
+      : "";
+    const category = params.get("knowledge_type");
+    let knowledge =
+      hasKinds &&
+      type !== "maps" &&
+      type !== "subjects" &&
+      ["practical", "theoretical"].includes(category)
+        ? category
+        : "";
+    if (knowledge) type = "guides";
+    let listOnly = params.get("view") === "list";
+    let previewing = params.has("preview") || params.has("path");
+    let mapOpen = false;
+    const subject = bySlug.get(slug)?.slug ?? slug;
+    const topic = find("[name=subject]");
+    const guidePicker = find(".bx-guide-picker select");
+    const types = find(".bx-types");
+    const categories = find(".bx-reveal");
+    const toggle = find(".bx-toggle");
+    const [mapIcon, listIcon, toggleLabel] = toggle.children;
+    const reset = find(".bx-reset");
+    reset.href = clearURL;
+    types.querySelector("[data-type=maps]").hidden = !hasPaths;
+    find(".bx-guide-types").hidden = !hasGuides;
+    guidePicker.parentElement.hidden = !hasGuides;
+    categories.hidden = !hasKinds;
+
+    for (const kind of ["practical", "theoretical"])
+      guidePicker.querySelector(`[value=${kind}]`).hidden = !hasKinds;
+
+    if (subject && !bySlug.has(subject))
+      topic.add(new Option("Unknown subject", subject));
+
+    for (const s of subjects) topic.add(new Option(s.name, s.slug));
+
+    topic.value = subject;
+
+    function filterBy(nextType, category = "") {
+      if (type === nextType && knowledge === category) return;
+
+      const previous = type;
+      type = nextType;
+      knowledge = category;
+
+      if (type === "subjects") slug = topic.value = "";
+
+      onType(previous);
+    }
+
+    types.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+
+      if (button)
+        filterBy(button.dataset.type ?? "guides", button.dataset.category);
+    });
+    guidePicker.addEventListener("change", () => {
+      filterBy(
+        "guides",
+        guidePicker.value === "guides" ? "" : guidePicker.value,
+      );
+    });
+    toggle.addEventListener("click", () => {
+      listOnly = mapOpen;
+      previewing = !listOnly && !topic.value;
+      onToggle();
+    });
+    topic.addEventListener("change", () => {
+      previewing = false;
+      slug = topic.value;
+      onSubject();
+    });
+
+    return {
+      view,
+      get type() {
+        return type;
+      },
+      get knowledge() {
+        return knowledge;
+      },
+      // The slug from the address can be an alias of the chosen subject.
+      get slug() {
+        return slug;
+      },
+      get subject() {
+        return topic.value;
+      },
+      get listOnly() {
+        return listOnly;
+      },
+      get mapOpen() {
+        return mapOpen;
+      },
+      inSubject: ({ tags }) =>
+        !topic.value ||
+        tags.some((tag) => bySlug.get(tag.slug)?.slug === topic.value),
+      inTab: ({ kind, item }) =>
+        (!type || kind === kindByType[type]) &&
+        (!knowledge || item.knowledge_type === knowledge),
+      show(totals, q) {
+        const active = knowledge || type;
+
+        for (const tab of types.querySelectorAll("button")) {
+          const key = tab.dataset.category || tab.dataset.type;
+          tab.setAttribute("aria-pressed", String(key === active));
+          tab.querySelector("span").textContent = totals[key];
+        }
+
+        categories.inert = type !== "guides";
+
+        for (const option of guidePicker.options) {
+          option.textContent = `${option.dataset.label} ${totals[option.value || "guides"]}`;
+        }
+
+        guidePicker.value = type === "guides" ? active : "";
+        topic.parentElement.hidden = type === "subjects";
+        reset.hidden = !(q || type || topic.value);
+
+        const known = bySlug.has(topic.value);
+        toggle.hidden =
+          !subjects.length || !!(q || type || (topic.value && !known));
+        mapOpen = !toggle.hidden && !listOnly && (known || previewing);
+        toggle.setAttribute("aria-expanded", String(mapOpen));
+        mapIcon.toggleAttribute("hidden", mapOpen);
+        listIcon.toggleAttribute("hidden", !mapOpen);
+        toggleLabel.textContent = mapOpen
+          ? "List only"
+          : known
+            ? "Map"
+            : "Subject preview";
+      },
+    };
+  }
+
+  provide("ExploreFilters", { kindByType, mount });
+</script>

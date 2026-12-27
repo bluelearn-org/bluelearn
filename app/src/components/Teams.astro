@@ -47,7 +47,186 @@ import TeamCard from "./TeamCard.astro";
 <TeamCard />
 <TeamArtwork />
 
-<style is:global>
+<script type="module">
+  import { register } from "../../main.js";
+  import { catalogueIndex } from "../../catalogue.js";
+  import { watchMedia } from "../../previews.js";
+  import { count, href } from "../../shared.js";
+  import { bindSearch, candidate } from "../features/search.js";
+
+  const alphabet = new Intl.Collator(undefined, { sensitivity: "base" });
+  const template = (name) =>
+    document.getElementById(`teams-${name}-template`).content.cloneNode(true);
+
+  function motif(text) {
+    if (/\b(games?|godot|platformer)\b/.test(text)) return "arcade";
+    if (/\b(music|guitar|piano)\b/.test(text)) return "music";
+    if (/\b(chemistry|titration|biology)\b/.test(text)) return "lab";
+    if (/\b(algorithms?|math|mathematics|geometry)\b/.test(text))
+      return "geometry";
+    if (
+      /\b(web|react|frontend|javascript|python|programming|html)\b/.test(text)
+    )
+      return "code";
+
+    return "orbit";
+  }
+
+  async function render(ctx, { TeamCard: { card, bindCredits } }) {
+    const { root, signal, guides, objectives } = ctx;
+
+    if (signal.aborted) return;
+    if (!objectives.length) {
+      root.replaceChildren(template("page"));
+      root.querySelector(".teams-search").remove();
+      return;
+    }
+
+    const { entries, subjects, bySlug } = await catalogueIndex(ctx);
+
+    if (signal.aborted) return;
+
+    const paths = entries
+      .filter(({ type }) => type === "maps")
+      .sort((a, b) => alphabet.compare(a.item.title, b.item.title));
+    const categories = subjects.filter(
+      ({ paths: items }) => items.length && items.length < paths.length,
+    );
+    const authorsBySlug = new Map();
+    for (const { slug, author } of guides) {
+      if (author) authorsBySlug.set(slug, author);
+    }
+
+    const page = template("page").firstElementChild;
+    page.querySelector(".teams-empty").remove();
+    page.append(template("browser"));
+    const input = page.querySelector(".teams-search input");
+    const resultCount = page.querySelector(".catalogue-count");
+    const picker = page.querySelector(".teams-picker");
+    const list = page.querySelector(".teams-cards");
+    const empty = page.querySelector(".teams-empty");
+    let selected = "";
+
+    if (paths.length === 2) list.classList.add("teams-pair");
+    if (categories.length) {
+      for (const subject of categories) {
+        const chip = template("subject").firstElementChild;
+        chip.dataset.subject = subject.slug;
+        chip.append(template(`${motif(subject.text)}-badge`), subject.name);
+        picker.append(chip);
+      }
+    } else {
+      picker.remove();
+    }
+
+    const chips = page.querySelectorAll(".teams-picker button");
+
+    const refreshMedia = watchMedia(ctx);
+    const palettes = new Map();
+    const candidates = [];
+    const tiles = new Map();
+    for (const { item, tags, text } of paths) {
+      const kind = motif(text);
+      const palette = palettes.get(kind) || 0;
+      palettes.set(kind, palette + 1);
+      const tile = card(item, kind, palette % 4, authorsBySlug);
+      bindCredits(tile, item, authorsBySlug, ctx, refreshMedia);
+      list.append(tile);
+
+      const team = candidate("path", item, { tags });
+      candidates.push(team);
+      tiles.set(team.key, tile);
+    }
+
+    root.replaceChildren(page);
+    refreshMedia();
+
+    const inSubject = ({ tags }) =>
+      tags.some((tag) => bySlug.get(tag.slug)?.slug === selected);
+
+    function show(hits) {
+      let next = list.firstElementChild;
+
+      // Moving a card drops focus inside it, so move only cards out of rank order.
+      for (const { key } of hits) {
+        const tile = tiles.get(key);
+        tile.hidden = false;
+
+        if (tile === next) next = next.nextElementSibling;
+        else list.insertBefore(tile, next);
+      }
+
+      for (; next; next = next.nextElementSibling) next.hidden = true;
+
+      empty.hidden = hits.length !== 0;
+      resultCount.textContent =
+        hits.length === paths.length
+          ? count(hits.length, "team")
+          : `${hits.length} of ${count(paths.length, "team")}`;
+    }
+
+    function syncFilters() {
+      const url = href("teams", "", {
+        subject: selected,
+        q: input.value.trim(),
+      });
+      history.replaceState(history.state, "", url);
+    }
+
+    input.value = ctx.params.get("q") || "";
+    const initial = bySlug.get(ctx.params.get("subject"))?.slug;
+
+    if (categories.some((subject) => subject.slug === initial))
+      selected = initial;
+
+    function paintSelection() {
+      for (const chip of chips)
+        chip.setAttribute(
+          "aria-pressed",
+          String(chip.dataset.subject === selected),
+        );
+
+      if (picker.scrollWidth <= picker.clientWidth) return;
+
+      const active = picker.querySelector('[aria-pressed="true"]');
+      const bounds = picker.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+
+      if (rect.left < bounds.left) picker.scrollLeft += rect.left - bounds.left;
+      else if (rect.right > bounds.right)
+        picker.scrollLeft += rect.right - bounds.right;
+    }
+
+    paintSelection();
+
+    const teamSearch = bindSearch({
+      input,
+      signal,
+      anchor: page.querySelector(".teams-search"),
+      source: () => (selected ? candidates.filter(inSubject) : candidates),
+      onResults: show,
+      onInput: syncFilters,
+    });
+
+    function select(slug) {
+      selected = slug;
+      paintSelection();
+      syncFilters();
+      teamSearch.refresh();
+    }
+
+    for (const chip of chips) chip.onclick = () => select(chip.dataset.subject);
+    empty.querySelector("button").onclick = () => {
+      input.value = "";
+      select("");
+      input.focus();
+    };
+  }
+
+  register("teams", render, ["TeamCard"]);
+</script>
+
+<style>
   .teams-browser {
     --team-gap: clamp(16px, 1.65cqw, 24px);
     display: grid;
@@ -56,14 +235,7 @@ import TeamCard from "./TeamCard.astro";
     align-items: start;
   }
 
-  .teams-picker button,
-  .team-meta,
-  .team-meta span,
-  .team-curator,
-  .team-person,
-  .team-authors summary,
-  .team-faces,
-  .team-work {
+  .teams-picker button {
     display: flex;
     align-items: center;
   }
@@ -101,7 +273,7 @@ import TeamCard from "./TeamCard.astro";
     font-weight: var(--weight-strong);
   }
 
-  .teams-picker button svg {
+  .teams-picker button :global(svg) {
     width: 24px;
     height: 24px;
   }
@@ -118,8 +290,7 @@ import TeamCard from "./TeamCard.astro";
     padding-block: var(--section-gap);
   }
 
-  .teams-cards,
-  .team-credits ul {
+  .teams-cards {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -131,222 +302,12 @@ import TeamCard from "./TeamCard.astro";
     gap: var(--team-gap);
   }
 
-  .teams-cards:has(.team-card:not([hidden]) > details[open]) {
+  .teams-cards:has(:global(.team-card:not([hidden]) > details[open])) {
     align-items: start;
   }
 
   .teams-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .team-card {
-    --inset: clamp(16px, 1.5cqw, 24px);
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    container-type: inline-size;
-  }
-
-  .team-path {
-    display: block;
-  }
-
-  .team-path:focus-visible,
-  .team-authors > summary:focus-visible {
-    outline-offset: -3px;
-  }
-
-  .team-poster {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .team-badge {
-    background: var(--badge);
-    color: #fff9e9;
-    border-radius: var(--panel-radius);
-    padding: 0.18em;
-  }
-
-  .team-arcade {
-    --badge: #5e3d88;
-  }
-  .team-orbit {
-    --badge: #3356a2;
-  }
-  .team-geometry {
-    --badge: #ac513e;
-  }
-  .team-code {
-    --badge: #146c72;
-  }
-  .team-music {
-    --badge: #943d63;
-  }
-  .team-lab {
-    --badge: #6252a3;
-  }
-
-  .team-card[data-palette="1"] :is(.team-poster, .team-badge) {
-    filter: hue-rotate(-48deg);
-  }
-
-  .team-card[data-palette="2"] :is(.team-poster, .team-badge) {
-    filter: hue-rotate(90deg);
-  }
-
-  .team-card[data-palette="3"] :is(.team-poster, .team-badge) {
-    filter: hue-rotate(175deg);
-  }
-
-  .team-meta {
-    position: relative;
-    gap: 14px;
-    padding-inline: var(--inset);
-    color: var(--muted);
-    font-size: var(--meta-size);
-  }
-
-  .team-meta .team-badge {
-    width: clamp(60px, 16cqw, 82px);
-    aspect-ratio: 1;
-    margin-top: max(-41px, min(-30px, -8cqw));
-    margin-right: auto;
-    padding: 6px;
-    border: 5px solid var(--sheet);
-    border-radius: var(--panel-radius);
-  }
-
-  .team-meta span {
-    gap: 6px;
-  }
-
-  .team-meta span svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .team-path h2 {
-    margin: 10px var(--inset) 0;
-    font-size: var(--heading-size);
-    line-height: 1.23;
-    font-weight: var(--weight-strong);
-  }
-
-  .team-path:hover h2,
-  .team-path:focus-visible h2 {
-    color: var(--accent);
-  }
-
-  .team-curator {
-    gap: 4px 9px;
-    flex-wrap: wrap;
-    margin: 9px var(--inset) 0;
-    color: var(--muted);
-    font-size: 13px;
-  }
-
-  .team-person {
-    --portrait-size: 28px;
-    width: fit-content;
-    min-height: 36px;
-    min-width: 0;
-    gap: 7px;
-    font-weight: var(--weight-medium);
-    color: var(--accent);
-  }
-
-  .team-person:hover span:last-child,
-  .team-work:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .team-blurb {
-    margin: 10px var(--inset) 0;
-    color: var(--muted);
-    font-size: var(--item-size);
-    line-height: 1.55;
-  }
-
-  .team-authors {
-    margin-top: auto;
-    padding-top: 18px;
-    font-size: var(--meta-size);
-  }
-
-  .team-authors summary {
-    gap: 10px;
-    cursor: pointer;
-    list-style: none;
-    font-weight: var(--weight-medium);
-    color: var(--accent);
-  }
-
-  .team-authors summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .team-authors > summary {
-    border-top: 1px solid var(--line);
-    min-height: 58px;
-    padding: 10px var(--inset);
-    color: var(--ink);
-  }
-
-  .team-authors > summary:hover,
-  .team-authors[open] > summary {
-    background: var(--tint);
-    color: var(--accent);
-  }
-
-  .team-authors > summary > svg {
-    margin-left: auto;
-  }
-
-  .team-authors[open] > summary > svg,
-  .team-credits details[open] > summary > svg {
-    rotate: 180deg;
-  }
-
-  .team-faces {
-    --portrait-size: 29px;
-    color: var(--accent);
-  }
-
-  .team-faces .bp-portrait + .bp-portrait {
-    margin-left: -8px;
-    box-shadow: 0 0 0 2px var(--sheet);
-  }
-
-  .team-credits {
-    padding: 12px var(--inset) 16px;
-    color: var(--muted);
-  }
-
-  .team-credits li + li {
-    border-top: 1px solid var(--line);
-    margin-top: 10px;
-    padding-top: 10px;
-  }
-
-  .team-credits summary,
-  .team-work {
-    min-height: 38px;
-    padding-block: 6px;
-    line-height: 1.4;
-  }
-
-  .team-work {
-    gap: 9px;
-    color: var(--ink);
-  }
-
-  .team-work svg {
-    color: var(--muted);
-    width: 16px;
-    height: 16px;
   }
 
   @container workspace (max-width: 970px) {
@@ -378,12 +339,6 @@ import TeamCard from "./TeamCard.astro";
   @container workspace (max-width: 690px) {
     .teams-cards {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @container workspace (max-width: 365px) {
-    .team-meta {
-      gap: var(--space-2);
     }
   }
 </style>

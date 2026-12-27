@@ -2,48 +2,50 @@
 import SubjectFollows from "./SubjectFollows.astro";
 ---
 
-<section class="bx-directory" aria-label="Subject directory" hidden>
-  <SubjectFollows directory />
-  <div class="dir-letters" role="group" aria-label="First letter">
-    <button type="button" data-letter="">
-      All
-    </button>
-  </div>
-  <ul role="list" class="dir-results">
-    <li class="muted">No subjects match your search.</li>
-  </ul>
-  <p class="dir-empty" hidden>
-    No subjects have been published yet.
-  </p>
-  <template id="subject-tile-template">
-    <li class="dir-subject">
-      <a class="dir-art"></a>
-      <div class="dir-entry">
-        <h2>
-          <a>
-            <span class="bp-forward"></span>
+<template id="subjects-template">
+  <section class="bx-directory" aria-label="Subject directory" hidden>
+    <div class="dir-letters" role="group" aria-label="First letter">
+      <button type="button" data-letter="">
+        All
+      </button>
+    </div>
+    <ul role="list" class="dir-results">
+      <li class="muted">No subjects match your search.</li>
+    </ul>
+    <p class="dir-empty" hidden>
+      No subjects have been published yet.
+    </p>
+    <template id="subject-tile-template">
+      <li class="dir-subject">
+        <a class="dir-art"></a>
+        <div class="dir-entry">
+          <h2>
+            <a>
+              <span class="bp-forward"></span>
+            </a>
+          </h2>
+          <p class="eyebrow"></p>
+          <a class="dir-sample">
+            <span></span>
           </a>
-        </h2>
-        <p class="eyebrow"></p>
-        <a class="dir-sample">
-          <span></span>
-        </a>
-        <p class="muted"></p>
-        <a class="dir-credit">
-          <span></span>
-        </a>
-        <button
-          class="text-link"
-          type="button"
-          data-follow-slug
-          hidden
-        ></button>
-      </div>
-    </li>
-  </template>
-</section>
+          <p class="muted"></p>
+          <a class="dir-credit">
+            <span></span>
+          </a>
+          <button
+            class="text-link"
+            type="button"
+            data-follow-slug
+            hidden
+          ></button>
+        </div>
+      </li>
+    </template>
+  </section>
+</template>
+<SubjectFollows directory />
 
-<style is:global>
+<style>
   .dir-empty {
     color: var(--muted);
     padding-inline: var(--pad);
@@ -56,7 +58,7 @@ import SubjectFollows from "./SubjectFollows.astro";
     padding-block: 6px 16px;
     border-bottom: 1px solid var(--rule);
   }
-  .dir-letters button {
+  .dir-letters :global(button) {
     flex: none;
     white-space: nowrap;
     min-width: 36px;
@@ -66,16 +68,16 @@ import SubjectFollows from "./SubjectFollows.astro";
     color: var(--accent);
     font: var(--weight-medium) 14px var(--mono);
   }
-  .dir-letters button:hover {
+  .dir-letters :global(button:hover) {
     background: var(--tint);
   }
-  .dir-letters [aria-pressed="true"] {
+  .dir-letters :global([aria-pressed="true"]) {
     background: var(--accent);
     color: var(--paper);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .bx-index .dir-results {
+  .dir-results {
     margin-inline: var(--pad);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
@@ -141,7 +143,7 @@ import SubjectFollows from "./SubjectFollows.astro";
     line-height: 1.34;
     color: var(--accent);
   }
-  .dir-sample svg {
+  .dir-sample :global(svg) {
     width: 16px;
   }
   .dir-credit {
@@ -167,8 +169,199 @@ import SubjectFollows from "./SubjectFollows.astro";
       --portrait-size: 24px;
       font-size: 13px;
     }
-    .dir-sample svg {
+    .dir-sample :global(svg) {
       display: none;
     }
   }
 </style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { portrait, preview } from "../../previews.js";
+  import { href, icon } from "../../shared.js";
+  import { authorLink } from "../features/editions.js";
+  import { candidate, guideLink } from "../features/search.js";
+
+  const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+  const alphabet = new Intl.Collator(undefined, { sensitivity: "base" });
+
+  // The Community guides have no cover to look up by slug.
+  function coverArt(cover, subject) {
+    if (!cover) return preview({ title: subject.name });
+
+    return preview(
+      cover.edition ? { title: cover.title, tags: cover.tags } : cover,
+    );
+  }
+
+  function subjectTile(template, { subject, work, path }, browse, follows) {
+    const tile = template.cloneNode(true);
+    const sample = path
+      ? href("map", work.slug)
+      : work
+        ? guideLink({ ...work, subject: subject.slug })
+        : browse;
+    const follow = tile.querySelector("[data-follow-slug]");
+    follow.dataset.followSlug = subject.slug;
+    follows?.updateButton(follow, subject.slug);
+    const cover = path ? work.featured_sub_objective?.[0] : work;
+    const art = tile.querySelector(".dir-art");
+    art.href = sample;
+    art.setAttribute("aria-label", work?.title ?? subject.name);
+    art.innerHTML = coverArt(cover, subject);
+
+    const title = tile.querySelector("h2 a");
+    title.href = browse;
+    title.firstElementChild.textContent = subject.name;
+    tile.querySelector(".eyebrow").textContent =
+      `${count(subject.guides_total, "guide")} · ${count(subject.objectives_total, "path")}`;
+
+    const example = tile.querySelector(".dir-sample");
+    const summary = tile.querySelector(".muted");
+
+    if (work) {
+      example.href = sample;
+      example.firstElementChild.textContent = work.title;
+      example.insertAdjacentHTML(
+        "afterbegin",
+        icon(path ? "map" : "book-open"),
+      );
+      summary.remove();
+    } else {
+      example.remove();
+      summary.textContent = subject.summary ?? "";
+    }
+
+    const author = path ? work.curator : work?.author;
+    const credit = tile.querySelector(".dir-credit");
+
+    if (author) {
+      credit.href = work.edition ? authorLink(author) : href("teacher", author);
+      credit.firstElementChild.textContent = path
+        ? `Curated by ${author}`
+        : author;
+      credit.insertAdjacentHTML("afterbegin", portrait(author));
+    } else credit.remove();
+
+    return tile;
+  }
+
+  // The Subjects view of the Explore page. Explore owns the search field and the
+  // address, and `onLetter` runs after a reader chooses a first letter.
+  function mount({ ctx, subjects, topicURL, onLetter, SubjectFollows }) {
+    const section = document
+      .getElementById("subjects-template")
+      .content.firstElementChild.cloneNode(true);
+    // One guide can appear under several subjects. Give adjacent entries different examples where possible.
+    const used = new Set();
+    const entries = subjects
+      .slice()
+      .sort((a, b) => alphabet.compare(a.name, b.name))
+      .map((subject) => {
+        const path = subject.paths.length > 0;
+        const works = path ? subject.paths : subject.guides;
+        const work = works.find((item) => !used.has(item.slug)) ?? works[0];
+
+        if (work) used.add(work.slug);
+
+        return {
+          subject,
+          work,
+          path,
+          letter: (subject.text[0] || "#").toUpperCase(),
+        };
+      });
+
+    const index = section.querySelector(".dir-letters");
+    const results = section.querySelector(".dir-results");
+    const noMatches = results.firstElementChild;
+    const tileTemplate = section.querySelector("#subject-tile-template").content
+      .firstElementChild;
+    const letters = new Set(entries.map(({ letter }) => letter));
+
+    for (const letter of letters) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.letter = letter;
+      button.textContent = letter;
+      index.append(button);
+    }
+
+    index.hidden = results.hidden = !entries.length;
+    section.querySelector(".dir-empty").hidden = entries.length > 0;
+
+    let selectedLetter = letters.has(ctx.params.get("letter"))
+      ? ctx.params.get("letter")
+      : "";
+    const candidates = entries.map(({ subject }) =>
+      candidate("subject", subject, { url: topicURL(subject.slug) }),
+    );
+    const entryByKey = new Map(
+      candidates.map(({ key }, i) => [key, entries[i]]),
+    );
+    let follows;
+
+    index.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+
+      if (!button) return;
+
+      selectedLetter = button.dataset.letter;
+      onLetter();
+    });
+
+    return {
+      view: section,
+      candidates,
+      get letter() {
+        return selectedLetter;
+      },
+      clearLetter() {
+        selectedLetter = "";
+      },
+      inLetter: () =>
+        selectedLetter
+          ? candidates.filter(
+              ({ key }) => entryByKey.get(key).letter === selectedLetter,
+            )
+          : candidates,
+      // Accounts follow subjects of the verified catalogue only.
+      open() {
+        if (follows) follows.refresh();
+        else if (!ctx.source) {
+          follows = SubjectFollows.mount({
+            root: section,
+            subjects: ctx.subjects,
+            signal: ctx.signal,
+          });
+          section.prepend(follows.panel);
+        }
+      },
+      show(hits) {
+        const rows = document.createDocumentFragment();
+
+        for (const { key } of hits) {
+          const entry = entryByKey.get(key);
+          rows.append(
+            subjectTile(
+              tileTemplate,
+              entry,
+              topicURL(entry.subject.slug),
+              follows,
+            ),
+          );
+        }
+
+        for (const button of index.children)
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.letter === selectedLetter),
+          );
+
+        results.replaceChildren(hits.length ? rows : noMatches);
+      },
+    };
+  }
+
+  provide("Subjects", { mount });
+</script>

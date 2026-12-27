@@ -1,0 +1,253 @@
+---
+import { Maximize2 } from "@lucide/astro";
+---
+
+<template id="explore-path-preview-template">
+  <a class="bx-viewport">
+    <div class="bx-sheet" aria-hidden="true"></div>
+    <span class="bx-expand">
+      <Maximize2 aria-hidden="true" size={18} stroke-width={1.7} /> Open full
+      map
+    </span>
+  </a>
+  <a class="bx-more">
+    <span class="bp-forward"></span>
+  </a>
+</template>
+<style>
+  .bx-viewport {
+    position: relative;
+    display: block;
+    overflow: clip;
+    max-height: clamp(160px, 38svh, 300px);
+    border-top: 1px solid var(--line);
+    cursor: zoom-in;
+  }
+  .bx-sheet {
+    width: max-content;
+    margin-inline: auto;
+    padding: 12px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .bx-cropped::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(18%, 84px);
+    background: linear-gradient(to right, transparent, var(--paper));
+  }
+  .bx-expand {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    height: fit-content;
+    padding: 10px 16px;
+    border-radius: var(--control-radius);
+    color: var(--paper);
+    background: var(--accent);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    opacity: 0;
+  }
+  .bx-viewport:is(:hover, :focus-visible) .bx-sheet {
+    filter: blur(1px);
+    opacity: 0.55;
+  }
+  .bx-viewport:is(:hover, :focus-visible) .bx-expand {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bx-sheet,
+    .bx-expand {
+      transition:
+        opacity var(--motion-quick) var(--motion-ease),
+        filter var(--motion-quick) var(--motion-ease);
+    }
+  }
+  @media (hover: none) {
+    .bx-viewport {
+      padding-bottom: 32px;
+    }
+    .bx-expand {
+      inset: auto 0 4px;
+      padding: 5px 10px;
+      font-size: 13px;
+      opacity: 1;
+    }
+  }
+  .bx-viewport :global(.bx-graph) {
+    margin-inline: auto;
+    position: relative;
+  }
+  .bx-viewport :global(.bx-graph > svg) {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .bx-viewport :global(.bx-graph .mp-network) {
+    stroke-width: 1.5;
+  }
+  .bx-viewport :global(.bx-graph .bx-node) {
+    position: absolute;
+    padding: 3px 7px;
+    font-size: 13px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    text-align: center;
+  }
+  .bx-viewport :global(.bx-graph .bx-node span) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .bx-viewport :global(.bx-node.bx-request) {
+    border-style: dashed;
+    border-color: var(--mark);
+  }
+  .bx-viewport :global(.bx-request small) {
+    color: var(--mark);
+  }
+  .bx-viewport :global(.bx-graph .bx-request small) {
+    position: absolute;
+    top: 0;
+    transform: translateY(-50%);
+    background: var(--paper);
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .bx-viewport :global(.bx-order),
+  .bx-viewport :global(.bx-loose) {
+    display: flex;
+    justify-content: safe center;
+    gap: var(--bx-rail, 30px);
+  }
+  .bx-viewport :global(.bx-order + *) {
+    margin-top: 18px;
+  }
+  .bx-viewport :global(.bx-order li),
+  .bx-viewport :global(.bx-loose .bx-node) {
+    position: relative;
+    width: 196px;
+  }
+  .bx-viewport :global(.bx-order .bx-node) {
+    min-height: 66px;
+    height: 100%;
+  }
+  .bx-viewport :global(.bx-order li + li::before) {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: var(--bx-rail, 30px);
+    border-top: 1px dashed var(--accent);
+  }
+  .bx-viewport :global(.bx-loose) {
+    gap: 14px;
+  }
+  @container workspace (max-width: 760px) {
+    .bx-sheet {
+      --bx-rail: 18px;
+      padding-inline: 6px;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { esc, href } from "../../shared.js";
+  import { previewGraph } from "../../walkthrough.js";
+  import { readMap } from "../data/graph.js";
+
+  const previewLimit = 14;
+  const part = (selector) =>
+    document
+      .getElementById("explore-path-preview-template")
+      .content.querySelector(selector)
+      .cloneNode(true);
+
+  function previewNode(item, number = "", style = "") {
+    const label = item.request_id ? `${number} Request` : number;
+
+    return `<span class="bx-node${item.request_id ? " bx-request" : ""}" ${style}>
+    ${label ? `<small>${label}</small>` : ""}<span>${esc(item.title)}</span>
+  </span>`;
+  }
+
+  function pathLink(path, label, params) {
+    const link = part(".bx-more");
+    link.href = href("map", path.slug, params);
+    link.firstElementChild.textContent = label;
+
+    return link;
+  }
+
+  async function pathPreview(snapshot, path) {
+    const { items, edges, orders } = readMap(snapshot, []);
+    const included = items.filter((item) => item.is_included);
+    const visible = included.slice(0, previewLimit);
+    const shown = new Set(visible);
+    const links = edges.filter(
+      ({ from, to }) => shown.has(from) && shown.has(to),
+    );
+
+    if (!visible.length) return [pathLink(path, "Open path")];
+
+    let content;
+
+    if (links.length) {
+      const plan = await previewGraph({ items: visible, edges: links });
+      content = `<div class="bx-graph" style="width:${plan.width}px;height:${plan.height}px">
+      <svg aria-hidden="true" width="${plan.width}" height="${plan.height}">${plan.lines}</svg>
+      ${plan.boxes.map(({ item, x, y, w, h }) => previewNode(item, "", `style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"`)).join("")}
+    </div>`;
+    } else {
+      // An editorial sequence is not a prerequisite. Keep separate routes to separate targets.
+      const lanes = [];
+      const ordered = new Set();
+      for (const sequence of orders.values()) {
+        const steps = sequence.filter((item) => shown.has(item));
+
+        if (steps.length < 2) continue;
+
+        for (const step of steps) ordered.add(step);
+        lanes.push(
+          `<ol class="bx-order">${steps.map((step, i) => `<li>${previewNode(step, String(i + 1).padStart(2, "0"))}</li>`).join("")}</ol>`,
+        );
+      }
+
+      const loose = visible.filter((item) => !ordered.has(item));
+
+      if (loose.length)
+        lanes.push(
+          `<div class="bx-loose">${loose.map((item) => previewNode(item)).join("")}</div>`,
+        );
+
+      content = lanes.join("");
+    }
+
+    const viewport = part(".bx-viewport");
+    viewport.href = href("map", path.slug);
+    viewport.setAttribute("aria-label", `Open full map: ${path.title ?? ""}`);
+    viewport.firstElementChild.innerHTML = content;
+
+    const more = included.length - visible.length;
+
+    return more
+      ? [
+          viewport,
+          pathLink(path, `${more} more in this path`, { view: "list" }),
+        ]
+      : [viewport];
+  }
+
+  provide("ExplorePathPreview", { pathPreview, pathLink });
+</script>

@@ -1,0 +1,278 @@
+---
+import { List } from "@lucide/astro";
+---
+
+<template id="explore-path-template">
+  <li class="bx-route">
+    <div class="bx-brief">
+      <div>
+        <div class="bx-tags">
+          <a>
+            <List aria-hidden="true" size={18} stroke-width={1.7} />
+          </a>
+        </div>
+        <h2>
+          <a>
+            <span class="bp-forward"></span>
+          </a>
+        </h2>
+        <p></p>
+      </div>
+      <a class="bx-curator">
+        <span>
+          Curated by <strong></strong>
+        </span>
+      </a>
+    </div>
+    <div class="bx-featured">
+      <h3></h3>
+      <ol class="bx-sequence" role="list">
+        <template>
+          <li>
+            <a>
+              <span class="bx-art"></span>
+              <span class="bx-caption"></span>
+            </a>
+          </li>
+        </template>
+      </ol>
+    </div>
+  </li>
+</template>
+<style>
+  /* Featured guides are a selection, not a map of prerequisites. */
+  .bx-route {
+    display: flex;
+    align-items: center;
+    gap: var(--section-gap);
+    border-top: 1px solid var(--line);
+    padding-block: clamp(20px, 2.2cqw, 38px);
+  }
+  .bx-brief {
+    display: grid;
+    gap: var(--space-3);
+    flex: 1 0 30%;
+    min-width: 0;
+  }
+  .bx-brief:only-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bx-brief > div {
+    max-width: 64ch;
+  }
+  .bx-brief .bx-tags,
+  .bx-curator {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .bx-brief .bx-tags :global(svg) {
+    width: 16px;
+    margin-inline-end: 3px;
+  }
+  .bx-brief h2 {
+    margin-top: 10px;
+    font-size: var(--heading-size);
+    text-wrap: balance;
+  }
+  .bx-brief p {
+    margin-top: 10px;
+    font-size: var(--item-size);
+    color: var(--muted);
+  }
+  .bx-curator {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    min-height: 42px;
+  }
+  .bx-curator strong {
+    color: var(--ink);
+    font-weight: var(--weight-medium);
+  }
+  .bx-brief h2 a:hover,
+  .bx-curator:hover strong,
+  .bx-sequence a:hover .bx-caption {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bx-featured {
+    min-width: 0;
+    width: min(100%, var(--bx-count) * clamp(13rem, 20cqw, 18rem));
+  }
+  .bx-featured h3 {
+    margin-bottom: 12px;
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+  .bx-sequence {
+    --bx-spacing: clamp(12px, 1.3cqw, 22px);
+    display: flex;
+    gap: var(--bx-spacing);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding: 5px;
+    scroll-padding-inline: 5px;
+    margin: -5px;
+  }
+  .bx-sequence:has(li + li) {
+    padding-block-end: 18px;
+    scrollbar-color: var(--strong) transparent;
+  }
+  .bx-sequence li {
+    flex: 1 0 clamp(10rem, 12.5cqw, 14rem);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .bx-sequence a {
+    display: block;
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.32;
+    text-align: center;
+  }
+  .bx-art {
+    display: block;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--control-radius);
+    overflow: hidden;
+  }
+  .bx-caption {
+    display: block;
+    position: relative;
+    margin-top: 28px;
+  }
+  .bx-sequence li:only-child .bx-caption {
+    margin-top: 10px;
+  }
+  .bx-sequence li:not(:last-child) .bx-caption::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -14px;
+    width: calc(100% + var(--bx-spacing));
+    border-top: 1px solid var(--strong);
+  }
+  .bx-sequence li:not(:only-child) .bx-caption::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 4.5px);
+    top: -18px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .bx-sequence a:is(:hover, :focus-visible) .bx-caption::after {
+    background: var(--mark);
+    border-color: var(--mark);
+  }
+
+  @container workspace (max-width: 1000px) {
+    .bx-route {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    .bx-brief {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bx-curator strong {
+      display: block;
+    }
+  }
+
+  @container workspace (max-width: 760px) {
+    .bx-brief,
+    .bx-brief:only-child {
+      display: grid;
+      justify-content: normal;
+      gap: 10px;
+    }
+    .bx-curator strong {
+      display: inline;
+    }
+    .bx-sequence li {
+      flex-basis: clamp(8rem, 36cqw, 9.5rem);
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { portrait, preview } from "../../previews.js";
+  import { count, esc, href } from "../../shared.js";
+  import { guideLink } from "../features/search.js";
+
+  function pathResult({ item, tags }, topicURL) {
+    const template = document.getElementById("explore-path-template").content
+      .firstElementChild;
+    const row = template.cloneNode(true);
+    const details = row.querySelector(".bx-tags");
+    const list = details.firstElementChild;
+    list.href = href("map", item.slug, { view: "list" });
+    list.append(` ${count(item.guides_total, "guide")}`);
+    details.insertAdjacentHTML(
+      "beforeend",
+      `${item.duration_minutes ? ` · ${esc(item.duration_minutes)} min` : ""}${tags.map((tag) => ` · <a href="${esc(topicURL(tag.slug, "maps"))}">${esc(tag.name)}</a>`).join("")}`,
+    );
+
+    const title = row.querySelector("h2 a");
+    title.href = href("map", item.slug);
+    title.firstElementChild.textContent = item.title;
+    const summary = row.querySelector("p");
+
+    if (item.summary) summary.textContent = item.summary;
+    else summary.remove();
+
+    const curator = row.querySelector(".bx-curator");
+
+    if (item.curator) {
+      curator.href = href("teacher", item.curator);
+      curator.querySelector("strong").textContent = `@${item.curator}`;
+      curator.insertAdjacentHTML("afterbegin", portrait(item.curator));
+    } else curator.remove();
+
+    const featured = item.featured_sub_objective;
+    const section = row.querySelector(".bx-featured");
+
+    if (!featured?.length) {
+      section.remove();
+    } else {
+      section.style.setProperty("--bx-count", featured.length);
+      section.querySelector("h3").textContent = count(
+        featured.length,
+        "featured guide",
+      );
+      const sequence = section.querySelector("ol");
+      const guideTemplate =
+        sequence.querySelector("template").content.firstElementChild;
+      sequence.replaceChildren();
+      for (const guide of featured) {
+        const tile = guideTemplate.cloneNode(true);
+        const link = tile.firstElementChild;
+        link.href = guideLink({
+          slug: guide.slug,
+          variant: guide.variant,
+          path: item.slug,
+        });
+        link.firstElementChild.innerHTML = preview(guide);
+        link.lastElementChild.textContent = guide.title;
+        sequence.append(tile);
+      }
+    }
+
+    return row;
+  }
+
+  provide("ExplorePathResult", pathResult);
+</script>

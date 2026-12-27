@@ -1,12 +1,19 @@
 ---
+import ExplorePathPreview from "./ExplorePathPreview.astro";
 import Button from "../primitives/Button.astro";
-import { ChevronLeft, ChevronRight, Map, Maximize2 } from "@lucide/astro";
+import { ChevronLeft, ChevronRight, Map } from "@lucide/astro";
 import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
 import Select from "../primitives/Select.astro";
 ---
 
 <template id="explore-diagram-template">
+  <section
+    class="bx-plate"
+    id="bx-plate"
+    aria-label="Subject map"
+    hidden
+  ></section>
   <div class="bx-origin">
     <div class="bx-stepper">
       <IconButton data-move="-1" aria-label="Preview previous subject">
@@ -47,14 +54,388 @@ import Select from "../primitives/Select.astro";
       </Button>
     </Notice>
   </template>
-  <a class="bx-viewport">
-    <div class="bx-sheet" aria-hidden="true"></div>
-    <span class="bx-expand">
-      <Maximize2 aria-hidden="true" size={18} stroke-width={1.7} /> Open full
-      map
-    </span>
-  </a>
-  <a class="bx-more">
-    <span class="bp-forward"></span>
-  </a>
 </template>
+
+<ExplorePathPreview />
+
+<style>
+  .bx-plate :global(.bx-more) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    color: var(--accent);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+  }
+  .bx-plate :global(.bx-more:hover),
+  .bx-origin a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bx-plate {
+    --mp-trace: var(--accent);
+    margin: 24px var(--pad) 0;
+    border-block: 1px solid var(--line);
+  }
+  .bx-map-head,
+  .bx-origin,
+  .bx-stepper,
+  .bx-path-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .bx-map-head {
+    padding-block: 14px;
+    justify-content: space-between;
+  }
+  .bx-stepper {
+    gap: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    margin-left: -10px;
+  }
+  .bx-origin {
+    min-width: 0;
+  }
+  .bx-origin .eyebrow {
+    margin-top: 4px;
+  }
+  .bx-path-choice {
+    min-width: 0;
+    max-width: 56%;
+    color: var(--accent);
+    gap: 10px;
+  }
+  .bx-path-choice :global(.select-wrap) {
+    max-width: 26rem;
+  }
+  .bx-path-choice > span {
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    color: var(--ink);
+  }
+  .bx-field > :global(.notice) {
+    margin-block: 12px;
+  }
+  .bx-plate :global(.bx-node) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--strong);
+    border-radius: var(--small-radius);
+    font-size: var(--meta-size);
+    line-height: 1.24;
+    font-weight: var(--weight-medium);
+    min-height: 46px;
+    padding: 10px 14px;
+  }
+  .bx-plate :global(.bx-node small) {
+    flex: none;
+    white-space: nowrap;
+    color: var(--accent);
+    font: var(--weight-medium) 12px var(--mono);
+  }
+  .bx-tagged :global(.bx-node:is(:hover, :focus-visible)) {
+    color: var(--accent);
+    background: var(--tint);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .bx-direct {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    padding-block: 20px;
+  }
+  .bx-direct .bx-origin {
+    flex: none;
+    max-width: 44%;
+    padding-block: 10px;
+    background: var(--paper);
+  }
+  .bx-tagged {
+    display: grid;
+    gap: 10px;
+    position: relative;
+    max-width: 26rem;
+  }
+  .bx-tagged :global(.bx-more) {
+    justify-content: start;
+    padding-inline-start: 12px;
+  }
+  .bx-tagged > :global(*) {
+    position: relative;
+  }
+  .bx-tagged::before,
+  .bx-tagged > :global(*::before),
+  .bx-tagged > :global(*::after) {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 32px;
+    right: 100%;
+    border-top: 1px solid var(--accent);
+  }
+  .bx-tagged::before {
+    right: calc(100% + 32px);
+  }
+  .bx-tagged > :global(*::after) {
+    inset-block: -7px;
+    border: 0;
+    border-left: 1px solid var(--accent);
+  }
+  .bx-tagged > :global(:first-child::after) {
+    top: 50%;
+  }
+  .bx-tagged > :global(:last-child::after) {
+    bottom: 50%;
+  }
+
+  @container workspace (max-width: 900px) {
+    .bx-map-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .bx-path-choice {
+      max-width: 100%;
+    }
+    .bx-path-choice :global(.select-wrap) {
+      flex: 1;
+    }
+  }
+
+  @container workspace (max-width: 760px) {
+    .bx-plate {
+      margin-top: 8px;
+    }
+    .bx-origin:has(.bx-stepper) {
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .bx-stepper {
+      margin: 0 -8px 0 0;
+    }
+    .bx-direct {
+      display: block;
+      padding-block: 8px 16px;
+    }
+    .bx-direct .bx-origin {
+      max-width: none;
+    }
+    .bx-tagged {
+      margin: 8px 0 0 32px;
+    }
+    .bx-tagged::before {
+      top: -8px;
+      right: calc(100% + 19px);
+      width: 0;
+      height: calc(50% + 8px);
+      border-left: 1px solid var(--accent);
+    }
+    .bx-tagged > :global(*::before),
+    .bx-tagged > :global(*::after) {
+      width: 19px;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { count, esc, forward } from "../../shared.js";
+  import { guideLink } from "../features/search.js";
+
+  function taggedGuides(subject, topicURL) {
+    const guides = subject.guides.slice(0, 5);
+    const more = subject.guides.length - guides.length;
+
+    return `${guides.map((guide) => `<a class="bx-node" href="${esc(guideLink({ ...guide, subject: subject.slug }))}">${esc(guide.title)}</a>`).join("")}
+    ${more ? `<a class="bx-more" href="${esc(topicURL(subject.slug, "guides"))}">${forward(`${more} more guides`)}</a>` : ""}`;
+  }
+
+  // `show(subject)` draws one subject, and `show()` steps through all of them.
+  function mount({ ctx, subjects, bySlug, topicURL, onChange, renderer }) {
+    const { pathLink, pathPreview } = renderer;
+    const template = document.getElementById(
+      "explore-diagram-template",
+    ).content;
+    const part = (selector) => template.querySelector(selector).cloneNode(true);
+    const plate = part(".bx-plate");
+
+    // Start on a subject with a choice of paths and a small enough index to browse.
+    const initial = subjects.reduce(
+      (best, next) =>
+        next.paths.length > best.paths.length ||
+        (next.paths.length === best.paths.length &&
+          next.guides.length < best.guides.length)
+          ? next
+          : best,
+      subjects[0],
+    );
+    const preview = bySlug.get(ctx.params.get("preview"));
+    let position = subjects.indexOf(preview ?? initial);
+    let subject,
+      selected,
+      revision = 0;
+
+    const fit = new ResizeObserver(([entry]) => {
+      const sheet = plate.querySelector(".bx-sheet");
+
+      if (!sheet || !entry.contentRect.width) return;
+
+      // Keep the lettering legible on long paths and fade the cropped edge.
+      const scale = Math.min(
+        1,
+        268 / sheet.offsetHeight,
+        Math.max(0.72, entry.contentRect.width / sheet.offsetWidth),
+      );
+      sheet.style.zoom = scale;
+      sheet.parentElement.classList.toggle(
+        "bx-cropped",
+        sheet.offsetWidth * scale > entry.contentRect.width + 1,
+      );
+    });
+    ctx.signal.addEventListener("abort", () => fit.disconnect(), {
+      once: true,
+    });
+
+    async function choose(index) {
+      selected = index;
+      const token = ++revision;
+      const path = subject.paths[index];
+      const field = plate.querySelector(".bx-field");
+      plate.dataset.path = index ? path.slug : "";
+      fit.disconnect();
+      field.replaceChildren(part("[data-loading]"));
+
+      try {
+        const { snapshot } = await ctx.get(
+          `/objectives/${encodeURIComponent(path.slug)}`,
+        );
+
+        if (ctx.signal.aborted || token !== revision) return;
+
+        const thumbnail = await pathPreview(snapshot, path);
+
+        if (ctx.signal.aborted || token !== revision) return;
+
+        field.replaceChildren(...thumbnail);
+
+        // Measure the header: scaling the sheet cannot resize it.
+        fit.observe(plate.querySelector(".bx-map-head"));
+      } catch {
+        if (ctx.signal.aborted || token !== revision) return;
+
+        field.replaceChildren(
+          template.querySelector("[data-error]").content.cloneNode(true),
+          pathLink(path, "Open path"),
+        );
+      }
+    }
+
+    function show(filter) {
+      const next = filter || subjects[position];
+      if (next === subject && plate.hasAttribute("data-filtered") === !!filter)
+        return;
+      const savedPath = !subject && ctx.params.get("path");
+      subject = next;
+      revision++;
+      plate.dataset.preview = filter ? "" : subject.slug;
+      plate.dataset.path = "";
+      plate.toggleAttribute("data-filtered", !!filter);
+
+      const paths = subject.paths;
+      const origin = part(".bx-origin");
+      const stepper = origin.querySelector(".bx-stepper");
+
+      if (!filter && subjects.length > 1)
+        stepper.querySelector("span").textContent =
+          `${position + 1} / ${subjects.length}`;
+      else stepper.remove();
+
+      const subjectLink = origin.querySelector("h2 a");
+      subjectLink.href = topicURL(subject.slug, filter ? "guides" : undefined);
+      subjectLink.firstElementChild.textContent = subject.name;
+      origin.querySelector(".eyebrow").textContent =
+        `${paths.length ? `${count(paths.length, "path")} · ` : ""}${count(subject.guides.length, "guide")}`;
+
+      if (!paths.length) {
+        fit.disconnect();
+        const direct = part(".bx-direct");
+        const tagged = direct.querySelector(".bx-tagged");
+
+        if (subject.guides.length) {
+          direct.querySelector("p").remove();
+          tagged.innerHTML = taggedGuides(subject, topicURL);
+        } else tagged.remove();
+
+        direct.prepend(origin);
+        plate.replaceChildren(direct);
+
+        return;
+      }
+
+      const index = Math.max(
+        0,
+        paths.findIndex((path) => path.slug === savedPath),
+      );
+      const head = part(".bx-map-head");
+      const select = head.querySelector("select");
+      const pathTitle = head.querySelector(".bx-path-choice > span:last-child");
+
+      if (paths.length > 1) {
+        pathTitle.remove();
+        for (const [i, path] of paths.entries())
+          select.add(new Option(path.title, i));
+
+        select.selectedIndex = index;
+      } else {
+        select.parentElement.remove();
+        pathTitle.textContent = paths[0].title;
+      }
+
+      head.prepend(origin);
+      plate.replaceChildren(head, part(".bx-field"));
+      choose(index);
+    }
+
+    plate.addEventListener("change", (event) => {
+      choose(Number(event.target.value));
+      onChange();
+    });
+    plate.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const { move, retry } = button.dataset;
+      if (move) {
+        position =
+          (position + Number(move) + subjects.length) % subjects.length;
+        show();
+        plate
+          .querySelector(`[data-move="${move}"]`)
+          .focus({ preventScroll: true });
+        onChange();
+      } else if (retry !== undefined) choose(selected);
+    });
+    return {
+      view: plate,
+      get preview() {
+        return plate.dataset.preview;
+      },
+      get path() {
+        return plate.dataset.path;
+      },
+      show,
+    };
+  }
+
+  provide("ExploreDiagram", { mount });
+</script>
