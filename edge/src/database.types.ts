@@ -15,7 +15,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      board_sharing: { Args: { p_id: string }; Returns: Json }
       catalogue_file: { Args: { p_digest?: string }; Returns: Json }
+      change_board_link: {
+        Args: { p_action: string; p_id: string }
+        Returns: Json
+      }
       choose_answer: {
         Args: { p_edition_id: string; p_request_id: string }
         Returns: undefined
@@ -65,6 +70,10 @@ export type Database = {
         Returns: Json
       }
       guide_walkthrough: { Args: { p_slug: string }; Returns: Json }
+      invite_board: {
+        Args: { p_account_id?: string; p_email?: string; p_id: string }
+        Returns: undefined
+      }
       map_edges: { Args: never; Returns: Json }
       member_status: { Args: { p_account_id: string }; Returns: string }
       my_account: {
@@ -246,6 +255,10 @@ export type Database = {
         Returns: Json
       }
       record_visit: { Args: { p_epoch: number; p_item: Json }; Returns: number }
+      remove_board_invite: {
+        Args: { p_id: string; p_invite: string }
+        Returns: undefined
+      }
       remove_place: { Args: { p_id: number }; Returns: undefined }
       request_board: { Args: never; Returns: Json }
       save_birth_date: {
@@ -286,6 +299,7 @@ export type Database = {
           username: string
         }[]
       }
+      search_people: { Args: { p_q: string }; Returns: Json }
       set_history_consent: {
         Args: { p_enabled: boolean; p_epoch: number }
         Returns: {
@@ -298,6 +312,11 @@ export type Database = {
         Args: { p_enabled: boolean; p_type: string }
         Returns: undefined
       }
+      shared_board: {
+        Args: { p_id?: string; p_token?: string }
+        Returns: Json
+      }
+      shared_boards: { Args: never; Returns: Json }
       unfollow_subject: { Args: { p_slug: string }; Returns: undefined }
       username_taken: { Args: { p_username: string }; Returns: boolean }
       verify_edition: {

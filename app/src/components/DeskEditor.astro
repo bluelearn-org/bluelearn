@@ -15,6 +15,7 @@ import {
   Minus,
   PenLine,
   Plus,
+  Share2,
   Trash,
   LinkBroken,
 } from "@lucide/astro";
@@ -62,6 +63,18 @@ import Notice from "../primitives/Notice.astro";
       </button>
     </div>
     <div class="dp-views">
+      <button
+        type="button"
+        class="btn plain"
+        data-act="share"
+        aria-label="Share map"
+        aria-haspopup="dialog"
+        title="Share map"
+        hidden
+      >
+        <Share2 size={18} stroke-width={1.7} aria-hidden="true" />
+        <span>Share</span>
+      </button>
       <button
         type="button"
         class="btn plain"

@@ -183,6 +183,10 @@ export async function verify(audit: Audit) {
      from app.boards b`,
   );
 
+  // The source has no sharing, so an import must leave every map private.
+  await audit.compare("board_share_links", ["board_id"], "select null::uuid as board_id where false");
+  await audit.compare("board_invites", ["id"], "select null::uuid as id where false");
+
   await audit.compare(
     "saved_places",
     ["id"],

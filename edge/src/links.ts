@@ -41,8 +41,8 @@ export const REVISION = `/guides/:slug${segment}/:variant${segment}/revisions/:r
 
 // The addresses of the first site, in shared links and in mail that is already
 // sent. Each page finds a changed name by itself. Only the revision of a guide
-// needs a check here. No built page has one of these paths, so the static pages
-// never start the Worker.
+// needs a check here. No built page has one of these paths, so they need no
+// entry in `run_worker_first`.
 export const LINKS: Record<string, (c: Ctx) => Response | Promise<Response>> = {
   [`/guides/:slug${segment}`]: (c) =>
     open(c, "guide", { id: name(c, "slug") }),

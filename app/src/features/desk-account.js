@@ -105,15 +105,43 @@ export function accountIndex({ section, signal, dialog, nameMap, removeMap, row 
   const list = section.querySelector("ul");
   const heading = section.querySelector("[data-owner]");
   const count = section.querySelector(".dp-count");
+  const shared = section.cloneNode(true);
+  shared.querySelector("[data-owner]").textContent = "Shared with me";
+  shared.hidden = true;
+  section.after(shared);
+
+  async function loadShared(options) {
+    gate(shared, "Loading shared maps…");
+    try {
+      const maps = await accountRequest("/shared", options);
+      if (options.signal.aborted) return;
+
+      shared.querySelector(".dp-count").textContent = String(maps.length).padStart(2, "0");
+      gate(shared, maps.length ? "" : "No maps have been shared with you yet.");
+      const records = shared.querySelector("ul");
+      for (const map of maps) {
+        const record = row(map, href("maps", "", { shared: map.id }), map.count);
+        record.querySelector(".dp-actions").remove();
+        records.append(record);
+      }
+    } catch (error) {
+      if (!options.signal.aborted)
+        gate(shared, message(error), "Try again", () => loadShared(options), "error");
+    }
+  }
 
   watchOwner(signal, (user, error, current) => {
     list.replaceChildren();
     count.textContent = "";
     heading.textContent = user ? `@${user.username}` : "My account";
+    shared.hidden = !user;
+    shared.querySelector("ul").replaceChildren();
+    shared.querySelector(".dp-count").textContent = "";
 
     if (!signedIn(section, user, error)) return;
 
     const options = { signal: current, userId: user.id };
+    loadShared(options);
     let editing;
     current.addEventListener("abort", () => {
       if (editing && dialog.contains(editing)) dialog.close();

@@ -32,6 +32,8 @@ import {
   mountAccountMap,
   offerBoardCopy,
 } from "./src/features/desk-account.js";
+import { mountShare } from "./src/features/desk-share.js";
+import { renderShared } from "./src/features/desk-shared.js";
 import { canvasGestures } from "./src/features/desk-canvas.js";
 import { strokeWithMid } from "./src/features/desk-wires.js";
 import { deskCovers } from "./src/features/desk-covers.js";
@@ -497,6 +499,8 @@ function shelf(ctx, work, chooseMap) {
 }
 
 export async function render(ctx) {
+  if (ctx.page === "maps" && (ctx.params.has("share") || ctx.params.has("shared")))
+    return renderShared(ctx);
   if (ctx.page === "maps" && ctx.params.has("account"))
     return mountAccountMap(ctx, renderDesk);
 
@@ -970,6 +974,7 @@ function renderDesk(ctx, account) {
     : null;
 
   if (!account) offerBoardCopy({ ...controls, dialog, popup });
+  mountShare({ root, account: Boolean(account), id, signal });
 
   function selectOne(nodeId) {
     active = nodeId;

@@ -34,12 +34,14 @@ export type HonoEnv = {
 // The origin check rejects encoded separators before a captured name reaches a service.
 export const segment = "{[^\\x2f]+}";
 
+export type Who = "account" | "anyone" | "session";
+
 export type Route = {
   method: string;
   path: string;
   // Most operations need the account that the page shows. "session" needs any
   // signed-in account, and "anyone" also serves signed-out readers.
-  who?: "anyone" | "session";
+  who?: Who | ((c: Context<HonoEnv>) => Who);
   limit?: number;
   run: (c: Context<HonoEnv>) => Promise<Response>;
 };

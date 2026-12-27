@@ -18,6 +18,7 @@ import Notice from "../primitives/Notice.astro";
 import DeskDialogs from "./DeskDialogs.astro";
 import DeskEditor from "./DeskEditor.astro";
 import DeskMapIndex from "./DeskMapIndex.astro";
+import DeskShared from "./DeskShared.astro";
 import DeskShelf from "./DeskShelf.astro";
 import PageHeading from "./PageHeading.astro";
 import "../../desk.css";
@@ -109,6 +110,7 @@ const isMaps = page === "maps";
   <>
     <DeskMapIndex />
     <DeskEditor />
+    <DeskShared />
   </>
 ) : (
   <DeskShelf isHistory={page === "history"} />

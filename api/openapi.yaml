@@ -517,6 +517,94 @@ paths:
       responses:
         "204": { description: "Remove a private map." }
         default: { $ref: "#/components/responses/Refusal" }
+  /boards/{id}/share:
+    get:
+      summary: Read sharing settings for an owned map.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: "Active link token or null and active invitations." }
+        default: { $ref: "#/components/responses/Refusal" }
+    post:
+      summary: Manage the secret link.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - $ref: "#/components/parameters/Write"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action: { enum: [enable, rotate, revoke] }
+      responses:
+        "200": { description: "Current token or null." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /boards/{id}/invites:
+    post:
+      summary: Grant access by account or verified email without sending mail.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - $ref: "#/components/parameters/Write"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              oneOf: [{ required: [account_id] }, { required: [email] }]
+              properties:
+                account_id: { type: string, format: uuid }
+                email: { type: string, format: email }
+      responses:
+        "204": { description: "Invitation saved without revealing account membership." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /boards/{id}/invites/{invite}:
+    delete:
+      summary: Revoke an invitation.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - $ref: "#/components/parameters/Write"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: invite, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: "Invitation revoked." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /people:
+    get:
+      summary: Search public usernames and display names.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Matching profiles without email addresses." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /shared:
+    get:
+      summary: Read by secret link or list maps shared with the signed-in account.
+      security: [{}, { session: [] }]
+      parameters:
+        - { name: share, in: query, schema: { type: string } }
+        - { name: X-Bluelearn-User, in: header, description: Required without a link., schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: "Read-only map with a link, otherwise invited map summaries." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /shared/{id}:
+    get:
+      summary: Read an invited map.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: "Read-only map without private cards." }
+        default: { $ref: "#/components/responses/Refusal" }
   /follows:
     parameters:
       - $ref: "#/components/parameters/Account"

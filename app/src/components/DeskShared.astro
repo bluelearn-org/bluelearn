@@ -1,0 +1,132 @@
+---
+import {
+  ArrowLeft,
+  Copy,
+  Grid2x2,
+  List,
+  Maximize2,
+  Minus,
+  Plus,
+} from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+import PageHeading from "./PageHeading.astro";
+import "./desk-shared.css";
+---
+
+<template id="desk-shared">
+  <div class="dp-root dp-map-editor dp-shared">
+    <header class="page-head">
+      <PageHeading page="maps">
+        <a class="eyebrow dp-crumb" href="/maps/">
+          <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
+          My maps
+        </a>
+        <h1></h1>
+      </PageHeading>
+      <div class="dp-actions" data-map-actions>
+        <span class="dp-hint" data-map-location role="status">Read-only</span>
+        <button type="button" class="btn primary" data-copy-map>
+          <Copy size={18} stroke-width={1.7} aria-hidden="true" />
+          Copy to my maps
+        </button>
+      </div>
+    </header>
+    <Notice tone="error" data-desk-error />
+    <div class="dp-work">
+      <div class="dp-tools">
+        <div class="dp-views">
+          <div class="dp-switch" role="group" aria-label="Map view">
+            <button type="button" data-act="canvas">
+              <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
+              Map
+            </button>
+            <button type="button" data-act="list">
+              <List size={18} stroke-width={1.7} aria-hidden="true" />
+              List
+            </button>
+          </div>
+          <div class="dp-camera" role="group" aria-label="Map zoom">
+            <IconButton data-zoom="out" aria-label="Zoom out" title="Zoom out">
+              <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+            </IconButton>
+            <button
+              type="button"
+              class="btn plain"
+              data-zoom="reset"
+              title="Reset zoom to 100%"
+            >
+              100%
+            </button>
+            <IconButton data-zoom="in" aria-label="Zoom in" title="Zoom in">
+              <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              data-zoom="fit"
+              aria-label="Fit all cards in view"
+              title="Fit all cards in view"
+            >
+              <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
+            </IconButton>
+          </div>
+        </div>
+      </div>
+      <div class="dp-frame">
+        <div class="dp-stage">
+          <div class="dp-surface" tabindex="-1"></div>
+        </div>
+        <aside class="dp-detail" aria-label="Selected card" tabindex="-1"></aside>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="desk-shared-empty">
+  <p class="dp-explain">
+    This map has no cards to show. Notes, questions and drafts stay private to
+    its owner.
+  </p>
+</template>
+
+<template id="desk-shared-island">
+  <section class="dp-island">
+    <header class="dp-island-head">
+      <h2></h2>
+      <span data-card-count></span>
+    </header>
+  </section>
+</template>
+
+<template id="desk-shared-hint">
+  <section>
+    <p class="dp-hint">
+      Select a card to see its details. Drag empty space to pan. Scroll or pinch
+      to zoom.
+    </p>
+    <p class="dp-hint">
+      Notes, questions and drafts stay private to the map’s owner. Your copy is
+      separate, so your changes never reach this map.
+    </p>
+  </section>
+</template>
+
+<template id="desk-shared-detail">
+  <button type="button" class="dp-return dp-link" data-act="back">
+    <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
+    <span></span>
+  </button>
+  <section>
+    <header>
+      <h2 class="eyebrow dp-kind"></h2>
+    </header>
+    <h3 class="dp-name"></h3>
+    <a class="dp-credit"></a>
+    <p class="dp-guide-summary" hidden></p>
+    <a class="btn primary" data-open>
+      <span class="bp-forward"></span>
+    </a>
+  </section>
+  <section data-connections>
+    <h3 class="eyebrow">Connections</h3>
+  </section>
+</template>
