@@ -1,0 +1,147 @@
+---
+import SettingsChoice from "./SettingsChoice.astro";
+import SettingsSection from "./SettingsSection.astro";
+---
+
+<template id="browser-preferences-template">
+  <SettingsSection>
+    <h2>This browser</h2>
+    <p class="scope">
+      These choices apply to everyone who uses this browser profile.
+    </p>
+    <fieldset>
+      <legend>Paper</legend>
+      <SettingsChoice name="paper" value="day">
+        Light
+      </SettingsChoice>
+      <SettingsChoice name="paper" value="night">
+        Dark
+      </SettingsChoice>
+    </fieldset>
+    <fieldset>
+      <legend>Text size</legend>
+      {["auto", "14", "16", "18"].map((size) => (
+        <SettingsChoice name="textSize" value={size}>
+          {size === "auto" ? "Automatic" : `${size}px`}
+        </SettingsChoice>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Typeface</legend>
+      {[
+        ["mona", "Mona Sans"],
+        ["system", "System sans"],
+        ["serif", "Serif"],
+        ["mono", "JetBrains Mono"],
+      ].map(([value, name]) => (
+        <SettingsChoice name="typeface" value={value} data-face={value}>
+          {name}
+        </SettingsChoice>
+      ))}
+    </fieldset>
+    <section class="prose settings-preview" aria-label="Reading preview">
+      <h3>Why do stars twinkle?</h3>
+      <p>
+        Light from a star passes through layers of air at different
+        temperatures. As the air moves, it bends the light just enough to make
+        the star appear to flicker.
+      </p>
+    </section>
+    <fieldset id="path-direction">
+      <legend>Path direction</legend>
+    </fieldset>
+  </SettingsSection>
+</template>
+
+<template id="path-direction-option">
+  <SettingsChoice name="direction" />
+</template>
+
+<style>
+  p {
+    max-width: 56ch;
+    color: var(--muted);
+  }
+  .scope {
+    margin-block: 6px 20px;
+  }
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    min-width: 0;
+    margin: 0 0 12px;
+    padding: 0 0 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  legend {
+    padding: 0;
+    font-size: 18px;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.032em;
+  }
+  .settings-preview {
+    max-width: 60ch;
+    margin-block: 20px;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { mountTypography } from "../features/typography.js";
+
+  function mount(ctx) {
+    const { root, signal } = ctx;
+    const section = document
+      .getElementById("browser-preferences-template")
+      .content.firstElementChild.cloneNode(true);
+    root.append(section);
+    mountTypography(section, signal);
+
+    const paper = section.querySelector('[name="paper"]').closest("fieldset");
+
+    function syncPaper() {
+      for (const choice of paper.elements) {
+        choice.checked =
+          choice.value === document.documentElement.dataset.theme;
+      }
+    }
+
+    syncPaper();
+    document.addEventListener("themechange", syncPaper, { signal });
+    paper.addEventListener(
+      "change",
+      (event) => ctx.setTheme(event.target.value),
+      {
+        signal,
+      },
+    );
+
+    const paths = section.querySelector("#path-direction");
+    const option = document.getElementById("path-direction-option");
+    for (const [value, label] of Object.entries(ctx.directions)) {
+      const choice = option.content.firstElementChild.cloneNode(true);
+      choice.querySelector("input").value = value;
+      choice.append(label);
+      paths.append(choice);
+    }
+
+    function syncDirection() {
+      const value = ctx.pathDirection;
+      for (const choice of paths.elements)
+        choice.checked = choice.value === value;
+    }
+
+    syncDirection();
+    paths.addEventListener(
+      "change",
+      (event) => {
+        if (!ctx.setPathDirection(event.target.value)) syncDirection();
+      },
+      { signal },
+    );
+  }
+
+  provide("BrowserPreferences", { mount });
+</script>

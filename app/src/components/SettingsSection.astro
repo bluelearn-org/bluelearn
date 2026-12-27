@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"section">;
+---
+
+<section {...Astro.props}>
+  <slot />
+</section>
+
+<style>
+  section {
+    margin: 0 var(--pad) var(--section-gap);
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    font-size: var(--item-size);
+  }
+</style>

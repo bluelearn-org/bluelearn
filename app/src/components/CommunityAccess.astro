@@ -1,0 +1,81 @@
+---
+import ActionLink from "../primitives/ActionLink.astro";
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="community-closed">
+  <div class="boot">
+    <h1></h1>
+    <Notice>
+      <Button slot="action" />
+    </Notice>
+  </div>
+</template>
+<template id="community-unavailable">
+  <div class="boot">
+    <h1>Edition unavailable</h1>
+    <Notice tone="warning">
+      This link does not point to a published Community edition.
+      <ActionLink slot="action" href="/community/">
+        Browse Community
+      </ActionLink>
+    </Notice>
+  </div>
+</template>
+
+<script type="module">
+  import { navigate } from "astro:transitions/client";
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { openSignIn } from "../features/account-dialog.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  const clone = (name) =>
+    document
+      .getElementById(`community-${name}`)
+      .content.firstElementChild.cloneNode(true);
+
+  function showUnavailable(root) {
+    root.replaceChildren(clone("unavailable"));
+  }
+
+  // Mature text needs a reader of 18 or over who asks for it on this visit.
+  function showClosed({ root, signal }, { access, article }, open) {
+    const age = () => navigate(href("settings", "", { section: "age" }));
+    const [text, label, run] = {
+      sign_in_required: [
+        "Sign in to confirm your age before reading this guide.",
+        "Sign in",
+        async () => {
+          if ((await openSignIn()) && !signal.aborted) open();
+        },
+      ],
+      date_of_birth_required: [
+        "Add your date of birth to confirm your age.",
+        "Account settings",
+        age,
+      ],
+      underage: [
+        "You must be at least 18 to read this guide.",
+        "Browse Community",
+        () => navigate(href("community")),
+      ],
+      confirmation_required: [
+        "This guide contains mature content for readers aged 18 and over.",
+        "Show mature content",
+        () => open(true),
+      ],
+      inactive: ["An active account is required.", "Account settings", age],
+    }[access];
+    const page = clone("closed");
+    const button = page.querySelector("button");
+    page.querySelector("h1").textContent = article.title;
+    button.textContent = label;
+    button.onclick = run;
+    setNotice(page.querySelector(".notice"), text, "warning");
+    root.replaceChildren(page);
+  }
+
+  provide("CommunityAccess", { showClosed, showUnavailable });
+</script>

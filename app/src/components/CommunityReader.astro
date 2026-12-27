@@ -1,0 +1,228 @@
+---
+import { ArrowLeft, Bookmark, Copy, PenLine } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import CommunityArticle from "./CommunityArticle.astro";
+import EditionChange from "./EditionChange.astro";
+import EditionComparison from "./EditionComparison.astro";
+---
+
+<template id="community-reader">
+  <div class="community-page community-sheet">
+    <nav class="community-row edition-actions" aria-label="Edition actions">
+      <a class="text-link" href="/community/" aria-label="Back to Community">
+        <ArrowLeft size={17} aria-hidden="true" /> <span>Community</span>
+      </a>
+      <a
+        class="btn"
+        data-edit
+        aria-label="Edit / new edition"
+        title="Edit your draft for a new edition"
+        hidden
+      >
+        <PenLine size={17} aria-hidden="true" /> <span>Edit / new edition</span>
+      </a>
+      <Button data-save>
+        <Bookmark size={17} aria-hidden="true" /> <span>Save</span>
+      </Button>
+      <Button data-copy aria-label="Copy link to this edition">
+        <Copy size={17} aria-hidden="true" /> Copy link
+      </Button>
+    </nav>
+    <Notice data-share />
+    <CommunityArticle>
+      <EditionComparison />
+    </CommunityArticle>
+  </div>
+</template>
+<EditionChange />
+
+<style>
+  [data-save][aria-pressed="true"] {
+    font-weight: var(--weight-strong);
+    color: var(--accent);
+    border-color: currentColor;
+    background: var(--tint);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { accountRequest, watchAccount } from "../data/account.js";
+  import { editionImages } from "../data/images.js";
+  import {
+    fillArticle,
+    readText,
+    showImages,
+    unread,
+  } from "../features/community-article.js";
+  import { mountComparison } from "../features/edition-history.js";
+  import { editionLink } from "../features/editions.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  async function mount(ctx, id, parts, confirmed) {
+    const { root, params, signal } = ctx;
+    let result;
+
+    try {
+      result = await readText(id, signal, confirmed);
+    } catch (error) {
+      if (signal.aborted) return;
+      if (error.status !== 404) throw error;
+
+      parts.CommunityAccess.showUnavailable(root);
+      return;
+    }
+
+    if (signal.aborted) return;
+    if (result.access !== "allowed")
+      return parts.CommunityAccess.showClosed(ctx, result, (confirmed) =>
+        mount(ctx, id, parts, confirmed),
+      );
+
+    const { article, history } = result;
+    const edition = history.find((item) => item.id === id.toLowerCase());
+    const requested = params.get("compare")?.toLowerCase();
+    const compared = history.find(
+      (item) => item.id === requested && item !== edition,
+    );
+    const page = document
+      .getElementById("community-reader")
+      .content.firstElementChild.cloneNode(true);
+    const node = page.querySelector("article");
+    const names = article.images;
+    article.images = unread(names);
+    fillArticle(node, article, edition);
+    parts.CommunityHistory.mount(node, history, edition, compared);
+    share(page, edition);
+    root.replaceChildren(page);
+    document.title = `${article.title} · Edition ${edition.number} · Bluelearn`;
+    bindShelf(ctx, article, edition);
+
+    // The draft continues the latest edition. The server refuses a new edition of
+    // a guide with warnings.
+    if (edition === history[0] && !article.warnings.length)
+      offerEdit(ctx, article, edition);
+
+    if (!edition.verified_at)
+      parts.CommunityVerification.mount(
+        ctx,
+        article,
+        edition,
+        parts.CommunityHistory.markVerified,
+      );
+
+    // The page is ready without its images. A comparison needs them.
+    editionImages(id, names, signal, confirmed)
+      .then((images) => {
+        if (signal.aborted) return;
+
+        article.images = images;
+        showImages(root.querySelector(".community-article > .prose"), images);
+
+        if (requested)
+          mountComparison(ctx, article, edition, compared, confirmed);
+      })
+      .catch((error) => {
+        if (!signal.aborted) console.error(error);
+      });
+  }
+
+  function share(page, edition) {
+    const target = new URL(editionLink(edition.id), location.origin).href;
+    const notice = page.querySelector("[data-share]");
+    page.querySelector("[data-copy]").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(target);
+        setNotice(notice, "Link copied for this edition.", "success");
+      } catch {
+        setNotice(notice, `Share this edition: ${target}`, "info");
+      }
+    };
+  }
+
+  async function bindShelf(ctx, article, { id }) {
+    const item = {
+      kind: "guide",
+      slug: id,
+      local: "1",
+      edition: id,
+      title: article.title,
+      author: article.author || article.byline || "Deleted account",
+    };
+    const button = ctx.root.querySelector("[data-save]");
+    button.disabled = true;
+
+    // The library only marks this button, so the text did not wait for it.
+    if (!(await ctx.shelf)) return;
+
+    function show(saved) {
+      const action = saved ? "Remove from library" : "Save to library";
+      button.title = `${action} · ${ctx.shelfLabel}`;
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", String(saved));
+      button.querySelector("span").textContent = saved ? "Saved" : "Save";
+    }
+
+    if (ctx.shelfUnavailable) {
+      button.title =
+        "Save unavailable. Reconnect to your account and reload this page.";
+      button.setAttribute("aria-label", button.title);
+      return;
+    }
+
+    show(
+      ctx.saved.some(
+        (entry) =>
+          entry.kind === "guide" && entry.edition === id && entry.local === "1",
+      ),
+    );
+    button.disabled = false;
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        const saved = await ctx.toggleSave(item);
+
+        if (!ctx.signal.aborted && saved !== undefined) show(saved);
+      } finally {
+        if (!ctx.signal.aborted) button.disabled = false;
+      }
+    };
+    ctx.visit(item);
+  }
+
+  // Only the original account draft continues this edition. A source link
+  // would start a separate guide instead.
+  function offerEdit({ root, signal }, article, edition) {
+    const link = root.querySelector("[data-edit]");
+    let search;
+
+    watchAccount(async (user) => {
+      search?.abort();
+      link.hidden = true;
+      link.removeAttribute("href");
+
+      if (!user || user.username !== article.author) return;
+
+      search = new AbortController();
+      const current = AbortSignal.any([signal, search.signal]);
+
+      try {
+        const { draft: account } = await accountRequest(
+          `/community/${edition.id}/draft`,
+          { userId: user.id, signal: current },
+        );
+
+        if (!account || current.aborted) return;
+
+        link.href = href("write", "", { account });
+        link.hidden = false;
+      } catch (error) {
+        if (!current.aborted) console.error(error);
+      }
+    }, signal);
+  }
+
+  provide("CommunityReader", { mount });
+</script>

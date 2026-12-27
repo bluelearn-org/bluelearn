@@ -1,0 +1,27 @@
+---
+import SettingsSection from "./SettingsSection.astro";
+---
+
+<SettingsSection>
+  <h2>Upcoming previews</h2>
+  <nav aria-label="Upcoming previews">
+    <a class="text-link" href="/teachers/">
+      Teachers (Beta)
+    </a>
+    <a class="text-link" href="/teams/">
+      Teams (Beta)
+    </a>
+    <a class="text-link" href="/community/">
+      Community (Beta)
+    </a>
+  </nav>
+</SettingsSection>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+  }
+</style>

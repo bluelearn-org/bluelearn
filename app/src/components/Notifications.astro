@@ -1,8 +1,8 @@
 ---
-import Button from "../primitives/Button.astro";
-import { Inbox, Mail } from "@lucide/astro";
-import PageHeading from "./PageHeading.astro";
 import Notice from "../primitives/Notice.astro";
+import AccountInbox from "./AccountInbox.astro";
+import DeviceNotices from "./DeviceNotices.astro";
+import PageHeading from "./PageHeading.astro";
 ---
 
 <template id="notifications-template">
@@ -46,103 +46,11 @@ import Notice from "../primitives/Notice.astro";
     <Notice data-review tone="warning" hidden>
       Reviews can’t be opened here yet. News about your reviews is below.
     </Notice>
-    <div class="post">
-      <section aria-labelledby="device-title">
-        <h2 id="device-title" tabindex="-1">
-          <Inbox size={21} aria-hidden="true" /> On this device
-        </h2>
-        <p class="privacy">Shared by everyone who uses this browser profile.</p>
-        <Notice tone="warning" data-storage-problem hidden>
-          This browser couldn’t save or read your notifications.
-        </Notice>
-        <p class="empty" data-empty hidden>
-          No notices.
-        </p>
-        <ol role="list" data-device-list></ol>
-        <template data-entry>
-          <li>
-            <time></time>
-            <Notice dismiss>
-              <a slot="action" class="btn" data-astro-reload hidden></a>
-            </Notice>
-          </li>
-        </template>
-      </section>
-      <section aria-labelledby="bluelearn-title" data-account-inbox>
-        <h2 id="bluelearn-title" tabindex="-1">
-          <Mail size={21} aria-hidden="true" /> <span>From Bluelearn</span>
-        </h2>
-        <p role="status" data-account-status-line>
-          Checking account…
-        </p>
-        <Notice tone="error" data-account-error />
-        <Button class="primary" data-account-open hidden>
-          Sign in
-        </Button>
-        <div data-mailbox></div>
-        <template data-inbox>
-          <details>
-            <summary>Notification preferences</summary>
-            <p>Changes apply to new notifications.</p>
-            <div data-options></div>
-            <template data-option>
-              <label>
-                <input type="checkbox" /> <span></span>
-              </label>
-            </template>
-            <p role="status" data-saved></p>
-            <Notice tone="error" data-preference-error />
-            <Button data-retry-options hidden>
-              Try again
-            </Button>
-          </details>
-          <div class="filters">
-            <select class="btn" aria-label="Notification category">
-              <option value="">All categories</option>
-              <option value="community_engagement">Votes</option>
-              <option value="guide_statuses">My guides</option>
-              <option value="variant_statuses">My variants</option>
-              <option value="review_workflows">My reviews</option>
-            </select>
-            <label>
-              <input type="checkbox" data-unread-only /> Unread only
-            </label>
-            <Button data-read-all disabled>
-              Mark all as read
-            </Button>
-          </div>
-          <div class="updates">
-            <p role="status" data-feed-status></p>
-            <button class="text-link" data-reload>
-              Refresh
-            </button>
-          </div>
-          <Notice tone="error" data-feed-error />
-          <ol role="list" data-feed></ol>
-          <Button data-more hidden>
-            Show older notifications
-          </Button>
-          <template data-letter>
-            <li tabindex="-1">
-              <div class="letter-meta">
-                <span></span>
-                <time></time>
-              </div>
-              <Notice role="group">
-                <div slot="action" class="letter-actions">
-                  <a class="btn" hidden>
-                    Open guide
-                  </a>
-                  <button class="text-link">Mark as read</button>
-                </div>
-              </Notice>
-            </li>
-          </template>
-        </template>
-      </section>
-    </div>
+    <div class="post"></div>
   </div>
 </template>
+<DeviceNotices />
+<AccountInbox />
 
 <style>
   .inbox {
@@ -160,139 +68,6 @@ import Notice from "../primitives/Notice.astro";
     gap: var(--section-gap);
     padding-inline: var(--pad);
   }
-  section {
-    border-top: 1px solid var(--rule);
-  }
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-block: 20px;
-  }
-  h2 :global(svg) {
-    color: var(--accent);
-  }
-  section p {
-    font-size: var(--item-size);
-    color: var(--muted);
-  }
-  .privacy,
-  [data-account-status-line],
-  [data-account-inbox] > :global(.notice),
-  [data-feed-error] {
-    margin-bottom: 16px;
-  }
-  details {
-    padding-block: 12px;
-    border-block: 1px dashed var(--rule);
-    margin-bottom: 16px;
-  }
-  summary {
-    color: var(--accent);
-    cursor: pointer;
-    font-weight: var(--weight-medium);
-  }
-  details p:not(:empty) {
-    margin-block: 10px;
-  }
-  [data-options] {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    column-gap: 12px;
-  }
-  label,
-  .filters,
-  .updates,
-  .letter-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    font-size: var(--meta-size);
-  }
-  label {
-    min-height: 42px;
-    gap: var(--space-2);
-    cursor: pointer;
-  }
-  input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--accent);
-  }
-  select.btn {
-    background: var(--paper);
-  }
-  .updates {
-    justify-content: space-between;
-    margin-block: 6px 16px;
-  }
-  .text-link {
-    min-height: 38px;
-  }
-  .letter-meta {
-    gap: 6px 10px;
-    margin-bottom: 6px;
-    color: var(--muted);
-  }
-  .letter-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-  }
-  .letter-actions:not(:has(> :not([hidden]))) {
-    display: none;
-  }
-  .letter-meta span {
-    font: var(--weight-medium) var(--meta-size) var(--mono);
-  }
-  [data-new] .letter-meta span {
-    color: var(--accent);
-    font-weight: var(--weight-strong);
-  }
-  .letter-meta time {
-    flex: 1 1 auto;
-    margin: 0;
-  }
-  [data-more] {
-    margin-top: 20px;
-  }
-  [data-feed] :global(ul) {
-    padding-left: 18px;
-    margin-block: 8px 0;
-  }
-  [data-feed] :global(li + li) {
-    margin-top: 6px;
-  }
-  .empty {
-    padding: var(--section-gap) 12px;
-    text-align: center;
-    border: 1px dashed var(--rule);
-    border-radius: var(--control-radius);
-  }
-  ol {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  time {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--muted);
-    font: var(--weight-regular) var(--meta-size) var(--mono);
-    margin-bottom: 8px;
-  }
-  time::after {
-    content: "";
-    flex: 1;
-    border-bottom: 1px dashed var(--rule);
-  }
   @container workspace (max-width: 680px) {
     .page-head > svg {
       display: none;
@@ -302,3 +77,29 @@ import Notice from "../primitives/Notice.astro";
     }
   }
 </style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+
+  const stamp = new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+
+  function mount({ root, params, signal }, parts) {
+    const template = document.getElementById("notifications-template");
+    root.replaceChildren(template.content.cloneNode(true));
+
+    // An old link to a review leads here, because no page shows a review yet.
+    root.querySelector("[data-review]").hidden = !params.has("review");
+    const columns = root.querySelector(".post");
+    parts.DeviceNotices.mount(columns, signal, stamp);
+    parts.AccountInbox.mount(columns, signal, stamp, parts);
+  }
+
+  provide("Notifications", { mount });
+</script>

@@ -1,74 +1,12 @@
 import { setNotice } from "../primitives/notice.js";
 import { readEdition, renderMath } from "./community-article.js";
 import { articleChanges, markWords, mountBlocks } from "./edition-changes.js";
-import {
-  editionLabel,
-  editionLink,
-  publishedOn,
-  showDate,
-} from "./editions.js";
+import { editionLink } from "./editions.js";
 
 const clone = (name) =>
   document
     .getElementById(`community-${name}`)
     .content.firstElementChild.cloneNode(true);
-
-// The API lists the newest edition first.
-export function showHistory(nav, history, current, compared) {
-  if (history.length < 2) return;
-
-  const [latest] = history;
-  nav.hidden = false;
-  const newest = nav.querySelector("[data-newest]");
-  newest.hidden = current === latest;
-  newest.href = editionLink(latest.id);
-  newest.textContent = `Read latest (edition ${latest.number})`;
-  nav.querySelector("summary span").textContent = `History (${history.length})`;
-
-  const list = nav.querySelector("ol");
-  const form = nav.querySelector("form");
-  const select = form.querySelector("select");
-  form.querySelector("[name=edition]").value = current.id;
-  select.setAttribute(
-    "aria-label",
-    `Compare with (reading edition ${current.number})`,
-  );
-
-  for (const edition of history) {
-    const row = clone("edition");
-    const link = row.querySelector("a");
-    link.href = editionLink(edition.id);
-    link.querySelector("[data-label]").textContent = editionLabel(edition);
-    link.querySelector("[data-latest]").hidden = edition !== latest;
-    showDate(link.querySelector("time"), edition.published_at);
-    list.append(row);
-
-    if (edition === current) {
-      link.setAttribute("aria-current", "page");
-      continue;
-    }
-
-    select.add(
-      new Option(
-        `Edition ${edition.number} · ${publishedOn(edition.published_at)}`,
-        edition.id,
-      ),
-    );
-  }
-
-  // Start with the edition just before this one, or just after the first.
-  const index = history.indexOf(current);
-  const nearest = history[index + 1] ?? history[index - 1];
-  select.value = (compared ?? nearest).id;
-}
-
-export function markVerified(root, edition) {
-  const label = root.querySelector(
-    '.community-history [aria-current="page"] [data-label]',
-  );
-
-  if (label) label.textContent = editionLabel(edition);
-}
 
 function showSide(node, blocks, label) {
   node.hidden = !blocks.length;

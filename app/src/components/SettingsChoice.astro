@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"label"> & {
+  type?: "checkbox" | "radio";
+  name: string;
+  value?: string;
+  describedby?: string;
+};
+const { type = "radio", name, value, describedby, ...attrs } = Astro.props;
+---
+
+<label {...attrs}>
+  <input {type} {name} {value} aria-describedby={describedby} />
+  <slot />
+</label>
+
+<style>
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    min-height: 44px;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+  input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"section"> & {
+  titleId: string;
+  title: string;
+};
+const { titleId, title, ...attrs } = Astro.props;
+---
+
+<section aria-labelledby={titleId} {...attrs}>
+  <h2 id={titleId} tabindex="-1">
+    <slot name="icon" /> <span>{title}</span>
+  </h2>
+  <slot />
+</section>
+
+<style>
+  section {
+    border-top: 1px solid var(--rule);
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-block: 20px;
+  }
+  h2 :global(svg) {
+    color: var(--accent);
+  }
+</style>

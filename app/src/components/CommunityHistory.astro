@@ -1,0 +1,207 @@
+---
+import { ChevronDown } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
+---
+
+<template id="community-history">
+  <nav class="community-history" aria-label="Edition history">
+    <a class="text-link" data-newest hidden></a>
+    <details>
+      <summary>
+        <span></span>
+        <ChevronDown aria-hidden="true" size={18} />
+      </summary>
+      <form class="community-row" action="/community/" autocomplete="off">
+        <input type="hidden" name="edition" />
+        <label>
+          <span>Compare with</span>
+          <select name="compare"></select>
+        </label>
+        <Button type="submit">Show changes</Button>
+      </form>
+      <ol></ol>
+    </details>
+  </nav>
+</template>
+<template id="community-edition">
+  <li>
+    <a>
+      <span>
+        <span data-label></span>
+        <span data-latest hidden>
+          Latest
+        </span>
+      </span>
+      <time></time>
+    </a>
+  </li>
+</template>
+
+<style>
+  nav {
+    border-block: 1px solid var(--line);
+    font-size: var(--item-size);
+  }
+  nav > a {
+    display: inline-flex;
+    float: right;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+  }
+  form {
+    clear: both;
+    padding-block: 8px 12px;
+  }
+  [data-latest] {
+    margin-left: 6px;
+    font-size: var(--meta-size);
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    color: var(--accent);
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  [open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  ol {
+    max-height: min(360px, 50dvh);
+    margin-block: 0;
+    padding: 6px;
+    overflow-y: auto;
+    list-style: none;
+  }
+  li a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 16px;
+    min-height: 46px;
+    padding: 8px 12px;
+    border-radius: var(--control-radius);
+    font-size: var(--item-size);
+  }
+  li a:hover {
+    color: var(--accent);
+    background: var(--tint);
+  }
+  li [aria-current] {
+    font-weight: var(--weight-strong);
+    color: var(--accent);
+    border-color: currentColor;
+    background: var(--tint);
+  }
+  time {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
+    font-size: var(--item-size);
+  }
+  select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: var(--item-size);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--control-radius);
+  }
+  button {
+    min-height: 44px;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import {
+    editionLabel,
+    editionLink,
+    publishedOn,
+    showDate,
+  } from "../features/editions.js";
+
+  const clone = (name) =>
+    document
+      .getElementById(`community-${name}`)
+      .content.firstElementChild.cloneNode(true);
+
+  // The API lists the newest edition first.
+  function mount(article, history, current, compared) {
+    if (history.length < 2) return;
+
+    const nav = clone("history");
+    article.querySelector(":scope > header").after(nav);
+
+    const [latest] = history;
+    const newest = nav.querySelector("[data-newest]");
+    newest.hidden = current === latest;
+    newest.href = editionLink(latest.id);
+    newest.textContent = `Read latest (edition ${latest.number})`;
+    nav.querySelector("summary span").textContent =
+      `History (${history.length})`;
+
+    const list = nav.querySelector("ol");
+    const form = nav.querySelector("form");
+    const select = form.querySelector("select");
+    form.querySelector("[name=edition]").value = current.id;
+    select.setAttribute(
+      "aria-label",
+      `Compare with (reading edition ${current.number})`,
+    );
+
+    for (const edition of history) {
+      const row = clone("edition");
+      const link = row.querySelector("a");
+      link.href = editionLink(edition.id);
+      link.querySelector("[data-label]").textContent = editionLabel(edition);
+      link.querySelector("[data-latest]").hidden = edition !== latest;
+      showDate(link.querySelector("time"), edition.published_at);
+      list.append(row);
+
+      if (edition === current) {
+        link.setAttribute("aria-current", "page");
+        continue;
+      }
+
+      select.add(
+        new Option(
+          `Edition ${edition.number} · ${publishedOn(edition.published_at)}`,
+          edition.id,
+        ),
+      );
+    }
+
+    // Start with the edition just before this one, or just after the first.
+    const index = history.indexOf(current);
+    const nearest = history[index + 1] ?? history[index - 1];
+    select.value = (compared ?? nearest).id;
+  }
+
+  function markVerified(root, edition) {
+    const label = root.querySelector(
+      '.community-history [aria-current="page"] [data-label]',
+    );
+
+    if (label) label.textContent = editionLabel(edition);
+  }
+
+  provide("CommunityHistory", { mount, markVerified });
+</script>

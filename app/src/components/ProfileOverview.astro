@@ -1,0 +1,285 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="profile-overview-template">
+  <div data-overview>
+    <Notice data-load>
+      Loading your profile…
+      <Button slot="action" hidden>
+        Try again
+      </Button>
+    </Notice>
+    <div data-summary hidden>
+      <div class="profile-line">
+        <div>
+          <h2 data-name></h2>
+          <p class="muted" data-member-since></p>
+        </div>
+        <a class="text-link" data-community>
+          My community guides
+        </a>
+        <a class="text-link" data-catalogue>
+          My catalogue guides
+        </a>
+      </div>
+      <p data-bio></p>
+      <p data-roles></p>
+      <dl>
+        {[
+          ["community_guides", "Community guides"],
+          ["contributions", "Published revisions"],
+          ["verifications", "Editions verified by you"],
+          ["upvotes", "Guide upvotes"],
+          ["downvotes", "Guide downvotes"],
+        ].map(([key, label]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd data-stat={key}></dd>
+          </div>
+        ))}
+      </dl>
+      <details data-edit>
+        <summary>Edit profile</summary>
+        <form autocomplete="off" method="post">
+          <p class="muted">Your username, display name and bio are public.</p>
+          <label>
+            Display name
+            <input
+              name="display_name"
+              maxlength="50"
+              aria-describedby="display-name-hint"
+            />
+          </label>
+          <p class="muted" id="display-name-hint">
+            Leave blank to use your username.
+          </p>
+          <label>
+            Username
+            <input
+              name="username"
+              required
+              minlength="3"
+              maxlength="30"
+              pattern="[a-zA-Z0-9_\-]{3,30}"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="handle-rules"
+            />
+          </label>
+          <p class="muted" id="handle-rules">
+            3–30 letters (A–Z), numbers, hyphens or underscores.
+          </p>
+          <label>
+            Bio <textarea name="bio" maxlength="500" rows="4"></textarea>
+          </label>
+          <div class="profile-line">
+            <Button type="submit" class="primary">
+              Save profile
+            </Button>
+            <Button data-cancel>Cancel</Button>
+          </div>
+          <Notice data-save>
+            <Button slot="action" hidden>
+              Load saved profile
+            </Button>
+          </Notice>
+        </form>
+      </details>
+    </div>
+  </div>
+</template>
+
+<style>
+  [data-bio] {
+    white-space: pre-wrap;
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 32px;
+    margin: 0 0 8px;
+  }
+  dt {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  dd {
+    margin: 0;
+    font-size: var(--heading-size);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { accountRequest, profileChanged } from "../data/account.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function mount(content, owner) {
+    const panel = document
+      .getElementById("profile-overview-template")
+      .content.firstElementChild.cloneNode(true);
+    content.append(panel);
+    const summary = panel.querySelector("[data-summary]");
+    const loading = panel.querySelector("[data-load]");
+    const retry = loading.querySelector("button");
+    const edit = panel.querySelector("[data-edit]");
+    const form = edit.querySelector("form");
+    const { username, display_name, bio } = form.elements;
+    const submit = form.querySelector('[type="submit"]');
+    const status = form.querySelector("[data-save]");
+    const reload = status.querySelector("button");
+    let profile;
+
+    function populate() {
+      username.value = profile.username;
+      display_name.value = profile.display_name ?? "";
+      bio.value = profile.bio ?? "";
+      submit.disabled = true;
+      reload.hidden = true;
+      setNotice(status, "");
+    }
+
+    function show(saved) {
+      profile = saved;
+      populate();
+      panel.querySelector("[data-name]").textContent =
+        profile.display_name || profile.username;
+      panel.querySelector("[data-member-since]").textContent =
+        `@${profile.username} · Joined ${new Date(profile.created_at).toLocaleDateString()}`;
+      const about = panel.querySelector("[data-bio]");
+      about.hidden = !profile.bio;
+      about.textContent = profile.bio;
+      panel.querySelector("[data-community]").href = href("community", "", {
+        author: profile.username,
+      });
+      panel.querySelector("[data-catalogue]").href = href("explore", "", {
+        local: 1,
+        author: profile.username,
+      });
+      summary.hidden = false;
+    }
+
+    async function load() {
+      retry.hidden = true;
+      setNotice(loading, "Loading your profile…", "info");
+
+      try {
+        const { profile, roles, stats } = await accountRequest(
+          "/profile",
+          owner,
+        );
+
+        if (owner.signal.aborted) return;
+
+        show(profile);
+        const badges = panel.querySelector("[data-roles]");
+        badges.hidden = !roles.length;
+        badges.textContent = `Active roles: ${roles.join(", ")}`;
+        for (const value of panel.querySelectorAll("[data-stat]"))
+          value.textContent = stats[value.dataset.stat].toLocaleString();
+        setNotice(loading, "");
+      } catch (error) {
+        if (owner.signal.aborted) return;
+
+        retry.hidden = false;
+        setNotice(loading, error.message, "error");
+      }
+    }
+
+    function changes() {
+      const body = {};
+
+      for (const field of [username, display_name, bio]) {
+        if (field.value !== (profile[field.name] ?? ""))
+          body[field.name] = field.value || null;
+      }
+
+      return body;
+    }
+
+    retry.onclick = load;
+    reload.onclick = () => {
+      summary.hidden = true;
+      load();
+    };
+    form.oninput = () => {
+      if (!reload.hidden) return;
+
+      setNotice(status, "");
+      submit.disabled = !Object.keys(changes()).length;
+    };
+
+    const cancel = form.querySelector("[data-cancel]");
+    cancel.onclick = () => {
+      populate();
+      edit.open = false;
+      edit.querySelector("summary").focus();
+    };
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+
+      if (submit.disabled) return;
+
+      const body = { ...changes(), expected_updated_at: profile.updated_at };
+      const fromButton = document.activeElement === submit;
+      submit.disabled = cancel.disabled = true;
+      username.readOnly = display_name.readOnly = bio.readOnly = true;
+      setNotice(status, "Saving profile…", "info");
+
+      try {
+        const saved = await accountRequest("/profile", {
+          ...owner,
+          method: "PATCH",
+          body,
+        });
+
+        if (owner.signal.aborted) return;
+
+        show(saved);
+
+        setNotice(status, "Profile saved.", "success");
+
+        if ("username" in body || "display_name" in body) profileChanged();
+      } catch (error) {
+        if (owner.signal.aborted) return;
+
+        const stale = error.status === 412;
+        reload.hidden = !stale;
+        submit.disabled = stale;
+        setNotice(
+          status,
+          stale
+            ? "Your profile changed elsewhere. Copy any edits before you load the saved profile."
+            : error.status === 409
+              ? "That username is taken. Choose another."
+              : error.message,
+          "error",
+        );
+      } finally {
+        cancel.disabled = false;
+        username.readOnly = display_name.readOnly = bio.readOnly = false;
+
+        if (!owner.signal.aborted) {
+          if (fromButton && document.activeElement === document.body) {
+            const target = !reload.hidden
+              ? reload
+              : submit.disabled
+                ? cancel
+                : submit;
+            target.focus({ preventScroll: true });
+          }
+
+          status.scrollIntoView({ block: "nearest" });
+        }
+      }
+    };
+    load();
+  }
+
+  provide("ProfileOverview", { mount });
+</script>

@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"time">;
+---
+
+<time {...Astro.props}></time>
+
+<style>
+  time {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font: var(--weight-regular) var(--meta-size) var(--mono);
+    margin-bottom: 8px;
+  }
+  time::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px dashed var(--rule);
+  }
+</style>

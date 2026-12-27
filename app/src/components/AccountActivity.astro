@@ -1,0 +1,118 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="account-activity-template">
+  <details data-activity>
+    <summary>Account activity</summary>
+    <ol></ol>
+    <Notice />
+    <Button hidden>Show more</Button>
+  </details>
+</template>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ol :global(li) {
+    display: grid;
+    gap: 2px;
+    padding-block: 10px;
+    border-top: 1px solid var(--line);
+  }
+  ol :global(li span) {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { accountRequest } from "../data/account.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function activityLink(item) {
+    switch (item.kind) {
+      case "edition":
+      case "verification":
+        return href("community", "", { edition: item.id });
+      case "map":
+        return href("maps", "", { account: item.id });
+      case "guide":
+        if (item.status === "draft")
+          return href("write", "", { account: item.id });
+        if (item.base_slug && item.variant)
+          return href("guide", item.base_slug, {
+            variant: item.variant,
+            local: 1,
+          });
+    }
+  }
+
+  function mount(content, owner) {
+    const panel = document
+      .getElementById("account-activity-template")
+      .content.firstElementChild.cloneNode(true);
+    content.append(panel);
+    const notice = panel.querySelector(".notice");
+    const list = panel.querySelector("ol");
+    const more = panel.querySelector("button");
+    let cursor = "";
+
+    async function load() {
+      more.disabled = true;
+      setNotice(notice, "Loading activity…", "info");
+      try {
+        const page = await accountRequest(`/profile/activity${cursor}`, owner);
+
+        if (owner.signal.aborted) return;
+
+        for (const item of page.items) {
+          const row = document.createElement("li");
+          const meta = document.createElement("span");
+          meta.textContent = `${new Date(item.at).toLocaleDateString()} · ${item.kind} · ${item.status}`;
+          const url = activityLink(item);
+          const title = document.createElement(url ? "a" : "p");
+          title.textContent = item.title || "Untitled";
+
+          if (url) {
+            title.className = "text-link";
+            title.href = url;
+          }
+          row.append(meta, title);
+          list.append(row);
+        }
+
+        more.hidden = !page.more;
+
+        if (page.more) {
+          const { at, id, kind } = page.items.at(-1);
+          cursor = `?${new URLSearchParams({ before: at, id, kind })}`;
+          more.textContent = "Show more";
+        }
+        setNotice(
+          notice,
+          list.childElementCount ? "" : "No account activity yet.",
+        );
+      } catch (error) {
+        if (owner.signal.aborted) return;
+
+        setNotice(notice, error.message, "error");
+        more.hidden = false;
+        more.textContent = "Try again";
+      } finally {
+        more.disabled = false;
+      }
+    }
+
+    more.onclick = load;
+    panel.addEventListener("toggle", load, { once: true });
+  }
+
+  provide("AccountActivity", { mount });
+</script>

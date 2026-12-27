@@ -1,0 +1,113 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="community-verification">
+  <section class="community-decision" hidden aria-label="Verification">
+    <p>
+      Verification applies only to this edition. It does not add the guide to an
+      official path.
+    </p>
+    <form autocomplete="off">
+      <label>
+        <input type="checkbox" required />I checked <strong></strong> against
+        the{" "}
+        <a
+          class="text-link"
+          href="https://app.bluelearn.org/browse?q=bluelearn+content+standards"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          Bluelearn Content Standards
+        </a>
+        . It meets the standards.
+      </label>
+      <Button class="primary" type="submit" disabled>
+        Verify edition
+      </Button>
+    </form>
+  </section>
+  <Notice data-verification />
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { accountRequest, watchAccount } from "../data/account.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function mount({ root, signal }, article, edition, markVerified) {
+    root
+      .querySelector(".community-page")
+      .append(
+        document
+          .getElementById("community-verification")
+          .content.cloneNode(true),
+      );
+    const panel = root.querySelector(".community-decision");
+    const notice = root.querySelector("[data-verification]");
+    const form = panel.querySelector("form");
+    const check = form.querySelector("input");
+    const submit = form.querySelector("button");
+    form.querySelector("strong").textContent =
+      `${article.title} · Edition ${edition.number}`;
+    submit.textContent = `Verify edition ${edition.number}`;
+    check.onchange = () => {
+      submit.disabled = !check.checked;
+    };
+    let active;
+    let verified = false;
+
+    watchAccount((user) => {
+      active = user;
+      panel.hidden =
+        verified ||
+        !user?.roles.includes("verifier") ||
+        user.username === article.author;
+      check.checked = false;
+      submit.disabled = true;
+      check.disabled = false;
+    }, signal);
+
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+
+      if (panel.hidden || !check.checked || submit.disabled) return;
+
+      const verifier = active;
+      check.disabled = submit.disabled = true;
+      setNotice(notice, "");
+
+      try {
+        await accountRequest(`/community/${edition.id}/verify`, {
+          method: "POST",
+          userId: verifier.id,
+          signal,
+          body: { standards_checked: true },
+        });
+
+        if (signal.aborted) return;
+
+        verified = true;
+        panel.hidden = true;
+        root.querySelector("[data-mark]").hidden = false;
+        markVerified(root, { ...edition, verified_at: true });
+        setNotice(notice, `Edition ${edition.number} verified.`, "success");
+        notice.tabIndex = -1;
+        notice.focus();
+      } catch (error) {
+        if (signal.aborted || (active && active !== verifier)) return;
+
+        check.disabled = check.checked = false;
+        const messages = {
+          403: "Only another account with the verifier role can verify this edition.",
+          404: "This edition is not public. Return to Community to choose another.",
+          409: "This edition was already verified. Reload the page for its current status.",
+        };
+        setNotice(notice, messages[error.status] || error.message, "error");
+      }
+    };
+  }
+
+  provide("CommunityVerification", { mount });
+</script>
