@@ -837,6 +837,89 @@ paths:
       responses:
         "200": { description: "Publish the confirmed edition without a review queue." }
         default: { $ref: "#/components/responses/Refusal" }
+  /community/drafts/{id}/submit:
+    post:
+      summary: Submit the previewed edition privately for verification.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - $ref: "#/components/parameters/Write"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, confirmation, public_for_all, standards_checked, prerequisites, next]
+              properties:
+                version: { type: integer, minimum: 1 }
+                confirmation: { type: string, format: uuid }
+                public_for_all: { const: true }
+                standards_checked: { const: true }
+                prerequisites: { type: array, items: { type: string } }
+                next: { type: array, items: { type: string } }
+      responses:
+        "200": { description: "New review case ID." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /submissions:
+    get:
+      summary: List my verification submissions and reviewer feedback.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+      responses:
+        "200": { description: "Submission titles, status, draft IDs and decisions." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /review:
+    get:
+      summary: List open verification cases and assignments for reviewers.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+      responses:
+        "200": { description: "Open cases." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /review/{id}:
+    get:
+      summary: Read an edition and its proposed placement as author or reviewer.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: "Private edition and current review status." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /review/{id}/claim:
+    post:
+      summary: Claim an available review seat.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - $ref: "#/components/parameters/Write"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: "Seat assigned." }
+        default: { $ref: "#/components/responses/Refusal" }
+  /review/{id}/decision:
+    post:
+      summary: Record a review and the final guide placement.
+      parameters:
+        - $ref: "#/components/parameters/Account"
+        - $ref: "#/components/parameters/Write"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision, note, prerequisites, next]
+              properties:
+                decision: { enum: [approve, reject, changes] }
+                note: { type: string, maxLength: 2000, description: Required unless approving. }
+                prerequisites: { type: array, items: { type: string } }
+                next: { type: array, items: { type: string } }
+      responses:
+        "204": { description: "Decision recorded." }
+        default: { $ref: "#/components/responses/Refusal" }
   /community/{edition}/verify:
     parameters:
       - $ref: "#/components/parameters/Account"

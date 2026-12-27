@@ -84,6 +84,8 @@ export async function access(audit: Audit) {
       ('reader_guides'), ('reader_guide'), ('reader_status'), ('vote'),
       ('delete_drafts'), ('preview_draft'), ('publish_draft'), ('community'), ('community_edition'),
       ('community_file'), ('guide_image'), ('verify_edition'), ('edition_draft'),
+      ('submit_draft'), ('my_submissions'), ('review_queue'), ('review_detail'),
+      ('claim_review'), ('decide_review'),
       ('guide'), ('guide_variant'), ('guide_variants'), ('guide_walkthrough'), ('find_edition'), ('path'),
       ('path_contributors'), ('path_revisions'), ('profile_page'), ('catalogue_file'), ('map_edges'),
       ('public_image'), ('board_sharing'), ('change_board_link'), ('invite_board'),

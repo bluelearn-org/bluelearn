@@ -1,6 +1,7 @@
 ---
 import { HardDrive, Plus, User } from "@lucide/astro";
 import DraftEntries from "./DraftEntries.astro";
+import CommunityArticle from "./CommunityArticle.astro";
 import PageHeading from "./PageHeading.astro";
 import Notice from "../primitives/Notice.astro";
 ---
@@ -64,11 +65,41 @@ import Notice from "../primitives/Notice.astro";
           </fieldset>
         </form>
       </section>
+      <section data-submissions hidden>
+        <h2>Verification</h2>
+        <Notice tone="error" />
+        <div data-submission-list></div>
+        <template data-submission>
+          <details name="submission">
+            <summary><strong></strong><span class="eyebrow"></span></summary>
+            <p data-feedback hidden></p>
+            <a class="text-link bp-forward" hidden>Edit draft</a>
+            <Notice tone="info" />
+            <CommunityArticle />
+          </details>
+        </template>
+      </section>
     </div>
   </div>
 </template>
 
 <style>
+  [data-submissions] {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+  [data-submissions] summary {
+    cursor: pointer;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  [data-submissions] summary span {
+    margin-inline-start: 12px;
+    color: var(--accent);
+  }
+  [data-feedback] {
+    white-space: pre-wrap;
+  }
   .draft-shelves {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

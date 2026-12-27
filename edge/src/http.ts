@@ -64,6 +64,7 @@ type Kinds = {
   boolean: boolean;
   number: number;
   object: JsonObject;
+  strings: string[];
   "string|null": string | null;
 };
 type Shape = Record<string, keyof Kinds>;
@@ -74,6 +75,8 @@ const isObject = (value: unknown): value is JsonObject =>
 
 function fits(value: Json, kind?: keyof Kinds) {
   if (kind === "object") return isObject(value);
+  if (kind === "strings")
+    return Array.isArray(value) && value.every((item) => typeof item === "string");
   if (kind === "string|null" && value === null) return true;
 
   return typeof value === (kind === "string|null" ? "string" : kind);

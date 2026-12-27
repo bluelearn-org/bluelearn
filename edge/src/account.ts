@@ -8,6 +8,7 @@ import type { HonoEnv, Route } from "./http";
 import { identity } from "./identity";
 import { personal } from "./personal";
 import { reading } from "./reading";
+import { review } from "./review";
 import { sharingRoutes } from "./sharing";
 import { openSession } from "./supabase";
 
@@ -20,6 +21,7 @@ const ROUTES: Route[] = [
   ...personal,
   ...reading,
   ...sharingRoutes,
+  ...review,
 ];
 
 const DEFAULT_LIMIT = 8 * 1024;

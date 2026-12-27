@@ -1,10 +1,71 @@
+import { href } from "../../shared.js";
 import { accountRequest, getAccount, watchAccount } from "../data/account.js";
 import { setNotice } from "../primitives/notice.js";
 import { openSignIn } from "./account-dialog.js";
 import { draftName, fillDraftLinks } from "./draft-links.js";
 
+const outcomes = {
+  pending: "Pending",
+  in_review: "In review",
+  approved: "Approved",
+  rejected: "Rejected",
+  changes: "Changes requested",
+};
+
+async function showSubmissions(section, options) {
+  const notice = section.querySelector(".notice");
+  const list = section.querySelector("[data-submission-list]");
+  const template = section.querySelector("[data-submission]");
+  const { signal } = options;
+  setNotice(notice, "");
+  let items;
+  try {
+    items = await accountRequest("/submissions", options);
+  } catch (error) {
+    if (signal.aborted) return;
+    section.hidden = false;
+    setNotice(notice, error.message, "error");
+    return;
+  }
+  if (signal.aborted || !items.length) return;
+  section.hidden = false;
+  for (const item of items) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    row.querySelector("strong").textContent = item.title;
+    row.querySelector("summary span").textContent = outcomes[item.status];
+    if (item.note) {
+      const note = row.querySelector("[data-feedback]");
+      note.hidden = false;
+      note.textContent = item.note;
+    }
+    if (item.draft_id) {
+      const edit = row.querySelector("a");
+      edit.href = href("write", "", { account: item.draft_id });
+      edit.hidden = false;
+    }
+    row.ontoggle = async () => {
+      if (!row.open) return;
+      row.ontoggle = null;
+      const status = row.querySelector(".notice");
+      setNotice(status, "Opening submission…", "info");
+      try {
+        const [detail, { renderReviewArticle }] = await Promise.all([
+          accountRequest(`/review/${item.id}`, options),
+          import("./review-article.js"),
+        ]);
+        if (signal.aborted) return;
+        const loaded = await renderReviewArticle(row.querySelector("article"), detail, signal);
+        setNotice(status, loaded ? "" : "Some images could not load.", "error");
+      } catch (error) {
+        if (!signal.aborted) setNotice(status, error.message, "error");
+      }
+    };
+    list.append(row);
+  }
+}
 export function mountAccountDrafts({ root, signal }) {
   const section = root.querySelector("[data-account-drafts]");
+  const submissions = root.querySelector("[data-submissions]");
   const heading = section.querySelector("h2 span");
   const list = section.querySelector("nav");
   const notice = section.querySelector(".notice");
@@ -27,6 +88,8 @@ export function mountAccountDrafts({ root, signal }) {
 
   async function show(user, error, receipt) {
     pending?.abort();
+    submissions.hidden = true;
+    submissions.querySelector("[data-submission-list]").replaceChildren();
     list.hidden = true;
     manage.hidden = true;
     manage.onclick = null;
@@ -67,6 +130,7 @@ export function mountAccountDrafts({ root, signal }) {
     status.textContent = "Loading drafts…";
     pending = new AbortController();
     const request = AbortSignal.any([signal, pending.signal]);
+    showSubmissions(submissions, { userId: user.id, signal: request });
 
     try {
       const drafts = await accountRequest("/drafts", {

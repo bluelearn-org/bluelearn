@@ -1,0 +1,59 @@
+---
+import { X } from "@lucide/astro";
+---
+
+<div class="guide-placement">
+  {
+    [
+      ["prerequisites", "Prerequisites"],
+      ["next", "Next guides"],
+    ].map(([name, label]) => (
+      <div>
+        <label>
+          {label}
+          <select name={name}>
+            <option value="">Add a Verified guide…</option>
+          </select>
+        </label>
+        <div role="group" aria-label={`Selected ${label.toLowerCase()}`} />
+      </div>
+    ))
+  }
+  <template>
+    <button class="btn" type="button">
+      <span></span>
+      <X size={16} aria-hidden="true" />
+    </button>
+  </template>
+</div>
+
+<style>
+  .guide-placement {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    min-height: 44px;
+    padding-inline: 10px;
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  [role="group"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+</style>

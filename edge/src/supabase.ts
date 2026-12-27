@@ -283,8 +283,23 @@ export function keepSession(c: Context<HonoEnv>, grant: Grant) {
   );
 }
 
-export const dropSession = (c: Context<HonoEnv>) =>
+export function dropSession(c: Context<HonoEnv>) {
   deleteCookie(c, service(c).cookie, cookieOptions(c));
+  deleteCookie(c, service(c).cookie, { ...cookieOptions(c), path: "/review" });
+}
+
+// The refresh cookie stays on /account. Only the short-lived access token
+// accompanies a review document request; the database checks it each time.
+export function allowReviewPage(c: Context<HonoEnv>) {
+  const access = c.var.token!;
+  setCookie(c, service(c).cookie, access, {
+    ...cookieOptions(c),
+    path: "/review",
+    httpOnly: true,
+    sameSite: "Lax",
+    maxAge: Math.max(0, claims(access)!.exp - Math.ceil(Date.now() / 1000) - EARLY_SECONDS),
+  });
+}
 
 // This only names the reader and the renewal time. Supabase checks the
 // signature before it answers anything.

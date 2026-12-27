@@ -12,6 +12,7 @@ export const pages = {
   library: "Library",
   maps: "My maps",
   drafts: "Drafts",
+  review: "Review guides",
   history: "Reading history",
   notifications: "Notifications",
   settings: "Settings",

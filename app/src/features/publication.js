@@ -3,7 +3,8 @@ import { href } from "../../shared.js";
 import { accountRequest } from "../data/account.js";
 import { expectEdition } from "../data/api.js";
 import { editionImages } from "../data/images.js";
-import { setNotice } from "../primitives/notice.js";
+import { passNotice, setNotice } from "../primitives/notice.js";
+import { mountGuidePlacement } from "./guide-placement.js";
 import { fillArticle, hasHiddenText } from "./community-article.js";
 import { mountComparison } from "./edition-history.js";
 import { editionLink } from "./editions.js";
@@ -171,12 +172,16 @@ async function disclose(ctx, panel, preview, stored, signal) {
 export function mountPublication(ctx, { user, signal, draft }, remote) {
   const { root } = ctx;
   const offer = root.querySelector("[data-publication]");
-  const open = offer.querySelector("[data-public-preview]");
+  const verify = offer.querySelector("[data-verification-preview]");
+  const community = offer.querySelector("[data-public-preview]");
   const warning = offer.querySelector("[data-preview-error]");
   const published = offer.querySelector("[data-published]");
   const panel = root.querySelector("[data-disclosure]");
   const form = panel.querySelector("form");
-  const confirm = form.querySelector("input");
+  const confirm = form.querySelector("[data-permission]");
+  const verification = form.querySelector("[data-verification]");
+  const standards = form.querySelector("[data-standards]");
+  const guidelines = verification.querySelector("details");
   const publish = form.querySelector('[type="submit"]');
   const error = panel.querySelector("[data-publish-error]");
   const change = panel.querySelector("[data-moved]");
@@ -192,6 +197,9 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
       signal,
     });
   let consent;
+  let opener;
+  let placement;
+  let suggestedPath;
   offer.hidden = false;
   // A comparison is part of this preview and has no page of its own to close.
   panel.querySelector("[data-close]").hidden = true;
@@ -200,7 +208,10 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
     for (const node of controls) node.hidden = visible;
 
     panel.hidden = !visible;
-    confirm.checked = false;
+    confirm.checked = standards.checked = guidelines.open = false;
+    verification.disabled = verification.hidden = opener !== verify;
+    form.querySelector("[data-community-only]").hidden = opener === verify;
+    publish.textContent = opener.textContent.trim();
     publish.disabled = true;
     setNotice(error, "");
     setNotice(change, "");
@@ -212,13 +223,17 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
       consent = null;
       clearComparison(panel);
       panel.querySelector(".prose").replaceChildren();
-      open.focus();
+      opener.focus();
     }
   }
 
   for (const button of back) button.onclick = () => show(false);
-  confirm.onchange = () => {
-    publish.disabled = !confirm.checked;
+  function agreed() {
+    return confirm.checked && (opener !== verify || standards.checked);
+  }
+
+  confirm.onchange = standards.onchange = () => {
+    publish.disabled = !agreed();
   };
 
   async function preparePreview() {
@@ -243,9 +258,32 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
       expectEdition(preview.published);
       published.href = editionLink(preview.published);
       published.hidden = false;
-      setNotice(warning, "This saved version is already public.", "info");
+      setNotice(
+        warning,
+        opener === verify
+          ? "This version is public. Edit the draft before submitting a new version for verification."
+          : "This saved version is already public.",
+        "info",
+      );
       published.focus();
       return;
+    }
+
+    if (opener === verify) {
+      if (!preview.article.subjects.length)
+        throw new Error(
+          "Choose at least one subject before submitting for verification.",
+        );
+
+      const path = draft.placement;
+      if (!placement || path !== suggestedPath) {
+        const between = path?.mode === "between";
+        placement = mountGuidePlacement(panel, ctx.guides, {
+          prerequisites: between ? [path.first] : [],
+          next: between ? [path.second] : [],
+        });
+        suggestedPath = path;
+      }
     }
 
     const images = await disclose(ctx, panel, preview, draft.images, signal);
@@ -285,7 +323,8 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
     );
   }
 
-  open.onclick = async () => {
+  verify.onclick = community.onclick = async (event) => {
+    opener = event.currentTarget;
     published.hidden = true;
     if (!draft.title.trim() || !draft.body.trim()) {
       setNotice(
@@ -295,26 +334,24 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
       );
       return;
     }
-    open.disabled = true;
-    open.textContent = "Preparing preview…";
+    verify.disabled = community.disabled = true;
     const toggle = root.querySelector(".bpw-toggle");
     toggle.disabled = true;
-    setNotice(warning, "");
+    setNotice(warning, "Preparing preview…", "info");
 
     try {
-      await preparePreview();
+      if (await preparePreview()) setNotice(warning, "");
     } catch (failure) {
       if (!signal.aborted) setNotice(warning, message(failure), "error");
     } finally {
-      open.disabled = toggle.disabled = false;
-      open.textContent = "Review and publish";
+      verify.disabled = community.disabled = toggle.disabled = false;
     }
   };
 
   form.onsubmit = async (event) => {
     event.preventDefault();
 
-    if (!consent || !confirm.checked || publish.disabled) return;
+    if (!consent || !agreed() || publish.disabled) return;
     if (consent.version !== remote.revision()) {
       setNotice(error, stale);
       return;
@@ -322,10 +359,25 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
 
     for (const button of back) button.disabled = true;
     publish.disabled = confirm.disabled = true;
-    publish.textContent = "Publishing…";
+    const submitting = opener === verify;
+    verification.disabled = true;
+    publish.textContent = submitting ? "Submitting…" : "Publishing…";
     setNotice(error, "");
 
     try {
+      if (submitting) {
+        await post("submit", {
+          ...consent,
+          public_for_all: true,
+          standards_checked: true,
+          ...placement(),
+        });
+        signal.throwIfAborted();
+        passNotice("Submitted for verification.", "success");
+        navigate(href("drafts"));
+        return;
+      }
+
       const result = await post("publish", {
         ...consent,
         public_for_all: true,
@@ -339,7 +391,24 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
 
       for (const button of back) button.disabled = false;
       confirm.checked = confirm.disabled = false;
-      publish.textContent = "Publish to Community";
+      verification.disabled = !submitting;
+      publish.textContent = opener.textContent.trim();
+
+      if (submitting && failure.status === 409) {
+        setNotice(
+          error,
+          "Check Drafts for an open submission or a newer version before trying again.",
+        );
+        return;
+      }
+
+      if (submitting && failure.status === 422) {
+        setNotice(
+          error,
+          "Check the subjects, Verified guide choices and public references before submitting.",
+        );
+        return;
+      }
 
       if (failure.status === 412) {
         try {
@@ -355,7 +424,9 @@ export function mountPublication(ctx, { user, signal, draft }, remote) {
         error,
         failure.status
           ? message(failure)
-          : "Couldn’t confirm publication. Check Community or reopen the preview before trying again. Your draft is still saved.",
+          : submitting
+            ? "Couldn’t confirm submission. Check Drafts before trying again."
+            : "Couldn’t confirm publication. Check Community or reopen the preview before trying again. Your draft is still saved.",
       );
     }
   };

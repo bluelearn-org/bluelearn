@@ -6,11 +6,16 @@ import WriterPreview from "./WriterPreview.astro";
 import PageHeading from "./PageHeading.astro";
 import WritingGuidelines from "./WritingGuidelines.astro";
 import ReviewTopics from "./ReviewTopics.astro";
+import GuidePlacement from "./GuidePlacement.astro";
 import DraftMap from "./DraftMap.astro";
 import CommunityArticle from "./CommunityArticle.astro";
 import EditionChange from "./EditionChange.astro";
 import EditionComparison from "./EditionComparison.astro";
 
+const verified =
+  "A verifier reviews this edition before it becomes public. Follow its progress in Drafts.";
+const community =
+  "Anyone can read this edition immediately. It won’t go to a verifier.";
 ---
 
 <template id="check-template">
@@ -84,14 +89,27 @@ import EditionComparison from "./EditionComparison.astro";
           </section>
           <WritingGuidelines />
           <section class="community-publish">
-            <p>Community guides go live immediately. Reviewers can add them to the Verified catalogue.</p>
             <p class="bpw-private" data-device-only>
-              Save to your account, then open that copy to publish.
+              Save to your account, then open that copy to submit or publish.
             </p>
             <div data-publication hidden>
-              <button type="button" class="btn primary" data-public-preview>
-                Review and publish
-              </button>
+              <p>Choose a preview before you confirm.</p>
+              <div class="publication-lane">
+                <button
+                  type="button"
+                  class="btn primary"
+                  data-verification-preview
+                >
+                  Submit for Verification
+                </button>
+                <p>{verified}</p>
+              </div>
+              <div class="publication-lane">
+                <button type="button" class="btn primary" data-public-preview>
+                  Publish to Community
+                </button>
+                <p>{community}</p>
+              </div>
               <Notice data-preview-error tone="error" />
               <a class="text-link" data-published hidden>
                 Read published edition
@@ -121,11 +139,29 @@ import EditionComparison from "./EditionComparison.astro";
         </details>
         <p data-answer hidden>
           Also answers{" "}
-          <a class="text-link"></a>.
+          <a class="text-link"></a> when published.
         </p>
         <form data-confirm-public>
+          <fieldset data-verification hidden disabled>
+            <legend>Submit for Verification</legend>
+            <p>{verified}</p>
+            <p>
+              Optional: suggest where this fits in the Verified map (verifiers
+              can adjust it).
+            </p>
+            <GuidePlacement />
+            <p>Open the Quick Guidelines and agree at the end.</p>
+            <WritingGuidelines>
+              <label>
+                <input type="checkbox" data-standards required />
+                I’ve read the Quick Guidelines and agree to follow them.
+              </label>
+            </WritingGuidelines>
+          </fieldset>
+          <p data-community-only>{community}</p>
           <p id="publication-scope">
-            Your byline and this edition stay public even if you republish or delete the draft. Notes and maps stay private.
+            Once published, your byline and this edition stay public even if you
+            republish or delete the draft. Notes and maps stay private.
           </p>
           <p data-revision-warning hidden>
             This edition won’t replace the official guide or inherit verification.
@@ -134,6 +170,7 @@ import EditionComparison from "./EditionComparison.astro";
             <input
               type="checkbox"
               required
+              data-permission
               aria-describedby="publication-scope"
             />
             I have permission to publish under the terms of service, and this edition is suitable for all ages.
@@ -152,6 +189,32 @@ import EditionComparison from "./EditionComparison.astro";
     </div>
   </div>
 </template>
+
+<style>
+  .publication-lane .btn {
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+  }
+  .publication-lane p {
+    color: var(--muted);
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  [data-verification] {
+    border: 0;
+    min-width: 0;
+    padding: 0;
+  }
+  [data-verification] legend {
+    font-size: var(--heading-size);
+    font-weight: 550;
+  }
+  [data-verification] > :not(legend),
+  [data-verification] label {
+    margin-top: 12px;
+  }
+</style>
 <EditionChange />
 <template id="check-missing">
   <div class="boot">
