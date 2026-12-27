@@ -1,14 +1,8 @@
 import { navigate } from "astro:transitions/client";
 import { newestFirst, subjectGroups } from "../../catalogue.js";
-import { passNotice, resolveNotice, setNotice } from "../primitives/notice.js";
+import { prepareLanding } from "../atlas/landing.js";
 import { catalogueSearch } from "./catalogue-search.js";
-import { mountMap } from "./map-stage.js";
 import { bindSearch, guideLink, rank, search, subjectLink } from "./search.js";
-import { get } from "../data/api.js";
-import { nearLinks } from "./near-links.js";
-import { addNear, readMap, readWalkthrough } from "../data/graph.js";
-import { subjectMap } from "../data/subject-map.js";
-import { mapVariant } from "../data/map-variant.js";
 import { esc, forward, href, icon } from "../../shared.js";
 
 const featured = [
@@ -24,126 +18,6 @@ const drawings = [
   `<path d="M5 13h40v30H5zM5 21h40M11 17h2m2 0h2m-6 10h12v10H11zM27 27h12M27 32h12M27 37h8"/>`,
 ];
 const scopeKinds = { maps: "path", guides: "guide" };
-
-// The results that open a window on the map, by kind. Other results leave the page.
-const windows = {
-  async path({ slug }, { guides }, signal) {
-    const { objective, snapshot } = await get(
-      `/objectives/${encodeURIComponent(slug)}`,
-      signal,
-    );
-    const model = readMap(snapshot, guides);
-
-    return {
-      label: `Map of ${objective.title}`,
-      full: href("map", slug),
-      model,
-      selected: model.items[0],
-      link: (item) =>
-        item.slug
-          ? guideLink({
-              slug: item.slug,
-              variant: item.guide?.variant,
-              path: slug,
-              node: item.id,
-            })
-          : href("map", slug, { node: item.id }),
-    };
-  },
-  async guide({ slug, variant }, { guides }, signal) {
-    const [walkthrough, alternate] = await Promise.all([
-      get(`/guides/${encodeURIComponent(slug)}/walkthrough`, signal),
-      variant && mapVariant(slug, variant, signal),
-    ]);
-    let model = readWalkthrough(walkthrough, guides);
-    const selected = model.items.find((item) => item.slug === slug);
-
-    if (!selected) throw new Error("Guide missing from walkthrough.");
-
-    if (alternate) {
-      selected.title = alternate.title;
-      selected.guide = alternate;
-    }
-
-    // A guide with no connection shows its near guides. Only this asks for the model.
-    if (model.items.length === 1) {
-      const others = guides.filter((guide) => guide.slug !== slug);
-      const connected = new Set(others.map((guide) => guide.slug));
-      const { links } = await nearLinks(guides, connected, { signal });
-
-      if (links.length) model = addNear(model, links, guides);
-    }
-
-    return {
-      label: `Path to ${selected.title}`,
-      full: href("map", "world", { node: slug, variant }),
-      model,
-      selected,
-      link: (item) =>
-        guideLink({
-          slug: item.slug,
-          variant: item === selected ? variant : null,
-        }),
-    };
-  },
-  // A subject map needs every path: a path can hold a subject's guide untagged.
-  async subject({ slug }, { guides, subjects, objectives }, signal) {
-    const subject = subjects.find((entry) => entry.slug === slug);
-
-    if (!subject) throw new Error(`Unknown subject: ${slug}`);
-
-    const paths = await Promise.all(
-      objectives.map((path) =>
-        get(`/objectives/${encodeURIComponent(path.slug)}`, signal),
-      ),
-    );
-    const model = subjectMap(subject, guides, paths);
-    // The first path can start with a guide from a different subject.
-    const first = model.items.find((item) =>
-      item.guide?.tags.some((tag) => tag.slug === slug),
-    );
-
-    return {
-      label: `Map of ${subject.name}`,
-      full: href("map", "world", {
-        node: first?.slug,
-        variant: first?.guide.variant,
-      }),
-      model,
-      study: { tree: true },
-      selected: model.items[0],
-      link(item) {
-        if (item.path) return href("map", item.path.slug);
-        if (!item.slug) return subjectLink(subject);
-
-        return guideLink({
-          slug: item.slug,
-          variant: item.guide.variant,
-          path: item.parent?.path?.slug,
-          node: item.node,
-        });
-      },
-    };
-  },
-};
-
-function opens({ kind, item }) {
-  if (!Object.hasOwn(windows, kind)) return;
-
-  return { kind, slug: item.slug, variant: item.variant };
-}
-
-function addressed(params) {
-  const kind = Object.keys(windows).find((name) => params.has(name));
-
-  if (!kind) return;
-
-  return { kind, slug: params.get(kind), variant: params.get("variant") };
-}
-
-// Closing a window steps Back, and the router draws Home again. The new Home
-// gives the focus back to the search field.
-let refocus = false;
 
 function modified(event) {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
@@ -196,7 +70,7 @@ export function render(ctx) {
     .join("");
 
   root.querySelector(".world-link").href = href("map", "world");
-  const mapError = root.querySelector("[data-map-error]");
+  prepareLanding(ctx);
   const activity = root.querySelector(".activity");
 
   if (recent.length) {
@@ -237,34 +111,14 @@ export function render(ctx) {
   const input = form.elements.q;
   const scope = form.elements.scope;
   const pathShelf = root.querySelector(".paths");
-  const landing = root.querySelector(".landing");
-  const planet = root.querySelector(".planet");
-  const frame = planet.querySelector(".map-window");
-  const host = frame.firstElementChild;
-  const key = frame.querySelector(".map-key");
-  const full = frame.querySelector(".map-full");
   const catalogue = catalogueSearch(ctx, () => binding.refresh());
   let latest = [];
-  let stage;
-  let shown;
-  let reading;
 
   input.value = ctx.params.get("q") ?? "";
   const savedScope = ctx.params.get("scope");
 
   if ([...scope.options].some((option) => option.value === savedScope))
     scope.value = savedScope;
-
-  function address(text, target) {
-    const params = { q: text, scope: scope.value };
-
-    if (target) {
-      params[target.kind] = target.slug;
-      params.variant = target.variant;
-    }
-
-    return href("home", "", params);
-  }
 
   function renderPaths(paths, q) {
     const pathURL = href("explore", "", { type: "maps", q });
@@ -332,185 +186,53 @@ export function render(ctx) {
     binding.refresh();
   };
 
-  // The narrow layout keeps today's behaviour: a chosen result leaves the page.
-  const windowed = () =>
-    getComputedStyle(landing).getPropertyValue("--landing-window").trim() ===
-    "1";
-
-  async function open(target, text, restore = false) {
-    reading?.abort();
-    mapError.hidden = true;
-
-    const controller = new AbortController();
-    const signal = AbortSignal.any([ctx.signal, controller.signal]);
-    let view;
-
-    reading = controller;
-    frame.setAttribute("aria-busy", "true");
-
-    if (restore) {
-      shown = target;
-      planet.classList.add("has-window");
-    }
-
-    try {
-      view = await windows[target.kind](target, ctx, signal);
-    } catch (error) {
-      if (signal.aborted) return;
-
-      console.warn("Map unavailable", error);
-      const link = mapError.querySelector("a");
-      link.href = target.kind === "subject"
-        ? subjectLink(target)
-        : target.kind === "guide"
-          ? guideLink(target)
-          : href("map", target.slug);
-      link.textContent = `Open ${target.kind}`;
-      setNotice(mapError, "Could not load the map preview.");
-    } finally {
-      if (reading === controller) frame.removeAttribute("aria-busy");
-    }
-
-    if (signal.aborted) return;
-
-    if (view && !view.selected) passNotice("This path has no guides yet.");
-
-    if (!view?.selected) {
-      if (restore) shown = undefined;
-
-      planet.classList.toggle("has-window", Boolean(shown));
-      return;
-    }
-
-    if (!restore && shown) step(false, address(text, target));
-    else if (!restore) {
-      step(false, address(text));
-      step(true, address(text, target));
-    }
-
-    stage?.destroy();
-    shown = target;
-    host.setAttribute("aria-label", view.label);
-
-    const drawing = `${target.kind}:${target.slug}:connections`;
-    const current = mountMap(host, view.model, {
-      signal: ctx.signal,
-      form: "compact",
-      study: view.study,
-      selected: view.selected,
-      direction: ctx.pathDirection,
-      onSelect(item, cause) {
-        const url = cause === "open" && view.link(item);
-
-        if (url) navigate(url);
-      },
-      onDraw: () => resolveNotice(drawing),
-      onError() {
-        passNotice(
-          "Could not draw the connections. Showing the list instead.",
-          "warning",
-          { key: drawing },
-        );
-      },
-    });
-
-    stage = current;
-    await current.ready;
-
-    if (signal.aborted || shown !== target) return;
-
-    key.hidden = !current.lines.has("near");
-    full.href = view.full;
-    full.hidden = false;
-    planet.classList.add("has-window");
+  function destination({ kind, item }) {
+    if (kind === "guide") return { node: item.slug };
+    if (kind === "path") return { route: item.slug };
+    if (kind === "subject") return { subject: item.slug };
   }
 
-  // A window opened from Adam has its own entry, marked bpWindow.
-  function step(push, url) {
-    if (push) history.pushState({ ...history.state, bpWindow: true }, "", url);
-    else history.replaceState(history.state, "", url);
+  function travel(event, target) {
+    event.preventDefault();
+    binding.close();
+    const home = href("home", "", { q: input.value.trim(), scope: scope.value });
+    history.replaceState(history.state, "", home);
+    navigate(href("map", "world", target));
   }
 
-  function close() {
-    reading?.abort();
-
-    if (!shown) return;
-
-    shown = undefined;
-    planet.classList.remove("has-window");
-
-    const text = input.value.trim();
-
-    if (!history.state?.bpWindow) return step(false, address(text));
-
-    // Return to the entry the window came from, so Back never shows Adam twice.
-    window.addEventListener("popstate", () => step(false, address(text)), {
-      once: true,
-    });
-    refocus = true;
-    history.back();
-  }
-
-  function dismiss() {
-    close();
-    input.focus();
-  }
-
-  frame.querySelector(".map-close").onclick = dismiss;
   form.onsubmit = (event) => {
-    const text = input.value.trim();
-    const hit = text && windowed() && latest[0];
+    const hit = input.value.trim() && latest[0];
 
     if (!hit) return search(event);
 
+    const target = destination(hit);
+
+    if (target) return travel(event, target);
+
     event.preventDefault();
     binding.close();
-    const target = opens(hit);
-
-    if (target) open(target, text);
-    else navigate(hit.url);
+    navigate(hit.url);
   };
-  planet.addEventListener(
-    "click",
-    (event) => {
-      if (event.button || modified(event) || frame.contains(event.target)) return;
-      if (!windowed()) return;
 
-      const link = event.target.closest("a[href]");
-      const url = link?.getAttribute("href");
-      const hit = url && latest.find((entry) => entry.url === url);
-      const target = hit && opens(hit);
+  root.addEventListener("click", (event) => {
+    if (event.button || modified(event)) return;
 
-      if (!target) return;
+    const link = event.target.closest("a[href]");
 
-      event.preventDefault();
-      open(target, input.value.trim());
-    },
-    { signal: ctx.signal },
-  );
-  input.addEventListener(
-    "input",
-    () => {
-      if (!input.value.trim()) close();
-    },
-    { signal: ctx.signal },
-  );
-  frame.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key !== "Escape") return;
+    if (!link || link.target) return;
+    if (link.matches(".world-link")) return travel(event, {});
+    if (link.matches(".paths .catalog-row"))
+      return travel(event, { route: new URL(link.href).searchParams.get("id") });
+    if (!link.matches(".search-hit, .suggestions a")) return;
 
-      event.preventDefault();
-      dismiss();
-    },
-    { signal: ctx.signal },
-  );
+    const url = link.getAttribute("href");
+    const hit = latest.find((entry) => entry.url === url);
+    const target = hit && destination(hit);
 
-  const target = addressed(ctx.params);
+    if (target) travel(event, target);
+    else if (link.matches(".suggestions a"))
+      travel(event, { subject: new URL(link.href).searchParams.get("subject") });
+  }, { signal: ctx.signal });
 
   if (input.value) catalogue.load(input.value.trim());
-  if (target) open(target, input.value.trim(), true);
-  if (refocus) input.focus();
-
-  refocus = false;
 }

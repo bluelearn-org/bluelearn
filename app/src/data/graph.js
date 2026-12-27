@@ -55,35 +55,6 @@ export function readMap(snapshot, guides) {
   return { items, byId, edges, orders };
 }
 
-// Puts the guides near a lone guide on both sides of it. A near link has no
-// direction, so a near guide gets no number and the link stays out of `edges`.
-export function addNear(model, links, guides) {
-  const [lone] = model.items;
-  const bySlug = new Map(guides.map((guide) => [guide.slug, guide]));
-  const near = links.map(({ a, b }, i) => {
-    const guide = bySlug.get(a === lone.slug ? b : a);
-    const item = {
-      ...guide,
-      guide,
-      index: i + 1,
-      near: true,
-      before: [],
-      after: [],
-      orders: [],
-    };
-
-    return { from: lone, to: item };
-  });
-  const items = [lone, ...near.map(({ to }) => to)];
-
-  return {
-    ...model,
-    items,
-    byId: new Map(items.map((item) => [item.id, item])),
-    near,
-  };
-}
-
 // Reads GET /guides/:slug/walkthrough: the prerequisites and follow-ups of one
 // guide. A generated walkthrough has no published reading order.
 export function readWalkthrough({ nodes, edges }, guides) {
