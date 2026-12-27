@@ -1,0 +1,133 @@
+<template id="teacher-tile-template">
+  <article class="rd-tile">
+    <a class="rd-open">
+      <span class="rd-cover">
+        <small></small>
+      </span>
+      <div>
+        <h3></h3>
+        <p>
+          <time></time>
+        </p>
+      </div>
+    </a>
+    <a class="rd-credit"></a>
+  </article>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { portrait, preview } from "../../previews.js";
+  import { clone, setDate } from "../features/reader-format.js";
+
+  function guideTile(work, withCredit) {
+    const { slug, variant, title, author, tags, duration_minutes } = work;
+    const tile = clone("teacher-tile-template");
+    const open = tile.querySelector(".rd-open");
+    const cover = open.querySelector(".rd-cover");
+    const duration = cover.querySelector("small");
+    open.href = href("guide", slug, { variant });
+    cover.insertAdjacentHTML("afterbegin", preview(work));
+
+    if (duration_minutes) duration.textContent = `${duration_minutes} min`;
+    else duration.remove();
+
+    open.querySelector("h3").textContent = title;
+    const meta = open.querySelector("p");
+    const credit = tile.querySelector(".rd-credit");
+
+    if (withCredit) {
+      meta.remove();
+      credit.href = href("teacher", author);
+      credit.textContent = author;
+      credit.insertAdjacentHTML("afterbegin", portrait(author));
+    } else {
+      credit.remove();
+      setDate(meta.querySelector("time"), work.created_at);
+      const topic = tags?.[0]?.name;
+
+      if (topic) meta.append(" · ", topic);
+    }
+
+    return tile;
+  }
+
+  provide("TeacherTile", { guideTile });
+</script>
+
+<style>
+  .rd-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  .rd-cover {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--panel-radius);
+    background: var(--panel);
+  }
+  .rd-cover small {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 6px;
+    border-radius: var(--small-radius);
+    color: white;
+    background: rgb(16 20 25 / 82%);
+    font-size: 12px;
+    font-weight: var(--weight-medium);
+  }
+  .rd-tile h3 {
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.32;
+    letter-spacing: -0.018em;
+  }
+  .rd-tile p,
+  .rd-credit {
+    font-size: var(--meta-size);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
+  .rd-tile p {
+    margin-top: 4px;
+  }
+  .rd-credit {
+    --portrait-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    min-height: 36px;
+    margin-top: 3px;
+  }
+  .rd-open:hover h3,
+  .rd-credit:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @container workspace (max-width: 640px) {
+    :global(.rd-daily) .rd-tile {
+      scroll-snap-align: start;
+    }
+    :global(.rd-channel) .rd-open {
+      grid-template-columns: min(38%, 176px) minmax(0, 1fr);
+      align-items: center;
+    }
+    :global(.rd-channel) .rd-cover {
+      border-radius: var(--control-radius);
+    }
+    :global(.rd-channel) .rd-cover small {
+      right: 4px;
+      bottom: 4px;
+      font-size: 11px;
+    }
+  }
+</style>

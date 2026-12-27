@@ -1,0 +1,77 @@
+---
+interface Props {
+  id: "rd-path" | "rd-toc";
+  label: string;
+}
+const { id, label } = Astro.props;
+---
+
+<nav class:list={["rd-panel", id]} aria-label={label} {id} hidden>
+  <p class="eyebrow">{label}</p>
+  <slot />
+  <ol></ol>
+</nav>
+
+<style>
+  /* Each margin scrolls independently; the manuscript stays in the document flow. */
+  .rd-panel {
+    position: sticky;
+    top: calc(var(--bar) + var(--tools));
+    align-self: start;
+    height: calc(var(--room) - var(--tools));
+    padding: var(--page-top) 6px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .rd-path {
+    grid-area: 2 / 1;
+    padding-left: calc(var(--pad) - 12px);
+  }
+  .rd-toc {
+    grid-area: 2 / 3;
+    padding-right: calc(var(--pad) - 12px);
+  }
+  .rd-panel .eyebrow {
+    margin: 0 12px 10px;
+  }
+  .rd-panel ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rd-panel :global(li :is(button, a)) {
+    display: flex;
+    width: 100%;
+    align-items: baseline;
+    gap: 11px;
+    text-align: left;
+    padding: 11px 12px;
+    min-height: 44px;
+    border-radius: var(--control-radius);
+    line-height: 1.45;
+  }
+  .rd-panel :global(li :is(a, button):hover) {
+    color: var(--accent);
+    background: var(--panel);
+  }
+  .rd-panel :global(li [aria-current]) {
+    color: var(--accent);
+    background: var(--tint);
+    font-weight: var(--weight-medium);
+  }
+  :global(.rd-compact) .rd-panel {
+    z-index: 1;
+    grid-column: 1 / -1;
+    justify-self: end;
+    height: auto;
+    max-height: calc(var(--room) - var(--tools) - 14px);
+    width: min(100% - 2 * var(--pad), 400px);
+    margin-right: var(--pad);
+    padding: 16px 6px 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--shadow-overlay);
+  }
+</style>

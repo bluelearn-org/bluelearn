@@ -1,0 +1,57 @@
+<template id="guide-related-template">
+  <nav class="rd-related">
+    <p class="eyebrow"></p>
+  </nav>
+</template>
+
+<template id="guide-related-link-template">
+  <a>
+    <span class="bp-forward"></span>
+  </a>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { clone } from "../features/reader-format.js";
+
+  function createConnections(label, links, local) {
+    if (!links?.length) return null;
+
+    const nav = clone("guide-related-template");
+    nav.setAttribute("aria-label", label);
+    nav.firstElementChild.textContent = label;
+    for (const link of links) {
+      const anchor = clone("guide-related-link-template");
+      anchor.href = href("guide", link.slug, { local });
+      anchor.firstElementChild.textContent = link.title;
+      nav.append(anchor);
+    }
+
+    return nav;
+  }
+
+  provide("GuideConnections", { createConnections });
+</script>
+
+<style>
+  .rd-related {
+    margin-top: var(--section-gap);
+  }
+  .rd-related .eyebrow {
+    margin-bottom: 10px;
+  }
+  .rd-related a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 10px 0;
+    border-radius: var(--control-radius);
+    font-size: var(--item-size);
+  }
+  .rd-related a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

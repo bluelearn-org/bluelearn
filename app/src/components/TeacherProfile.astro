@@ -48,3 +48,283 @@ import PageArt from "./PageArt.astro";
     <span class="rd-length"></span>
   </a>
 </template>
+
+<script type="module">
+  import { register } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { portrait, watchMedia } from "../../previews.js";
+  import { clone, count, setDate } from "../features/reader-format.js";
+  import { bindSearch, candidate } from "../features/search.js";
+
+  async function render(ctx) {
+    const { root, id, get, guides, objectives, history, signal } = ctx;
+    const { profile, activity } = await get(
+      `/profiles/${encodeURIComponent(id)}`,
+    );
+    if (signal.aborted) return;
+
+    const refreshMedia = watchMedia(ctx);
+    const name = profile.username;
+    const alternatives = activity
+      .filter(
+        (item) =>
+          item.content_kind === "guide" &&
+          item.is_variant &&
+          item.status === "published",
+      )
+      .map((item) => ({
+        slug: item.base_slug,
+        variant: item.target_slug,
+        title: item.title,
+        author: name,
+        created_at: item.created_at,
+        tags: item.subjects,
+      }));
+    const authored = guides.filter((item) => item.author === name);
+    const curated = objectives.filter((item) => item.curator === name);
+    const shelves = [
+      ["Guides", authored.map((item) => candidate("guide", item))],
+      ["Variants", alternatives.map((item) => candidate("guide", item))],
+      ["Paths", curated.map((item) => candidate("path", item))],
+    ].filter(([, works]) => works.length);
+    const page = clone("teacher-template");
+    const header = page.querySelector(".rd-profile");
+    const signature = header.querySelector(".rd-signature");
+    header.querySelector(".rd-back").href = href("teachers");
+    signature.querySelector("h1").textContent =
+      profile.display_name || `@${name}`;
+    const handle = header.querySelector("[data-handle]");
+
+    if (profile.display_name) handle.textContent = `@${name}`;
+    else handle.remove();
+    signature.insertAdjacentHTML("afterbegin", portrait(name));
+
+    const bio = header.querySelector("p");
+
+    if (profile.bio) bio.textContent = profile.bio;
+    else bio.remove();
+
+    const last = history.find(
+      (visit) => !visit.local && !visit.edition && visit.author === name,
+    );
+    const resume = header.querySelector(".rd-return");
+
+    if (last) {
+      resume.href = href("guide", last.slug, {
+        ...(last.path && { path: last.path, node: last.node }),
+        ...(last.view && { view: last.view }),
+        ...(last.route && { route: last.route }),
+        ...(last.focus && { focus: last.focus }),
+        ...(last.variant && { variant: last.variant }),
+      });
+      resume.append(last.title ?? "");
+    } else {
+      resume.remove();
+    }
+
+    const filters = page.querySelector(".rd-filters");
+    const results = page.querySelector(".rd-results");
+    const empty = page.querySelector(".rd-empty");
+
+    if (shelves.length) {
+      empty.remove();
+    } else {
+      filters.remove();
+      results.remove();
+    }
+
+    root.append(page);
+    refreshMedia();
+
+    if (!shelves.length) return;
+
+    const collections = filters.querySelector(".rd-collections");
+    const switchable = shelves.length > 1;
+    shelves.forEach(([label, works], i) => {
+      const tab = document.createElement(switchable ? "button" : "strong");
+      const number = document.createElement("span");
+      number.className = "rd-number";
+      number.textContent = works.length;
+      tab.append(label, " ", number);
+
+      if (switchable) {
+        tab.type = "button";
+        tab.setAttribute("aria-pressed", String(i === 0));
+      }
+
+      collections.append(tab);
+    });
+
+    let selected = 0;
+    const field = filters.querySelector(".rd-search");
+    const buttons = collections.querySelectorAll("button");
+
+    function list(hits) {
+      const [label] = shelves[selected];
+      results.replaceChildren();
+      for (const hit of hits) results.append(workRow(hit));
+
+      if (!hits.length) {
+        const status = document.createElement("p");
+        status.className = "rd-empty";
+        status.setAttribute("role", "status");
+        status.textContent = `No ${label.toLowerCase()} match this search.`;
+        results.append(status);
+      }
+    }
+
+    const { refresh } = bindSearch({
+      input: field.querySelector("input"),
+      signal,
+      source: () => shelves[selected][1],
+      onResults: list,
+      anchor: field,
+    });
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        buttons[selected].setAttribute("aria-pressed", "false");
+        selected = i;
+        button.setAttribute("aria-pressed", "true");
+        refresh();
+      }),
+    );
+  }
+
+  function workRow({ kind, item, url }) {
+    const row = clone("teacher-work-template");
+    row.href = url;
+    row.querySelector("strong").textContent = item.title;
+    const meta = row.querySelector("small");
+    setDate(meta.querySelector("time"), item.created_at);
+    const topics = item.tags?.map((tag) => tag.name).join(" · ");
+
+    if (topics) meta.append(" · ", topics);
+
+    row.querySelector(".rd-length").textContent =
+      kind === "path"
+        ? count(item.guides_total, "guide")
+        : item.duration_minutes
+          ? `${item.duration_minutes} min`
+          : "";
+
+    return row;
+  }
+
+  register("teacher", render);
+</script>
+
+<style>
+  .rd-teachers {
+    padding-bottom: var(--section-gap);
+    overflow-wrap: anywhere;
+  }
+  .rd-profile {
+    --portrait-size: clamp(42px, 3.6cqi, 56px);
+  }
+  .rd-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 42px;
+    margin: -10px 0 12px;
+    border-radius: var(--control-radius);
+    color: var(--accent);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+  .rd-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rd-signature {
+    --art-size: 38px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    max-width: 100%;
+  }
+  .rd-profile p {
+    max-width: 66ch;
+    margin-top: 16px;
+  }
+  .rd-return {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 32ch;
+    color: var(--accent);
+    font-size: var(--item-size);
+  }
+  .rd-return:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rd-filters,
+  .rd-collections {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .rd-filters {
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px var(--pad) 16px;
+  }
+  .rd-collections {
+    gap: 4px 22px;
+  }
+  .rd-collections :global(:is(button, strong)) {
+    display: inline-flex;
+    gap: var(--space-2);
+    min-height: 44px;
+    align-items: center;
+    font-weight: var(--weight-medium);
+    font-size: var(--item-size);
+  }
+  .rd-collections :global(button:is([aria-pressed="true"], :hover)) {
+    color: var(--accent);
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  .rd-collections :global(.rd-number) {
+    flex: none;
+    white-space: nowrap;
+    font-size: var(--meta-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .rd-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    column-gap: var(--section-gap);
+    margin-inline: var(--pad);
+  }
+  .rd-work > div {
+    flex: 1;
+  }
+  .rd-work .rd-length:empty {
+    display: none;
+  }
+  .rd-work .rd-length {
+    font-size: var(--meta-size);
+    color: var(--muted);
+  }
+  .rd-teachers :global(.rd-empty) {
+    padding-block: 12px;
+    color: var(--muted);
+  }
+  .rd-teachers > .rd-empty {
+    margin-inline: var(--pad);
+  }
+
+  @container workspace (max-width: 720px) {
+    .rd-filters :global(.rd-search) {
+      width: 100%;
+    }
+  }
+  @container workspace (max-width: 560px) {
+    .rd-work .rd-length {
+      display: none;
+    }
+  }
+</style>

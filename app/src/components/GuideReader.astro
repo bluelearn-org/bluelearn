@@ -1,117 +1,21 @@
 ---
-import {
-  ArrowLeft,
-  Bookmark,
-  Check,
-  ChevronDown,
-  List,
-  Map,
-  PenLine,
-  ThumbsDown,
-  ThumbsUp,
-} from "@lucide/astro";
-import Button from "../primitives/Button.astro";
-import Notice from "../primitives/Notice.astro";
-import Select from "../primitives/Select.astro";
-import PageHeading from "./PageHeading.astro";
+import { PenLine } from "@lucide/astro";
+import GuideBar from "./GuideBar.astro";
+import GuidePathRail from "./GuidePathRail.astro";
+import GuideToc from "./GuideToc.astro";
+import GuideHeader from "./GuideHeader.astro";
+import GuideVariants from "./GuideVariants.astro";
+import GuideManuscript from "./GuideManuscript.astro";
+import GuideConnections from "./GuideConnections.astro";
+import GuideActions from "./GuideActions.astro";
+import GuideVote from "./GuideVote.astro";
 ---
 
 <template id="guide-template">
   <div class="rd-reader">
-    <div class="rd-bar">
-      <a>
-        <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} />
-        <span class="rd-long">Browse guides</span>
-        <span class="rd-brief">Browse</span>
-      </a>
-      <button
-        type="button"
-        aria-controls="rd-path"
-        aria-expanded="false"
-        aria-label="Reading order"
-      >
-        <Map aria-hidden="true" size={18} stroke-width={1.7} />
-        <span class="rd-long">Reading order</span>
-        <span class="rd-brief">Order</span>
-      </button>
-      <button
-        type="button"
-        aria-controls="rd-toc"
-        aria-expanded="false"
-        aria-label="On this page"
-      >
-        <List aria-hidden="true" size={18} stroke-width={1.7} />
-        <span class="rd-long">On this page</span>
-        <span class="rd-brief">Sections</span>
-      </button>
-      <button
-        type="button"
-        class="rd-save"
-        aria-pressed="false"
-        aria-label="Save to library"
-      >
-        <Bookmark aria-hidden="true" size={18} stroke-width={1.7} />
-        <span class="rd-long">Save</span>
-      </button>
-    </div>
-    <nav
-      class="rd-panel rd-path"
-      aria-label="Reading order"
-      id="rd-path"
-      hidden
-    >
-      <p class="eyebrow">Reading order</p>
-      <a class="rd-map-title"></a>
-      <ol></ol>
-    </nav>
     <article class="rd-sheet">
-      <header class="rd-head">
-        <PageHeading page="guide">
-          <h1></h1>
-        </PageHeading>
-        <a class="rd-byline">
-          <span class="rd-stamp" aria-hidden="true"></span>
-          <span class="bp-forward"></span>
-        </a>
-        <div class="rd-meta">
-          <span class="rd-length"></span>
-          <time></time>
-          <span>Official guide</span>
-        </div>
-        <details class="rd-versions">
-          <summary>
-            <span></span>
-            <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
-          </summary>
-          <div class="rd-choices"></div>
-          <template>
-            <Check aria-hidden="true" size={18} stroke-width={1.7} />
-          </template>
-        </details>
-      </header>
       <figure></figure>
-      <div class="rd-copy">
-        <div class="prose"></div>
-      </div>
-      <section class="rd-account" aria-label="Reader actions"></section>
-      <template data-disclaimer>
-        <Notice tone="warning" />
-      </template>
-      <nav class="rd-related" aria-label="Background reading">
-        <p class="eyebrow">Background reading</p>
-      </nav>
-      <nav class="rd-related" aria-label="Read next">
-        <p class="eyebrow">Read next</p>
-      </nav>
       <footer class="rd-end">
-        <nav class="rd-neighbors" aria-label="Continue on this path">
-          <a class="rd-previous">
-            <span class="eyebrow">Previous in path</span>
-          </a>
-          <a class="rd-next">
-            <span class="eyebrow">Next in path</span>
-          </a>
-        </nav>
         <div class="rd-end-tools">
           <a class="text-link">
             <span class="bp-forward"></span>
@@ -123,108 +27,350 @@ import PageHeading from "./PageHeading.astro";
         </div>
       </footer>
     </article>
-    <nav class="rd-panel rd-toc" aria-label="On this page" id="rd-toc" hidden>
-      <p class="eyebrow">On this page</p>
-      <ol></ol>
-    </nav>
   </div>
 </template>
 
-<template id="guide-access-template">
-  <div class="rd-actions">
-    <Notice />
-    <div class="rd-buttons">
-      <Button class="primary" hidden />
-      <a class="btn" hidden></a>
-    </div>
-  </div>
-</template>
+<GuideBar />
+<GuidePathRail />
+<GuideToc />
+<GuideHeader />
+<GuideVariants />
+<GuideManuscript />
+<GuideConnections />
+<GuideActions />
+<GuideVote />
 
-<template id="guide-vote-template">
-  <div class="rd-actions">
-    <h2 class="eyebrow">Did this guide help?</h2>
-    <div class="rd-buttons">
-      <Button data-up aria-pressed="false">
-        <ThumbsUp aria-hidden="true" size={17} /> Upvote <span></span>
-      </Button>
-      <Button
-        data-down
-        aria-pressed="false"
-        aria-expanded="false"
-        aria-controls="rd-reason"
-      >
-        <ThumbsDown aria-hidden="true" size={17} /> Downvote <span></span>
-      </Button>
-      <button class="text-link" type="button" data-remove hidden>
-        Remove vote
-      </button>
-    </div>
-    <form id="rd-reason" hidden autocomplete="off">
-      <label>
-        Reason
-        <Select name="reason" required>
-          <option value="">Choose a reason</option>
-          <option value="unclear">Unclear explanation</option>
-          <option value="factually_wrong">Factually wrong</option>
-          <option value="missing_step">Missing step</option>
-          <option value="outdated">Outdated information</option>
-          <option value="broken_link">Broken link</option>
-          <option value="prereq_gap">Missing prerequisite</option>
-          <option value="wrong_level">Wrong difficulty level</option>
-          <option value="scope_creep">Off topic</option>
-        </Select>
-      </label>
-      <label>
-        Feedback for the author (optional)
-        <textarea name="note" rows="3" maxlength="1000"></textarea>
-      </label>
-      <p>
-        The author sees your reason and note. Changing your vote can’t undo a
-        notification.
-      </p>
-      <div class="rd-buttons">
-        <Button class="primary" type="submit" />
-        <Button data-cancel>Cancel</Button>
-      </div>
-    </form>
-    <Notice />
-    <details hidden>
-      <summary>Reader feedback</summary>
-      <ul></ul>
-    </details>
-  </div>
-</template>
+<script type="module">
+  import { register } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { illustration } from "../../studies.js";
+  import { publicRequest } from "../data/account.js";
+  import { clone } from "../features/reader-format.js";
 
-<template id="guide-explanation-template">
-  <a>
-    <span>
-      <span></span>
-      <br />
-      <small></small>
-      <small data-score></small>
-    </span>
-  </a>
-</template>
+  async function versions(get, endpoint) {
+    const { variants, total } = await get(`${endpoint}/variants?limit=100`);
+    if (variants.length === total) return variants;
 
-<template id="guide-step-template">
-  <li>
-    <a>
-      <span class="rd-number"></span>
-      <span>
-        <small>Requested guide</small>
-      </span>
-    </a>
-  </li>
-</template>
+    const all = variants.slice();
+    for (let page = 2; (page - 1) * 100 < total; page++) {
+      const next = await get(`${endpoint}/variants?limit=100&page=${page}`);
+      all.push(...next.variants);
+    }
+    return all;
+  }
 
-<template id="guide-heading-template">
-  <li>
-    <button type="button"></button>
-  </li>
-</template>
+  async function loadGuide({ id, params, get, signal }) {
+    const requested = params.get("variant");
 
-<template id="guide-related-link-template">
-  <a>
-    <span class="bp-forward"></span>
-  </a>
-</template>
+    if (params.get("local") === "1") {
+      const query = new URLSearchParams({ slug: id });
+
+      if (requested) query.set("variant", requested);
+
+      const result = await publicRequest(`/reader?${query}`, { signal }).catch(
+        (error) => {
+          if (error.status === 404) return null;
+
+          throw error;
+        },
+      );
+
+      if (!result) return null;
+
+      const { guide, variants, connections } = result;
+
+      if (!guide) return { choices: variants };
+      guide.prerequisites = connections.filter((item) => item.prerequisite);
+      guide.follow_ups = connections.filter((item) => !item.prerequisite);
+
+      return {
+        info: guide,
+        variants,
+        selected: guide.variant,
+        local: "1",
+        gated: guide.mature,
+      };
+    }
+
+    const endpoint = `/guides/${encodeURIComponent(id)}`;
+    const [result, choices] = await Promise.all([
+      get(
+        requested ? `${endpoint}/${encodeURIComponent(requested)}` : endpoint,
+      ),
+      versions(get, endpoint),
+    ]).catch((error) => {
+      if (error.status === 404) return [];
+
+      throw error;
+    });
+
+    if (!result) return null;
+    if (result.variant_id === null) return choices.length ? { choices } : null;
+
+    const info = result.variant || result;
+    const selected = requested || "";
+    const gated =
+      info.content_access !== "allowed" || info.disclaimers?.includes("mature");
+
+    return { info, variants: choices, selected, gated: Boolean(gated) };
+  }
+
+  async function render(ctx, parts) {
+    const { params, signal } = ctx;
+    const { GuideActions, GuideVariants } = parts;
+    const path = params.get("local") !== "1" && params.get("path");
+    const [data, context, ...modules] = await Promise.all([
+      loadGuide(ctx),
+      path && parts.GuidePathRail.mapContext(ctx, path),
+      import("../components/markdown.js"),
+      import("../features/community-article.js"),
+    ]);
+
+    if (signal.aborted) return;
+
+    const local = params.get("local") === "1" ? "1" : undefined;
+
+    if (!data) {
+      const panel = GuideActions.createAccess();
+      GuideActions.showAccess(
+        panel,
+        local
+          ? "This variant isn't published in the local catalogue."
+          : "This guide isn't available. It may have been withdrawn.",
+        local ? "Browse local guides" : "Browse guides",
+        href("explore", "", local ? { local } : { type: "guides" }),
+        "warning",
+      );
+      ctx.root.append(panel);
+      return;
+    }
+    if (data.choices) {
+      const panel = GuideActions.createAccess();
+      GuideActions.showAccess(
+        panel,
+        "This topic has no main guide yet. Choose a variant.",
+      );
+      panel.append(
+        GuideVariants.createChoices(data.choices, ctx.id, {
+          ...context?.placement,
+          local,
+          subject: params.get("subject"),
+          by: params.get("by"),
+        }),
+      );
+      ctx.root.append(panel);
+      return;
+    }
+
+    const renderers = Object.assign({}, ...modules);
+    let layout;
+    function draw(unlocked) {
+      layout?.abort();
+      layout = new AbortController();
+      const lifetime = AbortSignal.any([signal, layout.signal]);
+
+      return showGuide(
+        ctx,
+        parts,
+        data,
+        context,
+        renderers,
+        unlocked,
+        lifetime,
+      );
+    }
+
+    return GuideActions.bindReaderActions(
+      ctx,
+      data,
+      draw,
+      parts.GuideVote.bindVoting,
+    );
+  }
+
+  function showGuide(ctx, parts, data, context, renderers, unlocked, signal) {
+    const { root, id } = ctx;
+    const { info, variants, selected, local, gated } = data;
+    const edition = info.current || info;
+    const alternate = selected ? { variant: selected } : {};
+    const placement = local ? { local } : context?.placement || {};
+    const allowed = !gated || Boolean(unlocked);
+    const title = edition.title || "Guide";
+    const author = info.author || "";
+    // Only local guides say this. A kept name of a deleted account has no page.
+    const linked = author && info.has_profile !== false;
+    const work = { slug: id, title, author, ...alternate, ...placement };
+    const byline =
+      linked &&
+      (local
+        ? href("explore", "", { local, author })
+        : href("teacher", author));
+    const subject = ctx.params.get("subject");
+    const by = ctx.params.get("by");
+
+    const reader = clone("guide-template");
+    const sheet = reader.querySelector(".rd-sheet");
+    const [figure, end] = sheet.children;
+
+    const head = parts.GuideHeader.createHeader(
+      { info, edition, title, byline, local, gated },
+      ctx.subjects,
+    );
+    const versions = parts.GuideVariants.createVariants(
+      variants,
+      id,
+      selected,
+      {
+        ...placement,
+        subject,
+        by,
+      },
+    );
+    if (versions) head.append(versions);
+    sheet.prepend(head);
+
+    parts.GuideManuscript.showNotices(
+      figure,
+      (info.disclaimers || []).filter((type) => type !== "mature"),
+    );
+    const cover = allowed && !selected && !local ? illustration(id) : "";
+
+    if (cover) figure.innerHTML = cover;
+    else figure.remove();
+
+    const { copy, headings } = allowed
+      ? parts.GuideManuscript.createManuscript(
+          edition,
+          title,
+          unlocked,
+          renderers,
+          signal,
+        )
+      : { headings: [] };
+    const { createConnections } = parts.GuideConnections;
+    const related = allowed && !context ? info : {};
+    const sections = [
+      copy,
+      parts.GuideActions.createAccount(),
+      createConnections("Background reading", related.prerequisites, local),
+      createConnections("Read next", related.follow_ups, local),
+    ];
+    end.before(...sections.filter(Boolean));
+
+    const order = context?.order;
+    const { panel, neighbors } = order
+      ? parts.GuidePathRail.createPath(order, context.mapLink)
+      : {};
+    if (neighbors) end.prepend(neighbors);
+
+    const more = end.querySelector(".text-link");
+    if (linked) {
+      more.href = byline;
+      more.firstElementChild.textContent = `More by ${author}`;
+    } else {
+      more.remove();
+    }
+
+    const teach = end.querySelector(".btn");
+    if (allowed)
+      teach.href = href("write", "", { source: id, ...alternate, local });
+    else teach.remove();
+
+    const bar = parts.GuideBar.createBar({
+      backHref:
+        context?.mapLink ||
+        href(
+          "explore",
+          "",
+          local ? { local, subject, author: by } : { type: "guides", subject },
+        ),
+      onPath: Boolean(context),
+      order: Boolean(order),
+      contents: headings.length > 0,
+      savable: allowed,
+    });
+    sheet.before(bar);
+    if (panel) sheet.before(panel);
+    if (headings.length) sheet.after(parts.GuideToc.createContents(headings));
+
+    root.replaceChildren(reader);
+    const panels = parts.GuideBar.bindPanels(reader, signal);
+    if (headings.length)
+      parts.GuideToc.followContents(reader, headings, panels, signal);
+
+    if (!allowed) return reader;
+
+    parts.GuideBar.bindSave(bar, ctx, work, selected, signal);
+    ctx.visit({ path: "", node: "", ...work });
+
+    if (unlocked) {
+      copy.tabIndex = -1;
+      copy.focus({ preventScroll: true });
+      copy.scrollIntoView({ block: "start" });
+    }
+    return reader;
+  }
+
+  register("guide", render, [
+    "GuideBar",
+    "GuidePathRail",
+    "GuideToc",
+    "GuideHeader",
+    "GuideVariants",
+    "GuideManuscript",
+    "GuideConnections",
+    "GuideActions",
+    "GuideVote",
+  ]);
+</script>
+
+<style>
+  .rd-reader {
+    --tools: 54px;
+    --rail: 0px;
+    display: grid;
+    /* Equal outer tracks keep the 720px manuscript centered, even beside one rail. */
+    grid-template-columns:
+      minmax(var(--rail), 1fr)
+      minmax(0, calc(720px + 2 * var(--pad)))
+      minmax(var(--rail), 1fr);
+    grid-template-rows: var(--tools) 1fr;
+    min-height: var(--room);
+    isolation: isolate;
+    overflow-wrap: anywhere;
+  }
+  .rd-reader:not(.rd-compact):has(> .rd-panel:not([hidden])) {
+    --rail: 212px;
+  }
+
+  .rd-sheet {
+    grid-area: 2 / 2;
+    min-width: 0;
+    padding: var(--page-top) var(--pad) calc(var(--section-gap) + 20px);
+  }
+  .rd-sheet > :global(.notice) {
+    margin-block: 24px;
+  }
+  .rd-end {
+    margin-top: var(--section-gap);
+  }
+  .rd-end-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: var(--meta-size);
+  }
+  .rd-end-tools .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+  }
+
+  @container workspace (max-width: 640px) {
+    .rd-reader {
+      --tools: 50px;
+    }
+  }
+</style>

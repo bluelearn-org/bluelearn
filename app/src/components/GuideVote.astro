@@ -1,0 +1,224 @@
+---
+import { ThumbsDown, ThumbsUp } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import Select from "../primitives/Select.astro";
+import GuideActionPanel from "./GuideActionPanel.astro";
+---
+
+<template id="guide-vote-template">
+  <GuideActionPanel>
+    <h2 class="eyebrow">Did this guide help?</h2>
+    <div class="rd-buttons">
+      <Button data-up aria-pressed="false">
+        <ThumbsUp aria-hidden="true" size={17} /> Upvote <span></span>
+      </Button>
+      <Button
+        data-down
+        aria-pressed="false"
+        aria-expanded="false"
+        aria-controls="rd-reason"
+      >
+        <ThumbsDown aria-hidden="true" size={17} /> Downvote <span></span>
+      </Button>
+      <button class="text-link" type="button" data-remove hidden>
+        Remove vote
+      </button>
+    </div>
+    <form id="rd-reason" hidden autocomplete="off">
+      <label>
+        Reason
+        <Select name="reason" required>
+          <option value="">Choose a reason</option>
+          <option value="unclear">Unclear explanation</option>
+          <option value="factually_wrong">Factually wrong</option>
+          <option value="missing_step">Missing step</option>
+          <option value="outdated">Outdated information</option>
+          <option value="broken_link">Broken link</option>
+          <option value="prereq_gap">Missing prerequisite</option>
+          <option value="wrong_level">Wrong difficulty level</option>
+          <option value="scope_creep">Off topic</option>
+        </Select>
+      </label>
+      <label>
+        Feedback for the author (optional)
+        <textarea name="note" rows="3" maxlength="1000"></textarea>
+      </label>
+      <p>
+        The author sees your reason and note. Changing your vote can’t undo a
+        notification.
+      </p>
+      <div class="rd-buttons">
+        <Button class="primary" type="submit" />
+        <Button data-cancel>Cancel</Button>
+      </div>
+    </form>
+    <Notice />
+    <details hidden>
+      <summary>Reader feedback</summary>
+      <ul></ul>
+    </details>
+  </GuideActionPanel>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { accountRequest } from "../data/account.js";
+  import { clone, score } from "../features/reader-format.js";
+
+  function bindVoting(reader, path, options, status, confirmed, onStale) {
+    const panel = clone("guide-vote-template");
+    reader.querySelector(".rd-account").replaceChildren(panel);
+    const up = panel.querySelector("[data-up]");
+    const down = panel.querySelector("[data-down]");
+    const remove = panel.querySelector("[data-remove]");
+    const form = panel.querySelector("form");
+    const { reason, note } = form.elements;
+    const notice = panel.querySelector(".notice");
+    const feedback = panel.querySelector("details");
+    const controls = panel.querySelectorAll("button, select, textarea");
+    const tally = reader.querySelector(
+      ".rd-choices [aria-current] [data-score]",
+    );
+    let vote;
+
+    function display(result) {
+      vote = result.vote;
+      up.setAttribute("aria-pressed", String(vote?.direction === "up"));
+      down.setAttribute("aria-pressed", String(vote?.direction === "down"));
+      up.querySelector("span").textContent = result.up;
+      down.querySelector("span").textContent = result.down;
+      remove.hidden = !vote;
+
+      if (tally) tally.textContent = score(result);
+
+      const list = feedback.querySelector("ul");
+      list.replaceChildren();
+      feedback.hidden = !result.feedback?.length;
+      for (const entry of result.feedback || []) {
+        const item = document.createElement("li");
+        const label = [...reason.options].find(
+          (option) => option.value === entry.reason,
+        );
+        item.textContent = [label?.textContent || entry.reason, entry.note]
+          .filter(Boolean)
+          .join(" · ");
+        list.append(item);
+      }
+    }
+
+    function edit(show) {
+      form.hidden = !show;
+      down.setAttribute("aria-expanded", String(show));
+      form.reset();
+
+      if (!show) return;
+
+      setNotice(notice, "");
+      reason.value = vote?.reason || "";
+      note.value = vote?.note || "";
+      form.querySelector('[type="submit"]').textContent =
+        vote?.direction === "down" ? "Update downvote" : "Submit downvote";
+      reason.focus();
+    }
+
+    async function save(change) {
+      if (up.disabled || options.signal.aborted) return;
+
+      for (const control of controls) control.disabled = true;
+      setNotice(notice, "Saving vote…", "info");
+
+      try {
+        const result = await accountRequest(`${path}/vote`, {
+          ...options,
+          method: change ? "PUT" : "DELETE",
+          body: {
+            confirmed,
+            expected_updated_at: vote?.updated_at ?? null,
+            ...change,
+          },
+        });
+
+        if (options.signal.aborted) return;
+
+        display(result);
+        edit(false);
+        setNotice(notice, change ? "Vote saved." : "Vote removed.", "success");
+      } catch (error) {
+        if (options.signal.aborted) return;
+        if ([401, 403, 409].includes(error.status)) return onStale(error);
+
+        setNotice(
+          notice,
+          error.status === 422
+            ? "Check the reason and feedback, then try again."
+            : error.message,
+          "error",
+        );
+      } finally {
+        for (const control of controls) control.disabled = false;
+      }
+    }
+
+    display(status);
+    up.onclick = () =>
+      save(vote?.direction === "up" ? null : { direction: "up" });
+    down.onclick = () => edit(form.hidden);
+    remove.onclick = () => save(null);
+    form.querySelector("[data-cancel]").onclick = () => {
+      edit(false);
+      down.focus();
+    };
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      save({
+        direction: "down",
+        reason: reason.value,
+        note: note.value.trim() || null,
+      });
+    };
+  }
+
+  provide("GuideVote", { bindVoting });
+</script>
+
+<style>
+  form,
+  label {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  label {
+    gap: 6px;
+    font-weight: var(--weight-medium);
+  }
+  p {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  form :global(:is(textarea, select)) {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    color: inherit;
+    font: inherit;
+    font-weight: var(--weight-regular);
+    resize: vertical;
+    scroll-margin-top: calc(var(--bar) + var(--tools) + 20px);
+  }
+  summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: var(--weight-medium);
+  }
+  ul :global(li) {
+    margin-top: 10px;
+    white-space: pre-wrap;
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+import { Check, ChevronDown } from "@lucide/astro";
+---
+
+<template id="guide-variants-template">
+  <details class="rd-versions">
+    <summary>
+      <span></span>
+      <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
+    </summary>
+    <div class="rd-choices"></div>
+    <template>
+      <Check aria-hidden="true" size={18} stroke-width={1.7} />
+    </template>
+  </details>
+</template>
+
+<template id="guide-choices-template">
+  <nav class="rd-choices" aria-label="Variants"></nav>
+</template>
+
+<template id="guide-explanation-template">
+  <a>
+    <span>
+      <span></span>
+      <br />
+      <small></small>
+      <small data-score></small>
+    </span>
+  </a>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { clone, score } from "../features/reader-format.js";
+
+  function explanation(item, slug, selected, placement) {
+    const choice = clone("guide-explanation-template");
+    choice.querySelector("span span").textContent =
+      (item.title ?? "") + (item.is_canonical ? " · Main" : "");
+    choice.querySelector("small").textContent =
+      (item.author || item.byline || "Deleted account") +
+      (item.mature ? " · 18+" : "");
+    choice.querySelector("[data-score]").textContent = score(
+      item.votes || item,
+    );
+
+    if (selected ? item.slug === selected : item.is_canonical)
+      choice.setAttribute("aria-current", "page");
+    else
+      choice.href = href("guide", slug, { ...placement, variant: item.slug });
+
+    return choice;
+  }
+
+  function createVariants(variants, slug, selected, placement) {
+    const main = variants.find((item) => item.is_canonical);
+    // A topic without a main guide has no text, so even one choice must show.
+    const choosing = !main && !selected && variants.length > 0;
+
+    if (variants.length < 2 && !choosing) return null;
+
+    const details = clone("guide-variants-template");
+    const label =
+      main && selected && selected !== main.slug
+        ? `Variant of “${main.title}”`
+        : "Main guide";
+    details.open = choosing;
+    details.querySelector("summary span").textContent = main
+      ? `${label} · ${variants.length} variants`
+      : `Variants · ${variants.length}`;
+    const choices = details.querySelector(".rd-choices");
+    const check = details.querySelector("template");
+    for (const item of variants) {
+      const choice = explanation(item, slug, selected, placement);
+
+      if (choice.hasAttribute("aria-current"))
+        choice.append(check.content.cloneNode(true));
+
+      choices.append(choice);
+    }
+
+    return details;
+  }
+
+  // Every variant of a topic that has no main guide.
+  function createChoices(variants, slug, placement) {
+    const list = clone("guide-choices-template");
+    list.append(
+      ...variants.map((item) => explanation(item, slug, "", placement)),
+    );
+
+    return list;
+  }
+
+  provide("GuideVariants", { createVariants, createChoices });
+</script>
+
+<style>
+  .rd-versions {
+    margin-top: 10px;
+  }
+  .rd-versions summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--accent);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+  }
+  .rd-versions summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .rd-versions summary::-webkit-details-marker {
+    display: none;
+  }
+  .rd-versions summary :global(svg) {
+    flex: none;
+  }
+  .rd-versions[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .rd-choices {
+    max-height: min(360px, 50dvh);
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .rd-choices a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: var(--control-radius);
+    font-size: var(--item-size);
+  }
+  .rd-choices a:hover,
+  .rd-choices [aria-current] {
+    color: var(--accent);
+    background: var(--tint);
+  }
+  .rd-choices small {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .rd-choices [data-score] {
+    display: block;
+  }
+</style>

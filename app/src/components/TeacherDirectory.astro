@@ -1,13 +1,18 @@
 ---
-import { ChevronLeft, ChevronRight, Sun } from "@lucide/astro";
+import { Sun } from "@lucide/astro";
 import SearchField from "./SearchField.astro";
 import PageHeading from "./PageHeading.astro";
+import TeacherChannel from "./TeacherChannel.astro";
+import TeacherShelf from "./TeacherShelf.astro";
+import TeacherTile from "./TeacherTile.astro";
 ---
 
 <template id="teachers-template">
   <div class="rd-teachers rd-directory">
     <aside class="rd-roster">
-      <PageHeading page="teachers"><h1>Teachers</h1></PageHeading>
+      <PageHeading page="teachers">
+        <h1>Teachers</h1>
+      </PageHeading>
       <SearchField
         class="rd-search"
         label="Search teachers, guides or subjects"
@@ -17,16 +22,13 @@ import PageHeading from "./PageHeading.astro";
       <nav aria-label="Teacher profiles"></nav>
     </aside>
     <div class="rd-feed">
-      <section class="rd-daily">
-        <header class="rd-heading">
-          <h2>
-            <Sun aria-hidden="true" size={18} stroke-width={1.7} />
-            Today’s picks
-          </h2>
-          <time></time>
-        </header>
-        <div class="rd-tiles"></div>
-      </section>
+      <TeacherShelf class="rd-daily">
+        <h2>
+          <Sun aria-hidden="true" size={18} stroke-width={1.7} />
+          Today’s picks
+        </h2>
+        <time></time>
+      </TeacherShelf>
       <p class="rd-matches" role="status"></p>
       <div class="rd-channels"></div>
     </div>
@@ -36,7 +38,9 @@ import PageHeading from "./PageHeading.astro";
 <template id="teachers-empty-template">
   <div class="rd-teachers">
     <header class="page-head">
-      <PageHeading page="teachers"><h1>Teachers</h1></PageHeading>
+      <PageHeading page="teachers">
+        <h1>Teachers</h1>
+      </PageHeading>
     </header>
     <p class="rd-empty">No published guides to show yet.</p>
   </div>
@@ -50,43 +54,272 @@ import PageHeading from "./PageHeading.astro";
   </a>
 </template>
 
-<template id="teacher-channel-template">
-  <section class="rd-channel">
-    <header class="rd-heading">
-      <h2>
-        <a class="rd-signature">
-          <span class="bp-forward"></span>
-        </a>
-      </h2>
-    </header>
-    <div class="rd-tiles" aria-live="polite"></div>
-  </section>
-</template>
+<TeacherTile />
+<TeacherChannel />
 
-<template id="teacher-channel-controls-template">
-  <div class="rd-turn">
-    <button type="button" class="icon-btn" disabled>
-      <ChevronLeft aria-hidden="true" size={18} stroke-width={1.7} />
-    </button>
-    <button type="button" class="icon-btn">
-      <ChevronRight aria-hidden="true" size={18} stroke-width={1.7} />
-    </button>
-  </div>
-</template>
+<script type="module">
+  import { register } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { portrait, watchMedia } from "../../previews.js";
+  import { clone, count, setDate } from "../features/reader-format.js";
+  import { bindSearch, candidate } from "../features/search.js";
 
-<template id="teacher-tile-template">
-  <article class="rd-tile">
-    <a class="rd-open">
-      <span class="rd-cover">
-        <small></small>
-      </span>
-      <div>
-        <h3></h3>
-        <p>
-          <time></time>
-        </p>
-      </div>
-    </a>
-    <a class="rd-credit"></a>
-  </article>
-</template>
+  function dailyPicks(teachers, today) {
+    const day =
+      Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) /
+      86400000;
+    const shelves = [...teachers.values()];
+    const picks = [];
+
+    // Visit different teachers first, then sample across their archives.
+    for (let round = 0; round < 3; round++) {
+      for (let i = 0; i < shelves.length; i++) {
+        const works = shelves[(day + i) % shelves.length];
+
+        if (round >= works.length) continue;
+
+        const stride = Math.max(1, Math.floor(works.length / 3));
+        picks.push(works[(day + round * stride) % works.length]);
+
+        if (picks.length === 3) return picks;
+      }
+    }
+    return picks;
+  }
+
+  function render(ctx, { TeacherTile, TeacherChannel }) {
+    const { root, guides } = ctx;
+    const { guideTile } = TeacherTile;
+    const { channel } = TeacherChannel;
+    const teachers = new Map();
+    for (const work of guides) {
+      if (!work.author) continue;
+      if (!teachers.has(work.author)) teachers.set(work.author, []);
+      teachers.get(work.author).push(work);
+    }
+
+    if (!teachers.size) {
+      root.append(clone("teachers-empty-template"));
+      return;
+    }
+
+    const refreshMedia = watchMedia(ctx);
+    const names = [...teachers.keys()].sort((a, b) => a.localeCompare(b));
+    const today = new Date();
+    const picks = dailyPicks(teachers, today);
+    const page = clone("teachers-template");
+    const roster = page.querySelector(".rd-roster nav");
+    const links = names.map((name) => {
+      const link = clone("teacher-roster-entry-template");
+      const label = link.firstElementChild;
+      link.href = href("teacher", name);
+      label.prepend(name);
+      label.querySelector("small").textContent = count(
+        teachers.get(name).length,
+        "guide",
+      );
+      link.insertAdjacentHTML("afterbegin", portrait(name));
+      roster.append(link);
+
+      return link;
+    });
+
+    const daily = page.querySelector(".rd-daily");
+    setDate(daily.querySelector("time"), today.toISOString());
+    const tiles = daily.querySelector(".rd-tiles");
+    for (const work of picks) tiles.append(guideTile(work, true));
+
+    const field = page.querySelector(".rd-roster .rd-search");
+    const status = page.querySelector(".rd-matches");
+    const channels = page.querySelector(".rd-channels");
+    root.append(page);
+
+    const browsing = new Map(
+      [...teachers].map(([name, works]) => [
+        name,
+        works.filter((work) => !picks.includes(work)),
+      ]),
+    );
+    const candidates = [...teachers].flatMap(([name, works]) => [
+      candidate("person", { username: name, guides: works }),
+      ...works.map((work) => candidate("guide", work)),
+    ]);
+
+    function found(hits) {
+      const shelves = new Map();
+
+      for (const { kind, item } of hits) {
+        const name = kind === "person" ? item.username : item.author;
+
+        if (!shelves.has(name)) shelves.set(name, []);
+        if (kind === "guide") shelves.get(name).push(item);
+      }
+
+      // A teacher found without a matching guide shows the whole shelf.
+      for (const [name, works] of shelves)
+        if (!works.length) shelves.set(name, teachers.get(name));
+
+      return shelves;
+    }
+
+    function list(hits, q) {
+      const shelves = q ? found(hits) : browsing;
+      let total = 0;
+      daily.hidden = Boolean(q);
+      channels.replaceChildren();
+      for (const [name, works] of shelves) {
+        if (!works.length) continue;
+
+        total += works.length;
+        channels.append(channel(name, works, refreshMedia, guideTile));
+      }
+      links.forEach((link, i) => {
+        link.hidden = Boolean(q) && !shelves.has(names[i]);
+      });
+      status.textContent = !q
+        ? ""
+        : total
+          ? `${count(total, "guide")} by ${count(shelves.size, "teacher")}`
+          : "No teachers or guides match this search.";
+      refreshMedia();
+    }
+
+    const input = field.querySelector("input");
+    input.value = ctx.params.get("q") || "";
+    bindSearch({
+      input,
+      signal: ctx.signal,
+      source: () => candidates,
+      onResults: list,
+      onInput: (q) =>
+        history.replaceState(history.state, "", href("teachers", "", { q })),
+      anchor: field,
+    });
+  }
+
+  register("teachers", render, ["TeacherTile", "TeacherChannel"]);
+</script>
+
+<style>
+  .rd-teachers {
+    padding-bottom: var(--section-gap);
+    overflow-wrap: anywhere;
+  }
+  .rd-directory {
+    display: grid;
+    grid-template-columns: clamp(224px, 19cqi, 282px) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--section-gap);
+    margin: var(--page-top) var(--pad) 0;
+  }
+  .rd-roster {
+    --art-size: 46px;
+    position: sticky;
+    top: calc(var(--bar) + 14px);
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--space-3);
+    max-height: calc(var(--room) - 28px);
+  }
+  .rd-roster :global(.rd-search) {
+    min-width: 0;
+    width: 100%;
+  }
+  .rd-roster nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-inline: -10px;
+    padding: 6px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .rd-roster nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: var(--space-2);
+    border-radius: var(--control-radius);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+  }
+  .rd-roster nav a:hover {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .rd-roster small,
+  .rd-daily time {
+    font-size: var(--meta-size);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
+  .rd-roster small {
+    display: block;
+  }
+  .rd-daily h2 {
+    font-size: var(--heading-size);
+  }
+  .rd-daily h2 :global(svg) {
+    width: 1.12em;
+    height: 1.12em;
+    color: var(--mark);
+  }
+  .rd-daily time {
+    white-space: nowrap;
+  }
+  .rd-matches {
+    color: var(--muted);
+    font-size: var(--item-size);
+  }
+  .rd-matches:empty {
+    display: none;
+  }
+  .rd-empty {
+    margin-inline: var(--pad);
+    padding-block: 12px;
+    color: var(--muted);
+  }
+
+  @container workspace (max-width: 880px) {
+    .rd-directory {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .rd-roster {
+      position: static;
+      grid-template-columns: minmax(0, 1fr) minmax(224px, 40%);
+      grid-template-rows: auto;
+      align-items: center;
+      gap: var(--space-2);
+      max-height: none;
+    }
+    .rd-roster nav {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      padding-block: 5px;
+    }
+    .rd-roster nav a {
+      flex: none;
+      max-width: min(75cqi, 240px);
+    }
+  }
+  @container workspace (max-width: 640px) {
+    .rd-daily :global(.rd-tiles) {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(78%, 280px);
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--pad);
+      margin: -6px calc(0px - var(--pad));
+      padding: 6px var(--pad);
+      scrollbar-width: thin;
+    }
+  }
+  @container workspace (max-width: 440px) {
+    .rd-roster {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+</style>

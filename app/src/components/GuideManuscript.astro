@@ -1,0 +1,118 @@
+---
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="guide-manuscript-template">
+  <div class="rd-copy">
+    <div class="prose"></div>
+  </div>
+</template>
+
+<template id="guide-disclaimer-template">
+  <Notice tone="warning" />
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { editionImages } from "../data/images.js";
+  import { clone } from "../features/reader-format.js";
+
+  function manuscript(prose, edition, renderers) {
+    const { body, format, images, title, summary } = edition;
+    const { markdown, publicContent, renderMath, unread } = renderers;
+
+    // Older Community editions only exist as HTML. Only this renderer knows the
+    // names that Community editions give their pictures.
+    if (format === "html" || images?.length) {
+      prose.replaceChildren(
+        publicContent({ format, body, images: unread(images) }),
+      );
+      renderMath(prose);
+    } else {
+      prose.innerHTML = markdown(body || "");
+    }
+    const first = prose.firstElementChild;
+
+    if (first?.matches("h1") && first.textContent.trim() === title.trim())
+      first.remove();
+
+    if (summary && !prose.firstElementChild?.textContent.includes(summary)) {
+      const lead = document.createElement("p");
+      lead.className = "rd-summary";
+      lead.textContent = summary;
+      prose.prepend(lead);
+    }
+    if (!prose.childElementCount)
+      prose.textContent = "This guide has no text yet.";
+  }
+
+  function showNotices(before, disclaimers) {
+    for (const type of disclaimers) {
+      const notice = clone("guide-disclaimer-template");
+
+      setNotice(
+        notice,
+        ["medical", "financial", "legal"].includes(type)
+          ? `For learning only. This guide is not ${type} advice.`
+          : type,
+      );
+      before.before(notice);
+    }
+  }
+
+  function createManuscript(edition, title, unlocked, renderers, signal) {
+    const copy = clone("guide-manuscript-template");
+    const prose = copy.firstElementChild;
+    const { format, body, summary, images } = unlocked || edition;
+    // Each source names the edition in its own way.
+    const text = {
+      id: edition.edition_id ?? edition.revision_id ?? edition.id,
+      title,
+      format,
+      body,
+      summary,
+      images,
+    };
+
+    manuscript(prose, text, renderers);
+
+    // The text shows first. A picture that cannot be read leaves its description.
+    if (text.images?.length)
+      editionImages(text.id, text.images, signal, Boolean(unlocked))
+        .then((images) => renderers.showImages(prose, images))
+        .catch((error) => {
+          if (!signal.aborted) console.error(error);
+        });
+
+    const headings =
+      prose.childElementCount > 1
+        ? [...prose.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter((h) =>
+            h.textContent.trim(),
+          )
+        : [];
+
+    return { copy, headings };
+  }
+
+  provide("GuideManuscript", { createManuscript, showNotices });
+</script>
+
+<style>
+  .rd-copy,
+  .prose :global(:is(h1, h2, h3, h4, h5, h6)) {
+    scroll-margin-top: calc(var(--bar) + var(--tools) + 20px);
+  }
+  .prose :global(:is(h1, h2, h3, h4, h5, h6):focus) {
+    outline: none;
+  }
+  .prose :global(:is(h1, h2, h3, h4, h5, h6):focus-visible) {
+    text-decoration: underline var(--mark) 2px;
+    text-underline-offset: 5px;
+  }
+  .prose :global(.rd-summary) {
+    margin-bottom: 22px;
+    font-size: 18px;
+    line-height: 1.65;
+  }
+</style>

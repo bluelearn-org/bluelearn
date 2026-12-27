@@ -1,0 +1,36 @@
+<div class="rd-actions">
+  <slot />
+</div>
+
+<style>
+  .rd-actions {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  .rd-actions,
+  .rd-actions :global(.btn) {
+    font-size: var(--item-size);
+  }
+  .rd-actions :global(.rd-buttons) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rd-actions :global(.rd-buttons:has(> :not([hidden]))) {
+    min-height: 42px;
+  }
+  .rd-actions :global(.rd-buttons [aria-pressed="true"]) {
+    color: var(--accent);
+    background: var(--tint);
+    border-color: currentColor;
+  }
+  .rd-actions :global(.rd-buttons [aria-pressed="true"] svg) {
+    fill: currentColor;
+  }
+  .rd-actions :global(.rd-buttons button:disabled) {
+    cursor: wait;
+    opacity: 0.7;
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+import { ChevronLeft, ChevronRight } from "@lucide/astro";
+import TeacherShelf from "./TeacherShelf.astro";
+---
+
+<template id="teacher-channel-template">
+  <TeacherShelf class="rd-channel" live>
+    <h2>
+      <a class="rd-signature">
+        <span class="bp-forward"></span>
+      </a>
+    </h2>
+  </TeacherShelf>
+</template>
+
+<template id="teacher-channel-controls-template">
+  <div class="rd-turn">
+    <button type="button" class="icon-btn" disabled>
+      <ChevronLeft aria-hidden="true" size={18} stroke-width={1.7} />
+    </button>
+    <button type="button" class="icon-btn">
+      <ChevronRight aria-hidden="true" size={18} stroke-width={1.7} />
+    </button>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { portrait } from "../../previews.js";
+  import { clone } from "../features/reader-format.js";
+
+  function channel(name, works, refreshMedia, guideTile) {
+    const shelf = clone("teacher-channel-template");
+    const signature = shelf.querySelector(".rd-signature");
+    signature.href = href("teacher", name);
+    signature.firstElementChild.textContent = name;
+    signature.insertAdjacentHTML("afterbegin", portrait(name));
+
+    const tiles = shelf.querySelector(".rd-tiles");
+    function fill(start) {
+      const end = Math.min(start + 3, works.length);
+      const batch = [];
+      for (let i = start; i < end; i++) batch.push(guideTile(works[i], false));
+
+      tiles.replaceChildren(...batch);
+    }
+    fill(0);
+
+    if (works.length <= 3) return shelf;
+
+    const controls = clone("teacher-channel-controls-template");
+    const [prev, next] = controls.children;
+    prev.setAttribute("aria-label", `Previous guides by ${name}`);
+    next.setAttribute("aria-label", `Next guides by ${name}`);
+    shelf.querySelector(".rd-heading").append(controls);
+    let start = 0;
+    function turn(step) {
+      start += step;
+      prev.disabled = start === 0;
+      next.disabled = start + 3 >= works.length;
+      fill(start);
+      refreshMedia();
+    }
+    prev.addEventListener("click", () => turn(-3));
+    next.addEventListener("click", () => turn(3));
+
+    return shelf;
+  }
+
+  provide("TeacherChannel", { channel });
+</script>
+
+<style>
+  /* The browser lays out a shelf when it comes near the view. Its text stays in
+     find-in-page and in the tab order. The margin keeps focus rings whole. */
+  .rd-channel {
+    margin-top: clamp(20px, 3cqi, 36px);
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto max(228px, 17cqi + 53px);
+    overflow-clip-margin: var(--space-3);
+  }
+  .rd-signature {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    max-width: 100%;
+  }
+  .rd-signature:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .rd-turn {
+    display: flex;
+    align-items: center;
+    flex: none;
+    margin-right: -8px;
+  }
+
+  @container workspace (max-width: 640px) {
+    .rd-channel {
+      contain-intrinsic-block-size: auto 176px;
+    }
+    .rd-channel :global(.rd-tiles) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+</style>

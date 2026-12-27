@@ -1,0 +1,257 @@
+---
+import { ArrowLeft, Bookmark, List, Map } from "@lucide/astro";
+---
+
+<template id="guide-bar-template">
+  <div class="rd-bar">
+    <a>
+      <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} />
+      <span class="rd-long">Browse guides</span>
+      <span class="rd-brief">Browse</span>
+    </a>
+    <button
+      type="button"
+      aria-controls="rd-path"
+      aria-expanded="false"
+      aria-label="Reading order"
+    >
+      <Map aria-hidden="true" size={18} stroke-width={1.7} />
+      <span class="rd-long">Reading order</span>
+      <span class="rd-brief">Order</span>
+    </button>
+    <button
+      type="button"
+      aria-controls="rd-toc"
+      aria-expanded="false"
+      aria-label="On this page"
+    >
+      <List aria-hidden="true" size={18} stroke-width={1.7} />
+      <span class="rd-long">On this page</span>
+      <span class="rd-brief">Sections</span>
+    </button>
+    <button
+      type="button"
+      class="rd-save"
+      aria-pressed="false"
+      aria-label="Save to library"
+    >
+      <Bookmark aria-hidden="true" size={18} stroke-width={1.7} />
+      <span class="rd-long">Save</span>
+    </button>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { clone } from "../features/reader-format.js";
+
+  function createBar({ backHref, onPath, order, contents, savable }) {
+    const bar = clone("guide-bar-template");
+    const back = bar.querySelector("a");
+    back.href = backHref;
+
+    if (onPath) {
+      back.querySelector(".rd-long").textContent = "Back to path";
+      back.querySelector(".rd-brief").textContent = "Path";
+    }
+    if (!order) bar.querySelector('[aria-controls="rd-path"]').remove();
+    if (!contents) bar.querySelector('[aria-controls="rd-toc"]').remove();
+    if (!savable) bar.querySelector(".rd-save").remove();
+
+    return bar;
+  }
+
+  function bindPanels(reader, signal) {
+    const bar = reader.querySelector(".rd-bar");
+    const panels = Array.from(
+      bar.querySelectorAll("[aria-controls]"),
+      (button) => ({
+        button,
+        nav: reader.querySelector(
+          `:scope > #${button.getAttribute("aria-controls")}`,
+        ),
+      }),
+    );
+    if (!panels.length) return null;
+
+    function reveal(nav) {
+      const here = nav.querySelector("[aria-current]");
+      if (!here || nav.hidden) return;
+      if (
+        here.offsetTop < nav.scrollTop ||
+        here.offsetTop + here.offsetHeight > nav.scrollTop + nav.clientHeight
+      ) {
+        nav.scrollTop = here.offsetTop - nav.clientHeight / 3;
+      }
+    }
+    function show({ button, nav }, open) {
+      nav.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+      if (open) reveal(nav);
+    }
+    let compact;
+    function layout(width) {
+      // One rail reserves the same space on both sides, so it needs the same room as two.
+      const next = width < 980;
+      if (next === compact) return;
+      compact = next;
+      reader.classList.toggle("rd-compact", compact);
+      for (const panel of panels) show(panel, !compact);
+    }
+    layout(reader.clientWidth);
+    const resize = new ResizeObserver(([entry]) =>
+      layout(entry.contentRect.width),
+    );
+    resize.observe(reader);
+    signal.addEventListener("abort", () => resize.disconnect(), { once: true });
+
+    function closeMenus() {
+      if (compact) for (const panel of panels) show(panel, false);
+    }
+    for (const panel of panels) {
+      panel.button.addEventListener("click", () => {
+        const opening = panel.nav.hidden;
+        closeMenus();
+        show(panel, opening);
+        if (compact && opening) {
+          const target =
+            panel.nav.querySelector("[aria-current]") ||
+            panel.nav.querySelector("a, button");
+          target?.focus({ preventScroll: true });
+        }
+      });
+    }
+    function dismiss(event) {
+      if (
+        compact &&
+        !panels.some(
+          ({ button, nav }) =>
+            button.contains(event.target) || nav.contains(event.target),
+        )
+      )
+        closeMenus();
+    }
+    document.addEventListener("click", dismiss, { signal });
+    document.addEventListener("focusin", dismiss, { signal });
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (!compact || event.key !== "Escape") return;
+        const active = panels.find(({ nav }) => !nav.hidden);
+        if (active) {
+          closeMenus();
+          active.button.focus();
+        }
+      },
+      { signal },
+    );
+
+    return { closeMenus, reveal };
+  }
+
+  function bindSave(bar, ctx, work, selected, signal) {
+    const save = bar.querySelector(".rd-save");
+    const saveLabel = save.querySelector(".rd-long");
+
+    function showSaved(saved) {
+      save.setAttribute("aria-pressed", String(saved));
+      const action = saved ? "Remove from library" : "Save to library";
+      save.title = `${action} · ${ctx.shelfLabel}`;
+      save.setAttribute("aria-label", save.title);
+      saveLabel.textContent = saved ? "Saved" : "Save";
+    }
+    showSaved(
+      ctx.saved.some(
+        (item) =>
+          item.kind === "guide" &&
+          item.slug === work.slug &&
+          !item.edition &&
+          (item.local || "") === (work.local || "") &&
+          (item.variant || "") === selected,
+      ),
+    );
+    save.disabled = Boolean(ctx.shelfUnavailable);
+    save.addEventListener("click", async () => {
+      if (signal.aborted || ctx.shelfUnavailable) return;
+
+      save.disabled = true;
+      try {
+        const next = await ctx.toggleSave({ kind: "guide", ...work });
+
+        if (!signal.aborted && next !== undefined) showSaved(next);
+      } finally {
+        save.disabled = Boolean(ctx.shelfUnavailable);
+      }
+    });
+  }
+
+  provide("GuideBar", { createBar, bindPanels, bindSave });
+</script>
+
+<style>
+  .rd-bar {
+    grid-area: 1 / 1 / 2 / -1;
+    position: sticky;
+    top: var(--bar);
+    z-index: 2;
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding-inline: calc(var(--pad) - 11px);
+    background: var(--paper);
+  }
+  .rd-bar :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 42px;
+    padding-inline: 11px;
+    border-radius: var(--control-radius);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+  .rd-bar a {
+    margin-right: auto;
+    color: var(--accent);
+  }
+  .rd-bar :is(a, button):hover,
+  .rd-bar [aria-expanded="true"] {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .rd-bar [aria-expanded="true"] {
+    font-weight: var(--weight-medium);
+  }
+  .rd-bar [aria-pressed="true"] {
+    color: var(--accent);
+  }
+  .rd-bar [aria-pressed="true"] :global(svg) {
+    fill: currentColor;
+  }
+  .rd-bar .rd-brief,
+  :global(.rd-reader:not(.rd-compact)) .rd-bar [aria-controls="rd-toc"] {
+    display: none;
+  }
+
+  @container workspace (max-width: 640px) {
+    .rd-bar {
+      padding-inline: calc(var(--pad) - 6px);
+    }
+    .rd-bar :is(button, a) {
+      padding-inline: 6px;
+      gap: 5px;
+      font-size: 13px;
+    }
+    .rd-bar .rd-long {
+      display: none;
+    }
+    .rd-bar .rd-brief {
+      display: inline;
+    }
+    .rd-bar [aria-pressed] {
+      min-width: 42px;
+    }
+  }
+</style>
