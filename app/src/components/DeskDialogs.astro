@@ -53,8 +53,7 @@ const { editor } = Astro.props;
             </IconButton>
           </header>
           <p class="dp-hint">
-            People can view the last saved version, but not change it. Private
-            notes and drafts are left out.
+            The last save is read-only. Notes and drafts stay private.
           </p>
           <Notice data-share-status />
           <button type="button" class="btn" data-share-retry hidden>Try again</button>
@@ -87,8 +86,7 @@ const { editor } = Astro.props;
                   </button>
                 </div>
                 <p class="dp-hint" id="dp-share-link-hint">
-                  Either one stops the current link from working. People you
-                  invited keep access.
+                  Both options disable this link but keep invitations active.
                 </p>
               </div>
               <Notice data-share-link-notice />
@@ -138,8 +136,7 @@ const { editor } = Astro.props;
             </IconButton>
           </header>
           <p>
-            This map is only in this browser. Save a private copy to your
-            account, then open that copy to choose who can view it.
+            Save a private copy to your account, then open it to share.
           </p>
           <footer>
             <button type="button" class="btn" data-act="close">Cancel</button>
@@ -154,12 +151,10 @@ const { editor } = Astro.props;
         <input type="text" name="mapName" maxlength="100" required autofocus />
       </label>
       <p>
-        The original stays in this browser, where anyone using this profile
-        can open it.
+        Anyone using this browser profile can still open the original.
       </p>
       <p data-draft-warning>
-        Drafts stay on this device. Their cards keep their connections but
-        lose the draft link in the account copy.
+        The copy keeps card connections, not links to device drafts.
       </p>
       <footer>
         <button type="button" class="btn" data-act="close">Cancel</button>
@@ -179,8 +174,7 @@ const { editor } = Astro.props;
     </template>
     <template id="desk-device-draft">
       <p>
-        This copies the card. Anyone using this browser profile can read the
-        draft, even after sign-out.
+        Anyone using this browser profile can read the draft after you sign out.
       </p>
       <footer>
         <button type="button" class="btn" data-act="close" autofocus>Cancel</button>
@@ -204,8 +198,7 @@ const { editor } = Astro.props;
     <template id="desk-remove-map">
       <p class="dp-excerpt"></p>
       <p>
-        This permanently removes the map and its contents. Your library and
-        drafts won’t change.
+        This permanently deletes the map and its contents, not your library or drafts.
       </p>
       <footer>
         <button type="button" class="btn" data-act="close" autofocus>

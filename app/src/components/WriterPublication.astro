@@ -11,8 +11,6 @@ import CommunityArticle from "./CommunityArticle.astro";
 import EditionChange from "./EditionChange.astro";
 import EditionComparison from "./EditionComparison.astro";
 
-const publicationPath =
-  "Readers can use your guide in Community as soon as you publish it, and reviewers can then verify that edition and add it to the Verified catalogue.";
 ---
 
 <template id="check-template">
@@ -86,10 +84,9 @@ const publicationPath =
           </section>
           <WritingGuidelines />
           <section class="community-publish">
-            <p>{publicationPath}</p>
+            <p>Community guides go live immediately. Reviewers can add them to the Verified catalogue.</p>
             <p class="bpw-private" data-device-only>
-              To publish, save this draft to your account and open the saved
-              copy.
+              Save to your account, then open that copy to publish.
             </p>
             <div data-publication hidden>
               <button type="button" class="btn primary" data-public-preview>
@@ -123,19 +120,15 @@ const publicationPath =
           <ul data-references></ul>
         </details>
         <p data-answer hidden>
-          This edition will also appear as a Community answer to{" "}
+          Also answers{" "}
           <a class="text-link"></a>.
         </p>
         <form data-confirm-public>
-          <p>{publicationPath}</p>
           <p id="publication-scope">
-            Anyone can read this edition and see your byline. It stays public if
-            you delete the draft or publish again. Your notes and map stay
-            private.
+            Your byline and this edition stay public even if you republish or delete the draft. Notes and maps stay private.
           </p>
           <p data-revision-warning hidden>
-            This edition won’t replace an official guide or inherit
-            verification.
+            This edition won’t replace the official guide or inherit verification.
           </p>
           <label>
             <input
@@ -143,8 +136,7 @@ const publicationPath =
               required
               aria-describedby="publication-scope"
             />
-            I have permission to publish this edition under the terms of
-            service. It’s suitable for all ages.
+            I have permission to publish under the terms of service, and this edition is suitable for all ages.
           </label>
           <div class="community-row">
             <button class="btn plain" type="button" data-close-public>

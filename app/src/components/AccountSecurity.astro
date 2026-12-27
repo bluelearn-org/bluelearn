@@ -14,7 +14,7 @@ import Notice from "../primitives/Notice.astro";
       <summary>Change email</summary>
       <form method="post" data-action="email" data-astro-reload>
         <p>
-          We’ll send a confirmation link to each address. You need both links.
+          Confirm both addresses using the links we send.
         </p>
         <label>
           New email
@@ -37,8 +37,7 @@ import Notice from "../primitives/Notice.astro";
       <form method="post" data-action="confirm-email" data-astro-reload>
         <h3>Confirm email change</h3>
         <p>
-          Open the link in each email, or paste them here one at a time. The
-          order doesn’t matter. The second one signs you out on all devices.
+          Open or paste each link separately. The second signs you out everywhere.
         </p>
         <label>
           Confirmation link
@@ -61,8 +60,7 @@ import Notice from "../primitives/Notice.astro";
       <summary>Change password</summary>
       <form method="post" data-action="password" data-astro-reload>
         <p>
-          Use at least 8 characters. Changing your password signs you out on all
-          devices.
+          8 characters minimum. Changing your password signs you out everywhere.
         </p>
         <label>
           Current password
@@ -101,10 +99,7 @@ import Notice from "../primitives/Notice.astro";
       <summary>Delete account</summary>
       <form method="post" data-action="delete" data-astro-reload>
         <Notice tone="warning">
-          This permanently deletes your profile, account drafts, library and
-          reading history. You’ll be signed out on all devices. Public work
-          stays online without your profile. Copies saved to this device stay
-          here.
+          Deletion is permanent and signs you out everywhere. Public work stays online without your profile; device copies remain.
         </Notice>
         <label>
           Current password
