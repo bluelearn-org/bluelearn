@@ -1,5 +1,5 @@
 import { esc, href, icon } from "../../shared.js";
-import { accountRequest, signOut, watchAccount } from "../data/account.js";
+import { accountRequest, canReview, signOut, watchAccount } from "../data/account.js";
 import { watchNotices } from "../data/device-notices.js";
 import { passNotice, setNotice } from "../primitives/notice.js";
 import { mountAccountDialog, openSignIn } from "./account-dialog.js";
@@ -26,6 +26,7 @@ export function mountMasthead({ quick, labels, writeLocal }) {
   let counting;
   let username = "";
   let canSignOut = false;
+  let reviewer = false;
   let signingOut = false;
 
   function labelPersonal() {
@@ -59,6 +60,10 @@ export function mountMasthead({ quick, labels, writeLocal }) {
     accountUnread = 0;
     username = user ? `@${user.username}` : "";
     canSignOut = Boolean(user) || suspended;
+    if (reviewer !== canReview(user)) {
+      reviewer = !reviewer;
+      renderMenus();
+    }
     status.textContent = suspended
       ? "Account suspended"
       : error
@@ -169,6 +174,7 @@ export function mountMasthead({ quick, labels, writeLocal }) {
     $("[data-personal-links]").innerHTML =
       nav("library", "bookmark") +
       nav("drafts", "notebook-pen") +
+      (reviewer ? nav("review", "check") : "") +
       nav("history", "clock") +
       "<hr>" +
       nav("notifications", "bell") +

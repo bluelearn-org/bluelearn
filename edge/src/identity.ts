@@ -3,6 +3,7 @@ import { removeImages } from "./drafts";
 import { fields, Refused } from "./http";
 import type { HonoEnv, Route } from "./http";
 import {
+  allowReviewPage,
   auth,
   call,
   dropSession,
@@ -130,6 +131,8 @@ async function me(c: Ctx) {
   if (account.status !== "active") throw new Refused(403, "account suspended");
 
   const { id, username, display_name, roles } = account;
+  if (roles.some((role) => role === "verifier" || role === "admin"))
+    allowReviewPage(c);
 
   // Supabase opens no session for an address that is not confirmed.
   return c.json({ id, username, display_name, email_confirmed: true, roles });

@@ -35,6 +35,7 @@ const collections = {
   settings: [],
   notifications: [],
   drafts: [],
+  review: ["guides"],
   check: ["guides", "subjects"],
 };
 

@@ -38,7 +38,7 @@
         "binding": "ASSETS",
         "directory": "assets/local",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/", "/review", "/review/"],
       },
     },
     // Live build, public catalogue, local accounts. Never deployed.
@@ -59,7 +59,7 @@
         "binding": "ASSETS",
         "directory": "assets/preview",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/", "/review", "/review/"],
       },
     },
     // Beta reads its guides from the database of its accounts, so
@@ -85,7 +85,7 @@
         "binding": "ASSETS",
         "directory": "assets/beta",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/", "/review", "/review/"],
       },
     },
     "live": {
@@ -104,7 +104,7 @@
         "binding": "ASSETS",
         "directory": "assets/live",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/", "/review", "/review/"],
       },
     },
   },

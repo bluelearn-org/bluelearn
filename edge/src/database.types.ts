@@ -26,6 +26,7 @@ export type Database = {
         Returns: undefined
       }
       choose_username: { Args: { p_username: string }; Returns: undefined }
+      claim_review: { Args: { p_id: string }; Returns: undefined }
       clear_history: {
         Args: { p_id?: number; p_version: number }
         Returns: {
@@ -43,6 +44,16 @@ export type Database = {
       create_request: {
         Args: { p_summary: string; p_title: string }
         Returns: string
+      }
+      decide_review: {
+        Args: {
+          p_decision: string
+          p_id: string
+          p_next: string[]
+          p_note: string
+          p_prerequisites: string[]
+        }
+        Returns: undefined
       }
       delete_account: { Args: never; Returns: undefined }
       delete_board: {
@@ -203,6 +214,7 @@ export type Database = {
         Returns: Json
       }
       prepare_deletion: { Args: never; Returns: string[] }
+      my_submissions: { Args: never; Returns: Json }
       preview_draft: {
         Args: { p_id: string; p_version: number }
         Returns: Json
@@ -246,6 +258,8 @@ export type Database = {
         Returns: Json
       }
       reader_guides: { Args: never; Returns: Json }
+      review_detail: { Args: { p_id: string }; Returns: Json }
+      review_queue: { Args: never; Returns: Json }
       reader_status: {
         Args: {
           p_confirmed?: boolean
@@ -317,6 +331,18 @@ export type Database = {
         Returns: Json
       }
       shared_boards: { Args: never; Returns: Json }
+      submit_draft: {
+        Args: {
+          p_confirmation: string
+          p_id: string
+          p_next: string[]
+          p_prerequisites: string[]
+          p_public_for_all: boolean
+          p_standards_checked: boolean
+          p_version: number
+        }
+        Returns: string
+      }
       unfollow_subject: { Args: { p_slug: string }; Returns: undefined }
       username_taken: { Args: { p_username: string }; Returns: boolean }
       verify_edition: {

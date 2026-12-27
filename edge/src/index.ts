@@ -6,6 +6,7 @@ import { catalogue, refreshLists } from "./catalogue";
 import { refuse, Refused } from "./http";
 import type { HonoEnv } from "./http";
 import { LINKS, REVISION } from "./links";
+import { reviewEntry, reviewPage } from "./review";
 import { readSettings } from "./settings";
 import type { Env } from "./settings";
 
@@ -104,9 +105,12 @@ const app = new Hono<HonoEnv>()
   .use("/account/*", privateAnswer, configured)
   .use(`${REVISION}/*`, configured)
   .route("/api", catalogue)
+  .get("/account/review-entry", reviewEntry)
   .route("/account", account);
 
 app.on("ALL", ["/maps", "/maps/"], openMaps);
+app.get("/review", privateAnswer, configured, reviewPage);
+app.get("/review/", privateAnswer, configured, reviewPage);
 
 for (const [path, open] of Object.entries(LINKS))
   app.get(path, open).get(`${path}/`, open);

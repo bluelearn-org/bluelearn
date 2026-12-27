@@ -139,6 +139,10 @@ export async function getAccount() {
   return identity;
 }
 
+export function canReview(user) {
+  return user?.roles.some((role) => role === "verifier" || role === "admin") ?? false;
+}
+
 export function watchAccount(listener, signal) {
   if (signal?.aborted) return;
 

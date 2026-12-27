@@ -41,6 +41,11 @@ Set the same two variables for the build, because the pages need the address of 
 
 Texts of the first site name an image by its public address. The pages read such an image from `/api/media/uploads/<name>`. The Worker asks the database first, and refuses an image that only mature, withdrawn or purged work uses.
 
+### Verification
+
+On `/check/`, authors can preview an account draft and either publish it to Community or send that version for verification. Submitted editions stay private until approval. The author can read the submission and feedback in `/drafts/`. To resubmit, edit the draft first.
+
+Verifiers and admins can claim a case at `/review/`, adjust its prerequisites and next steps, and approve it or return feedback. The author cannot claim their own submission. Apply the review migration before deploying the Worker.
 ### Community guides
 
 `GET /api/community` returns the published Community guides in the same shape as the catalogue file. The database function `app_api.community_file` builds it, and [`src/community-file.ts`](src/community-file.ts) reads it with one request. The file is the same for every reader: a mature guide has its title and no summary. A guide's slug is the id of its edition. A subject that is only a name gets a slug that starts with `name:`.

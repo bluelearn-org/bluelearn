@@ -126,7 +126,7 @@ export async function verify(audit: Audit) {
   await audit.compare('review_cases', ['id'], `
     select r.id, r.case_type, l.guide_revision_id as edition_id,
            coalesce(c.id, r.created_by) as opened_by_credit_id,
-           r.status, r.time_limit, r.created_at, r.updated_at
+           r.status, r.time_limit, r.created_at, r.updated_at, null::uuid as answers_request_id
     from public.review_cases r
     left join public.guide_review_cases l on l.case_id = r.id
     left join app.credits c on c.account_id = r.created_by
@@ -154,7 +154,7 @@ export async function verify(audit: Audit) {
   // A past vote on the text never counts as a vote on the map.
   await audit.compare('review_decisions', ['id'], `
     select d.id, d.panel_member_id as seat_id, d.decision, d.notes, d.created_at,
-           null::text as map_decision
+           null::text as map_decision, false as changes_requested
     from public.review_decisions d
   `);
 
