@@ -70,6 +70,8 @@ const { readLocal, writeLocal, attachShelf } = browserStorage((message) =>
 initTypography({ readLocal, writeLocal });
 
 const screens = new Map();
+const controllers = new Map();
+const pending = new Set();
 let mountedRoot;
 // The scroll position of each history entry, by its index. Astro restores its
 // own copy while the page is still empty.
@@ -79,10 +81,29 @@ let returnTo;
 
 // A new script can start before window.load. On a return visit Astro
 // reuses the script, so page-load starts the replacement root instead.
-export function register(page, render) {
-  screens.set(page, render);
+export function register(page, render, requires = []) {
+  connect(requires, (parts) => {
+    screens.set(page, requires.length ? (ctx) => render(ctx, parts) : render);
+    if ($("#content")?.dataset.page === page) mountPage();
+  });
+}
 
-  if ($("#content").dataset.page === page) mountPage();
+function connect(requires, start) {
+  function ready() {
+    if (requires.some((name) => !controllers.has(name))) return;
+    pending.delete(ready);
+    start(Object.fromEntries(requires.map((name) => [name, controllers.get(name)])));
+  }
+
+  pending.add(ready);
+  ready();
+}
+
+// Astro bundles component scripts independently and runs each only once.
+// Keep factories here, never DOM nodes or state from a particular visit.
+export function provide(name, controller) {
+  controllers.set(name, controller);
+  for (const ready of pending) ready();
 }
 
 function ownsAddress(root) {
@@ -265,9 +286,11 @@ async function route(root) {
 }
 
 let masthead;
-export function mountNavigation(mount) {
-  masthead = mount({ quick: $("#quick"), labels: pages, writeLocal });
-  mountPage();
+export function mountNavigation(mount, requires = []) {
+  connect(requires, (parts) => {
+    masthead = mount({ quick: $("#quick"), labels: pages, writeLocal }, parts);
+    mountPage();
+  });
 }
 
 export function loadFinderCatalogue(signal) {

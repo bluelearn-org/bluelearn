@@ -124,6 +124,10 @@ export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => entities[c]);
 }
 
+export function count(n, noun) {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
+
 export function forward(text) {
   return `<span class="bp-forward">${esc(text)}</span>`;
 }
