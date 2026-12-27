@@ -21,7 +21,7 @@ const { directory } = Astro.props;
     {directory ? (
       <select class="btn" aria-label="Subject to follow" hidden></select>
     ) : (
-      <a class="text-link bp-forward" href="/subjects/">My subjects</a>
+      <a class="text-link bp-forward" href="/explore/?type=subjects">My subjects</a>
     )}
     <button type="button" class="btn" data-follow hidden></button>
   </div>

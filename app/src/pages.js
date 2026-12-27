@@ -1,6 +1,6 @@
 export const pages = {
   home: "Home",
-  explore: "Explore",
+  explore: "Browse",
   community: "Community guides",
   subjects: "Subjects",
   map: "Path",

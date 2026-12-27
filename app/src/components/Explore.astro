@@ -5,12 +5,14 @@ import ExploreResults from "./ExploreResults.astro";
 import CataloguePage from "./CataloguePage.astro";
 import SourceChoice from "./SourceChoice.astro";
 import SubjectFollows from "./SubjectFollows.astro";
+import Subjects from "./Subjects.astro";
 ---
 
 <template id="explore-template">
   <CataloguePage
     class="bx-index"
     page="explore"
+    title="Browse"
     search={{
       class: "bx-search",
       name: "q",
@@ -27,9 +29,6 @@ import SubjectFollows from "./SubjectFollows.astro";
       <div class="bx-types" role="group" aria-label="Type">
         <button type="button" data-type="">
           All <span></span>
-        </button>
-        <button type="button" data-type="maps">
-          Paths <span></span>
         </button>
         <div class="bx-guide-types">
           <button type="button" data-type="guides">
@@ -55,6 +54,12 @@ import SubjectFollows from "./SubjectFollows.astro";
           </select>
           <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
         </label>
+        <button type="button" data-type="maps">
+          Paths <span></span>
+        </button>
+        <button type="button" data-type="subjects">
+          Subjects <span></span>
+        </button>
       </div>
       <div class="bx-tools">
         <label class="bx-select bx-subject">
@@ -81,6 +86,7 @@ import SubjectFollows from "./SubjectFollows.astro";
       hidden
     ></section>
     <ExploreResults />
+    <Subjects />
   </CataloguePage>
 </template>
 <ExploreDiagram />

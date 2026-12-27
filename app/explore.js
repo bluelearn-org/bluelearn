@@ -17,6 +17,7 @@ import {
 import { showSources } from "./src/features/source.js";
 import { previewGraph } from "./walkthrough.js";
 import { mountSubjectFollows } from "./src/features/subject-follows.js";
+import { mountDirectory } from "./directory.js";
 
 const pageSize = 20;
 const previewLimit = 14;
@@ -386,16 +387,23 @@ export async function render(ctx) {
   const hasPaths = ctx.objectives.length > 0;
   const hasKinds = ctx.guides.some((guide) => guide.knowledge_type);
   const hasLengths = candidates.some(({ item }) => item.duration_minutes);
+  const hasGuides = hasPaths || hasKinds;
+  // Browse aliases together, but never infer an account follow from a name.
+  let slug = params.get("subject") || "";
 
-  let type = [hasPaths && "maps", (hasPaths || hasKinds) && "guides"].includes(
-    params.get("type"),
-  )
+  // A chosen subject shows its works, never the list of subjects.
+  let type = [
+    hasPaths && "maps",
+    hasGuides && "guides",
+    !slug && "subjects",
+  ].includes(params.get("type"))
     ? params.get("type")
     : "";
   const category = params.get("knowledge_type");
   let knowledge =
     hasKinds &&
     type !== "maps" &&
+    type !== "subjects" &&
     ["practical", "theoretical"].includes(category)
       ? category
       : "";
@@ -403,22 +411,23 @@ export async function render(ctx) {
   let listOnly = params.get("view") === "list";
   let previewing = params.has("preview") || params.has("path");
   let page = Number.parseInt(params.get("p"), 10) || 1;
-  // Browse aliases together, but never infer an account follow from a name.
-  let slug = params.get("subject") || "";
   const subject = bySlug.get(slug)?.slug ?? slug;
   const template = document.getElementById("explore-template");
   root.replaceChildren(template.content.cloneNode(true));
 
   const find = (selector) => root.querySelector(selector);
-  const heading = find("h1");
+  const subjectCount = find(".catalogue-count");
+  const subjectTotal = count(subjects.length, "subject");
   const search = find("[name=q]");
+  const { placeholder, ariaLabel } = search;
   const clearSearch = find(".bx-search button");
   const topic = find("[name=subject]");
   const guidePicker = find(".bx-guide-picker select");
   const types = find(".bx-types");
   const categories = find(".bx-reveal");
-  types.hidden = !hasPaths && !hasKinds;
   types.querySelector("[data-type=maps]").hidden = !hasPaths;
+  find(".bx-guide-types").hidden = !hasGuides;
+  guidePicker.parentElement.hidden = !hasGuides;
   categories.hidden = !hasKinds;
 
   for (const kind of ["practical", "theoretical"])
@@ -439,7 +448,6 @@ export async function render(ctx) {
     .firstElementChild;
   const pathTemplate = find("#explore-path-template").content.firstElementChild;
 
-  find(".page-head .eyebrow").textContent = count(subjects.length, "subject");
   search.value = params.get("q") || "";
 
   if (subject && !bySlug.has(subject))
@@ -450,6 +458,20 @@ export async function render(ctx) {
   topic.value = subject;
   const follows = mountSubjectFollows(ctx);
   follows.choose(bySlug.has(slug) ? slug : "");
+
+  const directoryView = find(".bx-directory");
+  const directory = mountDirectory({
+    ctx,
+    section: directoryView,
+    subjects,
+    topicURL,
+    onLetter() {
+      search.value = "";
+      refresh();
+    },
+  });
+
+  if (type === "subjects") directory.open();
 
   const bestMatch = sort.querySelector('[value="best"]');
   const sortKey = params.get("sort");
@@ -538,15 +560,20 @@ export async function render(ctx) {
       previous.disabled = page === 1;
       next.disabled = page === last;
     }
+  }
 
-    refreshMedia();
+  function updateSources() {
     showSources(root, source, (other) =>
       href("explore", "", {
         source: other,
         q: search.value.trim(),
-        subject: slug,
-        sort: sort.value === "newest" ? "" : sort.value,
-        view: listOnly ? "list" : "",
+        ...(type === "subjects"
+          ? { type }
+          : {
+              subject: slug,
+              sort: sort.value === "newest" ? "" : sort.value,
+              view: listOnly ? "list" : "",
+            }),
       }),
     );
   }
@@ -555,14 +582,18 @@ export async function render(ctx) {
     const query = {
       source,
       q: search.value.trim(),
-      subject: slug,
       type,
-      knowledge_type: knowledge,
-      sort: sort.value !== "newest" && sort.value,
-      view: listOnly && "list",
-      p: page > 1 && page,
-      preview: !plate.hidden && plate.dataset.preview,
-      path: !plate.hidden && plate.dataset.path,
+      ...(type === "subjects"
+        ? { letter: directory.letter }
+        : {
+            subject: slug,
+            knowledge_type: knowledge,
+            sort: sort.value !== "newest" && sort.value,
+            view: listOnly && "list",
+            p: page > 1 && page,
+            preview: !plate.hidden && plate.dataset.preview,
+            path: !plate.hidden && plate.dataset.path,
+          }),
     };
     const active = Object.fromEntries(
       Object.entries(query).filter(([, value]) => value),
@@ -584,24 +615,32 @@ export async function render(ctx) {
 
   // Inactive tabs need their own literal pass over the subject. Meaning matches
   // arrive for the active tab only, so merge them into the enclosing totals.
+  // The Subjects tab lists every subject, whichever one is chosen.
   function tally(hits, q) {
     const found = new Map(hits.map((hit) => [hit.key, hit]));
+    const reach = type
+      ? candidates.filter(inSubject).concat(directory.candidates)
+      : directory.candidates;
 
-    if (type) {
-      const reach = candidates.filter(inSubject);
-
-      for (const hit of q ? rank(reach, q) : reach) found.set(hit.key, hit);
-    }
+    for (const hit of q ? rank(reach, q) : reach) found.set(hit.key, hit);
 
     const totals = {
-      "": found.size,
+      "": 0,
       guides: 0,
       maps: 0,
+      subjects: 0,
       practical: 0,
       theoretical: 0,
     };
 
     for (const { kind, item } of found.values()) {
+      if (kind === "subject") {
+        totals.subjects++;
+        continue;
+      }
+
+      totals[""]++;
+
       if (kind === "path") {
         totals.maps++;
       } else {
@@ -616,8 +655,7 @@ export async function render(ctx) {
   function show(hits, q) {
     const totals = tally(hits, q);
     const active = knowledge || type;
-
-    heading.textContent = type === "maps" ? "Paths" : "Explore";
+    const listsSubjects = type === "subjects";
 
     for (const tab of types.querySelectorAll("button")) {
       const key = tab.dataset.category || tab.dataset.type;
@@ -636,9 +674,17 @@ export async function render(ctx) {
 
     if (!q && sort.value === "best") sort.value = "newest";
 
-    matches = sort.value === "best" ? hits : hits.toSorted(compare);
-
     const filter = bySlug.get(topic.value);
+
+    directoryView.hidden = !listsSubjects;
+    results.hidden = listsSubjects;
+    topic.parentElement.hidden = listsSubjects;
+    search.placeholder = listsSubjects ? "Search subjects" : placeholder;
+    search.ariaLabel = listsSubjects ? "Search subjects" : ariaLabel;
+    subjectCount.textContent =
+      listsSubjects && (q || directory.letter)
+        ? `${hits.length} of ${subjectTotal}`
+        : subjectTotal;
 
     clearSearch.hidden = !search.value;
     reset.hidden = !(q || type || topic.value);
@@ -655,7 +701,15 @@ export async function render(ctx) {
 
     if (!plate.hidden) showDiagram(filter);
 
-    display();
+    if (listsSubjects) {
+      directory.show(hits);
+      refreshMedia();
+    } else {
+      matches = sort.value === "best" ? hits : hits.toSorted(compare);
+      display();
+    }
+
+    updateSources();
 
     if (!restoring) syncURL();
   }
@@ -681,8 +735,20 @@ export async function render(ctx) {
   function filterBy(nextType, category = "") {
     if (type === nextType && knowledge === category) return;
 
+    const leavesSubjects = type === "subjects";
     type = nextType;
     knowledge = category;
+
+    if (type === "subjects") {
+      slug = topic.value = "";
+      follows.choose("");
+      directory.open();
+    } else if (leavesSubjects) {
+      // The directory can change the follows that this panel has already read.
+      directory.clearLetter();
+      follows.refresh();
+    }
+
     refresh();
   }
 
@@ -717,9 +783,13 @@ export async function render(ctx) {
     input: search,
     signal: ctx.signal,
     anchor: find(".bx-search"),
-    source: () => candidates.filter((work) => inSubject(work) && inTab(work)),
+    source: () =>
+      type === "subjects"
+        ? directory.inLetter()
+        : candidates.filter((work) => inSubject(work) && inTab(work)),
     onInput: () => {
       page = 1;
+      directory.clearLetter();
     },
     onResults: show,
   });

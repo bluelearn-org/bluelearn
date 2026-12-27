@@ -33,7 +33,6 @@ export function buildGravityModel(worldJson, liveGuides = [], prefs = DEFAULT_PR
     const guide = {
       slug,
       variant: entry.variant,
-      edition: entry.edition,
       index,
       title: current?.title ?? entry.title ?? slug.replaceAll("-", " "),
       summary: current?.summary ?? entry.summary ?? "",

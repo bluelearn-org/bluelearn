@@ -1,15 +1,23 @@
 import { href, icon } from "./shared.js";
-import { catalogueIndex } from "./catalogue.js";
-import { portrait, preview, watchMedia } from "./previews.js";
-import { bindSearch, candidate, guideLink } from "./src/features/search.js";
+import { portrait, preview } from "./previews.js";
+import { authorLink } from "./src/features/editions.js";
+import { candidate, guideLink } from "./src/features/search.js";
 import { mountSubjectFollows } from "./src/features/subject-follows.js";
 
 const alphabet = new Intl.Collator(undefined, { sensitivity: "base" });
 const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
-function subjectTile(template, { subject, work, path }, follows) {
+// The Community guides have no cover to look up by slug.
+function coverArt(cover, subject) {
+  if (!cover) return preview({ title: subject.name });
+
+  return preview(
+    cover.edition ? { title: cover.title, tags: cover.tags } : cover,
+  );
+}
+
+function subjectTile(template, { subject, work, path }, browse, follows) {
   const tile = template.cloneNode(true);
-  const browse = href("explore", "", { subject: subject.slug });
   const sample = path
     ? href("map", work.slug)
     : work
@@ -17,12 +25,12 @@ function subjectTile(template, { subject, work, path }, follows) {
       : browse;
   const follow = tile.querySelector("[data-follow-slug]");
   follow.dataset.followSlug = subject.slug;
-  follows.updateButton(follow, subject.slug);
+  follows?.updateButton(follow, subject.slug);
   const cover = path ? work.featured_sub_objective?.[0] : work;
   const art = tile.querySelector(".dir-art");
   art.href = sample;
   art.setAttribute("aria-label", work?.title ?? subject.name);
-  art.innerHTML = preview(cover ?? { title: subject.name });
+  art.innerHTML = coverArt(cover, subject);
 
   const title = tile.querySelector("h2 a");
   title.href = browse;
@@ -47,7 +55,7 @@ function subjectTile(template, { subject, work, path }, follows) {
   const credit = tile.querySelector(".dir-credit");
 
   if (author) {
-    credit.href = href("teacher", author);
+    credit.href = work.edition ? authorLink(author) : href("teacher", author);
     credit.firstElementChild.textContent = path
       ? `Curated by ${author}`
       : author;
@@ -57,12 +65,9 @@ function subjectTile(template, { subject, work, path }, follows) {
   return tile;
 }
 
-export async function render(ctx) {
-  const { root, params } = ctx;
-  const { subjects } = await catalogueIndex(ctx);
-
-  if (ctx.signal.aborted) return;
-
+// The Subjects view of the Explore page. The page owns the search field and the
+// address, and `onLetter` runs after a reader chooses a first letter.
+export function mountDirectory({ ctx, section, subjects, topicURL, onLetter }) {
   // One guide can appear under several subjects. Give adjacent entries different examples where possible.
   const used = new Set();
   const entries = subjects
@@ -83,94 +88,88 @@ export async function render(ctx) {
       };
     });
 
-  const template = document.getElementById("subjects-template");
-  root.replaceChildren(template.content.cloneNode(true));
-  const follows = mountSubjectFollows(ctx);
-  const search = root.querySelector(".dir-search");
-  const index = root.querySelector(".dir-letters");
-  const resultCount = root.querySelector(".catalogue-count");
-  const results = root.querySelector(".dir-results");
-  const total = count(entries.length, "subject");
+  const index = section.querySelector(".dir-letters");
+  const results = section.querySelector(".dir-results");
+  const noMatches = results.firstElementChild;
+  const tileTemplate = section.querySelector("#subject-tile-template").content
+    .firstElementChild;
+  const letters = new Set(entries.map(({ letter }) => letter));
 
-  if (!entries.length) {
-    resultCount.textContent = total;
-    search.remove();
-    index.remove();
-    results.remove();
-    root.querySelector(".dir-empty").hidden = false;
-
-    return;
-  }
-
-  const input = search.querySelector("input");
-  input.value = params.get("q") || "";
-  const letters = new Set();
-  for (const entry of entries) {
-    if (letters.has(entry.letter)) continue;
-
-    letters.add(entry.letter);
+  for (const letter of letters) {
     const button = document.createElement("button");
     button.type = "button";
-    button.dataset.letter = entry.letter;
-    button.textContent = entry.letter;
+    button.dataset.letter = letter;
+    button.textContent = letter;
     index.append(button);
   }
 
-  let selectedLetter = letters.has(params.get("letter"))
-    ? params.get("letter")
+  index.hidden = results.hidden = !entries.length;
+  section.querySelector(".dir-empty").hidden = entries.length > 0;
+
+  let selectedLetter = letters.has(ctx.params.get("letter"))
+    ? ctx.params.get("letter")
     : "";
   const candidates = entries.map(({ subject }) =>
-    candidate("subject", subject),
+    candidate("subject", subject, { url: topicURL(subject.slug) }),
   );
   const entryByKey = new Map(candidates.map(({ key }, i) => [key, entries[i]]));
-  const tileTemplate = document.getElementById("subject-tile-template").content
-    .firstElementChild;
-  const noMatches = results.firstElementChild;
-  const refreshMedia = watchMedia(ctx);
+  let follows;
 
-  const inLetter = ({ key }) => entryByKey.get(key).letter === selectedLetter;
-
-  function show(hits, q) {
-    const rows = document.createDocumentFragment();
-
-    for (const { key } of hits)
-      rows.append(subjectTile(tileTemplate, entryByKey.get(key), follows));
-
-    for (const button of index.children)
-      button.setAttribute(
-        "aria-pressed",
-        button.dataset.letter === selectedLetter,
-      );
-
-    resultCount.textContent =
-      q || selectedLetter ? `${hits.length} of ${total}` : total;
-    results.replaceChildren(hits.length ? rows : noMatches);
-    refreshMedia();
-    history.replaceState(
-      history.state,
-      "",
-      href("subjects", "", { q, letter: selectedLetter }),
-    );
-  }
-
-  const subjectSearch = bindSearch({
-    input,
-    signal: ctx.signal,
-    anchor: search,
-    source: () => (selectedLetter ? candidates.filter(inLetter) : candidates),
-    onInput: () => {
-      selectedLetter = "";
-    },
-    onResults: show,
-  });
-
-  index.onclick = (event) => {
+  index.addEventListener("click", (event) => {
     const button = event.target.closest("button");
 
     if (!button) return;
 
     selectedLetter = button.dataset.letter;
-    input.value = "";
-    subjectSearch.refresh();
+    onLetter();
+  });
+
+  return {
+    candidates,
+    get letter() {
+      return selectedLetter;
+    },
+    clearLetter() {
+      selectedLetter = "";
+    },
+    inLetter: () =>
+      selectedLetter
+        ? candidates.filter(
+            ({ key }) => entryByKey.get(key).letter === selectedLetter,
+          )
+        : candidates,
+    // Accounts follow subjects of the verified catalogue only.
+    open() {
+      if (follows) follows.refresh();
+      else if (!ctx.source)
+        follows = mountSubjectFollows({
+          root: section,
+          subjects: ctx.subjects,
+          signal: ctx.signal,
+        });
+    },
+    show(hits) {
+      const rows = document.createDocumentFragment();
+
+      for (const { key } of hits) {
+        const entry = entryByKey.get(key);
+        rows.append(
+          subjectTile(
+            tileTemplate,
+            entry,
+            topicURL(entry.subject.slug),
+            follows,
+          ),
+        );
+      }
+
+      for (const button of index.children)
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.letter === selectedLetter),
+        );
+
+      results.replaceChildren(hits.length ? rows : noMatches);
+    },
   };
 }

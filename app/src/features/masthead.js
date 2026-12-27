@@ -5,8 +5,6 @@ import { passNotice, setNotice } from "../primitives/notice.js";
 import { mountAccountDialog, openSignIn } from "./account-dialog.js";
 
 const mapLabel = "Map";
-const pathsLink = href("explore", "", { type: "maps" });
-const pathsLabel = "Paths";
 
 export function mountMasthead({ quick, labels, writeLocal }) {
   const $ = (selector) => document.querySelector(selector);
@@ -16,17 +14,11 @@ export function mountMasthead({ quick, labels, writeLocal }) {
   const action = $("[data-account-action]");
   const problem = $("[data-sign-out-error]");
   const narrow = window.matchMedia("(max-width: 460px)");
-  const expandedMenus = [
-    matchMedia("(min-width: 1024px)"),
-    matchMedia("(min-width: 1380px)"),
-  ];
+  const expandedMenu = matchMedia("(min-width: 1024px)");
   const openGroup = () => $(".island details[open]");
 
   let current;
-  // Explore and the map show the same source when a reader moves between them.
-  let shared;
-  const mapLink = () => href("map", "world", { source: shared });
-  const exploreLink = () => href("explore", "", { source: shared });
+  const mapLink = href("map", "world");
   let openRequests = 0;
   let deviceUnread = 0;
   let accountUnread = 0;
@@ -157,51 +149,22 @@ export function mountMasthead({ quick, labels, writeLocal }) {
   }
 
   function renderMenus() {
-    const beta = '<small class="beta">Beta</small>';
     const nav = (pageId, name, note = "") => {
-      const link =
-        pageId === "paths"
-          ? pathsLink
-          : pageId === "world"
-            ? mapLink()
-            : pageId === "explore"
-              ? exploreLink()
-              : href(pageId);
-      const title =
-        pageId === "paths"
-          ? pathsLabel
-          : pageId === "world"
-            ? mapLabel
-            : labels[pageId];
+      const link = pageId === "world" ? mapLink : href(pageId);
+      const title = pageId === "world" ? mapLabel : labels[pageId];
 
       return `<a href="${esc(link)}" ${current === link ? 'aria-current="page"' : ""}>${icon(name)}<span>${title}</span>${note}</a>`;
     };
 
-    const groups = [
-      [
-        labels.explore,
-        nav("explore", "compass", beta) +
-          nav("world", "map") +
-          nav("maps", "grid-2x2") +
-          nav("subjects", "book-open") +
-          nav("paths", "route"),
-        "compass",
-      ],
-      [
-        "Community",
-        nav("community", "book-open") +
-          nav(
-            "requests",
-            "messages-square",
-            openRequests ? `<small>${openRequests}</small>` : "",
-          ),
-        "users",
-      ],
-    ];
-    const menu = ([title, links, symbol]) => `<details name="navigation">
-        <summary>${icon(symbol)}${title}${icon("chevron-down")}</summary>
-        <div class="dock-links">${links}</div>
-      </details>`;
+    const links =
+      nav("world", "map") +
+      nav("maps", "grid-2x2") +
+      nav("explore", "compass") +
+      nav(
+        "requests",
+        "messages-square",
+        openRequests ? `<small>${openRequests}</small>` : "",
+      );
 
     $("[data-personal-links]").innerHTML =
       nav("library", "bookmark") +
@@ -211,13 +174,12 @@ export function mountMasthead({ quick, labels, writeLocal }) {
       nav("notifications", "bell") +
       nav("settings", "settings");
     const main = $('.island[aria-label="Main"]');
-    main.innerHTML = groups
-      .map((group, index) =>
-        expandedMenus[index].matches
-          ? `<div class="dock-links">${group[1]}</div>`
-          : menu(group),
-      )
-      .join("");
+    main.innerHTML = expandedMenu.matches
+      ? `<div class="dock-links">${links}</div>`
+      : `<details name="navigation">
+          <summary>${icon("compass")}Menu${icon("chevron-down")}</summary>
+          <div class="dock-links">${links}</div>
+        </details>`;
     positionTheme();
     showUnread();
   }
@@ -229,26 +191,12 @@ export function mountMasthead({ quick, labels, writeLocal }) {
     requests,
     requestsUnavailable,
     id,
-    source,
   }) {
-    if (source !== shared) {
-      shared = source;
-      renderMenus();
-    }
     const world = page === "map" && (!id || id === "world");
-    const paths =
-      (page === "map" && !world) ||
-      (page === "explore" && params.get("type") === "maps");
     const group =
       { guide: "explore", map: "explore", teacher: "teachers" }[page] || page;
     const selected = params.get("subject");
-    const link = world
-      ? mapLink()
-      : paths
-        ? pathsLink
-        : group === "explore"
-          ? exploreLink()
-          : href(group);
+    const link = world ? mapLink : href(group);
 
     if (link !== current) {
       current = link;
@@ -274,7 +222,7 @@ export function mountMasthead({ quick, labels, writeLocal }) {
     const name =
       subjects?.find((s) => s.slug === selected)?.name ||
       (page === "teacher" ? id : "");
-    const label = world ? mapLabel : paths ? pathsLabel : labels[group];
+    const label = world ? mapLabel : labels[group];
     document.title = `${name || label} · Bluelearn`;
   }
 
@@ -330,8 +278,7 @@ export function mountMasthead({ quick, labels, writeLocal }) {
     if (summary.parentElement.open) refreshUnread();
   });
 
-  for (const query of expandedMenus)
-    query.addEventListener("change", renderMenus);
+  expandedMenu.addEventListener("change", renderMenus);
   narrow.addEventListener("change", positionTheme);
   document.addEventListener("click", dismiss);
   document.addEventListener("focusin", dismiss);

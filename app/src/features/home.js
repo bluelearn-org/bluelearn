@@ -175,18 +175,6 @@ const pathRows = (items) =>
     )
     .join("");
 
-const guideRows = (items) =>
-  items
-    .map((g) =>
-      row(
-        g.title,
-        g.tags[0]?.name,
-        guideLink(g),
-        g.author ? `@${g.author}` : "",
-      ),
-    )
-    .join("");
-
 export function render(ctx) {
   const { root, subjects, guides, objectives, requests, requestsUnavailable } =
     ctx;
@@ -199,24 +187,6 @@ export function render(ctx) {
   const selectedSubjects = Array.from(groups.values(), (group) => group[0])
     .sort((a, b) => b.guides_total - a.guides_total)
     .slice(0, 3);
-  const distinct = new Set();
-  const discoveries = [];
-
-  const communityGuides = guides
-    .filter((guide) => !guide.is_official)
-    .sort(newestFirst);
-
-  for (const guide of communityGuides) {
-    const topic = guide.tags[0]?.slug;
-
-    if (!topic || distinct.has(topic)) continue;
-
-    distinct.add(topic);
-    discoveries.push(guide);
-
-    if (discoveries.length === 6) break;
-  }
-
   const template = document.getElementById("home-template");
   root.replaceChildren(template.content.cloneNode(true));
   root.querySelector(".hero h1").textContent =
@@ -267,7 +237,6 @@ export function render(ctx) {
   const input = form.elements.q;
   const scope = form.elements.scope;
   const pathShelf = root.querySelector(".paths");
-  const community = root.querySelector(".community");
   const landing = root.querySelector(".landing");
   const planet = root.querySelector(".planet");
   const frame = planet.querySelector(".map-window");
@@ -297,18 +266,12 @@ export function render(ctx) {
     return href("home", "", params);
   }
 
-  function shelves(paths, guides, q, knowledge_type) {
+  function renderPaths(paths, q) {
     const pathURL = href("explore", "", { type: "maps", q });
-    const guideURL = href("explore", "", { type: "guides", knowledge_type, q });
-
     pathShelf.innerHTML =
       heading("map", "Paths", pathURL) +
       (pathRows(paths) ||
         `<p class="muted">${q ? "No matching paths." : "No paths yet."}</p>`);
-    community.innerHTML =
-      heading("users", "From the community", guideURL) +
-      (guideRows(guides) ||
-        `<p class="muted">${q ? "No matching community guides." : "No community guides yet."}</p>`);
   }
 
   function scoped() {
@@ -324,33 +287,19 @@ export function render(ctx) {
     );
   }
 
-  function fillShelves(hits, q) {
-    if (!q) {
-      shelves(pathItems, discoveries, "");
-      return;
-    }
+  function fillPaths(hits, q) {
+    if (!q) return renderPaths(pathItems, "");
 
-    const [type, knowledge] = scope.value.split(":");
-    let found = hits;
-
-    // A scope narrows the suggestions. The other shelf still answers the query.
-    if (type) {
-      const other = type === "maps" ? "guide" : "path";
-      const rest = catalogue.candidates().filter(({ kind }) => kind === other);
-
-      found = hits.concat(rank(rest, q));
-    }
-
+    // Guide-only suggestions omit paths, but the path shelf still answers the query.
+    const results = scope.value.split(":")[0] === "guides"
+      ? rank(catalogue.candidates().filter(({ kind }) => kind === "path"), q)
+      : hits;
     const paths = [];
-    const guides = [];
-
-    for (const { kind, item } of found) {
-      if (kind === "path" && paths.length < 4) paths.push(item);
-      if (kind === "guide" && !item.is_official && guides.length < 6)
-        guides.push(item);
+    for (const { kind, item } of results) {
+      if (kind === "path") paths.push(item);
+      if (paths.length === 4) break;
     }
-
-    shelves(paths, guides, q, knowledge);
+    renderPaths(paths, q);
   }
 
   const binding = bindSearch({
@@ -360,7 +309,7 @@ export function render(ctx) {
     onInput: catalogue.load,
     onResults(hits, q) {
       latest = hits;
-      fillShelves(hits, q);
+      fillPaths(hits, q);
     },
     anchor: form,
     empty: "No matching results.",

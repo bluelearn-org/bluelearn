@@ -1,5 +1,4 @@
 import { href } from "../../shared.js";
-import { authorName, editionLink } from "../features/editions.js";
 import { createCamera } from "./camera.js";
 import { layoutSurface } from "./layout.js";
 import { layoutIslands } from "./islands.js";
@@ -683,7 +682,6 @@ function independentLabel(guide) {
 
 function destination(guide, route, view) {
   if (guide.requestId) return href("requests", "", { request: guide.requestId });
-  if (guide.edition) return editionLink(guide.edition);
 
   return href("guide", guide.slug, {
     variant: guide.variant,
@@ -703,7 +701,7 @@ function preview(panel, { body, guide, model, route }) {
   panel.querySelector("h2").textContent = guide.title;
   panel.querySelector(".atl-byline").textContent = guide.requestId
     ? "No guide written for this topic yet. Want to write it?"
-    : [guide.author || (guide.edition && authorName()), minutes].filter(Boolean).join(" · ");
+    : [guide.author, minutes].filter(Boolean).join(" · ");
   panel.querySelector(".atl-description").textContent = guide.summary;
   const action = panel.querySelector("a");
   action.textContent = guide.requestId ? "View request" : "Open guide";

@@ -232,7 +232,11 @@ export function mountSubjectFollows({ root, subjects, signal }) {
     updateControls();
   }
 
+  function refresh() {
+    if (account) load(account);
+  }
+
   if (select) choose("");
 
-  return { choose, updateButton };
+  return { choose, refresh, updateButton };
 }
