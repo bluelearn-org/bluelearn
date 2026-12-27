@@ -8,7 +8,12 @@ const { page } = Astro.props;
 
 <div class="page-heading">
   <PageArt page={page} />
-  {page === "explore" && <PageArt page="paths" />}
+  {page === "explore" && (
+    <>
+      <PageArt page="paths" />
+      <PageArt page="subjects" />
+    </>
+  )}
   <div>
     <slot />
     {page === "teams" && (

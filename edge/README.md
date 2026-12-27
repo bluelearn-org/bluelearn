@@ -49,7 +49,7 @@ The schedule refreshes this file before the catalogue, in the same run.
 
 `?after=<edition id>` skips a stored copy without that edition. The app sends it after a writer publishes. A stage without accounts answers 503.
 
-The Community map is a stored file, like the map of the catalogue. In `app/`, set `SUPABASE_URL` and `SUPABASE_KEY`, run `node scripts/world-snapshot.mjs community`, then build. A guide published later is not on the map until you do this again. The file in the repository has no guides.
+`/map/` shows only the Verified catalogue. The Community snapshot is still generated separately. In `app/`, set `SUPABASE_URL` and `SUPABASE_KEY`, run `node scripts/world-snapshot.mjs community`, then build. A guide published later is not on the map until you do this again. The file in the repository has no guides.
 
 `wrangler dev` does not run the schedule, and it keeps its store between runs. To refresh your local copy:
 

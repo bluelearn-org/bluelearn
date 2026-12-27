@@ -7,7 +7,7 @@ interface Props {
 }
 const { page } = Astro.props;
 const documentPage = page === "guide" || page === "write";
-const cards = page === "teams" || page === "subjects";
+const cards = page === "teams";
 const list = ["library", "history", "requests", "drafts", "maps"].includes(
   page,
 );

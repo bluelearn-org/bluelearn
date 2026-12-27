@@ -6,7 +6,6 @@ import { mapVariant } from "../data/map-variant.js";
 import { bindMapBookmark } from "../features/map-bookmark.js";
 import { copyFromWorldToMap, readMaps } from "../features/desk-maps.js";
 import { openDraft } from "../features/drafts.js";
-import { showSources } from "../features/source.js";
 import { passNotice, setNotice } from "../primitives/notice.js";
 import { buildGravityModel } from "./model.js";
 import { DEFAULT_PREFS, PREF_OPTIONS, readPrefs, savePrefs } from "./prefs.js";
@@ -16,13 +15,13 @@ const live = import.meta.env.BLUEPRINT_LIVE;
 
 // The stored map changes only with a release. An open tab keeps the one it
 // read until the next full page load. Copy it before a change.
-const storedWorlds = new Map();
+let storedWorld;
 
 export async function renderAtlas(ctx) {
-  const { root, params, signal, source } = ctx;
+  const { root, params, signal } = ctx;
   const routeSlug = params.get("route");
   const [stored, path] = await Promise.all([
-    readWorld(source, signal),
+    readWorld(signal),
     routeSlug && ctx.get(`/objectives/${encodeURIComponent(routeSlug)}`),
   ]);
 
@@ -30,7 +29,7 @@ export async function renderAtlas(ctx) {
 
   const world = {
     ...stored,
-    requests: live || source ? ctx.requests : (await import("../data/sample-requests.js")).sampleRequests(stored.guides),
+    requests: live ? ctx.requests : (await import("../data/sample-requests.js")).sampleRequests(stored.guides),
   };
 
   let prefs = readPrefs();
@@ -86,13 +85,6 @@ export async function renderAtlas(ctx) {
   let placement;
   const refreshBookmark = bindHeading(ctx, shell, route, () => placement);
   populate(shell, model, route);
-
-  // A setting is offered only when this map has something for it. The board
-  // counts even when it is empty, because it can fill.
-  const ordered = world.edges.length > 0 || Boolean(world.requests);
-  find("[data-ordered]").hidden = !ordered;
-  find('[data-setting="calculation"]').hidden = !ordered;
-  find('[data-setting="requests"]').hidden = !world.requests;
   root.append(shell);
   const stage = mountAtlasStage(shell, {
     signal, onVisit: visit, onPick: pick, onDismiss: dismiss,
@@ -163,17 +155,7 @@ export async function renderAtlas(ctx) {
       stage.render({ model, body, island, all, guide, prefs, route });
     }
 
-    showSources(shell, source, (other) =>
-      href("map", "world", {
-        source: other,
-        planet: body?.id,
-        dir: prefs.dir,
-        view: listMode ? "list" : null,
-      }),
-    );
-
     const address = href("map", "world", {
-      source,
       planet: body?.id,
       island: islandId,
       node: selectedSlug,
@@ -296,17 +278,16 @@ export async function renderAtlas(ctx) {
   }
 }
 
-async function readWorld(source = live ? "live" : "seeded", signal) {
-  if (storedWorlds.has(source)) return storedWorlds.get(source);
+async function readWorld(signal) {
+  if (storedWorld) return storedWorld;
 
-  const url = `/world/${source}.json`;
-  const response = await fetch(url, { signal });
+  const response = await fetch(`/world/${live ? "live" : "seeded"}.json`, { signal });
 
   if (!response.ok)
     throw new Error(`The map of every guide returned ${response.status}.`);
 
-  storedWorlds.set(source, await response.json());
-  return storedWorlds.get(source);
+  storedWorld = await response.json();
+  return storedWorld;
 }
 
 function routeThrough(model, slug, { objective, snapshot }) {
@@ -362,8 +343,6 @@ function populate(shell, model, route) {
 function bindHeading(ctx, shell, route, placement) {
   const { signal } = ctx;
   const bookmark = shell.querySelector('[data-act="save"]');
-  // A saved map has no field for its source and would open the other one.
-  bookmark.hidden = Boolean(ctx.source);
   const item = { slug: "world", title: "Every guide" };
   document.title = `${route?.title ?? item.title} · Bluelearn`;
 
@@ -419,8 +398,8 @@ function bindCopy(shell, signal, route) {
     },
   };
 
-  function reference({ slug, title, author, summary, variant, edition }) {
-    return { slug, title, author, summary, variant, edition, path: "world", node: slug, route: route?.slug };
+  function reference({ slug, title, author, summary, variant }) {
+    return { slug, title, author, summary, variant, path: "world", node: slug, route: route?.slug };
   }
 
   function open(source, title) {

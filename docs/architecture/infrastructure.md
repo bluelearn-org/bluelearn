@@ -8,7 +8,7 @@ The [preview server](../../app/vite.config.js) connects the browser to separate 
 | Adam and logo images under `/assets/` | [Bundled assets](../../app/public/assets/) | Astro serves them directly in both modes. |
 | `/account/` | Rust on local port `8810` | Start the [account API](../../api/README.md). If you change `BIND`, match its port with `BLUEPRINT_ACCOUNT_PORT`. |
 
-The two preview modes use different session cookies. They can still share account records if they use the same database. A public guide with the same slug as a local guide isn't necessarily the same revision. Use **Explore → Local guides** to test voting.
+The two preview modes use different session cookies. They can still share account records if they use the same database. A public guide with the same slug as a local guide isn't necessarily the same revision. Use **Browse → Local guides** to test voting.
 
 ## Optional services
 

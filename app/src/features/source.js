@@ -1,8 +1,9 @@
-// Explore and the world map can show the verified catalogue or the Community
-// guides. The address holds the choice. Without one, the source is verified.
-export function sourceOf(page, id, params) {
-  if (page !== "explore" && !(page === "map" && id === "world")) return;
-  if (params.get("source") === "community") return "community";
+// Explore can show the verified catalogue or the Community guides. The address
+// holds the choice. Without one, the source is verified. Every other screen,
+// the world map included, ignores it.
+export function sourceOf(page, params) {
+  if (page === "explore" && params.get("source") === "community")
+    return "community";
 }
 
 // `linkTo(source)` gives the address of this screen with the other source.

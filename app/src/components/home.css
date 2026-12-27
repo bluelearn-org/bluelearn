@@ -5,9 +5,8 @@
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   grid-template-areas:
     "hero paths"
-    "hero recent"
-    "community community";
-  grid-template-rows: auto 1fr auto;
+    "hero recent";
+  grid-template-rows: auto 1fr;
   align-items: start;
   gap: clamp(32px, 5svh, 72px) 5cqw;
   padding: clamp(32px, 6svh, 84px) 4cqw 64px;
@@ -284,9 +283,6 @@
 .paths {
   grid-area: paths;
 }
-.community {
-  grid-area: community;
-}
 .landing .activity {
   grid-area: recent;
 }
@@ -324,25 +320,11 @@
 }
 @container workspace (min-width: 1360px) {
   .landing {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
-    grid-template-areas:
-      "community hero paths"
-      "community hero recent";
     grid-template-rows: auto auto;
     align-content: center;
     min-height: var(--room);
     column-gap: 3cqw;
     padding-block: clamp(32px, 5svh, 80px);
-  }
-}
-@container workspace (min-width: 861px) and (max-width: 1359px) {
-  .community {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 5cqw;
-  }
-  .community .shelf-head {
-    grid-column: 1 / -1;
   }
 }
 @container workspace (max-width: 860px) {

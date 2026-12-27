@@ -1,14 +1,26 @@
 ---
-import Subjects from "../components/Subjects.astro";
-import Screen from "../layouts/Screen.astro";
-import "../../directory.css";
+// The subjects are a view of the Explore page. A static page keeps old links
+// working on every host, and only a script can keep their search and letter.
+const target = "/explore/?type=subjects";
 ---
 
-<Screen page="subjects">
-  <Subjects />
-  <script>
-    import { register } from "../../main.js";
-    import { render } from "../../directory.js";
-    register("subjects", render);
-  </script>
-</Screen>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Subjects · Bluelearn</title>
+    <link rel="canonical" href={target} />
+    <script is:inline>
+      const params = new URLSearchParams(location.search);
+      params.set("type", "subjects");
+      location.replace(`/explore/?${params}`);
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content={`0;url=${target}`} />
+    </noscript>
+  </head>
+  <body>
+    <a href={target}>Browse subjects</a>
+  </body>
+</html>

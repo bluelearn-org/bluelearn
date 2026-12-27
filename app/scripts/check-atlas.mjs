@@ -9,7 +9,7 @@ import { buildSurfaceWires } from "../src/atlas/wires.js";
 
 let checked = 0;
 
-for (const name of ["live", "seeded", "community"]) {
+for (const name of ["live", "seeded"]) {
   const snapshot = JSON.parse(readFileSync(new URL(`../public/world/${name}.json`, import.meta.url)));
   if (name === "seeded") snapshot.requests = sampleRequests(snapshot.guides);
 

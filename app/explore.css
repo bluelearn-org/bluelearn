@@ -2,9 +2,18 @@
   --bx-gap: clamp(18px, 2.2cqw, 38px);
 }
 
-.bx-index:has([data-type="maps"][aria-pressed="true"]) [data-art="explore"],
-.bx-index:not(:has([data-type="maps"][aria-pressed="true"])) [data-art="paths"] {
+/* The heading holds the art of every view. Explore's own art is the default. */
+.page-art:is([data-art="paths"], [data-art="subjects"]),
+.bx-index:has(
+    :is([data-type="maps"], [data-type="subjects"])[aria-pressed="true"]
+  )
+  [data-art="explore"] {
   display: none;
+}
+.bx-index:has([data-type="maps"][aria-pressed="true"]) [data-art="paths"],
+.bx-index:has([data-type="subjects"][aria-pressed="true"])
+  [data-art="subjects"] {
+  display: block;
 }
 .bx-index :is(ul, ol) {
   list-style: none;
@@ -660,7 +669,7 @@
 }
 
 /* Below this width the open guide types do not fit beside the source. */
-@container workspace (max-width: 1280px) {
+@container workspace (max-width: 1400px) {
   .bx-from {
     flex-basis: 100%;
   }
@@ -759,10 +768,10 @@
   }
 }
 
-@container workspace (max-width: 600px) {
+@container workspace (max-width: 720px) {
   .bx-types {
     margin: 0;
-    justify-content: space-between;
+    flex-wrap: wrap;
   }
   .bx-guide-types {
     display: none;

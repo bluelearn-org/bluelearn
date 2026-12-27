@@ -29,10 +29,8 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.dir-results {
-  list-style: none;
-  padding: 0;
-  margin: 0 var(--pad);
+.bx-index .dir-results {
+  margin-inline: var(--pad);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
   column-gap: var(--section-gap);

@@ -20,7 +20,6 @@ const collections = {
   home: searchable,
   explore: searchable,
   community: [],
-  subjects: searchable,
   teams: searchable,
   teachers: ["guides"],
   teacher: ["guides", "objectives"],
@@ -190,7 +189,7 @@ async function route(root) {
 
     if (!render) throw new Error("This page could not start.");
 
-    const source = sourceOf(page, id, params);
+    const source = sourceOf(page, params);
     masthead.renderNavigation({ page, params, id, source });
     const catalogue = await catalogueFor(page, id, params, signal, source);
 
