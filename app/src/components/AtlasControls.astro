@@ -1,0 +1,296 @@
+---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
+import { Grid2x2, Orbit, Settings } from "@lucide/astro";
+import { PREF_OPTIONS } from "../atlas/prefs.js";
+---
+
+<template id="atl-controls-template">
+  <div class="atl-hud atl-top">
+    <div class="atl-find">
+      <nav class="atl-crumbs atl-pill" aria-label="Map location" data-no-pan>
+        <Orbit size={18} aria-hidden="true" />
+        <span data-home>Solar system</span>
+        <button type="button" data-act="orbit" hidden>
+          Solar system
+        </button>
+        <button type="button" data-act="islands" hidden></button>
+        <span data-current aria-current="page" hidden></span>
+      </nav>
+      <label class="atl-jump atl-pill" data-no-pan>
+        <select aria-label="Jump to a guide">
+          <option value="" disabled>
+            Find a guide…
+          </option>
+        </select>
+      </label>
+    </div>
+    <div class="atl-tools">
+      <Button class="atl-pill" data-no-pan data-act="all" hidden>
+        <Grid2x2 size={16} aria-hidden="true" /> Full graph
+      </Button>
+      <div
+        class="atl-options atl-pill"
+        role="group"
+        aria-label="Growth orientation"
+        data-no-pan
+      >
+        {PREF_OPTIONS.dir.options.map(({ value, label }) => (
+          <button
+            type="button"
+            data-pref="dir"
+            data-value={value}
+            aria-pressed="false"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        class="atl-pill atl-copy-body"
+        data-act="copy-body"
+        aria-haspopup="dialog"
+        data-no-pan
+        hidden
+      >
+        + Copy<span> planet</span>
+      </button>
+      <IconButton
+        class="atl-pill"
+        data-act="settings"
+        aria-controls="atl-settings"
+        aria-expanded="false"
+        aria-label="Map settings"
+        title="Map settings"
+        data-no-pan
+      >
+        <Settings size={19} aria-hidden="true" />
+      </IconButton>
+    </div>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+
+  function createControls({ signal, onPick }) {
+    const element = document
+      .getElementById("atl-controls-template")
+      .content.firstElementChild.cloneNode(true);
+    const jump = element.querySelector(".atl-jump select");
+    jump.addEventListener("change", () => onPick(jump.value), { signal });
+
+    return {
+      element,
+      gear: element.querySelector('[data-act="settings"]'),
+      fill(model) {
+        jump.replaceChildren(jump.firstElementChild);
+        for (const body of model.allBodies) append(body.title, body.guides);
+
+        if (model.belt.length) append("Astral belt", model.belt);
+      },
+      select(slug) {
+        jump.value = slug ?? "";
+      },
+    };
+
+    function append(label, guides) {
+      const group = document.createElement("optgroup");
+      group.label = label;
+
+      for (const { title, slug, requestId } of guides)
+        group.append(new Option(requestId ? `Request: ${title}` : title, slug));
+
+      jump.append(group);
+    }
+  }
+
+  provide("AtlasControls", { createControls });
+</script>
+
+<style>
+  .atl-find,
+  .atl-tools,
+  .atl-crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .atl-top {
+    top: var(--atl-inset);
+    flex-wrap: wrap;
+  }
+
+  .atl-find {
+    min-width: 0;
+    flex: 1 1 330px;
+  }
+
+  .atl-crumbs {
+    flex: none;
+    padding-inline: 15px;
+    cursor: default;
+    white-space: nowrap;
+  }
+
+  .atl-crumbs svg {
+    flex: none;
+    color: var(--accent);
+  }
+
+  .atl-crumbs [data-act="islands"]::before,
+  .atl-crumbs [data-current]::before {
+    content: "/";
+    margin-right: 8px;
+    color: var(--muted);
+  }
+
+  @media (min-width: 980px) {
+    .atl-crumbs [data-current] {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .atl-crumbs [data-current]::before {
+      margin: 0;
+      width: 38px;
+      line-height: 28px;
+      background: var(--landmark) right center / 28px auto no-repeat;
+    }
+  }
+  .atl-crumbs button {
+    height: 40px;
+    color: var(--accent);
+  }
+
+  .atl-crumbs button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .atl-jump {
+    min-width: 0;
+    width: clamp(136px, 15vw, 232px);
+    padding-inline: var(--space-2);
+  }
+
+  .atl-jump select {
+    width: 100%;
+    height: 40px;
+    padding-inline: var(--space-1);
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    border-radius: var(--panel-radius);
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+
+  .atl-jump:hover,
+  .atl-tools .icon-btn:hover,
+  .atl-copy-body:hover {
+    border-color: var(--strong);
+    color: var(--accent);
+    background: var(--paper);
+  }
+
+  .atl-tools {
+    margin-inline-start: auto;
+  }
+
+  .atl-tools [aria-expanded="true"] {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .atl-copy-body {
+    padding-inline: 14px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 979px) {
+    .atl-find {
+      flex-basis: 300px;
+    }
+
+    .atl-tools .atl-options button {
+      padding-inline: 9px;
+    }
+
+    .atl-copy-body span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+  @media (max-width: 767px) {
+    .atl-top,
+    .atl-tools,
+    .atl-find {
+      gap: 5px;
+    }
+
+    .atl-top {
+      font-size: 12px;
+    }
+
+    .atl-find,
+    .atl-tools {
+      flex: 1 0 100%;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .atl-crumbs {
+      min-width: 0;
+      max-width: 100%;
+      padding-inline: 10px;
+    }
+
+    :global(.atl-stage[data-altitude="surface"]) .atl-crumbs {
+      flex: 1 0 100%;
+    }
+
+    :global(.atl-stage[data-altitude="surface"]) .atl-find {
+      display: contents;
+    }
+
+    :global(.atl-stage[data-altitude="surface"]) .atl-tools {
+      flex: none;
+    }
+
+    :global(.atl-stage[data-altitude="orbit"]) .atl-find {
+      flex: 1;
+    }
+
+    :global(.atl-stage[data-altitude="orbit"]) .atl-tools {
+      flex: none;
+    }
+
+    .atl-crumbs [data-current] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .atl-jump {
+      flex: 1;
+      width: auto;
+      padding-inline: 3px;
+    }
+
+    .atl-jump select {
+      font-size: var(--item-size);
+    }
+
+    .atl-tools .atl-options {
+      display: none;
+    }
+
+    .atl-copy-body {
+      padding-inline: var(--space-2);
+    }
+  }
+</style>

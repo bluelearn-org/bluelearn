@@ -1,0 +1,268 @@
+<svg class="atl-defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <marker
+      id="atl-arrow"
+      viewBox="0 0 8 8"
+      refX="8"
+      refY="4"
+      markerWidth="6"
+      markerHeight="6"
+      orient="auto"
+    >
+      <polygon points="0,0 8,4 0,8"></polygon>
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  :global(.atl-card-meta) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  :global(.atl-wires) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .atl-defs {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  :global(.atl-wires) {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+  }
+
+  :global(.atl-wires path) {
+    vector-effect: non-scaling-stroke;
+    stroke: var(--strong);
+    stroke-width: 1;
+  }
+
+  :global(.atl-tier),
+  :global(.atl-card),
+  :global(.atl-portal) {
+    position: absolute;
+  }
+
+  /* Open strata, with one shared origin for cards, tier labels and leaders. */
+  :global(.atl-tier) {
+    pointer-events: none;
+  }
+
+  :global(.atl-tier h2) {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    padding-inline: 10px;
+    color: var(--muted);
+    background: var(--paper);
+    font: var(--weight-strong) 14px/25px var(--mono);
+    letter-spacing: -0.02em;
+  }
+
+  /* Keep the first card's vertical port clear of the tier heading. */
+  :global(.atl:not([data-dir="flow-right"]) .atl-tier h2) {
+    padding: 5px 0;
+    font: var(--weight-strong) 12px/17px var(--mono);
+    white-space: nowrap;
+  }
+
+  :global(.atl-wires path) {
+    stroke-width: 1.25;
+    stroke-linejoin: miter;
+    stroke: var(--strong);
+  }
+
+  :global(.atl-wires .is-near) {
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-dasharray: 1 5;
+    stroke: var(--strong);
+    opacity: 0.55;
+  }
+
+  :global(.atl-wires.is-tracing path:not(.is-active, .is-route)) {
+    opacity: 0.16;
+  }
+
+  :global(.atl-wires .is-hidden) {
+    display: none;
+  }
+
+  :global(.atl-wires .is-route),
+  :global(.atl-wires .is-active) {
+    opacity: 1;
+    stroke: var(--mark);
+    stroke-width: 2;
+  }
+
+  :global(.atl-wires .is-near.is-active) {
+    stroke: var(--accent);
+  }
+
+  #atl-arrow polygon {
+    fill: var(--accent);
+    fill: context-stroke;
+  }
+
+  :global(.atl-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 14px;
+    min-width: 0;
+    background: var(--paper);
+    color: var(--ink);
+    text-align: start;
+    border-radius: var(--control-radius);
+    border: 1px solid var(--rule);
+  }
+
+  :global(.atl-card:not(.is-request)) {
+    --ribbon: light-dark(
+      oklch(64% 0.13 var(--bp-hue)),
+      oklch(78% 0.105 var(--bp-hue))
+    );
+    border-color: color-mix(in srgb, var(--ribbon) 36%, var(--rule));
+  }
+
+  :global(.atl-card:not(.is-request)::before) {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: 14px;
+    width: 14px;
+    height: 20px;
+    background: var(--ribbon);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+  }
+
+  :global(.atl-card:not(.is-request) .atl-card-meta) {
+    padding-right: 24px;
+  }
+
+  :global(.atl-world.is-distant .atl-card) {
+    justify-content: center;
+    padding: 8px 14px;
+  }
+
+  :global(.atl-world.is-distant .atl-card-meta) {
+    display: none;
+  }
+
+  :global(.atl-world.is-distant .atl-card strong) {
+    font-size: clamp(17px, 14px / var(--atl-scale), 24px);
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+
+  :global(.atl-world.is-distant .atl-card:not(.is-request) strong) {
+    padding-right: 13px;
+  }
+
+  :global(.atl-world.is-distant .atl-card.is-request strong::before) {
+    content: "+ ";
+    color: var(--accent);
+  }
+
+  :global(.atl-world.is-distant .atl-tier h2) {
+    background: transparent;
+    font: var(--weight-strong) clamp(15px, 12px / var(--atl-scale), 20px)/1.1
+      var(--sans);
+  }
+
+  :global(.atl-card.is-request) {
+    border: 1px dashed var(--strong);
+    background: color-mix(in srgb, var(--panel) 45%, var(--paper));
+    color: var(--muted);
+  }
+
+  :global(.atl-card.is-request .atl-card-meta) {
+    color: var(--accent);
+  }
+
+  :global(.atl-card.is-request:is(:hover, :focus-visible, .is-selected)) {
+    color: var(--ink);
+  }
+
+  :global(.atl-card.is-independent) {
+    border-style: dashed;
+  }
+
+  :global(.atl-card-meta) {
+    width: 100%;
+    color: var(--muted);
+    font: var(--weight-medium) 12px/1.2 var(--mono);
+  }
+
+  :global(.atl-card-meta span:first-child) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  :global(.atl-card-meta span + span) {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  :global(.atl-card strong) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+    font: var(--weight-strong) 16px/1.2 var(--sans);
+    letter-spacing: -0.02em;
+  }
+
+  :global(.atl[data-density="compact"] .atl-card) {
+    padding: 9px 12px;
+    gap: 5px;
+  }
+
+  :global(.atl[data-density="compact"] .atl-card strong) {
+    font-size: 15px;
+  }
+
+  :global(.atl .atl-card:is(.is-linked, :hover, :focus-visible)) {
+    border-color: var(--accent);
+  }
+
+  :global(.atl .atl-card.is-selected) {
+    border-color: var(--mark);
+    box-shadow: inset 0 0 0 1px var(--mark);
+  }
+
+  :global(.atl-card.is-route .atl-card-meta) {
+    background: var(--tint);
+    color: var(--accent);
+  }
+
+  :global(.atl-portal) {
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1px solid var(--rule);
+    border-radius: var(--panel-radius);
+    color: var(--accent);
+    background: var(--paper);
+    font: var(--weight-medium) 13px/1.3 var(--sans);
+  }
+
+  :global(.atl-portal:hover) {
+    color: var(--paper);
+    background: var(--atl-tone);
+  }
+
+  :global(.atl-empty) {
+    padding: var(--space-3);
+    color: var(--muted);
+  }
+</style>

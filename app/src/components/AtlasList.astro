@@ -1,0 +1,74 @@
+<div
+  class="atl-list"
+  role="region"
+  aria-label="Guide list"
+  tabindex="0"
+  hidden
+></div>
+
+<style>
+  .atl-list {
+    position: absolute;
+    inset: 0;
+  }
+
+  :global(.atl-list-row:is(.is-selected, .is-route)) {
+    background: var(--tint);
+    color: var(--accent);
+  }
+
+  /* Linear reading and local copies. */
+  .atl-list {
+    padding: 16px var(--pad) 56px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    scrollbar-width: thin;
+  }
+
+  :global(.atl-list-body + .atl-list-body) {
+    margin-top: 44px;
+  }
+
+  :global(.atl-list-body > h2) {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  :global(.atl-list-row small) {
+    color: var(--muted);
+  }
+
+  :global(.atl-tier-group) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin-top: 16px;
+  }
+
+  :global(.atl-tier-group h3) {
+    color: var(--atl-tone);
+    font: var(--weight-strong) 14px/1.4 var(--mono);
+    letter-spacing: normal;
+  }
+
+  :global(.atl-list-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block-end: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  :global(.atl-list-row .btn) {
+    padding-inline: var(--space-2);
+    font-size: 13px;
+  }
+
+  @media (max-width: 767px) {
+    .atl-list {
+      padding-inline: var(--space-2);
+    }
+  }
+</style>

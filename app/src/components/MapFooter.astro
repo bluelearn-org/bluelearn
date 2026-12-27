@@ -1,0 +1,252 @@
+---
+import { ChevronRight, Maximize2, Minus, Plus } from "@lucide/astro";
+---
+
+<template id="mp-footer-template">
+  <div class="mp-foot">
+    <div class="mp-key">
+      <i class="mp-dashes"></i>
+      <span data-reading></span>
+      <i class="mp-arrow"></i>
+      <span data-edge></span>
+      <span class="mp-near-key" hidden>
+        <svg aria-hidden="true" width="25" height="4">
+          <path class="mp-near" d="M1 2H24"></path>
+        </svg>
+        Near
+      </span>
+    </div>
+    <span class="mp-count"></span>
+    <button class="mp-inspect" data-act="inspect">
+      Details <ChevronRight size={18} stroke-width={1.7} aria-hidden="true" />
+    </button>
+    <div class="mp-scale">
+      <button data-act="minus" aria-label="Zoom out">
+        <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+      <button data-act="reset" title="Reset zoom and center selection"></button>
+      <button data-act="plus" aria-label="Zoom in">
+        <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+      <button
+        data-act="center"
+        title="Center selection"
+        aria-label="Center selection"
+      >
+        <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+
+  function fillLegend(key, model, study) {
+    const reading = !study && model.orders.size > 0;
+    const arrow = Boolean(study) || model.edges.length > 0;
+    const label = key.querySelector("[data-reading]");
+    const edge = key.querySelector("[data-edge]");
+
+    key.querySelector(".mp-dashes").hidden = !reading || arrow;
+    label.hidden = !reading;
+    label.textContent = arrow ? "# Reading order" : "Reading order";
+    key.querySelector(".mp-arrow").hidden = !arrow;
+    edge.hidden = !arrow && reading;
+    edge.textContent = study
+      ? "Leads to"
+      : arrow
+        ? "Prerequisite"
+        : model.items.length > 1
+          ? "Independent guides"
+          : "Single guide";
+  }
+
+  function createFooter(clone, { model, study, minZoom }) {
+    const element = clone("footer").firstElementChild;
+    const find = (selector) => element.querySelector(selector);
+    const action = (name) => find(`[data-act="${name}"]`);
+    fillLegend(find(".mp-key"), model, study);
+
+    return {
+      element,
+      update(stage) {
+        const { view } = stage;
+        find(".mp-near-key").hidden = !stage.lines.has("near");
+        find(".mp-count").textContent = view.focus
+          ? `${view.shown} of ${model.items.length} shown`
+          : "";
+      },
+      updateZoom({ zoom }) {
+        action("reset").textContent = `${zoom}%`;
+        action("minus").disabled = zoom === minZoom;
+        action("plus").disabled = zoom === 140;
+      },
+    };
+  }
+
+  provide("MapFooter", { createFooter });
+</script>
+
+<style>
+  .mp-foot {
+    display: flex;
+    align-items: stretch;
+    flex: 0 0 var(--mp-tools);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .mp-foot button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: var(--control-radius);
+    color: var(--accent);
+  }
+
+  .mp-foot button:hover {
+    color: var(--accent);
+    background: var(--tint);
+  }
+
+  .mp-key {
+    --mp-trace: color-mix(in srgb, var(--accent) 68%, var(--paper));
+  }
+
+  :global(.mp-overview) .mp-scale {
+    display: none;
+  }
+
+  .mp-foot {
+    flex: 0 0 46px;
+    padding: 0 var(--mp-gutter) 0 var(--pad);
+    gap: 15px;
+    align-items: center;
+    color: var(--muted);
+    font: var(--weight-medium) var(--meta-size)/1.4 var(--sans);
+  }
+
+  .mp-key {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .mp-dashes,
+  .mp-arrow {
+    display: inline-block;
+    position: relative;
+    width: 25px;
+    border-top: 1px solid var(--accent);
+  }
+
+  .mp-dashes {
+    border-top-style: dashed;
+  }
+
+  .mp-arrow::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    right: -1px;
+    border-left: 7px solid var(--accent);
+    border-block: 4px solid transparent;
+  }
+
+  .mp-near-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: 10px;
+  }
+
+  .mp-count {
+    color: var(--mark);
+    white-space: nowrap;
+  }
+
+  .mp-count:empty {
+    display: none;
+  }
+
+  .mp-scale {
+    display: flex;
+    align-self: stretch;
+    margin-left: auto;
+  }
+
+  .mp-scale button {
+    min-width: 40px;
+  }
+
+  .mp-scale [data-act="reset"] {
+    min-width: 47px;
+  }
+
+  .mp-scale [data-act="center"] {
+    min-width: 48px;
+  }
+
+  :global(.mp-listing) .mp-scale,
+  .mp-foot .mp-inspect {
+    display: none;
+  }
+
+  @container workspace (max-width: 940px) {
+    .mp-foot {
+      gap: 10px;
+      font-size: 10px;
+    }
+  }
+  @container workspace (max-width: 810px) {
+    .mp-scale {
+      display: none;
+    }
+
+    .mp-foot {
+      flex-basis: 36px;
+    }
+
+    .mp-key {
+      gap: 6px;
+    }
+
+    .mp-dashes,
+    .mp-arrow {
+      width: 20px;
+    }
+
+    :global(.mp:not(.mp-show)) .mp-inspect {
+      display: inline-flex;
+      min-height: 36px;
+      margin-left: auto;
+      font: var(--weight-medium) 13px var(--sans);
+      color: var(--accent);
+      gap: 1px;
+    }
+  }
+  @container workspace (max-width: 540px) {
+    .mp-foot {
+      gap: 6px;
+    }
+
+    .mp-count {
+      margin-left: auto;
+    }
+  }
+  @container workspace (max-width: 400px) {
+    .mp-foot {
+      flex-wrap: wrap;
+      flex-basis: auto;
+      min-height: 34px;
+      line-height: 1.15;
+    }
+
+    .mp-count:not(:empty) + .mp-inspect {
+      margin-left: 0;
+    }
+  }
+</style>

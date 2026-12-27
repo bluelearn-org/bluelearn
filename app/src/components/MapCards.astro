@@ -1,0 +1,441 @@
+---
+import { Minus, Plus } from "@lucide/astro";
+---
+
+<template id="mp-study-card-template">
+  <button class="mp-card mp-rich">
+    <span class="mp-card-title"></span>
+    <span class="mp-caption"></span>
+  </button>
+</template>
+
+<template id="mp-group-template">
+  <button class="mp-card mp-group">
+    <span>
+      <small></small>
+    </span>
+  </button>
+  <button class="mp-fold">
+    <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+    <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+  </button>
+</template>
+
+<template id="mp-branch-template">
+  <button class="mp-branch" hidden>
+    <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+    <span>
+      <small></small>
+    </span>
+  </button>
+</template>
+
+<template id="mp-ghost-template">
+  <button class="mp-ghost">
+    <span></span>
+    <small>Near</small>
+  </button>
+</template>
+
+<template id="mp-public-card-template">
+  <button class="mp-card mp-rich mp-public">
+    <span class="mp-card-meta">
+      <span data-duration></span>
+    </span>
+    <span class="mp-card-title"></span>
+    <span class="mp-caption"></span>
+  </button>
+</template>
+
+<template id="mp-card-template">
+  <button class="mp-card" tabindex="-1">
+    <span class="mp-card-meta">
+      <span>
+        <span class="mp-slash">/</span>
+      </span>
+      <span data-duration></span>
+    </span>
+    <span class="mp-card-title"></span>
+  </button>
+</template>
+
+<template id="mp-start-template">
+  <small class="mp-start">Start</small>
+</template>
+
+<style>
+  .mp-start {
+    position: absolute;
+    top: -11px;
+    left: 12px;
+    padding: 2px 7px;
+    background: var(--accent);
+    color: var(--paper);
+    font: var(--weight-strong) 12px/16px var(--sans);
+    border-radius: var(--small-radius);
+  }
+
+  .mp-card {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 14px 15px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--strong);
+    border-radius: var(--small-radius);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mp-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    color: var(--accent);
+    font: var(--weight-medium) 12px/1.4 var(--sans);
+  }
+
+  .mp-slash {
+    color: var(--mark);
+  }
+
+  .mp-card-meta > :last-child:not(:first-child) {
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+
+  .mp-card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.018em;
+    line-height: 1.26;
+    text-wrap: pretty;
+  }
+
+  .mp-solo {
+    padding: 20px 22px;
+    gap: 15px;
+  }
+
+  .mp-solo .mp-card-title {
+    font-size: 22px;
+  }
+
+  .mp-solo .mp-card-meta {
+    font-size: 12px;
+  }
+
+  .mp-card.mp-request {
+    border: 1px dashed var(--mark);
+  }
+
+  .mp-request .mp-card-meta {
+    color: var(--mark);
+  }
+
+  .mp-card:hover {
+    background: var(--tint);
+    border-color: var(--accent);
+  }
+
+  .mp-card[aria-current="true"] {
+    background: var(--tint);
+    border-color: var(--accent);
+  }
+
+  .mp-card[aria-current="true"] .mp-card-title {
+    color: var(--accent);
+    font-weight: var(--weight-strong);
+  }
+
+  .mp-card[aria-current="true"]::before,
+  .mp-card[aria-current="true"]::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    border: 0 solid var(--mark);
+  }
+
+  .mp-card[aria-current="true"]::before {
+    top: -6px;
+    left: -6px;
+    border-width: 1px 0 0 1px;
+  }
+
+  .mp-card[aria-current="true"]::after {
+    bottom: -6px;
+    right: -6px;
+    border-width: 0 1px 1px 0;
+  }
+
+  .mp-card:focus-visible {
+    outline: 2px solid var(--mark);
+    outline-offset: 4px;
+  }
+
+  .mp-card.mp-group {
+    padding: 0 40px 0 14px;
+    background: color-mix(in srgb, var(--accent) 7%, var(--paper) 80%);
+    border: 1px solid var(--mp-trace);
+    border-radius: var(--control-radius);
+    color: var(--accent);
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: var(--weight-strong);
+  }
+
+  .mp-group > span {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 60px;
+  }
+
+  .mp-group small {
+    flex: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: var(--weight-regular);
+  }
+
+  .mp-card.mp-group:is(:hover, [aria-current="true"]) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 13%, var(--paper));
+  }
+
+  .mp-fold {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 40px;
+    color: var(--accent);
+  }
+
+  .mp-fold:hover {
+    background: var(--paper);
+  }
+
+  .mp-rich {
+    padding: 0 14px 14px;
+    gap: var(--space-2);
+    border-radius: var(--small-radius);
+  }
+
+  .mp-rich > :global(svg) {
+    flex: none;
+    width: calc(100% + 28px);
+    height: 70px;
+    padding: 5px;
+    margin: 0 -14px 4px;
+    border-radius: var(--small-radius) var(--small-radius) 0 0;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  }
+
+  .mp-public {
+    padding-top: 14px;
+  }
+
+  .mp-public > :global(img) {
+    flex: none;
+    width: calc(100% + 28px);
+    height: 76px;
+    margin: -14px -14px 2px;
+    border-radius: var(--small-radius) var(--small-radius) 0 0;
+    object-fit: cover;
+    background: var(--panel);
+  }
+
+  .mp-public:not(:has(img)) .mp-caption {
+    -webkit-line-clamp: 7;
+  }
+
+  .mp-rich .mp-card-title {
+    flex: none;
+    font-size: 17px;
+    font-weight: var(--weight-strong);
+    line-height: 1.16;
+  }
+
+  .mp-caption {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--meta-size);
+    line-height: 1.28;
+  }
+
+  .mp-branch {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 222px;
+    min-height: 72px;
+    padding: 12px 16px;
+    border: 1px dashed var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    color: var(--accent);
+    text-align: left;
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.25;
+  }
+
+  .mp-branch small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-weight: var(--weight-regular);
+  }
+
+  .mp-branch:is(:hover, :focus-visible) {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--tint);
+  }
+
+  .mp-ghost {
+    position: absolute;
+    z-index: 2;
+    padding: 0 14px;
+    border: 1px dotted var(--mp-trace);
+    background: var(--paper);
+    color: var(--muted);
+    text-align: left;
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.25;
+  }
+
+  .mp-ghost span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .mp-ghost small {
+    display: block;
+    margin-top: 3px;
+    font-weight: var(--weight-regular);
+  }
+
+  /* At phone scale the inspector carries the full guide; keep titles on the map. */
+  :global(.mp-pocket) .mp-rich,
+  :global(.mp-pocket) .mp-ghost,
+  :global(.mp-pocket) .mp-branch {
+    justify-content: center;
+    padding: 5px 7px;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.mp-pocket) .mp-card-title,
+  :global(.mp-pocket) .mp-ghost,
+  :global(.mp-pocket) .mp-branch,
+  :global(.mp-pocket) .mp-group {
+    font-size: 13px;
+    line-height: 1.18;
+  }
+
+  :global(.mp-pocket) .mp-group {
+    padding: 7px 38px 0 6px;
+  }
+
+  :global(.mp-pocket) .mp-branch {
+    width: 100px;
+    min-height: 62px;
+    gap: 3px;
+  }
+
+  :global(.mp-pocket) .mp-group > span,
+  :global(.mp-pocket) .mp-branch > span {
+    display: -webkit-box;
+    min-height: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  :global(.mp-pocket) .mp-group small,
+  :global(.mp-pocket) .mp-branch small {
+    display: none;
+  }
+
+  .mp-ghost:is(:hover, :focus-visible) {
+    z-index: 3;
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--tint);
+    color: var(--accent);
+  }
+
+  .mp-card[data-light="near"] {
+    border-color: var(--accent);
+  }
+
+  .mp-card[data-light="near"][aria-current="true"] {
+    box-shadow: 0 0 0 2px var(--mark);
+    border-color: var(--mark);
+  }
+
+  .mp-card.is-route {
+    border-color: var(--mark);
+  }
+
+  :global(.mp-overview .mp-routed) .mp-card:not(.is-route) {
+    opacity: 0.35;
+  }
+
+  :global(.mp-overview) .mp-card.is-route {
+    outline: calc(1.5px / var(--mp-scale)) solid var(--mark);
+  }
+
+  .mp-card[data-light="trail"]:not(:hover, :focus-visible) {
+    opacity: 0.7;
+  }
+
+  .mp-card[data-light="quiet"]:not(:hover, :focus-visible),
+  .mp-fold[data-light="quiet"]:not(:hover, :focus-visible) {
+    opacity: 0.36;
+  }
+
+  .mp-card.is-covered,
+  .mp-fold.is-covered {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mp-card[data-light] {
+      transition:
+        opacity var(--motion-highlight) var(--motion-ease),
+        background-color var(--motion-highlight) var(--motion-ease),
+        border-color var(--motion-highlight) var(--motion-ease);
+    }
+  }
+  :global(.mp-overview) .mp-card:is(:hover, [aria-current="true"]) {
+    outline: calc(1.5px / var(--mp-scale)) solid var(--mark);
+  }
+
+  :global(.mp-overview) .mp-card:focus-visible {
+    outline-width: calc(2px / var(--mp-scale));
+  }
+</style>

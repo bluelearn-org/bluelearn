@@ -1,0 +1,217 @@
+---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
+import PageHeading from "./PageHeading.astro";
+import {
+  Bookmark,
+  ChevronDown,
+  Grid2x2,
+  List,
+  Map as MapIcon,
+} from "@lucide/astro";
+---
+
+<template id="atl-header-template">
+  <header class="atl-head">
+    <PageHeading page="map">
+      <h1>Every guide</h1>
+      <p class="atl-summary"></p>
+    </PageHeading>
+    <div class="atl-actions">
+      <label class="atl-studies btn plain" hidden>
+        <Grid2x2 size={18} aria-hidden="true" />
+        Canvas studies
+        <ChevronDown size={16} aria-hidden="true" />
+        <select aria-label="Canvas studies">
+          <option value="" selected disabled>
+            Choose a path
+          </option>
+          <option value="shape-test-big-tree">Shape test: big tree</option>
+        </select>
+      </label>
+      <Button class="primary" data-act="switch">
+        <List size={18} aria-hidden="true" />
+        <MapIcon size={18} aria-hidden="true" />
+        <span>View list</span>
+      </Button>
+      <IconButton data-act="save" aria-label="Bookmark map">
+        <Bookmark size={18} aria-hidden="true" />
+      </IconButton>
+    </div>
+  </header>
+</template>
+
+<script type="module">
+  import { navigate } from "astro:transitions/client";
+  import { href } from "../../shared.js";
+  import { studies } from "../../studies.js";
+  import { provide } from "../../main.js";
+  import { bindMapBookmark } from "../features/map-bookmark.js";
+  import { guideCount } from "../features/map-stage.js";
+
+  const live = import.meta.env.BLUEPRINT_LIVE;
+
+  function createHeader(ctx, route, placement) {
+    const element = document
+      .getElementById("atl-header-template")
+      .content.firstElementChild.cloneNode(true);
+    const find = (selector) => element.querySelector(selector);
+    const refreshBookmark = bindHeading(ctx, element, route, placement);
+    const [listIcon, mapIcon, label] = find('[data-act="switch"]').children;
+
+    return {
+      element,
+      summarize(model) {
+        summarize(find(".atl-summary"), model, route);
+      },
+      update(listMode) {
+        refreshBookmark();
+        listIcon.toggleAttribute("hidden", listMode);
+        mapIcon.toggleAttribute("hidden", !listMode);
+        label.textContent = listMode ? "View map" : "View list";
+      },
+    };
+  }
+
+  function summarize(summary, model, route) {
+    const count = model.planets.length;
+    summary.textContent = `${guideCount(model.totalGuides)} · ${count} ${count === 1 ? "planet" : "planets"}`;
+
+    if (model.belt.length)
+      summary.append(` · ${model.belt.length} in the belt`);
+
+    if (model.requestCount)
+      summary.append(` · ${model.requestCount} open requests`);
+
+    if (route) {
+      const link = document.createElement("a");
+      link.className = "text-link";
+      link.href = href("map", route.slug);
+      link.textContent = route.title;
+      summary.append(` · ${route.slugs.size} on `, link);
+    }
+  }
+
+  function bindHeading(ctx, header, route, placement) {
+    const { signal } = ctx;
+    const bookmark = header.querySelector('[data-act="save"]');
+    const item = { slug: "world", title: "Every guide" };
+    document.title = `${route?.title ?? item.title} · Bluelearn`;
+
+    if (!live) {
+      const picker = header.querySelector(".atl-studies");
+      const select = picker.querySelector("select");
+      picker.hidden = false;
+
+      for (const { slug, title } of studies)
+        select.add(new Option(title, slug), select.lastElementChild);
+
+      select.addEventListener(
+        "change",
+        () => navigate(href("map", select.value)),
+        { signal },
+      );
+    }
+
+    const refresh = bindMapBookmark(ctx, bookmark, item, placement);
+    if (!ctx.arrival) return refresh;
+
+    bookmark.disabled = true;
+    ctx.shelf.then((ready) => {
+      if (!ready || signal.aborted) return;
+      bookmark.disabled = false;
+      refresh();
+    });
+    return () => {
+      if (!bookmark.disabled) refresh();
+    };
+  }
+
+  provide("AtlasHeader", { createHeader });
+</script>
+
+<style>
+  .atl-head,
+  .atl-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .atl-head {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 12px var(--pad);
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .atl-head h1 {
+    font-size: var(--title-size);
+  }
+
+  .atl-summary {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: var(--meta-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .atl-actions {
+    margin-inline-start: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .atl-studies {
+    position: relative;
+    color: var(--accent);
+  }
+
+  .atl-studies select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .atl-studies:focus-within {
+    outline: 2px solid var(--mark);
+  }
+
+  .atl-actions [aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--tint);
+  }
+
+  .atl-actions [aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+
+  @media (max-width: 767px) {
+    .atl-head {
+      gap: 6px;
+      padding: var(--space-2);
+    }
+
+    .atl-actions {
+      gap: var(--space-1);
+    }
+
+    .atl-actions .btn {
+      padding-inline: var(--space-2);
+      font-size: 13px;
+    }
+
+    .atl-head [data-act="switch"] span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+  @media (max-width: 400px) {
+    .atl-studies svg {
+      display: none;
+    }
+  }
+</style>
