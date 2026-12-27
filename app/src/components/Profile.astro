@@ -119,9 +119,8 @@ const { welcome } = Astro.props;
     <details data-age open={welcome}>
       <summary>Date of birth (optional)</summary>
       <p class="muted">
-        Only you can see this date. Bluelearn uses it to check your age for
-        mature content.
-        {welcome && " You can add it later in Settings."}
+        Private. Used to check your age for mature content.
+        {welcome && " Add later in Settings."}
       </p>
       <form autocomplete="off" method="post" hidden>
         <input

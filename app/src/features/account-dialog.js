@@ -45,26 +45,26 @@ export function mountAccountDialog(dialog) {
     signup: ["Create account", "We’ll email you a link to finish.", "Create account"],
     verify: [
       "Verify email",
-      "Open the link in your email, or paste it below. Your username is public.",
+      "Open or paste the email link. Your username is public.",
       "Verify email",
-      "Choose a public username and your password. It can be the password you signed up with.",
+      "Your username is public. You can reuse your signup password.",
     ],
     recover: [
       "Forgot password?",
-      "Enter your account email to request a password reset link.",
+      "We’ll email you a reset link.",
       "Send reset link",
     ],
     reset: [
       "Reset password",
-      "Open the reset link in your email, or paste it below. Resetting your password signs you out on all devices.",
+      "Open or paste the reset link. Resetting signs you out everywhere.",
       "Reset password",
-      "Choose a new password. This signs you out on all devices.",
+      "Changing your password signs you out everywhere.",
     ],
     "confirm-email": [
       "Confirm email change",
-      "Open the link in each email, or paste them here one at a time.",
+      "Open or paste each email link separately.",
       "Confirm link",
-      "You need the link from both inboxes. The second one signs you out on all devices.",
+      "Confirm both addresses. The second link signs you out everywhere.",
     ],
   };
   let screen = "signin";
