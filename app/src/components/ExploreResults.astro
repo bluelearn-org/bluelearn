@@ -1,19 +1,18 @@
 ---
-import { ArrowLeft, ArrowRight, ChevronDown, List } from "@lucide/astro";
+import { ArrowLeft, ArrowRight, List } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
+import Select from "../primitives/Select.astro";
 ---
 
 <section class="bx-results" aria-label="Catalogue results" tabindex="-1">
   <div class="bx-meta">
     <span role="status" aria-live="polite"></span>
-    <label class="bx-select">
-      <select name="sort" aria-label="Sort by">
+    <Select name="sort" aria-label="Sort by">
         <option value="newest">Newest</option>
         <option value="title">Title A–Z</option>
         <option value="shortest">Shortest</option>
         <option value="best" hidden>Best match</option>
-      </select>
-      <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
-    </label>
+      </Select>
   </div>
   <div class="bx-matches">
     <ul role="list" hidden></ul>
@@ -23,16 +22,13 @@ import { ArrowLeft, ArrowRight, ChevronDown, List } from "@lucide/astro";
     </div>
   </div>
   <nav class="bx-pages" aria-label="Result pages" hidden>
-    <button type="button" data-delta="-1">
+    <Button data-delta="-1">
       <ArrowLeft aria-hidden="true" size={18} stroke-width={1.7} /> Previous
-    </button>
-    <label class="bx-select">
-      <select aria-label="Result page"></select>
-      <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
-    </label>
-    <button type="button" data-delta="1">
+    </Button>
+    <Select aria-label="Result page" />
+    <Button data-delta="1">
       Next <ArrowRight aria-hidden="true" size={18} stroke-width={1.7} />
-    </button>
+    </Button>
   </nav>
   <template id="explore-result-template">
     <li class="bx-result">

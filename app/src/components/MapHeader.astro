@@ -1,4 +1,6 @@
 ---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
 import {
   Bookmark,
   BookOpen,
@@ -18,7 +20,9 @@ import PageHeading from "./PageHeading.astro";
 <template id="mp-study-head-template">
   <header class="mp-head">
     <div class="mp-byline">
-      <PageHeading page="paths"><h1></h1></PageHeading>
+      <PageHeading page="paths">
+        <h1></h1>
+      </PageHeading>
       <div class="mp-actions"></div>
     </div>
     <p class="mp-summary"></p>
@@ -28,7 +32,9 @@ import PageHeading from "./PageHeading.astro";
 <template id="mp-path-head-template">
   <header class="mp-head">
     <div class="mp-byline">
-      <PageHeading page="paths"><h1></h1></PageHeading>
+      <PageHeading page="paths">
+        <h1></h1>
+      </PageHeading>
     </div>
     <div class="mp-byline">
       <div class="mp-actions"></div>
@@ -45,16 +51,18 @@ import PageHeading from "./PageHeading.astro";
           <Clock size={18} stroke-width={1.7} aria-hidden="true" />
           <span data-duration></span>
         </span>
-        <a class="text-link bp-forward" data-world>Show on world map</a>
+        <a class="text-link bp-forward" data-world>
+          Show on world map
+        </a>
       </div>
       <p></p>
     </div>
     <dialog aria-labelledby="mp-record-title">
       <form method="dialog">
         <h2 id="mp-record-title"></h2>
-        <button class="icon-btn" aria-label="Close">
+        <IconButton aria-label="Close">
           <X size={18} stroke-width={1.7} aria-hidden="true" />
-        </button>
+        </IconButton>
       </form>
       <Notice />
       <div class="mp-records" aria-live="polite"></div>
@@ -77,32 +85,30 @@ import PageHeading from "./PageHeading.astro";
 </template>
 
 <template id="mp-heading-actions-template">
-  <button class="btn primary" data-act="switch">
+  <Button class="primary" data-act="switch">
     <List size={18} stroke-width={1.7} aria-hidden="true" />
     <MapIcon size={18} stroke-width={1.7} aria-hidden="true" />
     <span></span>
-  </button>
-  <button
-    class="btn"
+  </Button>
+  <Button
     data-act="contributors"
     aria-haspopup="dialog"
     title="Contributors"
     aria-label="Contributors"
   >
     <Users size={18} stroke-width={1.7} aria-hidden="true" />
-  </button>
-  <button
-    class="btn"
+  </Button>
+  <Button
     data-act="revisions"
     aria-haspopup="dialog"
     title="Revision history"
     aria-label="Revision history"
   >
     <RotateCcwClock size={18} stroke-width={1} aria-hidden="true" />
-  </button>
-  <button class="btn mp-save" data-act="save">
+  </Button>
+  <Button class="mp-save" data-act="save">
     <Bookmark size={18} stroke-width={1.7} aria-hidden="true" />
-  </button>
+  </Button>
 </template>
 
 <template id="mp-author-template">

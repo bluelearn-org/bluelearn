@@ -7,15 +7,11 @@ export function deskCamera(board, readout, pose) {
     pose.x = x;
     pose.y = y;
     board.style.transform = `translate(${x}px, ${y}px) scale(${pose.zoom})`;
-    surface.style.backgroundPosition = `${x}px ${y}px`;
   }
 
   function place(x, y, zoom) {
-    const grid = 16 * zoom;
-
     pose.zoom = zoom;
     board.style.setProperty("--dp-zoom", zoom);
-    surface.style.backgroundSize = `${grid}px ${grid}px`;
     readout.textContent = `${Math.round(zoom * 100)}%`;
     pan(x, y);
   }

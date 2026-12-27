@@ -1,6 +1,5 @@
 ---
 import { User } from "@lucide/astro";
-import "./math.css";
 ---
 
 <article class="bpw-preview" hidden></article>
@@ -15,3 +14,7 @@ import "./math.css";
     <p class="muted">Your guide text will appear here.</p>
   </div>
 </template>
+
+<style is:global>
+  @import "katex/dist/katex.min.css" layer(system.math);
+</style>

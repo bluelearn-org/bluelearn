@@ -1,5 +1,6 @@
 ---
 import { BookOpen, MailOpen, Map, PenLine } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
 const sourceIcons = { map: Map, guide: BookOpen };
 ---
@@ -24,12 +25,12 @@ const sourceIcons = { map: Map, guide: BookOpen };
   </section>
   <Notice tone="error" />
   <footer>
-    <button type="button" data-draft class="btn primary">
+    <Button data-draft class="primary">
       <PenLine aria-hidden="true" size={18} stroke-width={1.7} /> Start draft
-    </button>
-    <button type="button" data-question class="btn">
+    </Button>
+    <Button data-question>
       Save to a new map
-    </button>
+    </Button>
     <p class="eyebrow">
       Drafts and maps stay in this browser. Neither claims the request.
     </p>
@@ -41,9 +42,9 @@ const sourceIcons = { map: Map, guide: BookOpen };
     <a class="text-link"></a>
     <p class="eyebrow"></p>
     <strong hidden>Chosen by the requester</strong>
-    <button class="btn" type="button" hidden>
+    <Button hidden>
       Resolve with this edition
-    </button>
+    </Button>
   </div>
 </template>
 
@@ -62,18 +63,6 @@ const sourceIcons = { map: Map, guide: BookOpen };
   }
   .rq-answer strong {
     font-size: var(--item-size);
-  }
-  :global(.rq-brief) button.btn {
-    display: inline-flex;
-    width: auto;
-    padding: 8px 15px;
-    font-size: 14px;
-  }
-  :global(.rq-brief) button.btn :global(svg) {
-    transform: none;
-  }
-  :global(.rq-brief) button.btn:not(.primary) {
-    color: var(--ink);
   }
 </style>
 

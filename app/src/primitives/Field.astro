@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"input">;
+const { class: className, ...attrs } = Astro.props;
+---
+
+<input class:list={["field", className]} {...attrs} />

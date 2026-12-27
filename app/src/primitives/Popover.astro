@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"details">;
+const { class: className, ...attrs } = Astro.props;
+---
+
+<details class:list={["popover", className]} {...attrs}>
+  <slot />
+</details>

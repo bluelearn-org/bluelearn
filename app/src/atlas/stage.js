@@ -120,7 +120,7 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
     const up = find('[data-act="up"]');
     const parent = find('[data-act="islands"]');
     const current = find("[data-current]");
-    if (body) current.style.setProperty("--landmark", `url("${island ? islandArt : planetArt(body)}")`);
+    if (body) current.style.setProperty("--landmark", `url("${island ? islandArt(body, island) : planetArt(body)}")`);
 
     up.hidden = !body;
     up.querySelector("span").textContent = island || all ? "Islands" : "Orbit";
@@ -439,12 +439,19 @@ export function mountAtlasStage(shell, { signal, onVisit, onPick, onDismiss }) {
   }
 }
 
-const islandArt = "/atlas/island-soon.svg";
+const ISLAND_ARTS = 8;
+
+// "Soon" marks a place with no published guide. Every other place is open.
+function islandArt(body, island) {
+  if (!island.count) return "/atlas/island-soon.svg";
+  return `/atlas/isle-${body.islands.indexOf(island) % ISLAND_ARTS}.svg`;
+}
 
 function planetArt(body) {
+  if (body.guides.every(guide => guide.requestId)) return "/atlas/planet-soon.svg";
   if (body.isSun) return "/atlas/adam.webp";
   if (body.id === "life" || body.id === "computing") return `/atlas/${body.id}.webp`;
-  return "/atlas/planet-soon.svg";
+  return `/atlas/${body.id}.svg`;
 }
 
 function solarScene(layout, { route }) {
@@ -480,7 +487,7 @@ function solarScene(layout, { route }) {
     const planet = control("planet", body.id, null, "atl-planet");
     const disc = element("span", "atl-disc");
     const art = element("img");
-    art.src = planetArt(body);
+    art.src = planetArt(body.body);
     art.alt = body.isSun ? "Adam" : "";
     art.draggable = false;
     const caption = element("span", "atl-caption");
@@ -526,7 +533,7 @@ function solarScene(layout, { route }) {
   return scene;
 }
 
-function islandScene(layout, { route }) {
+function islandScene(layout, { body, route }) {
   const scene = element("div", "atl-scene atl-sea");
   const routes = svg("svg", "atl-sky");
   routes.setAttribute("aria-hidden", "true");
@@ -538,7 +545,7 @@ function islandScene(layout, { route }) {
     const button = control("island", island.id, null, "atl-island");
     const art = element("img");
     art.alt = "";
-    art.src = islandArt;
+    art.src = islandArt(body, island);
     art.draggable = false;
     const requests = island.guides.length - island.count;
     const meta = countLabel(island.count) + (requests ? ` · ${requests} requested` : "");

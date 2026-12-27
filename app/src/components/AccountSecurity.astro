@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
 ---
 
@@ -6,16 +7,14 @@ import Notice from "../primitives/Notice.astro";
   <h2 id="security-title">Account security</h2>
   <p data-current-email></p>
   <Notice />
-  <button class="btn" type="button" data-retry hidden>
+  <Button data-retry hidden>
     Try again
-  </button>
+  </Button>
   <div data-options hidden>
     <details>
       <summary>Change email</summary>
       <form method="post" data-action="email" data-astro-reload>
-        <p>
-          Confirm both addresses using the links we send.
-        </p>
+        <p>Confirm both addresses using the links we send.</p>
         <label>
           New email
           <input type="email" name="email" autocomplete="email" required />
@@ -30,14 +29,15 @@ import Notice from "../primitives/Notice.astro";
           />
         </label>
         <Notice data-feedback />
-        <button class="btn primary" type="submit">
+        <Button class="primary" type="submit">
           Send confirmation links
-        </button>
+        </Button>
       </form>
       <form method="post" data-action="confirm-email" data-astro-reload>
         <h3>Confirm email change</h3>
         <p>
-          Open or paste each link separately. The second signs you out everywhere.
+          Open or paste each link separately. The second signs you out
+          everywhere.
         </p>
         <label>
           Confirmation link
@@ -51,9 +51,9 @@ import Notice from "../primitives/Notice.astro";
           />
         </label>
         <Notice data-feedback />
-        <button class="btn primary" type="submit">
+        <Button class="primary" type="submit">
           Confirm link
-        </button>
+        </Button>
       </form>
     </details>
     <details>
@@ -90,16 +90,17 @@ import Notice from "../primitives/Notice.astro";
           />
         </label>
         <Notice data-feedback />
-        <button class="btn primary" type="submit">
+        <Button class="primary" type="submit">
           Change password
-        </button>
+        </Button>
       </form>
     </details>
     <details data-danger>
       <summary>Delete account</summary>
       <form method="post" data-action="delete" data-astro-reload>
         <Notice tone="warning">
-          Deletion is permanent and signs you out everywhere. Public work stays online without your profile; device copies remain.
+          Deletion is permanent and signs you out everywhere. Public work stays
+          online without your profile; device copies remain.
         </Notice>
         <label>
           Current password
@@ -121,9 +122,7 @@ import Notice from "../primitives/Notice.astro";
           />
         </label>
         <Notice tone="error" data-feedback />
-        <button class="btn" type="submit">
-          Permanently delete account
-        </button>
+        <Button type="submit">Permanently delete account</Button>
       </form>
     </details>
   </div>
@@ -149,7 +148,7 @@ import Notice from "../primitives/Notice.astro";
   summary {
     cursor: pointer;
     padding-block: 12px;
-    font-weight: 520;
+    font-weight: var(--weight-medium);
   }
   form,
   label {
@@ -163,7 +162,7 @@ import Notice from "../primitives/Notice.astro";
   }
   label {
     gap: 6px;
-    font-weight: 520;
+    font-weight: var(--weight-medium);
   }
   input {
     width: 100%;
@@ -172,7 +171,7 @@ import Notice from "../primitives/Notice.astro";
     border: 1px solid var(--strong);
     border-radius: var(--control-radius);
     background: var(--sheet);
-    font: 420 1rem/1.5 var(--sans);
+    font: var(--weight-regular) 1rem/1.5 var(--sans);
   }
   button {
     justify-self: start;

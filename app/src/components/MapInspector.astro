@@ -1,4 +1,5 @@
 ---
+import IconButton from "../primitives/IconButton.astro";
 import { ChevronLeft, ChevronRight, MessagesSquare, X } from "@lucide/astro";
 ---
 
@@ -6,25 +7,19 @@ import { ChevronLeft, ChevronRight, MessagesSquare, X } from "@lucide/astro";
   <aside class="mp-inspector" aria-label="Selected item">
     <div class="mp-nav">
       <span class="eyebrow" aria-live="polite"></span>
-      <button
-        class="icon-btn"
+      <IconButton
         data-act="prev"
         title="Previous item"
         aria-label="Previous item"
       >
         <ChevronLeft size={18} stroke-width={1.7} aria-hidden="true" />
-      </button>
-      <button
-        class="icon-btn"
-        data-act="next"
-        title="Next item"
-        aria-label="Next item"
-      >
+      </IconButton>
+      <IconButton data-act="next" title="Next item" aria-label="Next item">
         <ChevronRight size={18} stroke-width={1.7} aria-hidden="true" />
-      </button>
-      <button class="icon-btn" data-act="close" aria-label="Close details">
+      </IconButton>
+      <IconButton data-act="close" aria-label="Close details">
         <X size={18} stroke-width={1.7} aria-hidden="true" />
-      </button>
+      </IconButton>
     </div>
     <div class="mp-info"></div>
   </aside>

@@ -1,15 +1,12 @@
 ---
-import Screen from "../layouts/Screen.astro";
+import Reader from "../layouts/Reader.astro";
 import GuideReader from "../components/GuideReader.astro";
-import "../../reader.css";
-import "../components/math.css";
 ---
 
-<Screen page="guide">
+<Reader page="guide">
   <GuideReader />
-  <script>
-    import { register } from "../../main.js";
-    import { render } from "../../reader.js";
-    register("guide", render);
-  </script>
-</Screen>
+</Reader>
+
+<style is:global>
+  @import "katex/dist/katex.min.css" layer(system.math);
+</style>

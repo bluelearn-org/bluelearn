@@ -1,5 +1,6 @@
 ---
 import { Grid2x2, PenLine, Trash } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
 ---
 
@@ -21,8 +22,9 @@ import Notice from "../primitives/Notice.astro";
     <h2 class="dp-collection-title">
       <span data-owner>My account</span><span class="dp-count"></span>
     </h2>
-    <Notice tone="info" />
-    <button type="button" class="btn" data-retry hidden></button>
+    <Notice tone="info">
+      <Button slot="action" data-retry hidden />
+    </Notice>
     <ul></ul>
   </section>
 </template>
@@ -30,10 +32,11 @@ import Notice from "../primitives/Notice.astro";
 <template id="desk-account-gate">
   <section class="dp-collection">
     <h1>Account map</h1>
-    <Notice tone="info" />
+    <Notice tone="info">
+      <Button slot="action" data-retry hidden />
+    </Notice>
     <div class="dp-actions">
       <a class="dp-link" href="/maps/">My maps</a>
-      <button type="button" class="btn" data-retry hidden></button>
     </div>
   </section>
 </template>

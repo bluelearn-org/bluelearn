@@ -4,8 +4,6 @@ import { setNotice } from "./src/primitives/notice.js";
 import { pages } from "./src/pages.js";
 import { get, load } from "./src/data/api.js";
 import { browserStorage } from "./src/data/storage.js";
-import { mountFinder } from "./src/features/finder.js";
-import { mountMasthead } from "./src/features/masthead.js";
 import { sourceOf } from "./src/features/source.js";
 import { initTypography } from "./src/features/typography.js";
 
@@ -94,7 +92,7 @@ function ownsAddress(root) {
 function mountPage() {
   const root = $("#content");
 
-  if (root === mountedRoot || !ownsAddress(root)) return;
+  if (!masthead || !screens.has(root.dataset.page) || root === mountedRoot || !ownsAddress(root)) return;
 
   mountedRoot = root;
   route(root);
@@ -266,13 +264,16 @@ async function route(root) {
   }
 }
 
-const quick = $("#quick");
-const masthead = mountMasthead({ quick, labels: pages, writeLocal });
-const finder = mountFinder({
-  dialog: $("#finder"),
-  quick,
-  loadCatalogue: (signal) => withOpenRequests(searchable, signal),
-});
+let masthead;
+export function mountNavigation(mount) {
+  masthead = mount({ quick: $("#quick"), labels: pages, writeLocal });
+  mountPage();
+}
+
+export function loadFinderCatalogue(signal) {
+  return withOpenRequests(searchable, signal);
+}
+
 // Back changes the address before Astro swaps the page. Stop the departing
 // search from replacing the destination's history entry during that gap.
 window.addEventListener("popstate", () => {
@@ -280,7 +281,6 @@ window.addEventListener("popstate", () => {
 });
 document.addEventListener("astro:before-swap", (event) => {
   active?.abort();
-  finder.close();
   places.set(entry, { scrollX: window.scrollX, scrollY: window.scrollY });
   // Back and Forward have already changed the entry. After a reload only the
   // position in the entry itself is left.

@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "vite preview",
     "check": "node scripts/check-atlas.mjs && astro check",
-    "format": "prettier --write *.js *.mjs *.css package.json tsconfig.json \"src/**/*.{astro,css,js,ts}\""
+    "format": "prettier --write *.js *.mjs package.json tsconfig.json \"src/**/*.{astro,css,js,ts}\""
   },
   "prettier": {
     "plugins": [

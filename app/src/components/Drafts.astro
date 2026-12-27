@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { HardDrive, Plus, User } from "@lucide/astro";
 import DraftEntries from "./DraftEntries.astro";
 import CommunityArticle from "./CommunityArticle.astro";
@@ -12,10 +13,10 @@ import Notice from "../primitives/Notice.astro";
       <PageHeading page="drafts">
         <h1>Drafts</h1>
       </PageHeading>
-      <button class="btn primary" data-new-draft>
+      <Button class="primary" data-new-draft>
         <Plus size={18} stroke-width={1.7} aria-hidden="true" />
         New draft
-      </button>
+      </Button>
     </header>
     <Notice data-new-draft-error tone="error" />
     <div class="draft-shelves">
@@ -39,9 +40,7 @@ import Notice from "../primitives/Notice.astro";
         </h2>
         <Notice tone="error" />
         <p role="status">Checking your account…</p>
-        <button class="btn" type="button" hidden>
-          Sign in
-        </button>
+        <Button hidden>Sign in</Button>
         <nav
           class="bpw-picker bpw-index"
           aria-labelledby="account-heading"
@@ -49,19 +48,19 @@ import Notice from "../primitives/Notice.astro";
         >
           <DraftEntries />
         </nav>
-        <button class="btn plain" type="button" data-manage hidden>
+        <Button class="plain" data-manage hidden>
           Select drafts
-        </button>
+        </Button>
         <form data-delete-drafts hidden>
           <fieldset>
             <legend>Select up to 100 account drafts to delete</legend>
             <div data-choices></div>
-            <button class="btn" type="submit" disabled>
+            <Button type="submit" disabled>
               Delete selected
-            </button>
-            <button class="btn plain" type="button" data-cancel>
+            </Button>
+            <Button class="plain" data-cancel>
               Cancel
-            </button>
+            </Button>
           </fieldset>
         </form>
       </section>
@@ -71,9 +70,14 @@ import Notice from "../primitives/Notice.astro";
         <div data-submission-list></div>
         <template data-submission>
           <details name="submission">
-            <summary><strong></strong><span class="eyebrow"></span></summary>
+            <summary>
+              <strong></strong>
+              <span class="eyebrow"></span>
+            </summary>
             <p data-feedback hidden></p>
-            <a class="text-link bp-forward" hidden>Edit draft</a>
+            <a class="text-link bp-forward" hidden>
+              Edit draft
+            </a>
             <Notice tone="info" />
             <CommunityArticle />
           </details>
@@ -131,7 +135,7 @@ import Notice from "../primitives/Notice.astro";
   .draft-shelves [data-device-drafts] {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 8px;
+    column-gap: var(--space-2);
   }
   .draft-shelves :global(.notice:not([hidden])) + p {
     margin-top: 12px;

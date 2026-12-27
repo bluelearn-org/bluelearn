@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +22,7 @@ import {
 } from "@lucide/astro";
 import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
+import SegmentedControl from "../primitives/SegmentedControl.astro";
 ---
 
 <template id="desk-start">
@@ -45,27 +47,26 @@ import Notice from "../primitives/Notice.astro";
 <template id="desk-editor">
   <div class="dp-tools">
     <div class="dp-actions">
-      <button type="button" class="btn primary" data-act="quick" aria-keyshortcuts="N">
+      <Button class="primary" data-act="quick" aria-keyshortcuts="N">
         <Plus size={18} stroke-width={1.7} aria-hidden="true" />
         Quick card
-      </button>
-      <button type="button" class="btn" data-act="pick">
+      </Button>
+      <Button data-act="pick">
         <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
         Guide or path
-      </button>
-      <button type="button" class="btn" data-act="media">
+      </Button>
+      <Button data-act="media">
         <Link size={18} stroke-width={1.7} aria-hidden="true" />
         Link or media
-      </button>
-      <button type="button" class="btn" data-act="pick-draft">
+      </Button>
+      <Button data-act="pick-draft">
         <FilePen size={18} stroke-width={1.7} aria-hidden="true" />
         Link draft
-      </button>
+      </Button>
     </div>
     <div class="dp-views">
-      <button
-        type="button"
-        class="btn plain"
+      <Button
+        class="plain"
         data-act="share"
         aria-label="Share map"
         aria-haspopup="dialog"
@@ -74,18 +75,17 @@ import Notice from "../primitives/Notice.astro";
       >
         <Share2 size={18} stroke-width={1.7} aria-hidden="true" />
         <span>Share</span>
-      </button>
-      <button
-        type="button"
-        class="btn plain"
+      </Button>
+      <Button
+        class="plain"
         data-act="export"
         aria-label="Export map"
         title="Download map as JSON"
       >
         <Download size={18} stroke-width={1.7} aria-hidden="true" />
         <span>Export</span>
-      </button>
-      <div class="dp-switch" role="group" aria-label="Map view">
+      </Button>
+      <SegmentedControl class="dp-switch" aria-label="Map view">
         <button type="button" data-act="canvas">
           <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
           Map
@@ -98,20 +98,15 @@ import Notice from "../primitives/Notice.astro";
           <List size={18} stroke-width={1.7} aria-hidden="true" />
           List
         </button>
-      </div>
+      </SegmentedControl>
 
       <div class="dp-camera" role="group" aria-label="Map zoom">
         <IconButton data-zoom="out" aria-label="Zoom out" title="Zoom out">
           <Minus size={18} stroke-width={1.7} aria-hidden="true" />
         </IconButton>
-        <button
-          type="button"
-          class="btn plain"
-          data-zoom="reset"
-          title="Reset zoom to 100%"
-        >
+        <Button class="plain" data-zoom="reset" title="Reset zoom to 100%">
           100%
-        </button>
+        </Button>
         <IconButton data-zoom="in" aria-label="Zoom in" title="Zoom in">
           <Plus size={18} stroke-width={1.7} aria-hidden="true" />
         </IconButton>
@@ -128,11 +123,21 @@ import Notice from "../primitives/Notice.astro";
   <div class="dp-frame">
     <div class="dp-stage">
       <div class="dp-surface" tabindex="-1"></div>
-      <div class="dp-selection-bar" data-no-pan role="group" aria-label="Selected cards" hidden>
+      <div
+        class="dp-selection-bar"
+        data-no-pan
+        role="group"
+        aria-label="Selected cards"
+        hidden
+      >
         <span data-selection-count aria-live="polite"></span>
-        <button type="button" data-act="group">Make island</button>
+        <button type="button" data-act="group">
+          Make island
+        </button>
         <div class="dp-washes" role="group" aria-label="Card wash"></div>
-        <button type="button" data-act="remove-selected">Remove</button>
+        <button type="button" data-act="remove-selected">
+          Remove
+        </button>
       </div>
     </div>
     <aside class="dp-detail" aria-label="Selected item" tabindex="-1"></aside>
@@ -203,12 +208,26 @@ import Notice from "../primitives/Notice.astro";
       aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
     >
       <GripVertical size={18} stroke-width={1.7} aria-hidden="true" />
-      <input type="text" maxlength="100" aria-label="Island title" data-no-pan />
+      <input
+        type="text"
+        maxlength="100"
+        aria-label="Island title"
+        data-no-pan
+      />
       <span data-card-count></span>
-      <div class="dp-washes" role="group" aria-label="Island wash" data-no-pan></div>
+      <div
+        class="dp-washes"
+        role="group"
+        aria-label="Island wash"
+        data-no-pan
+      ></div>
       <div class="dp-island-actions">
-        <button type="button" data-act="fold" aria-expanded="true">− Fold</button>
-        <button type="button" data-act="ungroup">Ungroup</button>
+        <button type="button" data-act="fold" aria-expanded="true">
+          − Fold
+        </button>
+        <button type="button" data-act="ungroup">
+          Ungroup
+        </button>
       </div>
     </header>
   </section>
@@ -224,7 +243,9 @@ import Notice from "../primitives/Notice.astro";
     <div class="dp-landmarks"></div>
     <div class="dp-island-actions">
       <span data-card-count></span>
-      <button type="button" data-act="fold" aria-expanded="false">Open +</button>
+      <button type="button" data-act="fold" aria-expanded="false">
+        Open +
+      </button>
     </div>
   </section>
 </template>
@@ -248,9 +269,7 @@ import Notice from "../primitives/Notice.astro";
 
 <template id="desk-list">
   <div class="dp-list">
-    <p class="dp-hint">
-      Only solid arrows set the reading order.
-    </p>
+    <p class="dp-hint">Only solid arrows set the reading order.</p>
     <ol></ol>
   </div>
 </template>
@@ -288,16 +307,20 @@ import Notice from "../primitives/Notice.astro";
     <Notice tone="warning" data-unreadable-draft>
       This card has no available draft.
     </Notice>
-    <button type="button" class="dp-link" data-act="relink" hidden>Link a draft</button>
-    <button type="button" class="dp-link" data-act="unlink" hidden>Unlink draft</button>
+    <button type="button" class="dp-link" data-act="relink" hidden>
+      Link a draft
+    </button>
+    <button type="button" class="dp-link" data-act="unlink" hidden>
+      Unlink draft
+    </button>
     <div class="dp-actions">
-      <button type="button" class="btn" data-act="edit">
+      <Button data-act="edit">
         <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
         Edit
-      </button>
-      <button type="button" class="btn" data-act="draft">
+      </Button>
+      <Button data-act="draft">
         <span class="bp-forward">Make a draft</span>
-      </button>
+      </Button>
     </div>
   </section>
   <section class="dp-trail">
@@ -334,8 +357,8 @@ import Notice from "../primitives/Notice.astro";
       Drag empty space to pan.
     </p>
     <p class="dp-hint" id="desk-link-hint">
-      Drag the arrow to a card or select each in turn. Escape cancels.
-      Select a wire to edit it.
+      Drag the arrow to a card or select each in turn. Escape cancels. Select a
+      wire to edit it.
     </p>
   </section>
 </template>
@@ -356,7 +379,12 @@ import Notice from "../primitives/Notice.astro";
       <span class="eyebrow"></span>
       <span></span>
     </button>
-    <button type="button" class="icon-btn" data-edit-wire title="Edit connection">
+    <button
+      type="button"
+      class="icon-btn"
+      data-edit-wire
+      title="Edit connection"
+    >
       <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
     </button>
     <button type="button" class="icon-btn" data-cut title="Disconnect">

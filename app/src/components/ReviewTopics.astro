@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { Plus, X } from "@lucide/astro";
 import SearchField from "./SearchField.astro";
 import Notice from "../primitives/Notice.astro";
@@ -8,10 +9,10 @@ import Notice from "../primitives/Notice.astro";
   <h2>Subjects</h2>
   <div class="topic-chips" role="group" aria-label="Selected subjects"></div>
   <template class="topic-chip">
-    <button type="button" class="btn primary">
+    <Button class="primary">
       <span></span>
       <X size={16} aria-hidden="true" />
-    </button>
+    </Button>
   </template>
   <Notice data-topic-basis tabindex="-1" />
   <button type="button" class="text-link topic-reset" hidden>
@@ -37,13 +38,13 @@ import Notice from "../primitives/Notice.astro";
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-    font-size: 14px;
+    font-size: var(--meta-size);
     overflow-wrap: anywhere;
   }
   .topic-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
   }
   .topic-chips:empty {
     display: none;

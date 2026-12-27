@@ -1,13 +1,9 @@
 ---
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Map,
-  Maximize2,
-} from "@lucide/astro";
+import Button from "../primitives/Button.astro";
+import { ChevronLeft, ChevronRight, Map, Maximize2 } from "@lucide/astro";
 import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
+import Select from "../primitives/Select.astro";
 ---
 
 <template id="explore-diagram-template">
@@ -30,17 +26,14 @@ import Notice from "../primitives/Notice.astro";
       <p class="eyebrow"></p>
     </div>
   </div>
-  <div class="bx-direct grid-paper">
+  <div class="bx-direct">
     <div class="bx-tagged"></div>
     <p class="muted">No published guides yet.</p>
   </div>
   <div class="bx-map-head">
     <div class="bx-path-choice">
       <Map aria-hidden="true" size={18} stroke-width={1.7} />
-      <label class="bx-select">
-        <select aria-label="Preview path"></select>
-        <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
-      </label>
+      <Select aria-label="Preview path" />
       <span></span>
     </div>
   </div>
@@ -49,12 +42,12 @@ import Notice from "../primitives/Notice.astro";
   <template data-error>
     <Notice tone="error">
       Couldn’t show this path.
-      <button slot="action" type="button" class="btn" data-retry>
+      <Button slot="action" data-retry>
         Retry
-      </button>
+      </Button>
     </Notice>
   </template>
-  <a class="bx-viewport grid-paper">
+  <a class="bx-viewport">
     <div class="bx-sheet" aria-hidden="true"></div>
     <span class="bx-expand">
       <Maximize2 aria-hidden="true" size={18} stroke-width={1.7} /> Open full

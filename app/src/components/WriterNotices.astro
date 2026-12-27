@@ -1,24 +1,29 @@
 ---
+import ActionLink from "../primitives/ActionLink.astro";
+import Button from "../primitives/Button.astro";
 import { CloudUpload } from "@lucide/astro";
 import Notice from "../primitives/Notice.astro";
 ---
 
 <div class="bpw-storage">
   <span class="bpw-status" role="status"></span>
-  <button type="button" class="btn" data-account-save>
+  <Button data-account-save>
     <CloudUpload size={17} aria-hidden="true" />
     <span>Save to my account</span>
-  </button>
+  </Button>
+  <slot />
 </div>
 <Notice data-account-copy hidden>
   <div slot="action" class="bpw-copy-actions">
-    <button type="button" class="btn plain" data-cancel-copy hidden>
+    <Button class="plain" data-cancel-copy hidden>
       Cancel
-    </button>
-    <button type="button" class="btn primary" data-confirm-copy hidden>
+    </Button>
+    <Button class="primary" data-confirm-copy hidden>
       Save a copy
-    </button>
-    <a class="btn" hidden>Open account copy</a>
+    </Button>
+    <a class="btn" hidden>
+      Open account copy
+    </a>
   </div>
 </Notice>
 <template class="bpw-gate">
@@ -26,8 +31,8 @@ import Notice from "../primitives/Notice.astro";
     <h1>Account draft</h1>
     <Notice>
       <div slot="action" class="bpw-copy-actions">
-        <button type="button" class="btn primary" hidden></button>
-        <a class="btn" href="/drafts/">Open drafts</a>
+        <Button class="primary" hidden />
+        <ActionLink href="/drafts/">Open drafts</ActionLink>
       </div>
     </Notice>
   </div>
@@ -41,7 +46,5 @@ import Notice from "../primitives/Notice.astro";
 </template>
 <Notice data-unsaved tone="error" hidden>
   Not saved. Export before leaving.
-  <button type="button" class="btn" slot="action">
-    Retry save
-  </button>
+  <Button slot="action">Retry save</Button>
 </Notice>

@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"div"> & {
+  as?: "div" | "nav";
+  "aria-label": string;
+};
+const { class: className, as: Tag = "div", ...attrs } = Astro.props;
+---
+
+<Tag
+  role={Tag === "div" ? "group" : undefined}
+  class:list={["segments", className]}
+  {...attrs}
+>
+  <slot />
+</Tag>

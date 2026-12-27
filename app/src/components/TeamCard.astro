@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { BookOpen, ChevronDown, Clock, Users } from "@lucide/astro";
 import Notice from "../primitives/Notice.astro";
 ---
@@ -32,9 +33,9 @@ import Notice from "../primitives/Notice.astro";
       </summary>
       <div class="team-credits">
         <Notice>
-          <button slot="action" class="btn" type="button" hidden>
+          <Button slot="action" hidden>
             Try again
-          </button>
+          </Button>
         </Notice>
         <ul role="list"></ul>
       </div>

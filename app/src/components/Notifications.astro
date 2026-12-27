@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { Inbox, Mail } from "@lucide/astro";
 import PageHeading from "./PageHeading.astro";
 import Notice from "../primitives/Notice.astro";
@@ -54,7 +55,7 @@ import Notice from "../primitives/Notice.astro";
         <Notice tone="warning" data-storage-problem hidden>
           This browser couldn’t save or read your notifications.
         </Notice>
-        <p class="empty grid-paper" data-empty hidden>
+        <p class="empty" data-empty hidden>
           No notices.
         </p>
         <ol role="list" data-device-list></ol>
@@ -75,9 +76,9 @@ import Notice from "../primitives/Notice.astro";
           Checking account…
         </p>
         <Notice tone="error" data-account-error />
-        <button class="btn primary" data-account-open hidden>
+        <Button class="primary" data-account-open hidden>
           Sign in
-        </button>
+        </Button>
         <div data-mailbox></div>
         <template data-inbox>
           <details>
@@ -91,9 +92,9 @@ import Notice from "../primitives/Notice.astro";
             </template>
             <p role="status" data-saved></p>
             <Notice tone="error" data-preference-error />
-            <button class="btn" data-retry-options hidden>
+            <Button data-retry-options hidden>
               Try again
-            </button>
+            </Button>
           </details>
           <div class="filters">
             <select class="btn" aria-label="Notification category">
@@ -106,9 +107,9 @@ import Notice from "../primitives/Notice.astro";
             <label>
               <input type="checkbox" data-unread-only /> Unread only
             </label>
-            <button class="btn" data-read-all disabled>
+            <Button data-read-all disabled>
               Mark all as read
-            </button>
+            </Button>
           </div>
           <div class="updates">
             <p role="status" data-feed-status></p>
@@ -118,9 +119,9 @@ import Notice from "../primitives/Notice.astro";
           </div>
           <Notice tone="error" data-feed-error />
           <ol role="list" data-feed></ol>
-          <button class="btn" data-more hidden>
+          <Button data-more hidden>
             Show older notifications
-          </button>
+          </Button>
           <template data-letter>
             <li tabindex="-1">
               <div class="letter-meta">
@@ -189,7 +190,7 @@ import Notice from "../primitives/Notice.astro";
   summary {
     color: var(--accent);
     cursor: pointer;
-    font-weight: 520;
+    font-weight: var(--weight-medium);
   }
   details p:not(:empty) {
     margin-block: 10px;
@@ -207,11 +208,11 @@ import Notice from "../primitives/Notice.astro";
     align-items: center;
     flex-wrap: wrap;
     gap: 6px 14px;
-    font-size: 14px;
+    font-size: var(--meta-size);
   }
   label {
     min-height: 42px;
-    gap: 8px;
+    gap: var(--space-2);
     cursor: pointer;
   }
   input {
@@ -245,11 +246,11 @@ import Notice from "../primitives/Notice.astro";
     display: none;
   }
   .letter-meta span {
-    font: 560 var(--meta-size) var(--mono);
+    font: var(--weight-medium) var(--meta-size) var(--mono);
   }
   [data-new] .letter-meta span {
     color: var(--accent);
-    font-weight: 700;
+    font-weight: var(--weight-strong);
   }
   .letter-meta time {
     flex: 1 1 auto;
@@ -284,7 +285,7 @@ import Notice from "../primitives/Notice.astro";
     align-items: center;
     gap: 12px;
     color: var(--muted);
-    font: 440 var(--meta-size) var(--mono);
+    font: var(--weight-regular) var(--meta-size) var(--mono);
     margin-bottom: 8px;
   }
   time::after {

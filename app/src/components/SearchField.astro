@@ -19,10 +19,10 @@ const {
   autocomplete,
   clearable,
 } = Astro.props;
-const Field = clearable ? "div" : "label";
+const Wrapper = clearable ? "div" : "label";
 ---
 
-<Field
+<Wrapper
   class:list={["search-field", className]}
   role={clearable ? "search" : undefined}
 >
@@ -33,4 +33,4 @@ const Field = clearable ? "div" : "label";
       <X aria-hidden="true" size={18} stroke-width={1.7} />
     </IconButton>
   )}
-</Field>
+</Wrapper>

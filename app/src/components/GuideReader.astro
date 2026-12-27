@@ -10,7 +10,9 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
+import Select from "../primitives/Select.astro";
 import PageHeading from "./PageHeading.astro";
 ---
 
@@ -132,7 +134,7 @@ import PageHeading from "./PageHeading.astro";
   <div class="rd-actions">
     <Notice />
     <div class="rd-buttons">
-      <button class="btn primary" type="button" hidden></button>
+      <Button class="primary" hidden />
       <a class="btn" hidden></a>
     </div>
   </div>
@@ -142,19 +144,17 @@ import PageHeading from "./PageHeading.astro";
   <div class="rd-actions">
     <h2 class="eyebrow">Did this guide help?</h2>
     <div class="rd-buttons">
-      <button class="btn" type="button" data-up aria-pressed="false">
+      <Button data-up aria-pressed="false">
         <ThumbsUp aria-hidden="true" size={17} /> Upvote <span></span>
-      </button>
-      <button
-        class="btn"
-        type="button"
+      </Button>
+      <Button
         data-down
         aria-pressed="false"
         aria-expanded="false"
         aria-controls="rd-reason"
       >
         <ThumbsDown aria-hidden="true" size={17} /> Downvote <span></span>
-      </button>
+      </Button>
       <button class="text-link" type="button" data-remove hidden>
         Remove vote
       </button>
@@ -162,7 +162,7 @@ import PageHeading from "./PageHeading.astro";
     <form id="rd-reason" hidden autocomplete="off">
       <label>
         Reason
-        <select name="reason" required>
+        <Select name="reason" required>
           <option value="">Choose a reason</option>
           <option value="unclear">Unclear explanation</option>
           <option value="factually_wrong">Factually wrong</option>
@@ -172,20 +172,19 @@ import PageHeading from "./PageHeading.astro";
           <option value="prereq_gap">Missing prerequisite</option>
           <option value="wrong_level">Wrong difficulty level</option>
           <option value="scope_creep">Off topic</option>
-        </select>
+        </Select>
       </label>
       <label>
         Feedback for the author (optional)
         <textarea name="note" rows="3" maxlength="1000"></textarea>
       </label>
       <p>
-        The author sees your reason and note. Changing your vote can’t undo a notification.
+        The author sees your reason and note. Changing your vote can’t undo a
+        notification.
       </p>
       <div class="rd-buttons">
-        <button class="btn primary" type="submit"></button>
-        <button class="btn" type="button" data-cancel>
-          Cancel
-        </button>
+        <Button class="primary" type="submit" />
+        <Button data-cancel>Cancel</Button>
       </div>
     </form>
     <Notice />

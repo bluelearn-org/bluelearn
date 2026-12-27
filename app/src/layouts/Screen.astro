@@ -1,4 +1,6 @@
 ---
+import ActionLink from "../primitives/ActionLink.astro";
+import Button from "../primitives/Button.astro";
 import Document from "./Document.astro";
 import Notice from "../primitives/Notice.astro";
 import LoadingScreen from "../components/LoadingScreen.astro";
@@ -30,13 +32,9 @@ const { page } = Astro.props;
     <div class="boot">
       <h2>Couldn’t open this page</h2>
       <Notice tone="error">
-        <button slot="action" type="button" class="btn">
-          Try again
-        </button>
+        <Button slot="action">Try again</Button>
       </Notice>
-      <a href="/" class="btn">
-        Home
-      </a>
+      <ActionLink href="/">Home</ActionLink>
     </div>
   </template>
   <script>
@@ -44,3 +42,218 @@ const { page } = Astro.props;
   </script>
   <slot />
 </Document>
+
+<style is:global>
+  @layer system {
+    body:has(#content:is([data-page="map"], [data-page="maps"])) {
+      width: 100%;
+    }
+    body:has(#content:is([data-page="map"], [data-page="maps"])) .mast {
+      max-width: none;
+    }
+    .skip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 12px;
+      transform: translateY(-110%);
+    }
+    .skip:focus {
+      transform: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #content:not([aria-busy]) {
+        animation: page-arrival var(--motion-disclosure) var(--motion-ease-out);
+      }
+    }
+    @keyframes page-arrival {
+      from {
+        opacity: 0.5;
+      }
+    }
+    #content:focus {
+      outline: none;
+    }
+    #content {
+      container: workspace / inline-size;
+      min-height: var(--room);
+    }
+    #content:empty:has(~ #loading:not([hidden])) {
+      min-height: 0;
+    }
+    #content:not(:empty) ~ #loading {
+      display: none;
+    }
+    .boot {
+      margin: var(--pad);
+    }
+    .boot .notice,
+    [data-storage] {
+      max-width: 42rem;
+      margin-block: 1rem;
+    }
+    [data-storage] {
+      margin-inline: auto;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      details[open] > .dock-links,
+      #finder[open],
+      #sign-in[open] {
+        animation: shell-disclose var(--motion-disclosure)
+          var(--motion-ease-out);
+      }
+    }
+    @keyframes shell-disclose {
+      from {
+        opacity: 0.78;
+      }
+    }
+  }
+</style>
+
+<style is:global>
+  @layer system {
+    .catalog-row {
+      display: flex;
+      gap: clamp(14px, 1.2cqw, 24px);
+      align-items: center;
+      padding: clamp(12px, 1.6svh, 22px) 0;
+    }
+    .catalog-row:hover strong {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .catalog-row > div {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .catalog-row strong {
+      font-size: var(--item-size);
+      line-height: 1.32;
+      font-weight: var(--weight-medium);
+      letter-spacing: -0.012em;
+    }
+    .catalog-row small {
+      font-size: var(--meta-size);
+      color: var(--muted);
+    }
+    .catalog-row small:empty {
+      display: none;
+    }
+    .catalog-row small span {
+      color: var(--accent);
+    }
+    .return .catalog-row strong {
+      font-size: 13px;
+    }
+    .return .catalog-row {
+      min-height: 36px;
+      padding-block: 6px;
+    }
+    .return .catalog-row > div {
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr) fit-content(36%);
+      gap: 10px;
+      align-items: baseline;
+    }
+    .return .catalog-row :is(strong, small) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .return .catalog-row small {
+      font-size: 12px;
+    }
+
+    @container workspace (max-width: 860px) {
+      .catalog-row strong {
+        font-size: 15px;
+      }
+    }
+
+    .mp-network {
+      fill: none;
+      color: var(--mp-trace);
+      stroke: currentColor;
+      stroke-width: 1.15;
+      stroke-linejoin: round;
+    }
+    .mp-network .mp-cut {
+      stroke: var(--paper);
+      stroke-width: 4;
+    }
+    .mp-network .mp-tip {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .bp-portrait {
+      display: inline-grid;
+      position: relative;
+      place-items: center;
+      flex: none;
+      width: var(--portrait-size, 36px);
+      height: var(--portrait-size, 36px);
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--tint);
+      color: var(--accent);
+      font: var(--weight-strong) calc(var(--portrait-size, 36px) * 0.36)/1
+        var(--sans);
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+    .bp-portrait > img,
+    .bp-preview > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--panel);
+      object-fit: cover;
+    }
+    .bp-preview {
+      --bp-wash: light-dark(
+        oklch(94% 0.032 var(--bp-hue)),
+        oklch(26% 0.042 var(--bp-hue))
+      );
+      display: block;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      color: light-dark(
+        oklch(40% 0.088 var(--bp-hue)),
+        oklch(83% 0.09 var(--bp-hue))
+      );
+      background-color: var(--bp-wash);
+      background-image: radial-gradient(
+        circle,
+        color-mix(in srgb, currentColor 22%, transparent) 0.65px,
+        transparent 0.85px
+      );
+      background-size: 14px 14px;
+      background-position: center;
+    }
+    .bp-preview > svg {
+      position: absolute;
+      inset: 9%;
+      width: 82%;
+      height: 82%;
+      stroke-width: 1.75;
+    }
+    .bp-preview .bp-ink {
+      stroke: var(--mark);
+      stroke-width: 2.25;
+    }
+    .bp-preview > img {
+      z-index: 1;
+    }
+  }
+</style>

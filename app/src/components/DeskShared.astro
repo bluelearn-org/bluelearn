@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import {
   ArrowLeft,
   Copy,
@@ -10,8 +11,8 @@ import {
 } from "@lucide/astro";
 import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
+import SegmentedControl from "../primitives/SegmentedControl.astro";
 import PageHeading from "./PageHeading.astro";
-import "./desk-shared.css";
 ---
 
 <template id="desk-shared">
@@ -25,18 +26,20 @@ import "./desk-shared.css";
         <h1></h1>
       </PageHeading>
       <div class="dp-actions" data-map-actions>
-        <span class="dp-hint" data-map-location role="status">Read-only</span>
-        <button type="button" class="btn primary" data-copy-map>
+        <span class="dp-hint" data-map-location role="status">
+          Read-only
+        </span>
+        <Button class="primary" data-copy-map>
           <Copy size={18} stroke-width={1.7} aria-hidden="true" />
           Copy to my maps
-        </button>
+        </Button>
       </div>
     </header>
     <Notice tone="error" data-desk-error />
     <div class="dp-work">
       <div class="dp-tools">
         <div class="dp-views">
-          <div class="dp-switch" role="group" aria-label="Map view">
+          <SegmentedControl class="dp-switch" aria-label="Map view">
             <button type="button" data-act="canvas">
               <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
               Map
@@ -45,19 +48,14 @@ import "./desk-shared.css";
               <List size={18} stroke-width={1.7} aria-hidden="true" />
               List
             </button>
-          </div>
+          </SegmentedControl>
           <div class="dp-camera" role="group" aria-label="Map zoom">
             <IconButton data-zoom="out" aria-label="Zoom out" title="Zoom out">
               <Minus size={18} stroke-width={1.7} aria-hidden="true" />
             </IconButton>
-            <button
-              type="button"
-              class="btn plain"
-              data-zoom="reset"
-              title="Reset zoom to 100%"
-            >
+            <Button class="plain" data-zoom="reset" title="Reset zoom to 100%">
               100%
-            </button>
+            </Button>
             <IconButton data-zoom="in" aria-label="Zoom in" title="Zoom in">
               <Plus size={18} stroke-width={1.7} aria-hidden="true" />
             </IconButton>
@@ -75,7 +73,11 @@ import "./desk-shared.css";
         <div class="dp-stage">
           <div class="dp-surface" tabindex="-1"></div>
         </div>
-        <aside class="dp-detail" aria-label="Selected card" tabindex="-1"></aside>
+        <aside
+          class="dp-detail"
+          aria-label="Selected card"
+          tabindex="-1"
+        ></aside>
       </div>
     </div>
   </div>
@@ -102,7 +104,8 @@ import "./desk-shared.css";
       Select a card for details. Drag to pan, scroll or pinch to zoom.
     </p>
     <p class="dp-hint">
-      Your copy excludes private notes, questions and drafts. Edits won’t affect the original.
+      Your copy excludes private notes, questions and drafts. Edits won’t affect
+      the original.
     </p>
   </section>
 </template>
@@ -127,3 +130,28 @@ import "./desk-shared.css";
     <h3 class="eyebrow">Connections</h3>
   </section>
 </template>
+
+<style is:global>
+  .dp-root.dp-shared .dp-node {
+    cursor: pointer;
+  }
+  /* Let a drag that starts on a frame pan the map beneath it. */
+  .dp-shared :is(.dp-island, .dp-wire-pill) {
+    pointer-events: none;
+  }
+  .dp-shared .dp-surface > .dp-explain {
+    padding-inline: var(--pad);
+  }
+  .dp-shared .dp-island-head {
+    display: flex;
+    justify-content: space-between;
+  }
+  .dp-shared .dp-island-head h2 {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font: var(--weight-strong) 17px/1.2 var(--sans);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

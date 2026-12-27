@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
 
 interface Props {
@@ -21,12 +22,16 @@ const { directory } = Astro.props;
     {directory ? (
       <select class="btn" aria-label="Subject to follow" hidden></select>
     ) : (
-      <a class="text-link bp-forward" href="/explore/?type=subjects">My subjects</a>
+      <a class="text-link bp-forward" href="/explore/?type=subjects">
+        My subjects
+      </a>
     )}
-    <button type="button" class="btn" data-follow hidden></button>
+    <Button data-follow hidden />
   </div>
   <Notice tone="error" hidden>
-    <button type="button" class="text-link" slot="action">Try again</button>
+    <button type="button" class="text-link" slot="action">
+      Try again
+    </button>
   </Notice>
 </section>
 
