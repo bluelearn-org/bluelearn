@@ -1,0 +1,175 @@
+---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
+import SegmentedControl from "../primitives/SegmentedControl.astro";
+import { Focus, Grid2x2, List, Maximize2, Minus, Plus } from "@lucide/astro";
+
+// Inert markup for a Desk template: a script here would never run.
+interface Props {
+  focus?: boolean;
+}
+const { focus = false } = Astro.props;
+---
+
+<div class="dp-tools">
+  <slot name="actions" />
+  <div class="dp-views">
+    <slot />
+    <SegmentedControl class="dp-switch" aria-label="Map view">
+      <button type="button" data-act="canvas">
+        <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
+        Map
+      </button>
+      {focus && (
+        <button type="button" data-act="focus">
+          <Focus size={18} stroke-width={1.7} aria-hidden="true" />
+          Focus
+        </button>
+      )}
+      <button type="button" data-act="list">
+        <List size={18} stroke-width={1.7} aria-hidden="true" />
+        List
+      </button>
+    </SegmentedControl>
+    <div class="dp-camera" role="group" aria-label="Map zoom">
+      <IconButton data-zoom="out" aria-label="Zoom out" title="Zoom out">
+        <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+      </IconButton>
+      <Button class="plain" data-zoom="reset" title="Reset zoom to 100%">
+        100%
+      </Button>
+      <IconButton data-zoom="in" aria-label="Zoom in" title="Zoom in">
+        <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      </IconButton>
+      <IconButton
+        data-zoom="fit"
+        aria-label="Fit all cards in view"
+        title="Fit all cards in view"
+      >
+        <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
+      </IconButton>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .dp-tools,
+  .dp-views,
+  .dp-switch,
+  .dp-camera {
+    display: flex;
+    align-items: center;
+  }
+  .dp-tools,
+  .dp-views {
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .dp-tools {
+    padding: 0 var(--pad) 20px;
+  }
+  .dp-views {
+    margin-inline-start: auto;
+  }
+  .dp-switch {
+    gap: var(--space-1);
+  }
+  .dp-switch button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--meta-size);
+    min-height: 42px;
+    padding-inline: 14px;
+    color: var(--muted);
+    border-radius: var(--control-radius);
+  }
+  .dp-switch button:hover {
+    color: var(--ink);
+  }
+  .dp-camera [data-zoom="reset"] {
+    width: 54px;
+    padding-inline: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  @container workspace (max-width: 720px) {
+    .dp-tools {
+      padding-bottom: 12px;
+    }
+    .dp-tools .dp-actions,
+    .dp-views {
+      width: 100%;
+    }
+    .dp-root .dp-tools .dp-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .dp-tools .dp-actions .btn {
+      gap: 6px;
+      padding-inline: 6px;
+      font-size: 13px;
+    }
+    .dp-views {
+      gap: 10px;
+    }
+    .dp-switch {
+      flex: 1 0 auto;
+    }
+    .dp-switch button {
+      flex: auto;
+      justify-content: center;
+      min-width: 42px;
+      padding-inline: 7px;
+    }
+  }
+  /* The toolbar and frame boxes dissolve here, so the zoom controls can share the
+       stage's grid area. They stay outside the surface and never start a pan. */
+  @container workspace (max-width: 600px) {
+    .dp-tools,
+    .dp-views {
+      display: contents;
+    }
+    .dp-root .dp-tools .dp-actions {
+      grid-area: actions;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: auto;
+      margin: 0 var(--pad) 6px;
+    }
+    .dp-switch {
+      grid-area: switch;
+      min-width: 0;
+      margin: 0 6px 10px var(--pad);
+    }
+    .dp-switch button {
+      flex: 1;
+      gap: 5px;
+      padding-inline: 2px;
+    }
+    .dp-camera {
+      grid-area: stage;
+      place-self: end center;
+      z-index: 1;
+      margin-bottom: 10px;
+      background: var(--paper);
+      border: 1px solid var(--strong);
+      border-radius: var(--control-radius);
+      box-shadow: var(--shadow-overlay);
+      touch-action: manipulation;
+    }
+    .dp-camera button {
+      min-height: 40px;
+    }
+    .dp-camera .icon-btn {
+      width: 40px;
+    }
+    .dp-camera [data-zoom="reset"] {
+      width: 48px;
+      font-size: 13px;
+    }
+    .dp-work:has(.dp-stage form) .dp-camera {
+      visibility: hidden;
+    }
+  }
+</style>

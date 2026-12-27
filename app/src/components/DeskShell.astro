@@ -1,0 +1,335 @@
+---
+import ActionLink from "../primitives/ActionLink.astro";
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import { ArrowLeft, Bookmark, Clock, Plus, Upload } from "@lucide/astro";
+import PageHeading from "./PageHeading.astro";
+
+interface Props {
+  page: "maps" | "library" | "history";
+}
+const { page } = Astro.props;
+const isMaps = page === "maps";
+---
+
+<template id="desk-shell">
+  <div class="dp-root">
+    <header class="page-head">
+      <PageHeading page={page}>
+        {!isMaps && <div class="eyebrow" data-private></div>}
+        {isMaps && (
+          <a class="eyebrow dp-crumb" href="/maps/" hidden>
+            <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
+            My maps
+          </a>
+        )}
+        <h1></h1>
+      </PageHeading>
+      {isMaps ? (
+        <>
+          <div class="dp-actions" data-index-actions>
+            <input type="file" accept=".json,application/json" hidden />
+            <Button data-import-map>
+              <Upload size={18} stroke-width={1.7} aria-hidden="true" />
+              Import JSON
+            </Button>
+            <Button class="primary" data-new-map>
+              <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+              New map
+            </Button>
+          </div>
+          <div class="dp-actions" data-map-actions hidden>
+            <span class="dp-hint" data-map-location role="status">
+              This browser
+            </span>
+            <Button data-account-map>Save to my account</Button>
+          </div>
+        </>
+      ) : page === "history" ? (
+        <ActionLink href="/library/">
+          <Bookmark size={18} stroke-width={1.7} aria-hidden="true" />
+          Library
+        </ActionLink>
+      ) : (
+        <ActionLink href="/history/">
+          <Clock size={18} stroke-width={1.7} aria-hidden="true" />
+          Reading history
+        </ActionLink>
+      )}
+    </header>
+    <Notice tone="error" data-desk-error />
+    {isMaps && <Notice tone="info" data-map-status />}
+    <div class="dp-work"></div>
+    <dialog aria-labelledby="dp-dialog-heading"></dialog>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { cardHeight, cardWidth } from "../features/desk-geometry.js";
+  import { copy } from "../features/desk-template.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function setCardSize(shell) {
+    shell.style.setProperty("--dp-w", `${cardWidth}px`);
+    shell.style.setProperty("--dp-h", `${cardHeight}px`);
+  }
+
+  function showCredit(link, author) {
+    if (!author) {
+      link.remove();
+      return;
+    }
+
+    link.href = href("teacher", author);
+    link.textContent = author;
+  }
+
+  function mountShell(ctx, title, entry) {
+    const { root, page, id, signal } = ctx;
+    root.replaceChildren(copy("shell"));
+    const shell = root.firstElementChild;
+    const dialog = shell.querySelector("dialog");
+    const work = shell.querySelector(".dp-work");
+    const pageError = shell.querySelector("[data-desk-error]");
+    shell.querySelector("h1").textContent = title;
+
+    if (page === "maps" && id) {
+      shell.querySelector(".dp-crumb").hidden = false;
+      shell.querySelector("[data-index-actions]").hidden = true;
+    }
+
+    if (entry) {
+      shell.querySelector("[data-map-actions]").hidden = false;
+      shell.classList.add("dp-map-editor");
+      setCardSize(shell);
+    }
+
+    const asideWidth = () =>
+      parseInt(getComputedStyle(shell).getPropertyValue("--dp-aside"));
+
+    return {
+      ctx,
+      shell,
+      dialog,
+      work,
+      asideWidth,
+      availableWidth: () => shell.clientWidth - asideWidth(),
+      on(target, type, handler) {
+        target.addEventListener(type, handler, { signal });
+      },
+      error(message) {
+        const target = dialog.open
+          ? dialog.querySelector("[data-desk-error]")
+          : pageError;
+
+        setNotice(target, message);
+      },
+      clearError() {
+        setNotice(pageError, "");
+      },
+    };
+  }
+
+  provide("DeskShell", { mountShell, setCardSize, showCredit });
+</script>
+
+<style is:global>
+  .dp-root {
+    --dp-aside: 320px;
+    --dp-gutter: clamp(18px, 2.2vw, 28px);
+    min-width: 0;
+    min-height: var(--room);
+    display: flex;
+    flex-direction: column;
+  }
+  .dp-root :is(ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dp-root :is(a, button, p, h1, h3, span) {
+    overflow-wrap: anywhere;
+  }
+  .dp-root .page-head > div {
+    min-width: 0;
+  }
+  .dp-root .dp-actions {
+    display: flex;
+    align-items: center;
+  }
+  .dp-root .dp-actions {
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .dp-root .dp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    color: var(--accent);
+    font-weight: var(--weight-medium);
+    font-size: var(--meta-size);
+    text-align: left;
+  }
+  .dp-root :is(.dp-crumb, .dp-link, .dp-title, .dp-credit, .dp-byline a):hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dp-byline,
+  .dp-credit,
+  .dp-hint {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .dp-byline:empty {
+    display: none;
+  }
+  .dp-explain {
+    max-width: 44ch;
+    padding-block: var(--space-3);
+    font-size: var(--item-size);
+    color: var(--muted);
+  }
+  .dp-root > :is([data-desk-error], [data-map-status]) {
+    margin: 0 var(--pad) 12px;
+  }
+  .dp-crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+  }
+  .dp-crumb svg {
+    width: 15px;
+    height: 15px;
+  }
+  .dp-collection {
+    padding: 0 var(--pad) var(--section-gap);
+  }
+  .dp-collection:has(> h1) {
+    display: grid;
+    gap: var(--space-3);
+    padding-top: 16px;
+  }
+  .dp-collection > .dp-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dp-root [data-map-actions] {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  .dp-root [data-map-location] {
+    max-width: 28ch;
+  }
+  .dp-collection-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-block: 12px 6px;
+  }
+  .dp-count {
+    color: var(--muted);
+    font: var(--weight-regular) var(--meta-size) var(--sans);
+    letter-spacing: normal;
+  }
+  .dp-collection ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    column-gap: var(--section-gap);
+  }
+  .dp-record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding-block: clamp(12px, 1.6svh, 22px);
+  }
+  .dp-map-editor {
+    height: max(var(--room), 620px);
+  }
+  .dp-work {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .dp-picks button {
+    justify-content: space-between;
+  }
+  .dp-picks button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 14px;
+    text-align: left;
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+  .dp-picks button:hover {
+    color: var(--accent);
+  }
+  .dp-picks .eyebrow {
+    display: block;
+    margin-bottom: 5px;
+  }
+  .dp-picks button svg {
+    color: var(--accent);
+  }
+  @container workspace (max-width: 880px) {
+    .dp-root {
+      --dp-aside: 0px;
+      --dp-gutter: var(--pad);
+    }
+    .dp-map-editor {
+      height: auto;
+    }
+    .dp-root [data-map-actions] {
+      flex-shrink: 1;
+    }
+  }
+  @container workspace (max-width: 720px) {
+    .dp-map-editor .page-head {
+      gap: 6px 12px;
+      padding-block: 12px 10px;
+    }
+    .dp-map-editor .page-art {
+      display: none;
+    }
+    .dp-map-editor .page-head h1 {
+      font-size: 22px;
+    }
+    .dp-map-editor .page-head .eyebrow + h1 {
+      margin-top: 2px;
+    }
+    .dp-map-editor [data-map-actions] .btn {
+      min-height: 38px;
+      padding-block: 6px;
+    }
+  }
+  @container workspace (max-width: 600px) {
+    .dp-map-editor .dp-work {
+      display: grid;
+      grid-template:
+        "actions actions"
+        "switch export"
+        "stage stage"
+        "detail detail" / minmax(0, 1fr) auto;
+      align-content: start;
+    }
+    .dp-root [data-map-actions] {
+      width: 100%;
+    }
+    .dp-root [data-map-location] {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+    }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+import Button from "../primitives/Button.astro";
+import { BookOpen, Download, FilePen, Link, Plus, Share2 } from "@lucide/astro";
+import DeskToolbar from "./DeskToolbar.astro";
+---
+
+<DeskToolbar focus>
+  <div slot="actions" class="dp-actions">
+    <Button class="primary" data-act="quick" aria-keyshortcuts="N">
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      Quick card
+    </Button>
+    <Button data-act="pick">
+      <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
+      Guide or path
+    </Button>
+    <Button data-act="media">
+      <Link size={18} stroke-width={1.7} aria-hidden="true" />
+      Link or media
+    </Button>
+    <Button data-act="pick-draft">
+      <FilePen size={18} stroke-width={1.7} aria-hidden="true" />
+      Link draft
+    </Button>
+  </div>
+  <Button
+    class="plain"
+    data-act="share"
+    aria-label="Share map"
+    aria-haspopup="dialog"
+    title="Share map"
+    hidden
+  >
+    <Share2 size={18} stroke-width={1.7} aria-hidden="true" />
+    <span>Share</span>
+  </Button>
+  <Button
+    class="plain"
+    data-act="export"
+    aria-label="Export map"
+    title="Download map as JSON"
+  >
+    <Download size={18} stroke-width={1.7} aria-hidden="true" />
+    <span>Export</span>
+  </Button>
+</DeskToolbar>
+
+<style is:global>
+  @container workspace (max-width: 600px) {
+    .dp-views > [data-act="export"] {
+      grid-area: export;
+      width: 42px;
+      height: 42px;
+      margin-right: var(--pad);
+      padding: 0;
+    }
+    .dp-views > [data-act="export"] span {
+      display: none;
+    }
+    /* The phone toolbar places each control in a named grid area. */
+    .dp-root.dp-map-editor .dp-work:has([data-act="share"]:not([hidden])) {
+      grid-template:
+        "actions actions actions"
+        "switch share export"
+        "stage stage stage"
+        "detail detail detail" / minmax(0, 1fr) auto auto;
+    }
+    .dp-views > [data-act="share"] {
+      grid-area: share;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+    }
+    .dp-views > [data-act="share"] span {
+      display: none;
+    }
+  }
+</style>

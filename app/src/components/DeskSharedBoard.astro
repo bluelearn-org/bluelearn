@@ -1,0 +1,298 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+---
+
+<template id="desk-shared-island">
+  <section class="dp-island">
+    <header class="dp-island-head">
+      <h2></h2>
+      <span data-card-count></span>
+    </header>
+  </section>
+</template>
+<template id="desk-shared-hint">
+  <section>
+    <p class="dp-hint">
+      Select a card for details. Drag to pan, scroll or pinch to zoom.
+    </p>
+    <p class="dp-hint">
+      Your copy excludes private notes, questions and drafts. Edits won’t affect
+      the original.
+    </p>
+  </section>
+</template>
+<template id="desk-shared-detail">
+  <button type="button" class="dp-return dp-link" data-act="back">
+    <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
+    <span></span>
+  </button>
+  <section>
+    <header>
+      <h2 class="eyebrow dp-kind"></h2>
+    </header>
+    <h3 class="dp-name"></h3>
+    <a class="dp-credit"></a>
+    <p class="dp-guide-summary" hidden></p>
+    <a class="btn primary" data-open>
+      <span class="bp-forward"></span>
+    </a>
+  </section>
+  <section data-connections>
+    <h3 class="eyebrow">Connections</h3>
+  </section>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { canvasGestures } from "../features/desk-canvas.js";
+  import { deskCovers } from "../features/desk-covers.js";
+  import { cardHeight } from "../features/desk-geometry.js";
+  import {
+    indexBoard,
+    neighborsOf,
+    readingOrder,
+  } from "../features/desk-graph.js";
+  import { address, kindName, kindText } from "../features/desk-items.js";
+  import { islandBounds } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+
+  const label = (node) => node.title || node.host || node.url;
+
+  // A read-only view of a board. It never changes the map it shows.
+  function mountSharedBoard(ctx, shell, board, parts) {
+    const { signal } = ctx;
+    const { createCard } = parts.DeskCard;
+    const { createBoard, createPill, createWire } = parts.DeskWires;
+    const { placeIsland } = parts.DeskIslands;
+    const { showList } = parts.DeskList;
+    const { mediaLink, thumbnail } = parts.DeskMedia;
+    const { relationRow } = parts.DeskRelation;
+    const { showCredit } = parts.DeskShell;
+    const { showKind } = parts.DeskKinds;
+    const work = shell.querySelector(".dp-work");
+    const surface = shell.querySelector(".dp-surface");
+    const detail = shell.querySelector(".dp-detail");
+    const zoom = shell.querySelector(".dp-camera");
+    const fit = shell.querySelector('[data-zoom="fit"]');
+    const { index, before } = indexBoard(board);
+    const covers = deskCovers(ctx, surface);
+    const camera = canvasGestures(work, { signal });
+    let selected;
+    let view;
+
+    function islandPlate(island) {
+      const part = copy("shared-island").firstElementChild;
+      const members = board.nodes.filter((node) => node.islandId === island.id);
+      // A reader can't unfold a frame, so every frame is open here.
+      const bounds = islandBounds({ ...island, folded: false }, members);
+      placeIsland(part, island, bounds, members.length);
+      part.querySelector("h2").textContent = island.title;
+
+      return part;
+    }
+
+    function drawCard(canvas, node) {
+      const { card, badge } = createCard(node, {
+        title: label(node),
+        caption: node.author,
+        thumbnail: node.thumb && thumbnail(node),
+      });
+      card.removeAttribute("aria-keyshortcuts");
+      showKind(badge, node);
+      covers.decorate(card, node);
+      canvas.append(card);
+
+      if (!node.url) return;
+
+      // Keep the external anchor beside, never nested inside, the card button.
+      const link = mediaLink(node, label(node));
+      link.style.left = `${node.x + 12}px`;
+      link.style.top = `${node.y + cardHeight - 35}px`;
+      canvas.append(link);
+    }
+
+    function drawBoard() {
+      const { canvas, wires } = createBoard();
+
+      for (const island of board.islands)
+        canvas.insertBefore(islandPlate(island), wires);
+
+      for (const node of board.nodes) drawCard(canvas, node);
+
+      for (const { from, to, kind, label: text } of board.links) {
+        const a = index.get(from);
+        const b = index.get(to);
+        const { line, mid } = createWire(wires, a, b, board.nodes, { kind });
+        wires.append(line);
+
+        if (text) canvas.append(createPill("span", a, b, mid, { kind, text }));
+      }
+
+      surface.replaceChildren(canvas);
+      camera.mount(canvas, board.nodes, false);
+      fit.click();
+    }
+
+    function describe(id) {
+      const node = index.get(id);
+
+      return {
+        node,
+        title: label(node),
+        thumbnail: node.thumb && thumbnail(node),
+        link: node.url && mediaLink(node, label(node)),
+      };
+    }
+
+    function inspect() {
+      const node = index.get(selected);
+
+      if (!node) {
+        detail.replaceChildren(copy("shared-hint"));
+        return;
+      }
+
+      const content = copy("shared-detail");
+      const title = content.querySelector(".dp-name");
+      const credit = content.querySelector(".dp-credit");
+      const link = content.querySelector("[data-open]");
+      const connections = content.querySelector("[data-connections]");
+      content.querySelector(".dp-return span").textContent =
+        view === "list" ? "Back to list" : "Back to map";
+      showKind(content.querySelector(".dp-kind"), node);
+      title.textContent = label(node);
+
+      showCredit(credit, node.author);
+
+      if (node.summary) {
+        const summary = content.querySelector(".dp-guide-summary");
+        summary.textContent = node.summary;
+        summary.hidden = false;
+      }
+
+      if (node.thumb) title.after(thumbnail(node));
+      if (node.url) link.replaceWith(mediaLink(node, label(node)));
+      else {
+        link.href = address(node);
+        link.firstElementChild.textContent = `Open ${kindName(node)}`;
+      }
+
+      for (const { link, node: other, outgoing } of neighborsOf(
+        board,
+        index,
+        selected,
+      )) {
+        const order = outgoing ? "After this" : "Before this";
+        const row = relationRow({
+          id: other.id,
+          title: label(other),
+          direction: link.kind === "related" ? "Related" : order,
+          details: [link.label, kindText(other)],
+        });
+        connections.append(row);
+      }
+
+      if (connections.childElementCount === 1) connections.remove();
+
+      covers.inspect(content, node);
+      detail.replaceChildren(content);
+      detail.scrollTop = 0;
+    }
+
+    function select(id) {
+      selected = id;
+
+      for (const card of surface.querySelectorAll("[data-node]"))
+        card.setAttribute(
+          "aria-pressed",
+          Number(card.dataset.node) === selected,
+        );
+
+      for (const wire of surface.querySelectorAll("[data-from]")) {
+        const { from, to } = wire.dataset;
+        const near = Number(from) === selected || Number(to) === selected;
+        wire.dataset.light = near ? "near" : "quiet";
+      }
+
+      inspect();
+    }
+
+    function reveal() {
+      const card = surface.querySelector(`[data-node="${selected}"]`);
+
+      if (view === "canvas") camera.reveal(selected);
+
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function paint(next) {
+      const canvas = next === "canvas";
+      view = next;
+      camera.cancel();
+      zoom.hidden = !canvas;
+      surface.classList.toggle("dp-plane", canvas);
+
+      for (const button of work.querySelectorAll(".dp-switch button"))
+        button.setAttribute("aria-pressed", button.dataset.act === view);
+
+      if (canvas) drawBoard();
+      else showList(surface, readingOrder(before), showKind, describe);
+
+      covers.refresh();
+      select(selected);
+    }
+
+    work.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target.closest("button");
+
+        if (!button) return;
+
+        const { node, jump, act } = button.dataset;
+
+        if (node) {
+          select(Number(node));
+
+          // On a narrow screen the details sit below the map.
+          if (detail.offsetTop > surface.parentElement.offsetTop) {
+            detail.focus({ preventScroll: true });
+            detail.scrollIntoView({ block: "start" });
+          }
+        } else if (jump) {
+          select(Number(jump));
+          reveal();
+        } else if (act === "back") reveal();
+        else if (act) paint(act);
+      },
+      { signal },
+    );
+
+    paint(shell.clientWidth < 600 ? "list" : "canvas");
+  }
+
+  provide("DeskSharedBoard", { mountSharedBoard });
+</script>
+
+<style is:global>
+  .dp-root.dp-shared .dp-node {
+    cursor: pointer;
+  }
+  /* Let a drag that starts on a frame pan the map beneath it. */
+  .dp-shared :is(.dp-island, .dp-wire-pill) {
+    pointer-events: none;
+  }
+  .dp-shared .dp-island-head {
+    display: flex;
+    justify-content: space-between;
+  }
+  .dp-shared .dp-island-head h2 {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font: var(--weight-strong) 17px/1.2 var(--sans);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,403 @@
+---
+import { ArrowRight, Plus } from "@lucide/astro";
+---
+
+<template id="desk-port">
+  <button
+    type="button"
+    class="dp-port"
+    data-port
+    title="Drag or select to connect to another card"
+    aria-describedby="desk-link-hint"
+    aria-pressed="false"
+  >
+    <ArrowRight size={24} stroke-width={1.7} aria-hidden="true" />
+  </button>
+</template>
+<template id="desk-branch-icon">
+  <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { canvasGestures } from "../features/desk-canvas.js";
+  import {
+    cardHeight,
+    cardWidth,
+    freeRegion,
+  } from "../features/desk-geometry.js";
+  import { guideCount, lantern } from "../features/desk-graph.js";
+  import { isMedia, mediaNote, names } from "../features/desk-items.js";
+  import { islandBounds, moveIsland } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+
+  function mountCanvas(editor, { covers, bar, connect, compose }) {
+    const { ctx, parts, state, selectedIds, work, surface, detail, on } =
+      editor;
+    const { label, save, changeBoard, selectOne, paint, reveal } = editor;
+    const { createCard } = parts.DeskCard;
+    const { createBoard, createPill, createWire } = parts.DeskWires;
+    const { mediaLink, thumbnail } = parts.DeskMedia;
+    const { showKind } = parts.DeskKinds;
+    const camera = canvasGestures(work, {
+      signal: ctx.signal,
+      move: (node, x, y) => moveTo(node, x, y, "drag"),
+      connect,
+      quickCreate: (x, y) => compose({ x, y }),
+      selectMulti,
+      moveIsland: (islandId, dx, dy) =>
+        changeBoard(moveIsland(state.board, islandId, dx, dy)),
+    });
+    const islands = parts.DeskIslands.mountIslands(editor, camera, bar);
+
+    function selectMulti(nodeId, additive) {
+      if (!additive) selectOne(nodeId);
+      else if (selectedIds.delete(nodeId)) {
+        if (state.active === nodeId && selectedIds.size)
+          state.active = selectedIds.values().next().value;
+      } else {
+        selectedIds.add(nodeId);
+        state.active = nodeId;
+      }
+
+      paint();
+      surface
+        .querySelector(`[data-node="${nodeId}"]`)
+        ?.focus({ preventScroll: true });
+    }
+
+    function createPort(node) {
+      const port = copy("port").firstElementChild;
+      port.dataset.port = node.id;
+
+      if (node.islandId) port.dataset.islandId = node.islandId;
+
+      port.setAttribute(
+        "aria-label",
+        `Connect from ${label(node).slice(0, 80)}`,
+      );
+      port.style.left = `${node.x + cardWidth}px`;
+      port.style.top = `${node.y + cardHeight / 2}px`;
+
+      return port;
+    }
+
+    function drawCard(canvas, node, lamp) {
+      const { active, index, after } = state;
+      const media = isMedia(node);
+      const level = lamp?.light.get(node.id);
+      const { card, badge } = createCard(node, {
+        title: label(node),
+        caption: media ? mediaNote(node) : node.author,
+        thumbnail: node.kind === "video" && node.thumb && thumbnail(node),
+        handle: !lamp,
+      });
+      card.setAttribute(
+        "aria-pressed",
+        lamp ? node.id === active : selectedIds.has(node.id),
+      );
+
+      if (node.islandId) card.dataset.islandId = node.islandId;
+      if (lamp) card.dataset.light = level;
+
+      if (level === "branch") {
+        badge.append(
+          copy("branch-icon"),
+          node.kind === "draft"
+            ? names.draft
+            : guideCount(node.id, index, after) +
+                (node.variant ? " · Alt." : ""),
+        );
+      } else showKind(badge, node, " · Alt.");
+
+      covers.decorate(card, node);
+      canvas.append(card);
+
+      if (!lamp) canvas.append(createPort(node));
+
+      if (media && node.url) {
+        // Keep the external anchor beside, never nested inside, the tile button.
+        const link = mediaLink(node);
+        link.dataset.media = node.id;
+        link.style.left = `${node.x + 12}px`;
+        link.style.top = `${node.y + cardHeight - 35}px`;
+        canvas.append(link);
+      }
+    }
+
+    function draw() {
+      const { board, index, before, after } = state;
+      const lamp =
+        state.view === "focus" ? lantern(state.trail, before, after) : null;
+      const { canvas, wires } = createBoard();
+      const hidden = new Map();
+      const proxies = [];
+
+      if (!lamp && board.islands.length) {
+        const groups = new Map(board.islands.map(({ id }) => [id, []]));
+
+        for (const node of board.nodes) groups.get(node.islandId)?.push(node);
+
+        for (const island of board.islands) {
+          const members = groups.get(island.id);
+          const rect = islandBounds(island, members);
+          const part = islands.plate(island, members, rect);
+
+          canvas.insertBefore(part, wires);
+
+          if (!island.folded) continue;
+
+          const proxy = { id: island.id, ...rect };
+          proxies.push(proxy);
+
+          for (const member of members) {
+            hidden.set(member.id, proxy);
+            selectedIds.delete(member.id);
+          }
+        }
+      }
+
+      const visible = lamp
+        ? board.nodes.filter((n) => lamp.light.has(n.id))
+        : hidden.size
+          ? board.nodes.filter((n) => !hidden.has(n.id))
+          : board.nodes;
+
+      for (const node of visible) drawCard(canvas, node, lamp);
+
+      const obstacles = proxies.length ? visible.concat(proxies) : visible;
+      const walked = document.createDocumentFragment();
+
+      for (const [i, link] of board.links.entries()) {
+        const { from, to, kind, label: text } = link;
+
+        if (lamp && kind === "related") continue;
+
+        const level = lamp
+          ? lamp.wire(from, to)
+          : selectedIds.has(from) || selectedIds.has(to)
+            ? "near"
+            : "quiet";
+        const a = hidden.get(from) ?? index.get(from);
+        const b = hidden.get(to) ?? index.get(to);
+
+        if (!level || a === b) continue;
+
+        const { line, mid } = createWire(wires, a, b, obstacles, {
+          kind,
+          level,
+        });
+        (level === "trail" ? walked : wires).append(line);
+
+        if (lamp && !text) continue;
+
+        const tag = lamp ? "span" : "button";
+        const pill = createPill(tag, a, b, mid, { kind, text, level });
+
+        if (!lamp) {
+          pill.type = "button";
+          pill.dataset.wire = i;
+          const endpoints = `${label(index.get(from)).slice(0, 50)} ${kind === "related" ? "·" : "→"} ${label(index.get(to)).slice(0, 50)}`;
+          pill.title = `Edit connection: ${text ? `${text} · ` : ""}${endpoints}`;
+          pill.setAttribute("aria-label", pill.title);
+        }
+
+        canvas.append(pill);
+      }
+
+      // Routes can share a channel. Keep the walked edge on top.
+      wires.append(walked);
+      surface.replaceChildren(canvas);
+      camera.mount(canvas, obstacles, !lamp);
+    }
+
+    function moveTo(n, x, y, control) {
+      if (x === n.x && y === n.y) return;
+
+      if (control === "drag") {
+        const others = state.board.nodes.filter((node) => node !== n);
+        const islands = state.board.islands.filter(
+          (island) => island.id !== n.islandId,
+        );
+        ({ x, y } = freeRegion(others, islands, cardWidth, cardHeight, {
+          x,
+          y,
+        }));
+      }
+
+      const nodes = state.board.nodes.map((item) =>
+        item.id === n.id ? { ...item, x, y } : item,
+      );
+
+      if (!save({ ...state.board, nodes, active: n.id })) return;
+
+      selectOne(n.id);
+      paint();
+
+      if (control === "drag") return;
+
+      if (control)
+        detail
+          .querySelector(`[data-move="${control}"]`)
+          .focus({ preventScroll: true });
+
+      reveal(!control);
+    }
+
+    function nudge(n, dir, control, step = 8) {
+      const dx = { left: -1, right: 1 };
+      const dy = { up: -1, down: 1 };
+
+      moveTo(
+        n,
+        n.x + step * (dx[dir] || 0),
+        n.y + step * (dy[dir] || 0),
+        control,
+      );
+    }
+
+    function focusNeighbor(origin, key) {
+      const horizontal = key === "ArrowLeft" || key === "ArrowRight";
+      const sign = key === "ArrowLeft" || key === "ArrowUp" ? -1 : 1;
+      let nearest;
+      let distance = Infinity;
+
+      // Placement steers keyboard focus, never the path. Enter or Space takes a step.
+      for (const tile of surface.querySelectorAll(".dp-node")) {
+        const node = state.index.get(Number(tile.dataset.node));
+        const dx = node.x - origin.x;
+        const dy = node.y - origin.y;
+        const forward = sign * (horizontal ? dx : dy);
+        const across = Math.abs(horizontal ? dy : dx);
+
+        if (forward <= 0 || forward + 2 * across >= distance) continue;
+
+        nearest = tile;
+        distance = forward + 2 * across;
+      }
+
+      nearest?.focus();
+    }
+
+    function highlightWires(event) {
+      const el = event.target.closest(".dp-node, .dp-folio");
+
+      if (!el || el.contains(event.relatedTarget)) return;
+
+      const endpoint = CSS.escape(el.dataset.node ?? el.dataset.island);
+      const pills = surface.querySelectorAll(
+        `.dp-wire-pill:is([data-from="${endpoint}"], [data-to="${endpoint}"])`,
+      );
+
+      for (const pill of pills)
+        pill.toggleAttribute("data-hover", event.type === "pointerover");
+    }
+
+    on(surface, "pointerover", highlightWires);
+    on(surface, "pointerout", highlightWires);
+
+    on(work, "keydown", (event) => {
+      const { key, target } = event;
+
+      if (event.isComposing) return;
+
+      if (target.matches(".dp-island input")) {
+        if (key !== "Enter" && key !== "Escape") return;
+
+        event.preventDefault();
+
+        if (key === "Escape") target.value = target.defaultValue;
+
+        target.blur();
+
+        return;
+      }
+
+      if (
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)
+      )
+        return;
+
+      const step = event.shiftKey ? 1 : 8;
+      const islandId = target.dataset.islandDrag;
+
+      if (islandId) {
+        event.preventDefault();
+        const dx =
+          key === "ArrowLeft" ? -step : key === "ArrowRight" ? step : 0;
+        const dy = key === "ArrowUp" ? -step : key === "ArrowDown" ? step : 0;
+
+        if (changeBoard(moveIsland(state.board, islandId, dx, dy)))
+          surface
+            .querySelector(`[data-island-drag="${CSS.escape(islandId)}"]`)
+            .focus({ preventScroll: true });
+
+        return;
+      }
+
+      const card = target.closest(".dp-node, .dp-linking [data-port]");
+
+      if (!card) return;
+
+      event.preventDefault();
+      const node = state.index.get(
+        Number(card.dataset.node ?? card.dataset.port),
+      );
+
+      if (state.view === "focus" || card.closest(".dp-linking"))
+        focusNeighbor(node, key);
+      else nudge(node, key.slice(5).toLowerCase(), undefined, step);
+    });
+
+    return { camera, islands, draw, nudge };
+  }
+
+  provide("DeskCanvas", { mountCanvas });
+</script>
+
+<style is:global>
+  .dp-node[aria-pressed="true"] + .dp-port,
+  .dp-node[aria-pressed="true"] + .dp-port + .dp-external,
+  .dp-node[aria-pressed="true"] + .dp-external {
+    z-index: 5;
+  }
+  .dp-node:focus-visible + .dp-port,
+  .dp-node:focus-visible + .dp-port + .dp-external,
+  .dp-node:focus-visible + .dp-external,
+  .dp-port:is(:focus-visible, [aria-pressed="true"]),
+  .dp-board .dp-external:focus-visible {
+    z-index: 7;
+  }
+  .dp-port {
+    position: absolute;
+    z-index: 3;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    outline-offset: -6px;
+    color: var(--accent);
+    touch-action: none;
+  }
+  .dp-port svg {
+    padding: 2px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .dp-port:is(:hover, :focus-visible, :active, [aria-pressed="true"]) svg {
+    color: var(--paper);
+    background: var(--accent);
+  }
+  .dp-port[aria-pressed="true"] {
+    outline: 2px dashed var(--mark);
+  }
+  .dp-port {
+    cursor: crosshair;
+  }
+</style>

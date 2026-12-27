@@ -1,0 +1,158 @@
+<template id="desk-canvas">
+  <div class="dp-board">
+    <svg class="dp-lines" aria-hidden="true">
+      <defs>
+        <marker
+          id="dp-arrow"
+          viewBox="0 0 8 8"
+          refX="8"
+          refY="4"
+          markerWidth="8"
+          markerHeight="8"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M0 0 8 4 0 8Z" fill="var(--accent)" />
+        </marker>
+        <marker
+          id="dp-walk"
+          viewBox="0 0 8 8"
+          refX="8"
+          refY="4"
+          markerWidth="8"
+          markerHeight="8"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M0 0 8 4 0 8Z" fill="var(--mark)" />
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { copy } from "../features/desk-template.js";
+  import { strokeWithMid } from "../features/desk-wires.js";
+
+  function createBoard() {
+    const canvas = copy("canvas").firstElementChild;
+
+    return { canvas, wires: canvas.querySelector(".dp-lines") };
+  }
+
+  function createWire(wires, a, b, obstacles, { kind, level }) {
+    const { d, mid } = strokeWithMid(a, b, obstacles);
+    const line = document.createElementNS(wires.namespaceURI, "path");
+    line.dataset.from = a.id;
+    line.dataset.to = b.id;
+    line.setAttribute("d", d);
+
+    if (level) line.dataset.light = level;
+
+    if (kind === "related") line.classList.add("dp-related");
+    else
+      line.setAttribute(
+        "marker-end",
+        level === "trail" ? "url(#dp-walk)" : "url(#dp-arrow)",
+      );
+
+    return { line, mid };
+  }
+
+  function createPill(tag, a, b, mid, { kind, text, level }) {
+    const pill = document.createElement(tag);
+    pill.className = "dp-wire-pill";
+    pill.dataset.from = a.id;
+    pill.dataset.to = b.id;
+    pill.style.left = `${mid[0]}px`;
+    pill.style.top = `${mid[1]}px`;
+    pill.textContent = text || (kind === "related" ? "···" : "→");
+    pill.toggleAttribute("data-labelled", Boolean(text));
+
+    if (level) pill.dataset.light = level;
+
+    return pill;
+  }
+
+  provide("DeskWires", { createBoard, createPill, createWire });
+</script>
+
+<style is:global>
+  .dp-board {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+  .dp-lines {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .dp-lines > path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.15;
+  }
+  .dp-lines [data-light="trail"] {
+    stroke: var(--mark);
+    stroke-width: 2.5;
+  }
+  .dp-lines [data-light="branch"] {
+    stroke-dasharray: 5 5;
+  }
+  .dp-lines [data-light="quiet"] {
+    opacity: 0.58;
+  }
+  .dp-lines .dp-related {
+    stroke-width: 2;
+    stroke-dasharray: 0.5 6;
+    stroke-linecap: round;
+  }
+  .dp-wire-pill {
+    position: absolute;
+    z-index: 3;
+    translate: -50% -50%;
+    scale: clamp(0.65, calc(1 / var(--dp-zoom)), 1.5);
+    max-width: 152px;
+    min-width: 26px;
+    padding: 3px 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: center;
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    color: var(--accent);
+    font: var(--weight-medium) 12px/1.35 var(--sans);
+  }
+  .dp-wire-pill:not(
+    [data-labelled],
+    [data-hover],
+    [data-light="near"],
+    :hover,
+    :focus-visible
+  ) {
+    opacity: 0;
+  }
+  .dp-wire-pill:is([data-hover], [data-light="near"]) {
+    border-color: var(--accent);
+  }
+  button.dp-wire-pill:is(:hover, :focus-visible) {
+    z-index: 8;
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .dp-linking .dp-wire-pill {
+    display: none;
+  }
+  .dp-linking {
+    cursor: crosshair;
+  }
+</style>

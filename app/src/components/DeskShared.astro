@@ -1,19 +1,14 @@
 ---
 import Button from "../primitives/Button.astro";
-import {
-  ArrowLeft,
-  Copy,
-  Grid2x2,
-  List,
-  Maximize2,
-  Minus,
-  Plus,
-} from "@lucide/astro";
-import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
-import SegmentedControl from "../primitives/SegmentedControl.astro";
+import { ArrowLeft, Copy } from "@lucide/astro";
+import DeskFrame from "./DeskFrame.astro";
+import DeskSharedBoard from "./DeskSharedBoard.astro";
+import DeskToolbar from "./DeskToolbar.astro";
 import PageHeading from "./PageHeading.astro";
 ---
+
+<DeskSharedBoard />
 
 <template id="desk-shared">
   <div class="dp-root dp-map-editor dp-shared">
@@ -37,121 +32,213 @@ import PageHeading from "./PageHeading.astro";
     </header>
     <Notice tone="error" data-desk-error />
     <div class="dp-work">
-      <div class="dp-tools">
-        <div class="dp-views">
-          <SegmentedControl class="dp-switch" aria-label="Map view">
-            <button type="button" data-act="canvas">
-              <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
-              Map
-            </button>
-            <button type="button" data-act="list">
-              <List size={18} stroke-width={1.7} aria-hidden="true" />
-              List
-            </button>
-          </SegmentedControl>
-          <div class="dp-camera" role="group" aria-label="Map zoom">
-            <IconButton data-zoom="out" aria-label="Zoom out" title="Zoom out">
-              <Minus size={18} stroke-width={1.7} aria-hidden="true" />
-            </IconButton>
-            <Button class="plain" data-zoom="reset" title="Reset zoom to 100%">
-              100%
-            </Button>
-            <IconButton data-zoom="in" aria-label="Zoom in" title="Zoom in">
-              <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-            </IconButton>
-            <IconButton
-              data-zoom="fit"
-              aria-label="Fit all cards in view"
-              title="Fit all cards in view"
-            >
-              <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
-            </IconButton>
-          </div>
-        </div>
-      </div>
-      <div class="dp-frame">
-        <div class="dp-stage">
-          <div class="dp-surface" tabindex="-1"></div>
-        </div>
-        <aside
-          class="dp-detail"
-          aria-label="Selected card"
-          tabindex="-1"
-        ></aside>
-      </div>
+      <DeskToolbar />
+      <DeskFrame label="Selected card" />
     </div>
   </div>
 </template>
-
 <template id="desk-shared-empty">
   <p class="dp-explain">
     No shared cards. Notes, questions and drafts stay private.
   </p>
 </template>
 
-<template id="desk-shared-island">
-  <section class="dp-island">
-    <header class="dp-island-head">
-      <h2></h2>
-      <span data-card-count></span>
-    </header>
-  </section>
-</template>
+<script type="module">
+  import { provide } from "../../main.js";
+  import { navigate } from "astro:transitions/client";
+  import { href } from "../../shared.js";
+  import {
+    accountRequest,
+    getAccount,
+    publicRequest,
+    watchAccount,
+  } from "../data/account.js";
+  import { accountAddress, watchOwner } from "../features/desk-account.js";
+  import {
+    accountBoard,
+    newMap,
+    openAccountBoard,
+    readMaps,
+    writeMaps,
+  } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+  import { setNotice } from "../primitives/notice.js";
 
-<template id="desk-shared-hint">
-  <section>
-    <p class="dp-hint">
-      Select a card for details. Drag to pan, scroll or pinch to zoom.
-    </p>
-    <p class="dp-hint">
-      Your copy excludes private notes, questions and drafts. Edits won’t affect
-      the original.
-    </p>
-  </section>
-</template>
+  const publicKinds = new Set(["guide", "map", "link", "video", "document"]);
 
-<template id="desk-shared-detail">
-  <button type="button" class="dp-return dp-link" data-act="back">
-    <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
-    <span></span>
-  </button>
-  <section>
-    <header>
-      <h2 class="eyebrow dp-kind"></h2>
-    </header>
-    <h3 class="dp-name"></h3>
-    <a class="dp-credit"></a>
-    <p class="dp-guide-summary" hidden></p>
-    <a class="btn primary" data-open>
-      <span class="bp-forward"></span>
-    </a>
-  </section>
-  <section data-connections>
-    <h3 class="eyebrow">Connections</h3>
-  </section>
-</template>
+  // The server already leaves private cards out. Select again here, so a copy can
+  // never carry a note, a draft or a reference to the owner's browser.
+  function publicBoard({ nodes, links, islands = [] }) {
+    const shown = nodes
+      .filter((node) => publicKinds.has(node.kind) && !node.local)
+      .map((node) => ({ ...node, text: "" }));
+    const ids = new Set(shown.map((node) => node.id));
+    const frames = new Set(shown.map((node) => node.islandId));
+    const board = accountBoard({
+      nodes: shown,
+      links: links.filter(({ from, to }) => ids.has(from) && ids.has(to)),
+      islands: islands.filter((island) => frames.has(island.id)),
+    });
+
+    return openAccountBoard(board) ? board : null;
+  }
+
+  function offerCopy(shell, name, board, signal) {
+    const button = shell.querySelector("[data-copy-map]");
+    const destination = shell.querySelector("[data-map-location]");
+    const notice = shell.querySelector("[data-desk-error]");
+
+    watchAccount((user, error) => {
+      if (error) destination.textContent = "Read-only";
+      else
+        destination.textContent = `Read-only · Copies to ${user ? `@${user.username}` : "this browser"}`;
+    }, signal);
+
+    button.onclick = async () => {
+      button.disabled = true;
+      setNotice(notice, "");
+
+      try {
+        const user = await getAccount();
+
+        if (signal.aborted) return;
+
+        if (user) {
+          const saved = await accountRequest("/boards", {
+            method: "POST",
+            body: { name, board: accountBoard(board) },
+            userId: user.id,
+            signal,
+          });
+
+          if (!signal.aborted) navigate(accountAddress(saved.id));
+          return;
+        }
+
+        const stored = readMaps();
+        const map = { ...newMap(name), board };
+        const message = writeMaps(stored, [...stored.maps, map]);
+
+        if (!message) return navigate(href("maps", map.id));
+
+        setNotice(notice, message);
+      } catch (error) {
+        if (signal.aborted) return;
+
+        setNotice(notice, error.message);
+      }
+
+      // A finished copy opens at once, so only a failure can be tried again.
+      button.disabled = false;
+    };
+  }
+
+  function showMap(ctx, parts, name, board) {
+    const shell = copy("shared").firstElementChild;
+    shell.querySelector("h1").textContent = name;
+    parts.DeskShell.setCardSize(shell);
+    ctx.root.replaceChildren(shell);
+    offerCopy(shell, name, board, ctx.signal);
+
+    if (board.nodes.length) {
+      parts.DeskSharedBoard.mountSharedBoard(ctx, shell, board, parts);
+      return;
+    }
+
+    shell.querySelector(".dp-tools").remove();
+    shell.querySelector(".dp-surface").replaceChildren(copy("shared-empty"));
+    shell.querySelector(".dp-detail").remove();
+  }
+
+  function renderShared(ctx, parts) {
+    const { root, params, signal } = ctx;
+    const { gate, openGate, signedIn } = parts.DeskAccountGate;
+    const token = params.get("share");
+    const id = params.get("shared");
+    const section = openGate(root, "Shared map");
+
+    async function open(current, request) {
+      gate(section, "Opening shared map…");
+
+      let map;
+      try {
+        map = await request();
+      } catch (error) {
+        if (current.aborted) return;
+
+        if (error.status === 404)
+          gate(
+            section,
+            "This map is unavailable. Its owner may have stopped sharing it.",
+            null,
+            null,
+            "error",
+          );
+        else
+          gate(
+            section,
+            error.message,
+            "Try again",
+            () => open(current, request),
+            "error",
+          );
+        return;
+      }
+
+      if (current.aborted) return;
+
+      const board = publicBoard(map.board);
+
+      if (board) showMap({ ...ctx, signal: current }, parts, map.name, board);
+      else
+        gate(
+          section,
+          "This map contains an invalid card or link.",
+          null,
+          null,
+          "error",
+        );
+    }
+
+    // Anyone with the link can read it, so this request names no account.
+    if (token) {
+      const path = `/shared?${new URLSearchParams({ share: token })}`;
+
+      return open(signal, () => publicRequest(path, { signal }));
+    }
+
+    if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) {
+      gate(section, "This shared map link is invalid.", null, null, "error");
+      return;
+    }
+
+    gate(section, "Opening shared map…");
+
+    // An invitation belongs to one account. Remove its map when that changes.
+    watchOwner(signal, (user, error, current) => {
+      root.replaceChildren(section);
+
+      if (
+        !signedIn(
+          section,
+          user,
+          error,
+          "Sign in to open a map shared with you.",
+        )
+      )
+        return;
+
+      open(current, () =>
+        accountRequest(`/shared/${id}`, { userId: user.id, signal: current }),
+      );
+    });
+  }
+
+  provide("DeskShared", { renderShared });
+</script>
 
 <style is:global>
-  .dp-root.dp-shared .dp-node {
-    cursor: pointer;
-  }
-  /* Let a drag that starts on a frame pan the map beneath it. */
-  .dp-shared :is(.dp-island, .dp-wire-pill) {
-    pointer-events: none;
-  }
   .dp-shared .dp-surface > .dp-explain {
     padding-inline: var(--pad);
-  }
-  .dp-shared .dp-island-head {
-    display: flex;
-    justify-content: space-between;
-  }
-  .dp-shared .dp-island-head h2 {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--ink);
-    font: var(--weight-strong) 17px/1.2 var(--sans);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 </style>

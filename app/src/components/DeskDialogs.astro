@@ -1,13 +1,7 @@
 ---
-import Button from "../primitives/Button.astro";
-import { Copy, Link, Plus, X } from "@lucide/astro";
 import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
-
-interface Props {
-  editor: boolean;
-}
-const { editor } = Astro.props;
+import { X } from "@lucide/astro";
 ---
 
 <template id="desk-dialog">
@@ -22,476 +16,152 @@ const { editor } = Astro.props;
   </form>
 </template>
 
-<template id="desk-map-name">
-  <label>
-    Map name
-    <input type="text" name="mapName" maxlength="100" required autofocus />
-  </label>
-  <p class="dp-hint" hidden></p>
-  <footer>
-    <Button data-act="close">Cancel</Button>
-    <Button type="submit" class="primary" />
-  </footer>
-</template>
+<script type="module">
+  import { provide } from "../../main.js";
+  import { copy } from "../features/desk-template.js";
 
-{editor ? (
-  <>
-    <template id="desk-share">
-      <dialog class="dp-share" aria-labelledby="dp-share-heading">
-        <form novalidate>
-          <header>
-            <h2 id="dp-share-heading">Share this map</h2>
-            <IconButton data-act="close" aria-label="Close">
-              <X size={18} stroke-width={1.7} aria-hidden="true" />
-            </IconButton>
-          </header>
-          <p class="dp-hint">
-            The last save is read-only. Notes and drafts stay private.
-          </p>
-          <Notice data-share-status />
-          <Button data-share-retry hidden>
-            Try again
-          </Button>
-          <div data-share-body hidden>
-            <section aria-labelledby="dp-share-link">
-              <h3 id="dp-share-link">Link</h3>
-              <div data-share-off>
-                <Button class="primary" data-share-create>
-                  <Link size={18} stroke-width={1.7} aria-hidden="true" />
-                  Create link
-                </Button>
-              </div>
-              <div data-share-on hidden>
-                <div class="dp-share-address">
-                  <label>
-                    Anyone with this link can view
-                    <input type="text" name="address" readonly />
-                  </label>
-                  <Button class="primary" data-share-copy>
-                    <Copy size={18} stroke-width={1.7} aria-hidden="true" />
-                    Copy
-                  </Button>
-                </div>
-                <div class="dp-share-link-actions">
-                  <Button
-                    data-share-rotate
-                    aria-describedby="dp-share-link-hint"
-                  >
-                    Replace link
-                  </Button>
-                  <Button
-                    class="dp-remove"
-                    data-share-revoke
-                    aria-describedby="dp-share-link-hint"
-                  >
-                    Turn off link
-                  </Button>
-                </div>
-                <p class="dp-hint" id="dp-share-link-hint">
-                  Both options disable this link but keep invitations active.
-                </p>
-              </div>
-              <Notice data-share-link-notice />
-            </section>
-            <section aria-labelledby="dp-share-people">
-              <h3 id="dp-share-people">People</h3>
-              <label>
-                Name, @username or full email
-                <input
-                  type="search"
-                  name="person"
-                  maxlength="254"
-                  autocapitalize="none"
-                  autocorrect="off"
-                  spellcheck="false"
-                  autocomplete="off"
-                  enterkeyhint="done"
-                  aria-describedby="dp-share-hint"
-                />
-              </label>
-              <p
-                class="dp-hint"
-                id="dp-share-hint"
-                role="status"
-                data-share-hint
-              ></p>
-              <Button type="submit" class="primary" data-share-email hidden />
-              <Notice data-share-people-notice />
-              <p class="dp-hint" data-share-empty>
-                No one is invited yet.
-              </p>
-              <ul
-                class="dp-share-invites"
-                aria-label="Invited people"
-                data-share-invites
-              ></ul>
-              <template data-share-invite>
-                <li>
-                  <div>
-                    <strong></strong>
-                    <span class="dp-hint"></span>
-                  </div>
-                  <Button>Remove</Button>
-                </li>
-              </template>
-            </section>
-          </div>
-        </form>
-      </dialog>
-    </template>
-    <template id="desk-share-device">
-      <dialog class="dp-share" aria-labelledby="dp-share-heading">
-        <form>
-          <header>
-            <h2 id="dp-share-heading">Sign in to save &amp; share this map</h2>
-            <IconButton data-act="close" aria-label="Close">
-              <X size={18} stroke-width={1.7} aria-hidden="true" />
-            </IconButton>
-          </header>
-          <p>Save a private copy to your account, then open it to share.</p>
-          <footer>
-            <Button data-act="close">Cancel</Button>
-            <Button class="primary" data-continue autofocus>
-              Sign in
-            </Button>
-          </footer>
-        </form>
-      </dialog>
-    </template>
-    <template id="desk-account-copy">
-      <label>
-        Map name
-        <input type="text" name="mapName" maxlength="100" required autofocus />
-      </label>
-      <p>Anyone using this browser profile can still open the original.</p>
-      <p data-draft-warning>
-        The copy keeps card connections, not links to device drafts.
-      </p>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button type="submit" class="primary">
-          Save private copy
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-choose-draft">
-      <label>
-        Draft
-        <select name="draft" required autofocus></select>
-      </label>
-      <p class="dp-hint"></p>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button type="submit" class="primary">
-          Link draft
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-device-draft">
-      <p>
-        Anyone using this browser profile can read the draft after you sign out.
-      </p>
-      <footer>
-        <Button data-act="close" autofocus>
-          Cancel
-        </Button>
-        <Button type="submit" class="primary">
-          Create device draft
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-write-link">
-      <label>
-        Web address
-        <input type="text" name="url" inputmode="url" required autofocus />
-      </label>
-      <label>
-        Notes
-        <textarea name="text" rows="4"></textarea>
-      </label>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button type="submit" class="primary">
-          Save changes
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-remove-map">
-      <p class="dp-excerpt"></p>
-      <p>
-        This permanently deletes the map and its contents, not your library or
-        drafts.
-      </p>
-      <footer>
-        <Button data-act="close" autofocus>
-          Cancel
-        </Button>
-        <Button type="submit" class="dp-remove">
-          Remove map
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-write-note">
-      <div class="dp-types">
-        <label>
-          <input type="radio" name="kind" value="note" /> Note
-        </label>
-        <label>
-          <input type="radio" name="kind" value="question" /> Question
-        </label>
-      </div>
-      <textarea
-        aria-label="Note or question"
-        name="text"
-        rows="7"
-        required
-        autofocus
-      ></textarea>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button type="submit" class="primary" />
-      </footer>
-    </template>
-    <template id="desk-composer">
-      <form class="dp-inline-editor" aria-label="Quick card" data-no-pan>
-        <textarea
-          name="text"
-          rows="3"
-          aria-label="Card text or link"
-          placeholder="Write a note, ask a question, or paste a link / YouTube / PDF…"
-          required
-        ></textarea>
-        <p class="dp-hint">Enter saves · Shift+Enter adds a line</p>
-        <footer>
-          <Button class="plain" data-act="cancel-panel">
-            Cancel
-          </Button>
-          <Button type="submit" class="primary">
-            Save
-          </Button>
-        </footer>
-      </form>
-    </template>
-    <template id="desk-pick">
-      <form
-        class="dp-inline-editor dp-picker"
-        aria-label="Add a guide or path"
-        data-no-pan
-      >
-        <header>
-          <h2>Guide or path</h2>
-          <IconButton data-act="cancel-panel" aria-label="Close">
-            <X size={18} stroke-width={1.7} aria-hidden="true" />
-          </IconButton>
-        </header>
-        <input
-          type="search"
-          name="query"
-          placeholder="Search by title or teacher"
-          aria-label="Search by title or teacher"
-        />
-        <select name="shelf" aria-label="Look in"></select>
-        <div class="dp-results"></div>
-      </form>
-    </template>
-    <template id="desk-wire">
-      <form class="dp-wire-popover" data-no-pan aria-label="Edit connection">
-        <header>
-          <h3>Connection</h3>
-          <IconButton data-act="cancel-panel" aria-label="Close">
-            <X size={18} stroke-width={1.7} aria-hidden="true" />
-          </IconButton>
-        </header>
-        <input
-          type="text"
-          name="label"
-          aria-label="Connection label"
-          maxlength="60"
-          placeholder="Add a short label"
-        />
-        <div class="dp-types">
-          <label>
-            <input type="radio" name="kind" value="order" /> Order →
-          </label>
-          <label>
-            <input type="radio" name="kind" value="related" /> Related ···
-          </label>
-        </div>
-        <footer>
-          <Button class="dp-remove" data-act="disconnect">
-            Disconnect
-          </Button>
-          <Button type="submit" class="primary">
-            Save
-          </Button>
-        </footer>
-      </form>
-    </template>
-    <template id="desk-edit-connection">
-      <p class="dp-excerpt"></p>
-      <label>
-        Connection
-        <select name="side">
-          <option value="before">Comes before</option>
-          <option value="after">Comes after</option>
-          <option value="related">Related</option>
-        </select>
-      </label>
-      <label>
-        Label
-        <input type="text" name="label" maxlength="60" autofocus />
-      </label>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button type="submit" class="primary">
-          Save changes
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-connect">
-      <p class="dp-excerpt"></p>
-      <label>
-        Connection
-        <select name="side">
-          <option value="before">Comes before</option>
-          <option value="after">Comes after</option>
-          <option value="related">Related ···</option>
-        </select>
-      </label>
-      <label>
-        Other card<select name="other"></select>
-      </label>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button type="submit" class="primary">
-          <Link size={18} stroke-width={1.7} aria-hidden="true" />
-          Connect
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-remove-item">
-      <p class="dp-excerpt"></p>
-      <p data-description></p>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button type="submit" class="dp-remove">
-          Remove from map
-        </Button>
-      </footer>
-    </template>
-  </>
-) : (
-  <>
-    <template id="desk-choose-map">
-      <p class="dp-excerpt"></p>
-      <ul class="dp-picks"></ul>
-      <footer>
-        <Button data-act="close">Cancel</Button>
-        <Button class="primary" data-create>
-          <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-          New map
-        </Button>
-      </footer>
-    </template>
-    <template id="desk-map-choice">
-      <li>
-        <button type="button" data-destination>
-          <span data-map-name></span>
-          <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-          <span class="dp-added" hidden>
-            On map
-          </span>
-        </button>
-      </li>
-    </template>
-  </>
-)}
+  // One dialog element serves every form. Returns the function that opens one.
+  function mountDialog({ ctx: { signal }, dialog, on }) {
+    let modal;
+
+    function popup(fields, title, actions) {
+      const form = copy("dialog").firstElementChild;
+      form.querySelector("h2").textContent = title;
+      form.lastElementChild.before(copy(fields));
+
+      actions.prepare?.(form);
+      modal = actions;
+      dialog.replaceChildren(form);
+
+      if (!dialog.open) dialog.showModal();
+      else form.querySelector("[autofocus]")?.focus();
+    }
+
+    on(dialog, "submit", (event) => {
+      event.preventDefault();
+      modal.submit?.(event.target);
+    });
+    on(dialog, "click", (event) => {
+      const button = event.target.closest("button");
+
+      if (!button) return;
+      if (button.dataset.act === "close") dialog.close();
+      else modal.click?.(button, button.form);
+    });
+
+    function endModal() {
+      modal = undefined;
+      dialog.replaceChildren();
+    }
+
+    on(dialog, "close", () => {
+      if (!dialog.open) endModal();
+    });
+    signal.addEventListener(
+      "abort",
+      () => {
+        dialog.close();
+        endModal();
+      },
+      { once: true },
+    );
+
+    return popup;
+  }
+
+  provide("DeskDialogs", { mountDialog });
+</script>
 
 <style is:global>
-  .dp-root .dp-share :is(section, [data-share-body], [data-share-on]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .dp-root .dp-share [data-share-body] {
-    gap: 24px;
-  }
-  .dp-root .dp-share section + section {
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-  }
-  .dp-root .dp-share h3 {
-    font-size: var(--item-size);
-    font-weight: var(--weight-strong);
-  }
-  .dp-root .dp-share :is(p, h3) {
-    margin: 0;
-  }
-  .dp-root .dp-share label input {
-    margin-top: 6px;
-  }
-  .dp-root .dp-share [data-share-hint]:empty {
-    display: none;
-  }
-  .dp-root
-    .dp-share
-    :is([data-share-create], [data-share-email], [data-share-retry]) {
-    justify-self: start;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-  .dp-share-address {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: var(--space-2);
-  }
-  .dp-share-address .btn {
-    min-height: 44px;
-  }
-  .dp-share-link-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-  .dp-share-invites li {
+  .dp-root dialog :is(header, footer),
+  .dp-types {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-block: var(--space-2);
-    border-top: 1px solid var(--line);
   }
-  .dp-share-invites li > div {
+  .dp-excerpt {
+    white-space: pre-wrap;
+    max-height: 13rem;
+    overflow: auto;
+    line-height: 1.55;
+  }
+  .dp-root dialog {
+    width: min(490px, calc(100% - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    margin: auto;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    overscroll-behavior: contain;
+  }
+  .dp-root dialog::backdrop {
+    background: var(--veil);
+  }
+  .dp-root form {
+    padding: var(--dp-gutter);
     display: grid;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
   }
-  .dp-share-invites strong {
-    font-size: 15px;
+  .dp-root dialog :is(header, footer) {
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dp-root dialog footer {
+    flex-wrap: wrap;
+  }
+  .dp-root dialog label {
+    font-size: var(--meta-size);
     font-weight: var(--weight-medium);
   }
-  .dp-share-invites .btn {
-    flex: none;
+  .dp-root
+    form
+    :is(textarea, select, input[type="search"], input[type="text"]) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--control-radius);
+    border: 1px solid var(--strong);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--item-size);
+    line-height: 1.5;
+    font-weight: var(--weight-regular);
   }
-
-  /* The phone toolbar places each control in a named grid area. */
-  @container workspace (max-width: 600px) {
-    .dp-root.dp-map-editor .dp-work:has([data-act="share"]:not([hidden])) {
-      grid-template:
-        "actions actions actions"
-        "switch share export"
-        "stage stage stage"
-        "detail detail detail" / minmax(0, 1fr) auto auto;
-    }
-    .dp-views > [data-act="share"] {
-      grid-area: share;
-      width: 42px;
-      height: 42px;
-      padding: 0;
-    }
-    .dp-views > [data-act="share"] span {
-      display: none;
-    }
+  .dp-root form select {
+    text-overflow: ellipsis;
+  }
+  .dp-root dialog label :is(select, input[type="text"]) {
+    margin-top: 6px;
+  }
+  .dp-root dialog textarea {
+    resize: vertical;
+  }
+  .dp-types {
+    gap: 24px;
+  }
+  .dp-types label {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 42px;
+    cursor: pointer;
+  }
+  .dp-types input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .dp-root dialog .dp-excerpt {
+    color: var(--muted);
+  }
+  .dp-remove {
+    color: var(--mark);
+    border-color: currentColor;
   }
 </style>

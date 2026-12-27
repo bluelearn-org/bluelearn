@@ -1,0 +1,168 @@
+---
+import Button from "../primitives/Button.astro";
+---
+
+<template id="desk-choose-draft">
+  <label>
+    Draft
+    <select name="draft" required autofocus></select>
+  </label>
+  <p class="dp-hint"></p>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button type="submit" class="primary">
+      Link draft
+    </Button>
+  </footer>
+</template>
+<template id="desk-device-draft">
+  <p>
+    Anyone using this browser profile can read the draft after you sign out.
+  </p>
+  <footer>
+    <Button data-act="close" autofocus>
+      Cancel
+    </Button>
+    <Button type="submit" class="primary">
+      Create device draft
+    </Button>
+  </footer>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { accountRequest } from "../data/account.js";
+  import { isMedia, names } from "../features/desk-items.js";
+  import { draftKey, openDraft, readDrafts } from "../features/drafts.js";
+
+  function draftTitle(id) {
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey(id)));
+
+      if (typeof draft?.title === "string" && draft.id === id)
+        return draft.title.trim() || "Untitled guide";
+    } catch (err) {
+      if (!(err instanceof DOMException || err instanceof SyntaxError))
+        throw err;
+    }
+
+    return null;
+  }
+
+  function mountDrafts(editor) {
+    const { ctx, account, entry, state, popup, error, save, place, finish } =
+      editor;
+    const { signal } = ctx;
+    const titles = new Map();
+    const draftField = account ? "accountDraftId" : "draftId";
+
+    if (account) {
+      if (account.draftError) error(account.draftError);
+      for (const draft of account.drafts ?? [])
+        titles.set(draft.id, draft.title?.trim() || "Untitled guide");
+    } else {
+      for (const node of entry.board.nodes) {
+        if (node.kind === "draft" && node.draftId)
+          titles.set(node.draftId, draftTitle(node.draftId));
+      }
+    }
+
+    async function drafts() {
+      const items = account
+        ? await accountRequest("/drafts", { userId: account.user.id, signal })
+        : readDrafts().items;
+
+      titles.clear();
+      for (const draft of items)
+        titles.set(draft.id, draft.title?.trim() || "Untitled guide");
+
+      return items;
+    }
+
+    async function pick(original) {
+      let items;
+
+      try {
+        items = await drafts();
+      } catch (failure) {
+        if (!signal.aborted)
+          error(
+            account
+              ? failure.message
+              : "This browser couldn’t read your drafts.",
+          );
+        return;
+      }
+
+      if (signal.aborted) return;
+
+      const linked = new Set(state.board.nodes.map((node) => node[draftField]));
+      const choices = items.filter((draft) => !linked.has(draft.id));
+
+      if (!choices.length)
+        return error(
+          `No other drafts available. Create a draft ${account ? "in this account" : "on this device"} first.`,
+        );
+
+      popup("choose-draft", "Link draft", {
+        prepare(form) {
+          form.querySelector(".dp-hint").textContent = account
+            ? `Drafts saved to @${account.user.username}`
+            : "Drafts on this device";
+          for (const draft of choices)
+            form.elements.draft.add(new Option(titles.get(draft.id), draft.id));
+        },
+        submit(form) {
+          const card = {
+            kind: "draft",
+            [draftField]: form.elements.draft.value,
+          };
+
+          if (!original) return place(card);
+
+          const nodes = state.board.nodes.map((node) =>
+            node === original ? { ...node, ...card } : node,
+          );
+
+          if (save({ ...state.board, nodes, active: original.id }))
+            finish(original.id);
+        },
+      });
+    }
+
+    function label(item) {
+      if (item.kind === "draft")
+        return item[draftField]
+          ? (titles.get(item[draftField]) ?? "Draft unavailable")
+          : "Unlinked draft";
+
+      return isMedia(item)
+        ? item.title || item.host || item.url || names[item.kind]
+        : (item.text ?? item.title);
+    }
+
+    function open({ text, requestId }, edits) {
+      const source = { kind: "note", text, requestId, nodeId: state.active };
+
+      if (!account) return openDraft(error, { ...source, mapId: ctx.id });
+      if (edits.dirty())
+        return error("Save your map changes before opening a draft.");
+
+      popup("device-draft", "Make a device draft?", {
+        submit() {
+          openDraft(error, source);
+        },
+      });
+    }
+
+    return {
+      label,
+      pick,
+      open,
+      isLinked: (node) => Boolean(node[draftField]),
+      isAvailable: (node) => Boolean(titles.get(node[draftField])),
+    };
+  }
+
+  provide("DeskDrafts", { mountDrafts });
+</script>

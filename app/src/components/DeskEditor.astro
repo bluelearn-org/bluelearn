@@ -1,394 +1,471 @@
 ---
-import Button from "../primitives/Button.astro";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Download,
-  ExternalLink,
-  FilePen,
-  Focus,
-  Grid2x2,
-  GripVertical,
-  Link,
-  List,
-  Maximize2,
-  Minus,
-  PenLine,
-  Plus,
-  Share2,
-  Trash,
-  LinkBroken,
-} from "@lucide/astro";
-import IconButton from "../primitives/IconButton.astro";
-import Notice from "../primitives/Notice.astro";
-import SegmentedControl from "../primitives/SegmentedControl.astro";
+import DeskAccountSave from "./DeskAccountSave.astro";
+import DeskFrame from "./DeskFrame.astro";
+import DeskMedia from "./DeskMedia.astro";
+import DeskWashes from "./DeskWashes.astro";
+import DeskSelection from "./DeskSelection.astro";
+import DeskCard from "./DeskCard.astro";
+import DeskWires from "./DeskWires.astro";
+import DeskIslands from "./DeskIslands.astro";
+import DeskCanvas from "./DeskCanvas.astro";
+import DeskList from "./DeskList.astro";
+import DeskRelation from "./DeskRelation.astro";
+import DeskStart from "./DeskStart.astro";
+import DeskInspector from "./DeskInspector.astro";
+import DeskPanels from "./DeskPanels.astro";
+import DeskPicker from "./DeskPicker.astro";
+import DeskConnections from "./DeskConnections.astro";
+import DeskNotes from "./DeskNotes.astro";
+import DeskDrafts from "./DeskDrafts.astro";
+import DeskShare from "./DeskShare.astro";
+import DeskEditorTools from "./DeskEditorTools.astro";
 ---
 
-<template id="desk-start">
-  <section class="dp-start">
-    <h2>What are you trying to understand?</h2>
-    <p>Paste text or a link here.</p>
-    <h3 class="eyebrow"></h3>
-    <div class="dp-picks"></div>
-  </section>
-</template>
-
-<template id="desk-reference">
-  <button type="button">
-    <span>
-      <span class="eyebrow"></span>
-      <span data-title></span>
-    </span>
-    <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-  </button>
-</template>
+<DeskAccountSave />
+<DeskMedia />
+<DeskWashes />
+<DeskSelection />
+<DeskCard />
+<DeskWires />
+<DeskIslands />
+<DeskCanvas />
+<DeskList />
+<DeskRelation />
+<DeskStart />
+<DeskInspector />
+<DeskPanels />
+<DeskPicker />
+<DeskConnections />
+<DeskNotes />
+<DeskDrafts />
+<DeskShare />
 
 <template id="desk-editor">
-  <div class="dp-tools">
-    <div class="dp-actions">
-      <Button class="primary" data-act="quick" aria-keyshortcuts="N">
-        <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-        Quick card
-      </Button>
-      <Button data-act="pick">
-        <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
-        Guide or path
-      </Button>
-      <Button data-act="media">
-        <Link size={18} stroke-width={1.7} aria-hidden="true" />
-        Link or media
-      </Button>
-      <Button data-act="pick-draft">
-        <FilePen size={18} stroke-width={1.7} aria-hidden="true" />
-        Link draft
-      </Button>
-    </div>
-    <div class="dp-views">
-      <Button
-        class="plain"
-        data-act="share"
-        aria-label="Share map"
-        aria-haspopup="dialog"
-        title="Share map"
-        hidden
-      >
-        <Share2 size={18} stroke-width={1.7} aria-hidden="true" />
-        <span>Share</span>
-      </Button>
-      <Button
-        class="plain"
-        data-act="export"
-        aria-label="Export map"
-        title="Download map as JSON"
-      >
-        <Download size={18} stroke-width={1.7} aria-hidden="true" />
-        <span>Export</span>
-      </Button>
-      <SegmentedControl class="dp-switch" aria-label="Map view">
-        <button type="button" data-act="canvas">
-          <Grid2x2 size={18} stroke-width={1.7} aria-hidden="true" />
-          Map
-        </button>
-        <button type="button" data-act="focus">
-          <Focus size={18} stroke-width={1.7} aria-hidden="true" />
-          Focus
-        </button>
-        <button type="button" data-act="list">
-          <List size={18} stroke-width={1.7} aria-hidden="true" />
-          List
-        </button>
-      </SegmentedControl>
-
-      <div class="dp-camera" role="group" aria-label="Map zoom">
-        <IconButton data-zoom="out" aria-label="Zoom out" title="Zoom out">
-          <Minus size={18} stroke-width={1.7} aria-hidden="true" />
-        </IconButton>
-        <Button class="plain" data-zoom="reset" title="Reset zoom to 100%">
-          100%
-        </Button>
-        <IconButton data-zoom="in" aria-label="Zoom in" title="Zoom in">
-          <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          data-zoom="fit"
-          aria-label="Fit all cards in view"
-          title="Fit all cards in view"
-        >
-          <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
-        </IconButton>
-      </div>
-    </div>
-  </div>
-  <div class="dp-frame">
-    <div class="dp-stage">
-      <div class="dp-surface" tabindex="-1"></div>
-      <div
-        class="dp-selection-bar"
-        data-no-pan
-        role="group"
-        aria-label="Selected cards"
-        hidden
-      >
-        <span data-selection-count aria-live="polite"></span>
-        <button type="button" data-act="group">
-          Make island
-        </button>
-        <div class="dp-washes" role="group" aria-label="Card wash"></div>
-        <button type="button" data-act="remove-selected">
-          Remove
-        </button>
-      </div>
-    </div>
-    <aside class="dp-detail" aria-label="Selected item" tabindex="-1"></aside>
-  </div>
+  <DeskEditorTools />
+  <DeskFrame label="Selected item" />
 </template>
 
-<template id="desk-canvas">
-  <div class="dp-board">
-    <svg class="dp-lines" aria-hidden="true">
-      <defs>
-        <marker
-          id="dp-arrow"
-          viewBox="0 0 8 8"
-          refX="8"
-          refY="4"
-          markerWidth="8"
-          markerHeight="8"
-          markerUnits="userSpaceOnUse"
-          orient="auto"
-        >
-          <path d="M0 0 8 4 0 8Z" fill="var(--accent)" />
-        </marker>
-        <marker
-          id="dp-walk"
-          viewBox="0 0 8 8"
-          refX="8"
-          refY="4"
-          markerWidth="8"
-          markerHeight="8"
-          markerUnits="userSpaceOnUse"
-          orient="auto"
-        >
-          <path d="M0 0 8 4 0 8Z" fill="var(--mark)" />
-        </marker>
-      </defs>
-    </svg>
-  </div>
-</template>
-<template id="desk-tile">
-  <button
-    type="button"
-    class="dp-node"
-    data-node
-    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
-  >
-    <span class="dp-node-kind eyebrow">
-      <GripVertical size={18} stroke-width={1.7} aria-hidden="true" />
-    </span>
-    <span class="dp-node-title"></span>
-    <span class="dp-node-author"></span>
-  </button>
-</template>
+<script type="module">
+  import { provide } from "../../main.js";
+  import { cardHeight, cardWidth } from "../features/desk-geometry.js";
+  import { indexBoard } from "../features/desk-graph.js";
+  import { isMedia } from "../features/desk-items.js";
+  import {
+    classifyInput,
+    dissolveIsland,
+    exportMapJson,
+    withItem,
+  } from "../features/desk-maps.js";
+  import { deskCovers } from "../features/desk-covers.js";
+  import { copy } from "../features/desk-template.js";
 
-<template id="desk-external">
-  <a class="dp-external" target="_blank" rel="noopener noreferrer" data-no-pan>
-    <span></span>
-    <ExternalLink size={14} stroke-width={1.7} aria-hidden="true" />
-  </a>
-</template>
+  function downloadMap(map) {
+    const link = document.createElement("a");
+    const file = new Blob([exportMapJson(map)], { type: "application/json" });
 
-<template id="desk-island">
-  <section class="dp-island">
-    <header
-      class="dp-island-head"
-      role="group"
-      data-island-drag
-      tabindex="0"
-      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
-    >
-      <GripVertical size={18} stroke-width={1.7} aria-hidden="true" />
-      <input
-        type="text"
-        maxlength="100"
-        aria-label="Island title"
-        data-no-pan
-      />
-      <span data-card-count></span>
-      <div
-        class="dp-washes"
-        role="group"
-        aria-label="Island wash"
-        data-no-pan
-      ></div>
-      <div class="dp-island-actions">
-        <button type="button" data-act="fold" aria-expanded="true">
-          − Fold
-        </button>
-        <button type="button" data-act="ungroup">
-          Ungroup
-        </button>
-      </div>
-    </header>
-  </section>
-</template>
-<template id="desk-folio">
-  <section
-    class="dp-island dp-folio"
-    data-island-drag
-    tabindex="0"
-    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
-  >
-    <h3></h3>
-    <div class="dp-landmarks"></div>
-    <div class="dp-island-actions">
-      <span data-card-count></span>
-      <button type="button" data-act="fold" aria-expanded="false">
-        Open +
-      </button>
-    </div>
-  </section>
-</template>
+    link.download = `${map.name.replace(/[\\/:*?"<>|]/g, "-")}.json`;
+    link.href = URL.createObjectURL(file);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 0);
+  }
 
-<template id="desk-port">
-  <button
-    type="button"
-    class="dp-port"
-    data-port
-    title="Drag or select to connect to another card"
-    aria-describedby="desk-link-hint"
-    aria-pressed="false"
-  >
-    <ArrowRight size={24} stroke-width={1.7} aria-hidden="true" />
-  </button>
-</template>
+  function remember(map, trail, view) {
+    const state = history.state;
+    const previous = state?.bpDesk;
 
-<template id="desk-branch-icon">
-  <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-</template>
+    if (
+      previous?.map === map &&
+      previous.view === view &&
+      previous.trail.length === trail.length &&
+      trail.every((step, i) => previous.trail[i] === step)
+    )
+      return;
 
-<template id="desk-list">
-  <div class="dp-list">
-    <p class="dp-hint">Only solid arrows set the reading order.</p>
-    <ol></ol>
-  </div>
-</template>
-<template id="desk-list-row">
-  <li>
-    <button type="button" data-node>
-      <span>
-        <span class="eyebrow"></span>
-        <span data-title></span>
-      </span>
-    </button>
-  </li>
-</template>
+    history.replaceState({ ...state, bpDesk: { map, trail, view } }, "");
+  }
 
-<template id="desk-detail">
-  <button type="button" class="dp-return dp-link" data-act="back">
-    <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
-    <span></span>
-  </button>
-  <section>
-    <header>
-      <h2 class="eyebrow dp-kind"></h2>
-      <button type="button" class="icon-btn" data-act="remove">
-        <Trash size={18} stroke-width={1.7} aria-hidden="true" />
-      </button>
-    </header>
-    <button type="button" class="dp-link" data-act="fold" hidden></button>
-    <h3 class="dp-name"></h3>
-    <a class="dp-credit"></a>
-    <p class="dp-guide-summary" hidden></p>
-    <a class="btn primary" data-open>
-      <span class="bp-forward"></span>
-    </a>
-    <p class="dp-excerpt"></p>
-    <Notice tone="warning" data-unreadable-draft>
-      This card has no available draft.
-    </Notice>
-    <button type="button" class="dp-link" data-act="relink" hidden>
-      Link a draft
-    </button>
-    <button type="button" class="dp-link" data-act="unlink" hidden>
-      Unlink draft
-    </button>
-    <div class="dp-actions">
-      <Button data-act="edit">
-        <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
-        Edit
-      </Button>
-      <Button data-act="draft">
-        <span class="bp-forward">Make a draft</span>
-      </Button>
-    </div>
-  </section>
-  <section class="dp-trail">
-    <h3 class="eyebrow">Your trail</h3>
-    <ol></ol>
-  </section>
-  <section data-connections>
-    <header>
-      <h3 class="eyebrow">Connections</h3>
-      <button type="button" class="dp-link" data-act="connect">
-        <Link size={18} stroke-width={1.7} aria-hidden="true" />
-        Connect
-      </button>
-    </header>
-    <p class="dp-hint"></p>
-  </section>
-  <section data-nudges>
-    <h3 class="eyebrow">Map controls</h3>
-    <div class="dp-nudge" role="group" aria-label="Move selected card">
-      {["left", "up", "down", "right"].map((dir) => (
-        <button
-          type="button"
-          class={`icon-btn dp-${dir}`}
-          data-move={dir}
-          aria-label={`Move ${dir}`}
-          title={`Move ${dir}`}
-        >
-          <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
-        </button>
-      ))}
-    </div>
-    <p class="dp-hint">
-      Move cards by dragging or using arrow keys. Shift-click to select more.
-      Drag empty space to pan.
-    </p>
-    <p class="dp-hint" id="desk-link-hint">
-      Drag the arrow to a card or select each in turn. Escape cancels. Select a
-      wire to edit it.
-    </p>
-  </section>
-</template>
-<template id="desk-step">
-  <li>
-    <button type="button" data-jump></button>
-    <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
-  </li>
-</template>
-<template id="desk-current-step">
-  <li aria-current="step">
-    <span></span>
-  </li>
-</template>
-<template id="desk-relation">
-  <div class="dp-relation">
-    <button type="button" data-jump>
-      <span class="eyebrow"></span>
-      <span></span>
-    </button>
-    <button
-      type="button"
-      class="icon-btn"
-      data-edit-wire
-      title="Edit connection"
-    >
-      <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
-    </button>
-    <button type="button" class="icon-btn" data-cut title="Disconnect">
-      <LinkBroken size={18} stroke-width={1.7} aria-hidden="true" />
-    </button>
-  </div>
-</template>
+  function openingState({ ctx, shell }, board) {
+    const position = history.state?.bpDesk;
+    const resume = position?.map === ctx.id ? position : null;
+    const trail = resume?.trail.slice() ?? [];
+    const requested = ctx.params.get("card");
+
+    return {
+      trail,
+      active: trail.at(-1) ?? (requested ? Number(requested) : board.active),
+      view:
+        resume?.view ??
+        (board.nodes.length && (shell.clientWidth || window.innerWidth) < 600
+          ? "list"
+          : "canvas"),
+    };
+  }
+
+  function mountEditor(desk, parts, { entry, account }) {
+    const { ctx, work, dialog, store, on, asideWidth, availableWidth } = desk;
+    const { id } = ctx;
+    const state = openingState(desk, entry.board);
+    const selectedIds = new Set();
+    const content = copy("editor");
+    const surface = content.querySelector(".dp-surface");
+    const stage = content.querySelector(".dp-stage");
+    const detail = content.querySelector(".dp-detail");
+    const base = {
+      ...desk,
+      parts,
+      entry,
+      account,
+      state,
+      selectedIds,
+      surface,
+      stage,
+      detail,
+      viewport: () => canvas.camera.viewport(),
+      save,
+      changeBoard,
+      selectOne,
+      place,
+      finish,
+      paint,
+      reveal,
+    };
+    const drafts = parts.DeskDrafts.mountDrafts(base);
+    const editor = { ...base, label: drafts.label };
+    work.replaceChildren(content);
+
+    const covers = deskCovers(ctx, surface);
+    const selection = parts.DeskSelection.mountSelection(editor);
+    const panels = parts.DeskPanels.mountPanels(editor);
+    const connections = parts.DeskConnections.mountConnections(editor, panels);
+    const canvas = parts.DeskCanvas.mountCanvas(editor, {
+      covers,
+      bar: selection.bar,
+      connect: connections.link,
+      compose: panels.compose,
+    });
+    const list = parts.DeskList.mountList(editor);
+    const starter = parts.DeskStart.mountStart(editor);
+    const inspector = parts.DeskInspector.mountInspector(editor, {
+      covers,
+      drafts,
+      starter,
+    });
+    const notes = parts.DeskNotes.mountNotes(editor);
+    const pick = parts.DeskPicker.mountPicker(editor, panels);
+
+    useBoard(entry.board);
+    selectOne(
+      state.index.has(state.active)
+        ? state.active
+        : state.board.nodes.at(-1)?.id,
+    );
+
+    const read = () => state.board;
+    const edits = account
+      ? parts.DeskAccountSave.accountEdits(desk, entry, account.user, read)
+      : null;
+
+    if (!account) parts.DeskAccountSave.offerBoardCopy(desk, entry, read);
+    parts.DeskShare.mountShare(desk, Boolean(account), parts.DeskSharePeople);
+
+    function useBoard(next) {
+      state.board = next;
+      Object.assign(state, indexBoard(next));
+
+      // A disconnected edge, including an edit made while away, breaks the trail.
+      const { trail, after } = state;
+      let start = trail.length - 1;
+      while (start > 0 && after.get(trail[start - 1])?.has(trail[start]))
+        start--;
+
+      if (start > 0) state.trail = trail.slice(start);
+    }
+
+    function selectOne(nodeId) {
+      state.active = nodeId;
+      selectedIds.clear();
+
+      if (nodeId !== undefined) selectedIds.add(nodeId);
+    }
+
+    function save(next) {
+      if (!account && !store.update({ ...entry, board: next })) return false;
+
+      useBoard(next);
+      if (edits) {
+        desk.clearError();
+        edits.refresh();
+      }
+
+      return true;
+    }
+
+    function changeBoard(next) {
+      if (!save(next)) return false;
+
+      paint();
+
+      return true;
+    }
+
+    function place(item, point, nearCenter = false) {
+      let origin =
+        state.view === "canvas" ? canvas.camera.viewport() : undefined;
+      const width = origin?.width ?? availableWidth();
+
+      if (nearCenter) {
+        const height = (width / surface.clientWidth) * surface.clientHeight;
+
+        origin = {
+          x: origin.x + (width - cardWidth) / 2,
+          y: origin.y + (height - cardHeight) / 2,
+        };
+      }
+
+      const next = withItem(state.board, item, width, origin, point);
+
+      if (!save(next)) return false;
+
+      finish(next.active);
+
+      return true;
+    }
+
+    function finish(nodeId) {
+      dialog.close();
+      selectOne(nodeId);
+      paint();
+
+      if (nodeId !== undefined) reveal(true);
+      else work.querySelector('[data-act="quick"]').focus();
+    }
+
+    function paint() {
+      canvas.camera.cancel();
+
+      panels.closeWire();
+      if (!state.board.nodes.length) {
+        state.trail = [];
+
+        if (state.view === "focus") state.view = "canvas";
+      } else if (state.trail.at(-1) !== state.active)
+        state.trail = [state.active];
+
+      remember(id, state.trail, state.view);
+      work.querySelector(".dp-tools .dp-actions").hidden =
+        state.view === "focus";
+      work.querySelector('[data-act="focus"]').disabled =
+        !state.board.nodes.length;
+      work.querySelector('[data-zoom="fit"]').disabled =
+        !state.board.nodes.length && !state.board.islands.length;
+      for (const button of work.querySelectorAll(".dp-switch button"))
+        button.setAttribute("aria-pressed", button.dataset.act === state.view);
+
+      work.querySelector(".dp-camera").hidden = state.view === "list";
+      surface.classList.toggle("dp-plane", state.view !== "list");
+      surface.classList.toggle(
+        "dp-unwritten",
+        state.view === "canvas" &&
+          !state.board.nodes.length &&
+          !state.board.islands.length,
+      );
+
+      if (state.view === "list") list.paint();
+      else canvas.draw();
+
+      covers.refresh();
+      selection.paint();
+      inspector.paint();
+    }
+
+    function reveal(focus) {
+      if (state.active === undefined) return;
+
+      let node = surface.querySelector(`[data-node="${state.active}"]`);
+      let target = state.active;
+
+      if (!node) {
+        target = state.index.get(state.active).islandId;
+        node = surface.querySelector(`[data-island="${CSS.escape(target)}"]`);
+      }
+
+      if (state.view !== "list") canvas.camera.reveal(target);
+      if (focus) node.focus({ preventScroll: true });
+
+      node.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function typing(event) {
+      const fields = "input, textarea, select, dialog, [contenteditable]";
+
+      return (
+        event.defaultPrevented ||
+        document.activeElement?.closest(fields) ||
+        event.target.closest?.(fields) ||
+        document.querySelector("dialog:modal")
+      );
+    }
+
+    on(document, "paste", (event) => {
+      if (state.view !== "canvas" || typing(event)) return;
+
+      const text = event.clipboardData?.getData("text/plain");
+
+      if (!text?.trim()) return;
+
+      event.preventDefault();
+      place(classifyInput(text), undefined, true);
+    });
+
+    on(document, "keydown", (event) => {
+      if (event.defaultPrevented || event.isComposing || dialog.open) return;
+
+      if (event.key === "Escape" && panels.isOpen()) {
+        event.preventDefault();
+        panels.close(true);
+
+        return;
+      }
+
+      if (event.altKey || event.ctrlKey || event.metaKey || typing(event))
+        return;
+
+      if (event.key.toLowerCase() === "n") {
+        event.preventDefault();
+        panels.compose();
+      }
+    });
+    on(work, "click", (event) => {
+      const button = event.target.closest("button");
+
+      if (!button) return;
+
+      const { start, node, jump, cut, move, act, hue, wire } = button.dataset;
+      const islandId = button.closest("[data-island]")?.dataset.island;
+
+      if (start !== undefined) return place(starter.picks[start]);
+      if (hue !== undefined) return canvas.islands.recolor(islandId, hue);
+      if (wire !== undefined) return connections.editWire(button);
+      if (button.hasAttribute("data-edit-wire"))
+        return connections.edit(Number(button.dataset.editWire));
+      if (cut !== undefined)
+        return connections.disconnect(state.board.links[cut]);
+      if (move) return canvas.nudge(state.index.get(state.active), move, move);
+
+      if (node || jump) {
+        const target = Number(node || jump);
+        const back = state.trail.indexOf(target);
+
+        if (back >= 0) state.trail.length = back + 1;
+        else if (state.after.get(state.active).has(target))
+          state.trail.push(target);
+        else state.trail = [target];
+
+        selectOne(target);
+        paint();
+
+        if (jump || state.view === "focus") reveal(true);
+        else if (state.view === "canvas")
+          surface
+            .querySelector(`[data-node="${state.active}"]`)
+            .focus({ preventScroll: true });
+        else {
+          detail.focus({ preventScroll: true });
+
+          if (!asideWidth()) detail.scrollIntoView({ block: "start" });
+        }
+
+        return;
+      }
+
+      switch (act) {
+        case "canvas":
+        case "focus":
+        case "list":
+          panels.putAway();
+          state.view = act;
+          selectOne(state.active);
+          paint();
+          return reveal(state.view === "focus" && !event.detail);
+        case "back":
+          return reveal(true);
+        case "quick":
+        case "media":
+          return panels.compose(undefined, act === "media");
+        case "cancel-panel":
+          return panels.close(true);
+        case "edit": {
+          const node = state.index.get(state.active);
+
+          return isMedia(node) ? notes.editMedia(node) : notes.edit(node);
+        }
+        case "pick-draft":
+          return drafts.pick();
+        case "relink":
+          return drafts.pick(state.index.get(state.active));
+        case "unlink": {
+          const nodes = state.board.nodes.map((node) => {
+            if (node.id !== state.active) return node;
+
+            const { id, x, y, hue, islandId } = node;
+
+            return { kind: "draft", id, x, y, hue, islandId };
+          });
+
+          return changeBoard({ ...state.board, nodes, active: state.active });
+        }
+        case "draft":
+          return drafts.open(state.index.get(state.active), edits);
+        case "pick":
+          return pick();
+        case "connect":
+          return connections.connect();
+        case "remove":
+          return notes.remove(new Set([state.active]));
+        case "remove-selected":
+          return notes.remove(selectedIds);
+        case "group":
+          return canvas.islands.group();
+        case "fold":
+          return canvas.islands.fold(islandId);
+        case "ungroup":
+          return changeBoard(dissolveIsland(state.board, islandId));
+        case "export":
+          return downloadMap({ ...entry, board: state.board });
+      }
+    });
+
+    paint();
+    reveal(false);
+  }
+
+  provide("DeskEditor", { mountEditor });
+</script>
+
+<style is:global>
+  .dp-unwritten::before {
+    content: "Double-click to start · N for a quick card";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    font-size: var(--item-size);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .dp-stage:has(.dp-inline-editor) .dp-unwritten::before {
+    display: none;
+  }
+  @container workspace (max-width: 720px) {
+    .dp-unwritten::before {
+      content: "Tap Quick card to start";
+    }
+  }
+  @media (pointer: coarse) {
+    .dp-unwritten::before {
+      content: "Tap Quick card to start";
+    }
+  }
+</style>
