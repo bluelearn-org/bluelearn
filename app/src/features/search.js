@@ -287,6 +287,7 @@ export function bindSearch({
   onResults,
   onInput,
   limit,
+  semantic = true,
   ...options
 }) {
   const lifetime = new AbortController();
@@ -325,7 +326,7 @@ export function bindSearch({
     const hits = rank(candidates, q);
     render(hits, q);
 
-    if (signal.aborted || !candidates.length) return;
+    if (!semantic || signal.aborted || !candidates.length) return;
     if (q.length < 4 || q.startsWith("@") || !/\p{L}{3}/u.test(q)) return;
 
     const current = new AbortController();

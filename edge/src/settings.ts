@@ -4,6 +4,7 @@ export type Env = {
   CATALOGUE_ORIGIN?: string;
   SUPABASE_URL?: string;
   SUPABASE_KEY?: string;
+  ASSETS: Fetcher;
   CATALOGUE_STORE: KVNamespace;
   AUTH_LIMIT: RateLimit;
   PASSWORD_LIMIT: RateLimit;

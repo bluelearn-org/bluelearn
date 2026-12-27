@@ -35,9 +35,10 @@
         { "name": "PASSWORD_LIMIT", "namespace_id": "1002", "simple": { "limit": 10000, "period": 60 } },
       ],
       "assets": {
+        "binding": "ASSETS",
         "directory": "assets/local",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
       },
     },
     // Live build, public catalogue, local accounts. Never deployed.
@@ -55,9 +56,10 @@
         { "name": "PASSWORD_LIMIT", "namespace_id": "1004", "simple": { "limit": 10000, "period": 60 } },
       ],
       "assets": {
+        "binding": "ASSETS",
         "directory": "assets/preview",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
       },
     },
     // Beta reads its guides from the database of its accounts, so
@@ -80,9 +82,10 @@
         { "name": "PASSWORD_LIMIT", "namespace_id": "1006", "simple": { "limit": 30, "period": 60 } },
       ],
       "assets": {
+        "binding": "ASSETS",
         "directory": "assets/beta",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
       },
     },
     "live": {
@@ -98,9 +101,10 @@
         { "name": "PASSWORD_LIMIT", "namespace_id": "1008", "simple": { "limit": 30, "period": 60 } },
       ],
       "assets": {
+        "binding": "ASSETS",
         "directory": "assets/live",
         "not_found_handling": "none",
-        "run_worker_first": ["/api", "/api/*", "/account", "/account/*"],
+        "run_worker_first": ["/api", "/api/*", "/account", "/account/*", "/maps", "/maps/"],
       },
     },
   },

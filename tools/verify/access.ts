@@ -30,6 +30,7 @@ export async function createWalk(db: SQL) {
             array(select id::text from app_api.my_drafts() order by id) as drafts,
             array(select id::text from storage.objects order by id) as attachments,
             array(select id::text from app_api.my_boards() order by id) as boards,
+            array(select value->>'id' from jsonb_array_elements(app_api.shared_boards()) order by 1) as shared,
             array(select value->>'id' from jsonb_array_elements(h.saved) order by (value->>'id')::bigint) as places,
             array(select value->>'id' from jsonb_array_elements(h.history) order by (value->>'id')::bigint) as visits
           from app_api.my_account() a cross join app_api.my_shelf(false) h
@@ -51,6 +52,12 @@ export async function access(audit: Audit) {
       array(select o.id::text from storage.objects o where o.bucket_id in ('drafts','media')
         and o.owner_id=a.id::text order by o.id) as attachments,
       array(select id::text from app.boards where owner_id=a.id order by id) as boards,
+      array(select b.id::text from app.boards b join app.accounts o on o.id=b.owner_id
+        where b.owner_id<>a.id and o.status<>'suspended' and exists (
+          select from app.board_invites i left join auth.users u on u.id=a.id and u.email_confirmed_at is not null
+          where i.board_id=b.id and i.revoked_at is null
+            and (i.invitee_account_id=a.id or i.invitee_email=lower(u.email))
+        ) order by 1) as shared,
       array(select id::text from app.saved_places s where s.account_id=a.id order by s.id) as places,
       array(select id::text from app.reading_history h where h.account_id=a.id order by h.id) as visits
     from app.accounts a left join app.account_private p on p.account_id=a.id
@@ -62,7 +69,7 @@ export async function access(audit: Audit) {
           'community_edition', 'community_file', 'guide_image', 'reader_guides', 'reader_guide',
           'guide', 'guide_variant', 'guide_variants', 'guide_walkthrough', 'find_edition', 'path',
           'path_contributors', 'path_revisions', 'profile_page', 'catalogue_file', 'map_edges',
-          'public_image')
+          'public_image', 'shared_board')
         and has_function_privilege('anon', p.oid, 'execute')) as exposed`;
   const [surface] = await db`
     with allowed(name) as (values ('profile'), ('username_taken'),
@@ -79,7 +86,8 @@ export async function access(audit: Audit) {
       ('community_file'), ('guide_image'), ('verify_edition'), ('edition_draft'),
       ('guide'), ('guide_variant'), ('guide_variants'), ('guide_walkthrough'), ('find_edition'), ('path'),
       ('path_contributors'), ('path_revisions'), ('profile_page'), ('catalogue_file'), ('map_edges'),
-      ('public_image')),
+      ('public_image'), ('board_sharing'), ('change_board_link'), ('invite_board'),
+      ('remove_board_invite'), ('search_people'), ('shared_boards'), ('shared_board')),
     invoked as (
       select p.proname as name from pg_proc p where pronamespace = 'app_api'::regnamespace
         and has_function_privilege('authenticated', p.oid, 'execute')
@@ -110,7 +118,7 @@ export async function access(audit: Audit) {
     if (seen.foreign_draft) audit.fail("access", "foreign_draft");
     if (seen.foreign_board) audit.fail("access", "foreign_board");
 
-    for (const field of ["id", "dob", "enabled", "epoch", "version", "drafts", "boards", "places", "visits", "attachments"]) {
+    for (const field of ["id", "dob", "enabled", "epoch", "version", "drafts", "boards", "shared", "places", "visits", "attachments"]) {
       if (JSON.stringify(actor[field]) !== JSON.stringify(seen.actual?.[0]?.[field])) audit.fail("access", field);
     }
   });

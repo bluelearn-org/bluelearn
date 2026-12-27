@@ -8,6 +8,7 @@ import type { HonoEnv, Route } from "./http";
 import { identity } from "./identity";
 import { personal } from "./personal";
 import { reading } from "./reading";
+import { sharingRoutes } from "./sharing";
 import { openSession } from "./supabase";
 
 // The operations of api/openapi.yaml. These lists say who may ask; the
@@ -18,6 +19,7 @@ const ROUTES: Route[] = [
   ...community,
   ...personal,
   ...reading,
+  ...sharingRoutes,
 ];
 
 const DEFAULT_LIMIT = 8 * 1024;
@@ -40,8 +42,9 @@ const sameOrigin: MiddlewareHandler<HonoEnv> = async (c, next) => {
 
 // The page names the account it shows, so a tab that still shows the previous
 // account cannot write to the next one.
-function admit(who: Route["who"]): MiddlewareHandler<HonoEnv> {
+function admit(rule: Route["who"]): MiddlewareHandler<HonoEnv> {
   return async (c, next) => {
+    const who = typeof rule === "function" ? rule(c) : rule;
     const signedIn = await openSession(c);
     const shown = c.req.header("X-Bluelearn-User") === c.var.reader;
 

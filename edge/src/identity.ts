@@ -22,7 +22,7 @@ const SEND_MS = 2_000;
 // The answers that show whether an address has an account.
 const REGISTERED = ["user_already_exists", "email_exists"];
 
-function address(value: string) {
+export function address(value: string) {
   const email = value.trim();
 
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email))

@@ -62,6 +62,8 @@ const publicAnswer: MiddlewareHandler<HonoEnv> = async (c, next) => {
 const privateAnswer: MiddlewareHandler<HonoEnv> = async (c, next) => {
   await next();
   c.header("Cache-Control", "private, no-store");
+  c.header("X-Robots-Tag", "noindex");
+  c.header("Referrer-Policy", "strict-origin");
 };
 
 const configured: MiddlewareHandler<HonoEnv> = async (c, next) => {
@@ -80,6 +82,22 @@ const configured: MiddlewareHandler<HonoEnv> = async (c, next) => {
   await next();
 };
 
+// The address of a shared map can hold the token of its link. The policy is not
+// "no-referrer", because a browser then sends writes with the origin "null".
+async function openMaps(c: Context<HonoEnv>) {
+  const page = await c.env.ASSETS.fetch(c.req.raw);
+
+  if (c.req.query("share") === undefined && c.req.query("shared") === undefined)
+    return page;
+
+  const answer = new Response(page.body, page);
+
+  answer.headers.set("Cache-Control", "private, no-store");
+  answer.headers.set("X-Robots-Tag", "noindex");
+  answer.headers.set("Referrer-Policy", "strict-origin");
+  return answer;
+}
+
 const app = new Hono<HonoEnv>()
   .use(record)
   .use("/api/*", publicAnswer, configured)
@@ -87,6 +105,8 @@ const app = new Hono<HonoEnv>()
   .use(`${REVISION}/*`, configured)
   .route("/api", catalogue)
   .route("/account", account);
+
+app.on("ALL", ["/maps", "/maps/"], openMaps);
 
 for (const [path, open] of Object.entries(LINKS))
   app.get(path, open).get(`${path}/`, open);

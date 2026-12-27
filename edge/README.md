@@ -69,6 +69,10 @@ Send `X-Bluelearn: 1` on every `/account` request, including reads. Writes also 
 
 The Worker waits up to 15 seconds for headers, or 60 seconds when sending a request body. It does not cut off a response already streaming to the reader. Use `X-Request-Id` to match a failure to its log line.
 
+## Shared maps
+
+`/maps/?share=<token>` opens a map by its link, and `/maps/?shared=<id>` opens one for an invited account. The Worker serves `/maps/` so that these two addresses get `noindex`, `no-store` and a referrer policy that hides the token. `GET /account/shared?share=<token>` is the only sharing route without an account. A wrong, revoked or uninvited request gets 404.
+
 ## Old addresses
 
 Links to the first site and mail that is already sent keep working. [`src/links.ts`](src/links.ts) sends each old address to its page. A link to one revision opens that revision or says that it is unavailable. No static file has one of these paths, so they need no entry in `run_worker_first`.

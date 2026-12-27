@@ -1,6 +1,8 @@
 ---
-import { Link, Plus, X } from "@lucide/astro";
+import { Copy, Link, Plus, X } from "@lucide/astro";
+import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
+import "./desk-share.css";
 
 interface Props {
   editor: boolean;
@@ -41,6 +43,111 @@ const { editor } = Astro.props;
 
 {editor ? (
   <>
+    <template id="desk-share">
+      <dialog class="dp-share" aria-labelledby="dp-share-heading">
+        <form novalidate>
+          <header>
+            <h2 id="dp-share-heading">Share this map</h2>
+            <IconButton data-act="close" aria-label="Close">
+              <X size={18} stroke-width={1.7} aria-hidden="true" />
+            </IconButton>
+          </header>
+          <p class="dp-hint">
+            People can view the last saved version, but not change it. Private
+            notes and drafts are left out.
+          </p>
+          <Notice data-share-status />
+          <button type="button" class="btn" data-share-retry hidden>Try again</button>
+          <div data-share-body hidden>
+            <section aria-labelledby="dp-share-link">
+              <h3 id="dp-share-link">Link</h3>
+              <div data-share-off>
+                <button type="button" class="btn primary" data-share-create>
+                  <Link size={18} stroke-width={1.7} aria-hidden="true" />
+                  Create link
+                </button>
+              </div>
+              <div data-share-on hidden>
+                <div class="dp-share-address">
+                  <label>
+                    Anyone with this link can view
+                    <input type="text" name="address" readonly />
+                  </label>
+                  <button type="button" class="btn primary" data-share-copy>
+                    <Copy size={18} stroke-width={1.7} aria-hidden="true" />
+                    Copy
+                  </button>
+                </div>
+                <div class="dp-share-link-actions">
+                  <button type="button" class="btn" data-share-rotate aria-describedby="dp-share-link-hint">
+                    Replace link
+                  </button>
+                  <button type="button" class="btn dp-remove" data-share-revoke aria-describedby="dp-share-link-hint">
+                    Turn off link
+                  </button>
+                </div>
+                <p class="dp-hint" id="dp-share-link-hint">
+                  Either one stops the current link from working. People you
+                  invited keep access.
+                </p>
+              </div>
+              <Notice data-share-link-notice />
+            </section>
+            <section aria-labelledby="dp-share-people">
+              <h3 id="dp-share-people">People</h3>
+              <label>
+                Name, @username or full email
+                <input
+                  type="search"
+                  name="person"
+                  maxlength="254"
+                  autocapitalize="none"
+                  autocorrect="off"
+                  spellcheck="false"
+                  autocomplete="off"
+                  enterkeyhint="done"
+                  aria-describedby="dp-share-hint"
+                />
+              </label>
+              <p class="dp-hint" id="dp-share-hint" role="status" data-share-hint></p>
+              <button type="submit" class="btn primary" data-share-email hidden></button>
+              <Notice data-share-people-notice />
+              <p class="dp-hint" data-share-empty>No one is invited yet.</p>
+              <ul class="dp-share-invites" aria-label="Invited people" data-share-invites></ul>
+              <template data-share-invite>
+                <li>
+                  <div>
+                    <strong></strong>
+                    <span class="dp-hint"></span>
+                  </div>
+                  <button type="button" class="btn">Remove</button>
+                </li>
+              </template>
+            </section>
+          </div>
+        </form>
+      </dialog>
+    </template>
+    <template id="desk-share-device">
+      <dialog class="dp-share" aria-labelledby="dp-share-heading">
+        <form>
+          <header>
+            <h2 id="dp-share-heading">Sign in to save &amp; share this map</h2>
+            <IconButton data-act="close" aria-label="Close">
+              <X size={18} stroke-width={1.7} aria-hidden="true" />
+            </IconButton>
+          </header>
+          <p>
+            This map is only in this browser. Save a private copy to your
+            account, then open that copy to choose who can view it.
+          </p>
+          <footer>
+            <button type="button" class="btn" data-act="close">Cancel</button>
+            <button type="button" class="btn primary" data-continue autofocus>Sign in</button>
+          </footer>
+        </form>
+      </dialog>
+    </template>
     <template id="desk-account-copy">
       <label>
         Map name

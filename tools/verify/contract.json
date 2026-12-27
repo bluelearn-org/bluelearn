@@ -110,6 +110,8 @@
   "app.vote_notice_states": "8da0aebb545bc2801f68e656e8a3c22cfd9b738732676bf63c387cf1720c992f",
   "app.vote_notice_voters": "b90a9cd0fe8be61b81b01318a2803ad2da4e516a699a9a39f8a714d02874409e",
   "app.boards": "4fe400d3f3a38854f117125e3e710b222eab7761ec6424c58cfa692f82ff5b99",
+  "app.board_share_links": "b0596074a195c33dd1e979f7406491ae62468cbb53da22be274e9af97c3fe2a3",
+  "app.board_invites": "c8091445b220af32e13bd4963a22c749f6718aded4b4548815374f8bf2340ab5",
   "app.saved_places": "d7b77e1c851a2101886f7c64fc4c03c29794d2fe42d978e5052f147de8870788",
   "app.reading_history": "3852e718859e210d4bc5aedbf68c6cbd9505cf4edc64321bc699e78986cd135b",
   "app.reading_preferences": "f371ccaff6da4737ac55236316e87d090095bd2ff7d374a74f5b6f8d98136985",
