@@ -1,4 +1,5 @@
 import { href } from "./shared.js";
+import { takeLanding } from "./src/atlas/landing.js";
 import { setNotice } from "./src/primitives/notice.js";
 import { pages } from "./src/pages.js";
 import { get, load } from "./src/data/api.js";
@@ -170,6 +171,9 @@ async function route(root) {
   active = new AbortController();
   const { signal } = active;
   const { page } = root.dataset;
+  const arrival = takeLanding(root);
+  if (arrival?.landing)
+    signal.addEventListener("abort", () => arrival.landing?.remove(), { once: true });
   const place = returnTo;
   returnTo = undefined;
   const render = screens.get(page);
@@ -191,7 +195,7 @@ async function route(root) {
 
     const source = sourceOf(page, params);
     masthead.renderNavigation({ page, params, id, source });
-    const catalogue = await catalogueFor(page, id, params, signal, source);
+    const catalogue = arrival ?? await catalogueFor(page, id, params, signal, source);
 
     if (signal.aborted) return;
 
@@ -203,6 +207,7 @@ async function route(root) {
       signal,
       source,
       ...catalogue,
+      arrival,
       directions,
       get pathDirection() {
         const value = readLocal("pathDirection");
@@ -232,7 +237,7 @@ async function route(root) {
     ctx.shelf = attachShelf(ctx, () => route(root));
 
     // A Community page shows its text while the library is still on its way.
-    if (page !== "community" && !(await ctx.shelf)) return;
+    if (!arrival && page !== "community" && !(await ctx.shelf)) return;
 
     masthead.renderNavigation(ctx);
     await render(ctx);

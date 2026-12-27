@@ -8,21 +8,18 @@ import { copyFromWorldToMap, readMaps } from "../features/desk-maps.js";
 import { openDraft } from "../features/drafts.js";
 import { passNotice, setNotice } from "../primitives/notice.js";
 import { buildGravityModel } from "./model.js";
+import { readWorld } from "./landing.js";
 import { DEFAULT_PREFS, PREF_OPTIONS, readPrefs, savePrefs } from "./prefs.js";
 import { atlasList, mountAtlasStage } from "./stage.js";
 
 const live = import.meta.env.BLUEPRINT_LIVE;
 
-// The stored map changes only with a release. An open tab keeps the one it
-// read until the next full page load. Copy it before a change.
-let storedWorld;
-
 export async function renderAtlas(ctx) {
   const { root, params, signal } = ctx;
   const routeSlug = params.get("route");
   const [stored, path] = await Promise.all([
-    readWorld(signal),
-    routeSlug && ctx.get(`/objectives/${encodeURIComponent(routeSlug)}`),
+    readWorld(),
+    routeSlug && !ctx.arrival && ctx.get(`/objectives/${encodeURIComponent(routeSlug)}`),
   ]);
 
   if (signal.aborted) return;
@@ -57,15 +54,18 @@ export async function renderAtlas(ctx) {
   if (signal.aborted) return;
 
   let model = buildGravityModel(world, ctx.guides, prefs);
-  const route = path ? routeThrough(model, routeSlug, path) : null;
-  let planetId = model.bodyById.get(params.get("planet"))?.id;
-  let islandId = params.get("island");
-  let selectedSlug = model.guideBySlug.get(node)?.slug;
+  const subject = params.get("subject");
+  const route = path ? routeThrough(model, routeSlug, path)
+    : routeSlug && catalogueRoute(model, ctx.objectives.find(item => item.slug === routeSlug));
+  const destination = subject && subjectPlace(model, subject, ctx);
+  let planetId = destination?.planet ?? model.bodyById.get(params.get("planet"))?.id;
+  let islandId = destination?.island ?? params.get("island");
+  let selectedSlug = destination?.node ?? model.guideBySlug.get(node)?.slug;
   let listMode = params.get("view") === "list";
 
-  if (node && !selectedSlug)
+  if ((node && !selectedSlug) || (subject && !destination))
     passNotice("This item isn’t on the current world map.", "warning");
-  else if (route && !route.slugs.size)
+  else if (routeSlug && !route?.slugs.size)
     passNotice("No guides on this path are on the current world map.", "warning");
 
   if (!planetId && !selectedSlug) selectedSlug = route?.slugs.values().next().value;
@@ -95,6 +95,7 @@ export async function renderAtlas(ctx) {
   document.addEventListener("pointerdown", outside, { signal });
   document.addEventListener("focusin", outside, { signal });
   update();
+  ctx.arrival?.enter?.(shell);
 
   function update() {
     // Follow a selected guide even when gravity moves it between a planet and the belt.
@@ -278,16 +279,53 @@ export async function renderAtlas(ctx) {
   }
 }
 
-async function readWorld(signal) {
-  if (storedWorld) return storedWorld;
+// Home already knows the featured reading order. Do not block the camera on
+// fetching a full revision; a shared route URL still opens the complete path.
+function catalogueRoute(model, objective) {
+  if (!objective) return null;
 
-  const response = await fetch(`/world/${live ? "live" : "seeded"}.json`, { signal });
+  const slugs = new Set();
+  const links = new Set();
+  for (const { slug } of objective.featured_sub_objective ?? []) {
+    if (model.guideBySlug.has(slug)) slugs.add(slug);
+  }
+  for (const slug of slugs) {
+    for (const next of model.guideBySlug.get(slug).leadsTo)
+      if (slugs.has(next)) links.add(`${slug} ${next}`);
+  }
 
-  if (!response.ok)
-    throw new Error(`The map of every guide returned ${response.status}.`);
+  return { slug: objective.slug, title: objective.title, slugs, links };
+}
 
-  storedWorld = await response.json();
-  return storedWorld;
+function subjectPlace(model, subject, ctx) {
+  // A tag can span several planets. Prefer the place with the most matches,
+  // using snapshot order to break ties, then try paths tagged with it.
+  const counts = new Map();
+  let best;
+  let belt;
+  for (const guide of model.guides) {
+    if (guide.requestId || !guide.subjects.some(tag => tag.slug === subject)) continue;
+
+    const body = model.bodyById.get(guide.bodyId);
+    if (!body) {
+      belt ??= guide.slug;
+      continue;
+    }
+
+    const island = body.islands.find(place => place.members.has(guide.slug));
+    const place = island ?? body;
+    const count = (counts.get(place) ?? 0) + 1;
+    counts.set(place, count);
+    if (!best || count > best.count) best = { count, planet: body.id, island: island?.id };
+  }
+  if (best) return best;
+  if (belt) return { node: belt };
+
+  for (const slug of ctx.paths?.[subject] ?? []) {
+    const path = ctx.objectives.find(item => item.slug === slug);
+    const step = path?.featured_sub_objective?.find(item => model.guideBySlug.has(item.slug));
+    if (step) return { node: step.slug };
+  }
 }
 
 function routeThrough(model, slug, { objective, snapshot }) {
@@ -357,7 +395,18 @@ function bindHeading(ctx, shell, route, placement) {
     select.addEventListener("change", () => navigate(href("map", select.value)), { signal });
   }
 
-  return bindMapBookmark(ctx, bookmark, item, placement);
+  const refresh = bindMapBookmark(ctx, bookmark, item, placement);
+  if (!ctx.arrival) return refresh;
+
+  bookmark.disabled = true;
+  ctx.shelf.then((ready) => {
+    if (!ready || signal.aborted) return;
+    bookmark.disabled = false;
+    refresh();
+  });
+  return () => {
+    if (!bookmark.disabled) refresh();
+  };
 }
 
 function bindCopy(shell, signal, route) {

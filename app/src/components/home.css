@@ -1,6 +1,5 @@
 /* The front sheet */
 .landing {
-  --landing-window: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   grid-template-areas:
@@ -20,10 +19,6 @@
   z-index: 1;
   overflow-x: clip;
   overflow-clip-margin: 10px;
-}
-.hero [data-map-error] {
-  width: min(100%, 28rem);
-  margin-top: 16px;
 }
 .hero h1 {
   position: absolute;
@@ -177,96 +172,6 @@
       alternate;
   }
 }
-.map-window {
-  position: absolute;
-  inset: 72px 0 0;
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  border-radius: var(--control-radius);
-}
-.map-window .mp-viewport {
-  --mp-edge: 48px;
-  height: 100%;
-  scrollbar-width: none;
-  mask:
-    linear-gradient(
-      to right,
-      transparent,
-      black var(--mp-edge) calc(100% - var(--mp-edge)),
-      transparent
-    ),
-    linear-gradient(
-      to bottom,
-      transparent,
-      black var(--mp-edge) calc(100% - var(--mp-edge)),
-      transparent
-    );
-  mask-composite: intersect;
-}
-.map-window .mp-viewport:focus-visible {
-  outline: none;
-}
-.map-bar {
-  position: absolute;
-  inset: auto 8px 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-.map-bar > * {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 8px;
-  min-height: 36px;
-  border-radius: 12px;
-  background: var(--paper);
-}
-.map-key {
-  color: var(--muted);
-}
-.map-full {
-  margin-left: auto;
-}
-.map-key i {
-  width: 24px;
-  border-top: 2px dotted var(--accent);
-}
-.map-window:has(> :focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.planet.has-window .map-window {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-}
-.planet.has-window :is(.dots, img) {
-  visibility: hidden;
-  opacity: 0;
-  scale: 0.92;
-}
-.planet.has-window .hero-search {
-  top: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .map-window,
-  .planet :is(.dots, img) {
-    transition:
-      opacity var(--motion-disclosure) var(--motion-ease-out),
-      scale var(--motion-disclosure) var(--motion-ease-out),
-      visibility 0s var(--motion-disclosure);
-  }
-  .planet.has-window .map-window,
-  .planet:not(.has-window) :is(.dots, img) {
-    transition-delay: 0s;
-  }
-  .hero-search {
-    transition: top var(--motion-disclosure) var(--motion-ease-out);
-  }
-}
 @keyframes orbit {
   to {
     rotate: 360deg;
@@ -329,7 +234,6 @@
 }
 @container workspace (max-width: 860px) {
   .landing {
-    --landing-window: 0;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -340,9 +244,6 @@
   }
   .planet {
     width: min(100%, 52svh, 490px);
-  }
-  .map-window .mp-viewport {
-    --mp-edge: 24px;
   }
   .hero-search {
     min-height: 50px;
