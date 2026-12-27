@@ -1,0 +1,184 @@
+---
+import ActionLink from "../primitives/ActionLink.astro";
+import Button from "../primitives/Button.astro";
+import { ChevronDown, Folder, Plus } from "@lucide/astro";
+import DraftEntries from "./DraftEntries.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{wiring ? (
+  <>
+    <DraftEntries wiring />
+  </>
+) : (
+  <>
+    <ActionLink href="/drafts/" data-all-drafts hidden>
+      <Folder size={18} stroke-width={1.7} aria-hidden="true" /> Drafts
+    </ActionLink>
+    <details class="bpw-drafts">
+      <summary class="btn">
+        <Folder size={18} stroke-width={1.7} aria-hidden="true" />
+        <span>Drafts</span>
+        <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+      </summary>
+      <nav class="bpw-picker" aria-label="Drafts on this device"></nav>
+    </details>
+    <Button class="plain bpw-new" aria-label="New draft" title="New draft">
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      <span>New draft</span>
+    </Button>
+    <template class="bpw-picker-content">
+      <a href="/drafts/">
+        <span class="bp-forward">All drafts</span>
+      </a>
+      <div class="bpw-picker-top">On this device only</div>
+      <DraftEntries />
+    </template>
+  </>
+)}
+
+<style>
+  .bpw-picker-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .bpw-drafts {
+    position: relative;
+  }
+  .bpw-drafts summary {
+    list-style: none;
+  }
+  .bpw-drafts summary::-webkit-details-marker {
+    display: none;
+  }
+  .bpw-drafts[open] summary {
+    background: var(--tint);
+    color: var(--accent);
+    border-color: var(--strong);
+  }
+  .bpw-drafts[open] summary :global(svg:last-child) {
+    transform: rotate(180deg);
+  }
+  .bpw-drafts :global(svg:last-child) {
+    width: 14px;
+    color: var(--muted);
+  }
+  .bpw-new {
+    color: var(--accent);
+  }
+  .bpw-picker-top {
+    justify-content: space-between;
+    font-size: var(--meta-size);
+    color: var(--muted);
+  }
+  @container workspace (max-width: 600px) {
+    .bpw-new span {
+      display: none;
+    }
+    .bpw-new {
+      justify-content: center;
+      width: 42px;
+    }
+  }
+  @container workspace (max-width: 500px) {
+    .bpw-drafts summary {
+      width: 42px;
+    }
+    .bpw-drafts summary :global(svg:last-child) {
+      display: none;
+    }
+    .bpw-drafts summary span {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  }
+  @container workspace (max-width: 350px) {
+    .bpw-new,
+    .bpw-drafts summary {
+      width: 36px;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { openDraft, readDrafts } from "../features/drafts.js";
+
+  function mountDrafts(
+    { root, signal, account, draft, save, report },
+    fillDraftLinks,
+  ) {
+    const create = root.querySelector(".bpw-new");
+    const drafts = root.querySelector(".bpw-drafts");
+
+    if (account) {
+      create.remove();
+      drafts.remove();
+      root.querySelector("[data-all-drafts]").hidden = false;
+      return;
+    }
+
+    const picker = drafts.querySelector(".bpw-picker");
+    create.onclick = () => {
+      if (save()) openDraft(report);
+    };
+    const trigger = drafts.querySelector("summary");
+
+    trigger.onclick = (event) => {
+      if (drafts.open) return;
+
+      if (!save()) {
+        event.preventDefault();
+        return;
+      }
+
+      let items;
+
+      try {
+        items = readDrafts();
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error;
+
+        event.preventDefault();
+        report("Could not open local drafts.");
+
+        return;
+      }
+
+      picker.replaceChildren(
+        root.querySelector(".bpw-picker-content").content.cloneNode(true),
+      );
+      fillDraftLinks(picker, items, draft.id);
+    };
+
+    function dismissDrafts(event) {
+      if (!drafts.open) return;
+
+      if (
+        !drafts.contains(event.target) ||
+        (event.type === "click" && event.target.closest("a"))
+      )
+        drafts.open = false;
+    }
+
+    document.addEventListener("click", dismissDrafts, { signal });
+    document.addEventListener("focusin", dismissDrafts, { signal });
+    drafts.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+
+      drafts.open = false;
+      trigger.focus();
+    });
+  }
+
+  provide("WriterDrafts", { mountDrafts });
+</script>

@@ -1,0 +1,130 @@
+---
+import Notice from "../primitives/Notice.astro";
+import CommunityArticle from "./CommunityArticle.astro";
+import DraftShelf from "./DraftShelf.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <DraftShelf data-submissions hidden>
+      <Fragment slot="heading">Verification</Fragment>
+      <Notice tone="error" />
+      <div data-submission-list></div>
+      <template data-submission>
+        <details name="submission">
+          <summary>
+            <strong></strong>
+            <span class="eyebrow"></span>
+          </summary>
+          <p data-feedback hidden></p>
+          <a class="text-link bp-forward" hidden>
+            Edit draft
+          </a>
+          <Notice tone="info" />
+          <CommunityArticle />
+        </details>
+      </template>
+    </DraftShelf>
+  </>
+)}
+
+<style>
+  [data-submissions] {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+  [data-submissions] summary {
+    cursor: pointer;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  [data-submissions] summary span {
+    margin-inline-start: 12px;
+    color: var(--accent);
+  }
+  [data-feedback] {
+    white-space: pre-wrap;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { accountRequest } from "../data/account.js";
+
+  const outcomes = {
+    pending: "Pending",
+    in_review: "In review",
+    approved: "Approved",
+    rejected: "Rejected",
+    changes: "Changes requested",
+  };
+
+  async function showSubmissions(section, options) {
+    const notice = section.querySelector(".notice");
+    const list = section.querySelector("[data-submission-list]");
+    const template = section.querySelector("[data-submission]");
+    const { signal } = options;
+    setNotice(notice, "");
+    let items;
+    try {
+      items = await accountRequest("/submissions", options);
+    } catch (error) {
+      if (signal.aborted) return;
+      section.hidden = false;
+      setNotice(notice, error.message, "error");
+      return;
+    }
+    if (signal.aborted || !items.length) return;
+    section.hidden = false;
+    for (const item of items) {
+      const row = template.content.firstElementChild.cloneNode(true);
+      row.querySelector("strong").textContent = item.title;
+      row.querySelector("summary span").textContent = outcomes[item.status];
+      if (item.note) {
+        const note = row.querySelector("[data-feedback]");
+        note.hidden = false;
+        note.textContent = item.note;
+      }
+      if (item.draft_id) {
+        const edit = row.querySelector("a");
+        edit.href = href("write", "", { account: item.draft_id });
+        edit.hidden = false;
+      }
+      row.ontoggle = async () => {
+        if (!row.open) return;
+        row.ontoggle = null;
+        const status = row.querySelector(".notice");
+        setNotice(status, "Opening submission…", "info");
+        try {
+          const [detail, { renderReviewArticle }] = await Promise.all([
+            accountRequest(`/review/${item.id}`, options),
+            import("../features/review-article.js"),
+          ]);
+          if (signal.aborted) return;
+          const loaded = await renderReviewArticle(
+            row.querySelector("article"),
+            detail,
+            signal,
+          );
+          setNotice(
+            status,
+            loaded ? "" : "Some images could not load.",
+            "error",
+          );
+        } catch (error) {
+          if (!signal.aborted) setNotice(status, error.message, "error");
+        }
+      };
+      list.append(row);
+    }
+  }
+
+  provide("DraftSubmissions", { showSubmissions });
+</script>

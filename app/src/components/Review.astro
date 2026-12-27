@@ -1,0 +1,81 @@
+---
+import ReviewCase from "./ReviewCase.astro";
+import ReviewQueue from "./ReviewQueue.astro";
+---
+
+<ReviewQueue />
+<ReviewCase />
+
+<script type="module">
+  import { register } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { accountRequest, canReview, watchAccount } from "../data/account.js";
+
+  function render(
+    { root, id, guides, signal },
+    { ReviewQueue, ReviewCase, GuidePlacement },
+  ) {
+    let session;
+    let reviewer;
+
+    watchAccount(async (user, error) => {
+      const userId = canReview(user) ? user.id : null;
+      if (userId && userId === reviewer) return;
+      reviewer = userId;
+      session?.abort();
+      const page = ReviewQueue.openQueue();
+      root.replaceChildren(page);
+      const message = page.querySelector("[data-message-board]");
+      if (!userId) {
+        setNotice(
+          message,
+          error?.message ||
+            "Sign in as a verifier or administrator to review guides.",
+        );
+        return;
+      }
+
+      session = new AbortController();
+      const current = AbortSignal.any([signal, session.signal]);
+      if (id && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) {
+        setNotice(message, "Invalid review link.", "error");
+        return;
+      }
+      const path = id ? `/review/${id}` : "/review";
+      const request = (action = "", body) =>
+        accountRequest(path + action, {
+          userId,
+          signal: current,
+          method: body ? "POST" : "GET",
+          body,
+        });
+      setNotice(message, id ? "Opening guide…" : "Loading reviews…");
+      try {
+        const result = await request();
+        if (current.aborted) return;
+        if (id)
+          await ReviewCase.openCase(
+            root,
+            result,
+            guides,
+            request,
+            current,
+            GuidePlacement.mountGuidePlacement,
+          );
+        else ReviewQueue.showQueue(page, result);
+      } catch (error) {
+        if (current.aborted) return;
+        root.replaceChildren(page);
+        setNotice(message, error.message, "error");
+        const back = document.createElement("a");
+        back.className = "text-link";
+        back.href = href("review");
+        back.textContent = id ? "Back to review queue" : "Try again";
+        page.append(back);
+      }
+    }, signal);
+  }
+
+  register("review", render, ["ReviewQueue", "ReviewCase", "GuidePlacement"]);
+</script>

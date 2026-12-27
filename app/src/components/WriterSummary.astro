@@ -1,0 +1,109 @@
+---
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <section class="bpw-overview">
+      <label for="check-summary">Summary</label>
+      <span class="bpw-suggestion" hidden>
+        Suggested from your first paragraph
+      </span>
+      <textarea
+        id="check-summary"
+        class="bpw-summary"
+        rows="3"
+        placeholder="What will readers learn?"
+      ></textarea>
+    </section>
+  </>
+)}
+
+<style>
+  .bpw-summary {
+    min-height: calc(3em + 26px);
+    font: var(--weight-regular) 16px/1.5 var(--sans);
+  }
+  .bpw-overview {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .bpw-overview label {
+    font-size: var(--heading-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.032em;
+  }
+  .bpw-suggestion {
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .bpw-overview textarea {
+    width: 100%;
+    field-sizing: content;
+    resize: vertical;
+    padding: 12px 16px;
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+  }
+  .bpw-overview textarea:focus {
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
+    border-color: var(--accent);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  function firstParagraph(html) {
+    // Template contents stay inert while we read the rendered Markdown.
+    const template = document.createElement("template");
+    template.innerHTML = html;
+
+    for (const block of template.content.children) {
+      if (block.localName !== "p") continue;
+
+      for (const math of block.querySelectorAll(".katex")) math.remove();
+      const text = block.textContent.replace(/\s+/g, " ").trim();
+
+      if (!text) continue;
+      if (text.length <= 500) return text;
+
+      const space = text.lastIndexOf(" ", 500);
+
+      return space > 0 ? text.slice(0, space) : "";
+    }
+
+    return "";
+  }
+
+  // Returns the first paragraph, which also describes the guide's topic.
+  function mountSummary({ root, draft, renderBody, schedule }) {
+    const summary = root.querySelector(".bpw-summary");
+    const hint = root.querySelector(".bpw-suggestion");
+    const paragraph = firstParagraph(renderBody());
+
+    if (draft.summarySuggested ?? !draft.summary) {
+      draft.summary = paragraph;
+      draft.summarySuggested = true;
+    }
+
+    summary.value = draft.summary;
+    hint.hidden = !draft.summarySuggested || !draft.summary;
+    summary.addEventListener("input", () => {
+      draft.summary = summary.value;
+      draft.summarySuggested = false;
+      hint.hidden = true;
+      schedule();
+    });
+
+    return paragraph;
+  }
+
+  provide("WriterSummary", { mountSummary });
+</script>

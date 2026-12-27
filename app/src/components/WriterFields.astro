@@ -1,0 +1,217 @@
+---
+import WriterTools from "./WriterTools.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{wiring ? (
+  <>
+    <WriterTools wiring />
+  </>
+) : (
+  <>
+    <div class="bpw-edit">
+      <label class="bpw-field">
+        Title
+        <textarea
+          class="bpw-title"
+          rows="1"
+          placeholder="Give your guide a title"
+          enterkeyhint="next"
+        ></textarea>
+      </label>
+      <label class="bpw-field">
+        Summary
+        <textarea
+          class="bpw-summary"
+          rows="2"
+          placeholder="What will readers learn?"
+        ></textarea>
+      </label>
+      <div class="bpw-field">
+        <div class="bpw-caption">
+          <label for="guide-body">Guide text</label>
+          <span class="bpw-count"></span>
+        </div>
+        <div class="bpw-manuscript">
+          <WriterTools />
+          <textarea
+            id="guide-body"
+            class="bpw-body prose"
+            rows="10"
+            placeholder="Start with an example…"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </>
+)}
+
+<style>
+  .bpw-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bpw-count {
+    color: var(--muted);
+    font: var(--weight-regular) var(--meta-size)/1.5 var(--sans);
+  }
+  .bpw-edit {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bpw-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    font: var(--weight-medium) 14px/1.5 var(--sans);
+  }
+  .bpw-edit textarea {
+    display: block;
+    field-sizing: content;
+    appearance: none;
+    padding: 12px 16px;
+    width: 100%;
+    resize: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    caret-color: var(--accent);
+    overflow-wrap: anywhere;
+    outline: none;
+  }
+  .bpw-edit :is(.bpw-title, .bpw-summary, .bpw-manuscript) {
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+  }
+  .bpw-edit :is(.bpw-title, .bpw-summary):focus,
+  .bpw-manuscript:has(.bpw-body:focus) {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
+  }
+  .bpw-edit textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.88;
+  }
+  .bpw-edit textarea::selection {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .bpw-title {
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.032em;
+    font-size: var(--heading-size);
+    line-height: 1.3;
+  }
+  .bpw-summary {
+    min-height: calc(3em + 26px);
+    font: var(--weight-regular) 16px/1.5 var(--sans);
+  }
+  .bpw-body {
+    min-height: max(14em, 46svh);
+    tab-size: 2;
+  }
+  @container workspace (max-width: 600px) {
+    .bpw-edit {
+      gap: 14px;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  // The link keeps the cited edition and its own credit.
+  function cite(field, { item, url }) {
+    const { selectionStart: start, selectionEnd: end } = field;
+    const label = `${item.title} — ${item.author}`.replace(/[\\[\]]/g, "\\$&");
+
+    field.focus({ preventScroll: true });
+    field.setRangeText(`[${label}](${url})`, start, end, "end");
+  }
+
+  function mountFields({ root, signal, draft }, onChange) {
+    const edit = root.querySelector(".bpw-edit");
+    const title = edit.querySelector(".bpw-title");
+    const summary = edit.querySelector(".bpw-summary");
+    const body = edit.querySelector(".bpw-body");
+    const words = edit.querySelector(".bpw-count");
+    title.value = draft.title;
+    summary.value = draft.summary;
+    body.value = draft.body;
+    const fit = CSS.supports("field-sizing: content")
+      ? null
+      : (field) => {
+          field.style.height = "auto";
+          field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
+        };
+
+    if (fit) {
+      let width;
+      const observer = new ResizeObserver(([entry]) => {
+        if (!entry.contentRect.width || width === entry.contentRect.width)
+          return;
+
+        width = entry.contentRect.width;
+        fit(title);
+        fit(summary);
+        fit(body);
+      });
+      observer.observe(edit);
+      signal.addEventListener("abort", () => observer.disconnect(), {
+        once: true,
+      });
+    }
+
+    function countWords() {
+      const count = draft.body.match(/\S+/g)?.length || 0;
+      words.textContent = `${count} ${count === 1 ? "word" : "words"}`;
+    }
+
+    function changed(event) {
+      const field = event?.target || body;
+      fit?.(field);
+      draft.title = title.value;
+      draft.summary = summary.value;
+      draft.body = body.value;
+
+      if (field === summary) draft.summarySuggested = false;
+
+      onChange();
+    }
+
+    edit.addEventListener("input", changed);
+    title.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+
+      event.preventDefault();
+      summary.focus();
+    });
+
+    return {
+      body,
+      changed,
+      countWords,
+      cite(hit) {
+        cite(body, hit);
+        changed();
+      },
+      insert(text, start, end) {
+        body.focus();
+        body.setRangeText(text, start, end, "end");
+        changed();
+      },
+      show(visible) {
+        edit.hidden = !visible;
+      },
+    };
+  }
+
+  provide("WriterFields", { mountFields });
+</script>

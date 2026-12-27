@@ -1,50 +1,183 @@
 ---
 import ActionLink from "../primitives/ActionLink.astro";
 import Button from "../primitives/Button.astro";
-import { CloudUpload } from "@lucide/astro";
 import Notice from "../primitives/Notice.astro";
+import { CloudUpload } from "@lucide/astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
 ---
 
-<div class="bpw-storage">
-  <span class="bpw-status" role="status"></span>
-  <Button data-account-save>
-    <CloudUpload size={17} aria-hidden="true" />
-    <span>Save to my account</span>
-  </Button>
-  <slot />
-</div>
-<Notice data-account-copy hidden>
-  <div slot="action" class="bpw-copy-actions">
-    <Button class="plain" data-cancel-copy hidden>
-      Cancel
-    </Button>
-    <Button class="primary" data-confirm-copy hidden>
-      Save a copy
-    </Button>
-    <a class="btn" hidden>
-      Open account copy
-    </a>
-  </div>
-</Notice>
-<template class="bpw-gate">
-  <div class="boot">
-    <h1>Account draft</h1>
-    <Notice>
+{!wiring && (
+  <>
+    <div class="bpw-storage">
+      <span class="bpw-status" role="status"></span>
+      <Button data-account-save>
+        <CloudUpload size={17} aria-hidden="true" />
+        <span>Save to my account</span>
+      </Button>
+      <slot />
+    </div>
+    <Notice data-account-copy hidden>
       <div slot="action" class="bpw-copy-actions">
-        <Button class="primary" hidden />
-        <ActionLink href="/drafts/">Open drafts</ActionLink>
+        <Button class="plain" data-cancel-copy hidden>
+          Cancel
+        </Button>
+        <Button class="primary" data-confirm-copy hidden>
+          Save a copy
+        </Button>
+        <a class="btn" hidden>
+          Open account copy
+        </a>
       </div>
     </Notice>
-  </div>
-</template>
-<Notice data-draft-message tone="warning" />
-<template class="bpw-conflict">
-  Edited in another tab. Keeping a separate copy here.{" "}
-  <a class="text-link">
-    <span class="bp-forward">View other version</span>
-  </a>
-</template>
-<Notice data-unsaved tone="error" hidden>
-  Not saved. Export before leaving.
-  <Button slot="action">Retry save</Button>
-</Notice>
+    <template class="bpw-gate">
+      <div class="boot">
+        <h1>Account draft</h1>
+        <Notice>
+          <div slot="action" class="bpw-copy-actions">
+            <Button class="primary" hidden />
+            <ActionLink href="/drafts/">Open drafts</ActionLink>
+          </div>
+        </Notice>
+      </div>
+    </template>
+    <Notice data-draft-message tone="warning" />
+    <template class="bpw-conflict">
+      Edited in another tab. Keeping a separate copy here.{" "}
+      <a class="text-link">
+        <span class="bp-forward">View other version</span>
+      </a>
+    </template>
+    <Notice data-unsaved tone="error" hidden>
+      Not saved. Export before leaving.
+      <Button slot="action">Retry save</Button>
+    </Notice>
+  </>
+)}
+
+<style>
+  .bpw-storage,
+  .bpw-copy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .bpw-storage {
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .bpw-storage .btn {
+    color: var(--accent);
+  }
+  :global(.bpw-top) .bpw-storage {
+    justify-content: flex-start;
+  }
+  :global(.bpw-top) [data-account-save] {
+    padding-inline: var(--space-2);
+    border-color: transparent;
+  }
+  [data-account-copy],
+  [data-draft-message],
+  [data-unsaved] {
+    margin-bottom: 12px;
+  }
+  .bpw-status {
+    color: var(--muted);
+    font: var(--weight-regular) var(--meta-size)/1.5 var(--sans);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { draftId, draftKey } from "../features/drafts.js";
+  import { referencedImages } from "../features/draftImages.js";
+
+  // Saves a draft in this browser. `previous` is the stored text this tab last
+  // read or wrote, or null for a new draft.
+  function deviceAutosave(root, draft, images, { previous, dirty, onNewId }) {
+    const status = root.querySelector(".bpw-status");
+    const warning = root.querySelector("[data-unsaved]");
+    const message = root.querySelector("[data-draft-message]");
+    const conflictTemplate = root.querySelector(".bpw-conflict");
+    warning.querySelector("button").onclick = save;
+    status.textContent = previous
+      ? "Saved on this device"
+      : "On this device only";
+
+    function save() {
+      if (!dirty) return true;
+
+      try {
+        // A stale tab must never replace a newer edition, even on pagehide.
+        const current = localStorage.getItem(draftKey(draft.id));
+
+        if (current !== previous) {
+          const otherId = draft.id;
+          draft.id = draftId();
+          previous = null;
+
+          if (current) {
+            const conflict = conflictTemplate.content.cloneNode(true);
+
+            conflict.querySelector("a").href = href("write", otherId);
+            setNotice(message, conflict, "warning");
+          } else {
+            setNotice(
+              message,
+              "Removed in another tab. Keeping a separate copy here.",
+              "warning",
+            );
+          }
+        }
+
+        draft.updated = Date.now();
+        draft.images = referencedImages(draft.body, images);
+        const record = JSON.stringify(draft);
+        localStorage.setItem(draftKey(draft.id), record);
+
+        if (!previous) {
+          onNewId();
+        }
+
+        previous = record;
+        dirty = false;
+        warning.hidden = true;
+        status.textContent = "Saved on this device";
+
+        return true;
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error;
+
+        warning.hidden = false;
+        status.textContent = "Not saved";
+
+        return false;
+      }
+    }
+
+    return {
+      save,
+      isNew: () => !previous,
+      commit() {
+        dirty = true;
+        return save();
+      },
+      touch() {
+        dirty = true;
+        status.textContent = "Saving locally…";
+      },
+      retry() {
+        dirty ||= !previous;
+        return save();
+      },
+    };
+  }
+
+  provide("WriterNotices", { deviceAutosave });
+</script>

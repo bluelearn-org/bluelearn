@@ -1,10 +1,12 @@
 ---
 import Button from "../primitives/Button.astro";
-import { HardDrive, Plus, User } from "@lucide/astro";
-import DraftEntries from "./DraftEntries.astro";
-import CommunityArticle from "./CommunityArticle.astro";
-import PageHeading from "./PageHeading.astro";
 import Notice from "../primitives/Notice.astro";
+import { Plus } from "@lucide/astro";
+import AccountDrafts from "./AccountDrafts.astro";
+import DeviceDrafts from "./DeviceDrafts.astro";
+import DraftEntries from "./DraftEntries.astro";
+import DraftSubmissions from "./DraftSubmissions.astro";
+import PageHeading from "./PageHeading.astro";
 ---
 
 <template id="drafts-template">
@@ -20,89 +22,33 @@ import Notice from "../primitives/Notice.astro";
     </header>
     <Notice data-new-draft-error tone="error" />
     <div class="draft-shelves">
-      <section>
-        <h2 id="device-heading">
-          <HardDrive size={20} aria-hidden="true" /> On this device
-        </h2>
-        <Notice data-device-notice tone="error" />
-        <nav
-          class="bpw-picker bpw-index"
-          aria-labelledby="device-heading"
-          data-device-drafts
-        >
-          <DraftEntries removable />
-        </nav>
-      </section>
-      <section data-account-drafts>
-        <h2 id="account-heading">
-          <User size={20} aria-hidden="true" />
-          <span>My account</span>
-        </h2>
-        <Notice tone="error" />
-        <p role="status">Checking your account…</p>
-        <Button hidden>Sign in</Button>
-        <nav
-          class="bpw-picker bpw-index"
-          aria-labelledby="account-heading"
-          hidden
-        >
-          <DraftEntries />
-        </nav>
-        <Button class="plain" data-manage hidden>
-          Select drafts
-        </Button>
-        <form data-delete-drafts hidden>
-          <fieldset>
-            <legend>Select up to 100 account drafts to delete</legend>
-            <div data-choices></div>
-            <Button type="submit" disabled>
-              Delete selected
-            </Button>
-            <Button class="plain" data-cancel>
-              Cancel
-            </Button>
-          </fieldset>
-        </form>
-      </section>
-      <section data-submissions hidden>
-        <h2>Verification</h2>
-        <Notice tone="error" />
-        <div data-submission-list></div>
-        <template data-submission>
-          <details name="submission">
-            <summary>
-              <strong></strong>
-              <span class="eyebrow"></span>
-            </summary>
-            <p data-feedback hidden></p>
-            <a class="text-link bp-forward" hidden>
-              Edit draft
-            </a>
-            <Notice tone="info" />
-            <CommunityArticle />
-          </details>
-        </template>
-      </section>
+      <DeviceDrafts />
+      <AccountDrafts />
+      <DraftSubmissions />
     </div>
   </div>
 </template>
+{/* Astro scripts inside the template are inert. Mount the controllers without repeating the markup. */}
+<DraftEntries wiring />
+<DeviceDrafts wiring />
+<AccountDrafts wiring />
+<DraftSubmissions wiring />
 
 <style>
-  [data-submissions] {
-    grid-column: 1 / -1;
-    overflow-wrap: anywhere;
+  [data-new-draft-error] {
+    margin: 0 var(--pad) 12px;
   }
-  [data-submissions] summary {
-    cursor: pointer;
-    padding-block: 12px;
-    border-bottom: 1px solid var(--rule);
+  .draft-shelves :global(.bpw-index) {
+    --bpw-edge: 0px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    column-gap: var(--section-gap);
+    padding: 0 var(--pad) var(--section-gap);
   }
-  [data-submissions] summary span {
-    margin-inline-start: 12px;
-    color: var(--accent);
-  }
-  [data-feedback] {
-    white-space: pre-wrap;
+  .draft-shelves :global(.bpw-index p) {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--item-size);
   }
   .draft-shelves {
     display: grid;
@@ -110,20 +56,7 @@ import Notice from "../primitives/Notice.astro";
     gap: var(--section-gap);
     padding: 0 var(--pad) var(--section-gap);
   }
-  section {
-    border-top: 1px solid var(--rule);
-    min-width: 0;
-  }
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-block: 20px;
-  }
-  h2 :global(svg) {
-    color: var(--accent);
-  }
-  .draft-shelves .bpw-index {
+  .draft-shelves :global(.bpw-index) {
     position: static;
     width: auto;
     max-height: none;
@@ -132,40 +65,40 @@ import Notice from "../primitives/Notice.astro";
     border: none;
     box-shadow: none;
   }
-  .draft-shelves [data-device-drafts] {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--space-2);
-  }
-  .draft-shelves :global(.notice:not([hidden])) + p {
-    margin-top: 12px;
-  }
-  [role="status"] {
-    color: var(--muted);
-    font-size: var(--item-size);
-  }
-  section button {
-    margin-top: 12px;
-  }
-  fieldset {
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-  [data-choices] :global(label) {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding-block: 10px;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-  }
-  [data-choices] :global(input) {
-    accent-color: var(--accent);
-  }
   @container workspace (max-width: 680px) {
     .draft-shelves {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
+
+<script type="module">
+  import { register } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { openDraft } from "../features/drafts.js";
+
+  function draftIndex(
+    ctx,
+    { DraftEntries, DeviceDrafts, AccountDrafts, DraftSubmissions },
+  ) {
+    ctx.root.replaceChildren(
+      document.getElementById("drafts-template").content.cloneNode(true),
+    );
+    const error = ctx.root.querySelector("[data-new-draft-error]");
+
+    ctx.root.querySelector("[data-new-draft]").onclick = () =>
+      openDraft((text) => setNotice(error, text));
+    DeviceDrafts.mountDeviceDrafts(ctx, DraftEntries.fillDraftLinks);
+    AccountDrafts.mountAccountDrafts(ctx, {
+      ...DraftEntries,
+      ...DraftSubmissions,
+    });
+  }
+
+  register("drafts", draftIndex, [
+    "DraftEntries",
+    "DeviceDrafts",
+    "AccountDrafts",
+    "DraftSubmissions",
+  ]);
+</script>

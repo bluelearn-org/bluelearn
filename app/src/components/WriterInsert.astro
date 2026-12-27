@@ -1,50 +1,306 @@
 ---
 import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
 ---
 
-<dialog class="bpw-insert" aria-labelledby="bpw-insert-title">
-  <form method="dialog" novalidate>
-    <h2 id="bpw-insert-title">Insert link</h2>
-    <div data-insert-fields="link">
-      <label>
-        <span>Link text</span>
-        <input name="text" type="text" />
-      </label>
-      <label>
-        <span>Web address</span>
-        <input
-          name="url"
-          type="url"
-          placeholder="https://"
-          aria-describedby="bpw-insert-error"
-          required
-        />
-      </label>
-    </div>
-    <div data-insert-fields="image" hidden>
-      <label>
-        <span>Image file</span>
-        <input
-          name="file"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          aria-describedby="bpw-insert-local bpw-insert-error"
-          required
-        />
-      </label>
-      <label>
-        <span>Alt text</span>
-        <input name="alt" type="text" />
-      </label>
-      <p id="bpw-insert-local">Images are saved on this device only.</p>
-    </div>
-    <Notice id="bpw-insert-error" tone="error" />
-    <footer>
-      <Button>Cancel</Button>
-      <Button class="primary" type="submit">
-        Insert link
-      </Button>
-    </footer>
-  </form>
-</dialog>
+{!wiring && (
+  <>
+    <dialog class="bpw-insert" aria-labelledby="bpw-insert-title">
+      <form method="dialog" novalidate>
+        <h2 id="bpw-insert-title">Insert link</h2>
+        <div data-insert-fields="link">
+          <label>
+            <span>Link text</span>
+            <input name="text" type="text" />
+          </label>
+          <label>
+            <span>Web address</span>
+            <input
+              name="url"
+              type="url"
+              placeholder="https://"
+              aria-describedby="bpw-insert-error"
+              required
+            />
+          </label>
+        </div>
+        <div data-insert-fields="image" hidden>
+          <label>
+            <span>Image file</span>
+            <input
+              name="file"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              aria-describedby="bpw-insert-local bpw-insert-error"
+              required
+            />
+          </label>
+          <label>
+            <span>Alt text</span>
+            <input name="alt" type="text" />
+          </label>
+          <p id="bpw-insert-local">Images are saved on this device only.</p>
+        </div>
+        <Notice id="bpw-insert-error" tone="error" />
+        <footer>
+          <Button>Cancel</Button>
+          <Button class="primary" type="submit">
+            Insert link
+          </Button>
+        </footer>
+      </form>
+    </dialog>
+  </>
+)}
+
+<style>
+  .bpw-insert input {
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+  }
+  .bpw-insert input:focus {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
+  }
+  .bpw-insert::backdrop {
+    background: var(--veil);
+  }
+  .bpw-insert {
+    width: min(420px, 92vw);
+    max-height: 90dvh;
+    padding: 24px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--panel-radius);
+  }
+  .bpw-insert form,
+  .bpw-insert [data-insert-fields],
+  .bpw-insert label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .bpw-insert label {
+    gap: 6px;
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+  }
+  .bpw-insert input {
+    width: 100%;
+    padding: 10px 12px;
+    font: var(--weight-regular) 16px/1.5 var(--sans);
+  }
+  .bpw-insert input::file-selector-button {
+    margin-right: 10px;
+    border: none;
+    padding: 6px 10px;
+    background: var(--tint);
+    color: var(--accent);
+    border-radius: var(--control-radius);
+    cursor: pointer;
+  }
+  .bpw-insert p {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .bpw-insert footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { prepareImage } from "../features/draftImages.js";
+
+  const escapeLabel = (text) => text.replace(/[\\\[\]*_`&<>~$|]/g, "\\$&");
+  function linkDestination(address) {
+    if (!/^https?:\/\/[^/\\\s]/i.test(address)) return;
+
+    let url;
+    try {
+      url = new URL(address);
+    } catch {
+      return;
+    }
+
+    // Angle delimiters keep parentheses literal; protect backslashes and entities.
+    return `<${url.href.replace(/[\\&]/g, (char) => (char === "&" ? "&amp;" : "\\\\"))}>`;
+  }
+  function mountInsert({ root, signal, account }, body, insert) {
+    const dialog = root.querySelector(".bpw-insert");
+
+    if (account)
+      dialog.querySelector("#bpw-insert-local").textContent =
+        "Images are saved with this account draft.";
+
+    const form = dialog.querySelector("form");
+    const [linkFields, imageFields] = form.querySelectorAll(
+      "[data-insert-fields]",
+    );
+    const title = form.querySelector("h2");
+    const text = form.elements.namedItem("text");
+    const url = form.elements.namedItem("url");
+    const file = form.elements.namedItem("file");
+    const alt = form.elements.namedItem("alt");
+    const error = form.querySelector('[role="alert"]');
+    const cancel = form.querySelector('[type="button"]');
+    const submit = form.querySelector('[type="submit"]');
+    const options = { signal };
+    let active;
+
+    function clearError() {
+      setNotice(error, "");
+      url.removeAttribute("aria-invalid");
+      file.removeAttribute("aria-invalid");
+    }
+
+    function showError(field, message) {
+      field.setAttribute("aria-invalid", "true");
+      field.focus();
+      setNotice(error, message);
+    }
+
+    function close(restore = false) {
+      if (!active) return;
+
+      const { start, end, direction } = active;
+      active = null;
+      if (dialog.open) dialog.close();
+      file.value = "";
+
+      if (restore) {
+        body.focus({ preventScroll: true });
+        body.setSelectionRange(start, end, direction);
+      }
+    }
+
+    function setPreparing(preparing) {
+      file.disabled = submit.disabled = preparing;
+      submit.textContent = preparing ? "Preparing…" : title.textContent;
+    }
+
+    cancel.addEventListener("click", () => close(true), options);
+    dialog.addEventListener(
+      "cancel",
+      (event) => {
+        event.preventDefault();
+        close(true);
+      },
+      options,
+    );
+    dialog.addEventListener(
+      "close",
+      () => {
+        if (!dialog.open) close(true);
+      },
+      options,
+    );
+    dialog.addEventListener(
+      "keydown",
+      (event) => event.stopPropagation(),
+      options,
+    );
+    form.addEventListener(
+      "input",
+      (event) => {
+        event.stopPropagation();
+
+        if (event.target === url || event.target === file) clearError();
+      },
+      options,
+    );
+    signal.addEventListener("abort", () => close(), { once: true });
+
+    form.addEventListener(
+      "submit",
+      async (event) => {
+        event.preventDefault();
+
+        if (!active || !dialog.open || submit.disabled) return;
+
+        const session = active;
+        const { kind, start, end } = session;
+        clearError();
+        let markdown;
+        let image;
+
+        if (kind === "link") {
+          const address = url.value.trim();
+          const destination = linkDestination(address);
+
+          if (!destination)
+            return showError(
+              url,
+              "Enter an absolute http:// or https:// address.",
+            );
+
+          markdown = `[${escapeLabel(text.value.trim() || address)}](${destination})`;
+        } else {
+          const chosen = file.files[0];
+
+          if (!chosen)
+            return showError(file, "Choose a PNG, JPEG, or WebP image.");
+
+          setPreparing(true);
+
+          try {
+            image = await prepareImage(chosen);
+          } catch (failure) {
+            if (active !== session || !dialog.open) return;
+
+            setPreparing(false);
+            showError(file, failure.message);
+
+            return;
+          }
+
+          if (active !== session || !dialog.open) return;
+
+          markdown = `![${escapeLabel(alt.value.trim())}][${image.id}]`;
+        }
+
+        // The editor can receive focus again only after the modal closes.
+        close();
+        insert(markdown, start, end, image);
+      },
+      options,
+    );
+
+    return function open(kind) {
+      if (signal.aborted || dialog.open) return;
+
+      const {
+        selectionStart: start,
+        selectionEnd: end,
+        selectionDirection: direction,
+      } = body;
+      active = { kind, start, end, direction };
+      const link = kind === "link";
+      form.reset();
+      clearError();
+      linkFields.hidden = !link;
+      imageFields.hidden = link;
+      url.autofocus = link;
+      file.autofocus = !link;
+      title.textContent = link ? "Insert link" : "Insert image";
+      setPreparing(false);
+
+      if (link) text.value = body.value.slice(start, end).replace(/\n/g, " ");
+
+      dialog.showModal();
+    };
+  }
+
+  provide("WriterInsert", { mountInsert });
+</script>

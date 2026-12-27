@@ -1,194 +1,49 @@
 ---
 import Button from "../primitives/Button.astro";
-import { ArrowLeft, Download, Eye, ListChecks } from "@lucide/astro";
 import Notice from "../primitives/Notice.astro";
-import WriterNotices from "./WriterNotices.astro";
-import WriterPreview from "./WriterPreview.astro";
-import PageHeading from "./PageHeading.astro";
-import WritingGuidelines from "./WritingGuidelines.astro";
-import ReviewTopics from "./ReviewTopics.astro";
-import GuidePlacement from "./GuidePlacement.astro";
-import DraftMap from "./DraftMap.astro";
-import CommunityArticle from "./CommunityArticle.astro";
-import EditionChange from "./EditionChange.astro";
-import EditionComparison from "./EditionComparison.astro";
 
-const verified =
-  "A verifier reviews this edition before it becomes public. Follow its progress in Drafts.";
-const community =
-  "Anyone can read this edition immediately. It won’t go to a verifier.";
+interface Props {
+  wiring?: boolean;
+  verified?: string;
+  community?: string;
+}
+const { wiring, verified, community } = Astro.props;
 ---
 
-<template id="check-template">
-  <div class="bpw bpw-review">
-    <header class="page-head bpw-actions">
-      <Button class="plain bpw-back">
-        <ArrowLeft size={18} aria-hidden="true" />
-        Back to writing
-      </Button>
-      <Button
-        class="plain bpw-export"
-        aria-label="Export this guide as Markdown"
-        title="Download the guide and its images as Markdown (.md)"
-      >
-        <Download size={18} aria-hidden="true" />
-        <span>Export</span>
-      </Button>
-      <Button class="bpw-toggle">
-        <Eye size={18} aria-hidden="true" />
-        <ListChecks size={18} aria-hidden="true" />
-        <span>Preview</span>
-      </Button>
-    </header>
-    <WriterNotices />
-    <div class="bpw-check">
-      <header class="bpw-review-title">
-        <PageHeading page="check">
-          <div class="eyebrow">Check your guide</div>
-          <h1></h1>
-        </PageHeading>
-      </header>
-      <div class="bpw-review-columns">
-        <div class="bpw-review-main">
-          <section class="bpw-overview">
-            <label for="check-summary">Summary</label>
-            <span class="bpw-suggestion" hidden>
-              Suggested from your first paragraph
-            </span>
-            <textarea
-              id="check-summary"
-              class="bpw-summary"
-              rows="3"
-              placeholder="What will readers learn?"
-            ></textarea>
-          </section>
-          <ReviewTopics />
-          <DraftMap />
+{!wiring && (
+  <>
+    <section class="community-publish">
+      <p class="bpw-private" data-device-only>
+        Save to your account, then open that copy to submit or publish.
+      </p>
+      <div data-publication hidden>
+        <p>Choose a preview before you confirm.</p>
+        <div class="publication-lane">
+          <Button class="primary" data-verification-preview>
+            Submit for Verification
+          </Button>
+          <p>{verified}</p>
         </div>
-        <aside class="bpw-review-side">
-          <section class="bpw-placement" hidden>
-            <h2 id="placement-label">Path placement</h2>
-            <p class="bpw-reason"></p>
-            <Notice data-placement-warning tone="warning" />
-            <select aria-labelledby="placement-label">
-              <option value="alone">Stand alone</option>
-              <option value="beside">Beside another guide</option>
-              <option value="between">Between two guides</option>
-            </select>
-            <label hidden>
-              <span>Beside</span>
-              <select></select>
-            </label>
-            <label hidden>
-              After yours<select></select>
-            </label>
-            <div class="bpw-plan" aria-live="polite">
-              <div></div>
-              <strong></strong>
-              <div></div>
-            </div>
-          </section>
-          <WritingGuidelines />
-          <section class="community-publish">
-            <p class="bpw-private" data-device-only>
-              Save to your account, then open that copy to submit or publish.
-            </p>
-            <div data-publication hidden>
-              <p>Choose a preview before you confirm.</p>
-              <div class="publication-lane">
-                <Button class="primary" data-verification-preview>
-                  Submit for Verification
-                </Button>
-                <p>{verified}</p>
-              </div>
-              <div class="publication-lane">
-                <Button class="primary" data-public-preview>
-                  Publish to Community
-                </Button>
-                <p>{community}</p>
-              </div>
-              <Notice data-preview-error tone="error" />
-              <a class="text-link" data-published hidden>
-                Read published edition
-              </a>
-            </div>
-          </section>
-        </aside>
+        <div class="publication-lane">
+          <Button class="primary" data-public-preview>
+            Publish to Community
+          </Button>
+          <p>{community}</p>
+        </div>
+        <Notice data-preview-error tone="error" />
+        <a class="text-link" data-published hidden>
+          Read published edition
+        </a>
       </div>
-    </div>
-    <WriterPreview />
-    <div class="community-sheet" data-disclosure hidden>
-      <header class="community-row">
-        <Button class="plain" data-close-public>
-          <ArrowLeft size={18} aria-hidden="true" /> Back to draft
-        </Button>
-        <strong data-preview-title>Publication preview</strong>
-        <a class="text-link" data-previous-edition hidden></a>
-      </header>
-      <Notice data-moved tone="warning" />
-      <CommunityArticle>
-        <EditionComparison />
-      </CommunityArticle>
-      <section class="community-decision">
-        <details data-reference-list hidden>
-          <summary data-reference-count></summary>
-          <ul data-references></ul>
-        </details>
-        <p data-answer hidden>
-          Also answers <a class="text-link"></a> when published.
-        </p>
-        <form data-confirm-public>
-          <fieldset data-verification hidden disabled>
-            <legend>Submit for Verification</legend>
-            <p>{verified}</p>
-            <p>
-              Optional: suggest where this fits in the Verified map (verifiers
-              can adjust it).
-            </p>
-            <GuidePlacement />
-            <p>Open the Quick Guidelines and agree at the end.</p>
-            <WritingGuidelines>
-              <label>
-                <input type="checkbox" data-standards required />
-                I’ve read the Quick Guidelines and agree to follow them.
-              </label>
-            </WritingGuidelines>
-          </fieldset>
-          <p data-community-only>{community}</p>
-          <p id="publication-scope">
-            Once published, your byline and this edition stay public even if you
-            republish or delete the draft. Notes and maps stay private.
-          </p>
-          <p data-revision-warning hidden>
-            This edition won’t replace the official guide or inherit
-            verification.
-          </p>
-          <label>
-            <input
-              type="checkbox"
-              required
-              data-permission
-              aria-describedby="publication-scope"
-            />
-            I have permission to publish under the terms of service, and this
-            edition is suitable for all ages.
-          </label>
-          <div class="community-row">
-            <Button class="plain" data-close-public>
-              Cancel
-            </Button>
-            <Button class="primary" type="submit" disabled>
-              Publish to Community
-            </Button>
-          </div>
-        </form>
-        <Notice data-publish-error tone="error" />
-      </section>
-    </div>
-  </div>
-</template>
+    </section>
+  </>
+)}
 
 <style>
+  .bpw-private {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
   .publication-lane .btn {
     width: 100%;
     min-height: 44px;
@@ -199,31 +54,76 @@ const community =
     margin-top: 8px;
     font-size: var(--meta-size);
   }
-  [data-verification] {
-    border: 0;
-    min-width: 0;
-    padding: 0;
-  }
-  [data-verification] legend {
-    font-size: var(--heading-size);
-    font-weight: var(--weight-medium);
-  }
-  [data-verification] > :not(legend),
-  [data-verification] label {
-    margin-top: 12px;
-  }
 </style>
-<EditionChange />
-<template id="check-missing">
-  <div class="boot">
-    <PageHeading page="check">
-      <h1>Draft unavailable</h1>
-    </PageHeading>
-    <Notice tone="error">
-      Open a draft from this browser to review it.
-      <a slot="action" class="btn" href="/drafts/">
-        Open drafts
-      </a>
-    </Notice>
-  </div>
-</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { expectEdition } from "../data/api.js";
+  import { editionLink } from "../features/editions.js";
+
+  // `mountDisclosure` is the public preview that asks for consent.
+  function mountPublication(
+    ctx,
+    session,
+    { mountDisclosure, mountGuidePlacement },
+  ) {
+    const { root, draft, signal } = session;
+    const offer = root.querySelector("[data-publication]");
+    const verify = offer.querySelector("[data-verification-preview]");
+    const community = offer.querySelector("[data-public-preview]");
+    const warning = offer.querySelector("[data-preview-error]");
+    const published = offer.querySelector("[data-published]");
+    offer.hidden = false;
+
+    function showPublished(edition, verifying) {
+      // The answer to an earlier publication can be lost on its way here.
+      expectEdition(edition);
+      published.href = editionLink(edition);
+      published.hidden = false;
+      setNotice(
+        warning,
+        verifying
+          ? "This version is public. Edit the draft before submitting a new version for verification."
+          : "This saved version is already public.",
+        "info",
+      );
+      published.focus();
+    }
+
+    const disclosure = mountDisclosure(ctx, session, {
+      report: (text) => setNotice(warning, text, "error"),
+      showPublished,
+      mountGuidePlacement,
+    });
+
+    verify.onclick = community.onclick = async (event) => {
+      const opener = event.currentTarget;
+      published.hidden = true;
+      if (!draft.title.trim() || !draft.body.trim()) {
+        setNotice(
+          warning,
+          "Return to writing and add a title and guide text before publishing.",
+          "error",
+        );
+        return;
+      }
+      verify.disabled = community.disabled = true;
+      const toggle = root.querySelector(".bpw-toggle");
+      toggle.disabled = true;
+      setNotice(warning, "Preparing preview…", "info");
+
+      try {
+        if (await disclosure.prepare(opener, opener === verify))
+          setNotice(warning, "");
+      } catch (failure) {
+        if (!signal.aborted)
+          setNotice(warning, disclosure.explain(failure), "error");
+      } finally {
+        verify.disabled = community.disabled = toggle.disabled = false;
+      }
+    };
+  }
+
+  provide("WriterPublication", { mountPublication });
+</script>

@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"section"> & { labelId?: string };
+const { labelId, ...attrs } = Astro.props;
+---
+
+<section {...attrs}>
+  <h2 id={labelId}>
+    <slot name="heading" />
+  </h2>
+  <slot />
+</section>
+
+<style>
+  section {
+    border-top: 1px solid var(--rule);
+    min-width: 0;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-block: 20px;
+  }
+  h2 :global(svg) {
+    color: var(--accent);
+  }
+</style>

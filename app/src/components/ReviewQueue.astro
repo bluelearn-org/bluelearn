@@ -1,0 +1,84 @@
+---
+import Notice from "../primitives/Notice.astro";
+import PageHeading from "./PageHeading.astro";
+---
+
+<template id="review-queue">
+  <div class="community-page community-sheet">
+    <PageHeading page="guide">
+      <h1>Review guides</h1>
+    </PageHeading>
+    <Notice data-message-board />
+    <div data-queue hidden>
+      <h2>Assigned to me</h2>
+      <div data-assigned></div>
+      <h2>Pending</h2>
+      <div data-pending></div>
+      <section data-other hidden>
+        <h2>In review</h2>
+        <div data-taken></div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<template id="review-entry">
+  <article class="community-guide">
+    <h3>
+      <a class="bp-forward"></a>
+    </h3>
+    <div class="community-row muted">
+      <span></span>
+      <time></time>
+    </div>
+  </article>
+</template>
+
+<style>
+  [data-queue] h2 {
+    margin-block: 32px 16px;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { showDate } from "../features/editions.js";
+
+  const openQueue = () =>
+    document
+      .getElementById("review-queue")
+      .content.firstElementChild.cloneNode(true);
+
+  function showQueue(page, cases) {
+    setNotice(page.querySelector("[data-message-board]"), "");
+    const assigned = page.querySelector("[data-assigned]");
+    const pending = page.querySelector("[data-pending]");
+    const taken = page.querySelector("[data-taken]");
+    for (const item of cases) {
+      const entry = document
+        .getElementById("review-entry")
+        .content.firstElementChild.cloneNode(true);
+      const link = entry.querySelector("a");
+      link.href = href("review", item.id);
+      link.textContent = item.title;
+      entry.querySelector("span").textContent = item.author;
+      showDate(entry.querySelector("time"), item.created_at);
+      const group = item.mine
+        ? assigned
+        : item.status === "pending"
+          ? pending
+          : taken;
+      group.append(entry);
+    }
+    if (!assigned.childElementCount)
+      assigned.textContent = "No reviews assigned to you.";
+    if (!pending.childElementCount)
+      pending.textContent = "No guides waiting for review.";
+    page.querySelector("[data-other]").hidden = !taken.childElementCount;
+    page.querySelector("[data-queue]").hidden = false;
+  }
+
+  provide("ReviewQueue", { openQueue, showQueue });
+</script>

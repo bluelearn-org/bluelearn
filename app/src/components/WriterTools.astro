@@ -1,0 +1,259 @@
+---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
+import { ImagePlus, Link, List } from "@lucide/astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <div class="bpw-tools" role="group" aria-label="Markdown formatting">
+      <div class="bpw-format">
+        <IconButton data-tool="heading" title="Heading" aria-label="Heading">
+          H₂
+        </IconButton>
+        <IconButton
+          data-tool="bold"
+          title="Bold (Ctrl / ⌘ B)"
+          aria-label="Bold (Ctrl / ⌘ B)"
+        >
+          <b>B</b>
+        </IconButton>
+        <IconButton
+          data-tool="italic"
+          title="Italic (Ctrl / ⌘ I)"
+          aria-label="Italic (Ctrl / ⌘ I)"
+        >
+          <i>I</i>
+        </IconButton>
+        <IconButton
+          data-tool="list"
+          title="Bulleted list"
+          aria-label="Bulleted list"
+        >
+          <List size={18} stroke-width={1.7} aria-hidden="true" />
+        </IconButton>
+        <IconButton
+          data-tool="quote"
+          title="Block quote"
+          aria-label="Block quote"
+        >
+          “
+        </IconButton>
+        <IconButton
+          data-tool="code"
+          title="Inline code"
+          aria-label="Inline code"
+        >
+          &lt;/&gt;
+        </IconButton>
+        <IconButton
+          data-tool="math"
+          title="Inline math"
+          aria-label="Inline math"
+        >
+          ∑
+        </IconButton>
+      </div>
+      <div class="bpw-add">
+        <Button
+          class="plain"
+          data-tool="link"
+          aria-haspopup="dialog"
+          title="Insert link (Ctrl / ⌘ K)"
+        >
+          <Link size={17} aria-hidden="true" /> Link
+        </Button>
+        <Button
+          class="plain"
+          data-tool="image"
+          aria-haspopup="dialog"
+          title="Upload an image from this device"
+        >
+          <ImagePlus size={18} aria-hidden="true" /> Image
+        </Button>
+      </div>
+    </div>
+  </>
+)}
+
+<style>
+  .bpw-tools,
+  .bpw-format,
+  .bpw-add {
+    display: flex;
+    align-items: center;
+  }
+  .bpw-tools {
+    justify-content: space-between;
+    position: sticky;
+    top: var(--bar);
+    z-index: 2;
+    flex-wrap: wrap;
+    padding: 4px 6px;
+    background: var(--panel);
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .bpw-add .btn {
+    padding-inline: 10px;
+    color: var(--accent);
+  }
+  .bpw-tools .icon-btn {
+    flex-shrink: 0;
+    font: var(--weight-strong) 15px var(--mono);
+    border-radius: var(--control-radius);
+  }
+  .bpw-tools [data-tool="bold"] {
+    font: var(--weight-strong) 18px var(--sans);
+  }
+  .bpw-tools [data-tool="italic"] {
+    font:
+      italic var(--weight-strong) 20px Georgia,
+      serif;
+  }
+  .bpw-tools [data-tool="quote"] {
+    font:
+      var(--weight-strong) 30px/1 Georgia,
+      serif;
+    padding-top: 9px;
+  }
+  .bpw-tools [data-tool="math"] {
+    font:
+      20px Georgia,
+      serif;
+  }
+  .bpw-tools [data-tool="code"] {
+    font-size: 13px;
+  }
+  .bpw-tools [data-tool="list"] {
+    margin-left: 12px;
+    position: relative;
+  }
+  .bpw-tools [data-tool="list"]::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    height: 18px;
+    border-left: 1px solid var(--line);
+  }
+  @container workspace (max-width: 600px) {
+    .bpw-format {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .bpw-tools .icon-btn {
+      width: min(14.28%, 48px);
+    }
+    .bpw-add {
+      width: 100%;
+      border-top: 1px solid var(--line);
+    }
+    .bpw-add .btn {
+      flex: 1;
+    }
+    .bpw-tools [data-tool] {
+      margin: 0;
+    }
+    .bpw-tools [data-tool]::before {
+      display: none;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  function format(field, action) {
+    const { value, selectionStart: start, selectionEnd: end } = field;
+    const selected = value.slice(start, end);
+    const prefix = { heading: "## ", list: "- ", quote: "> " }[action];
+    field.focus({ preventScroll: true });
+
+    if (prefix) {
+      const from = start ? value.lastIndexOf("\n", start - 1) + 1 : 0;
+      const lines = value.slice(from, end).split("\n");
+      const remove = lines.every((line) => line.startsWith(prefix));
+      field.setRangeText(
+        lines
+          .map((line) => (remove ? line.slice(prefix.length) : prefix + line))
+          .join("\n"),
+        from,
+        end,
+        "end",
+      );
+
+      if (selected)
+        field.selectionStart = Math.max(
+          from,
+          start + (remove ? -prefix.length : prefix.length),
+        );
+
+      return;
+    }
+
+    const marker = { bold: "**", italic: "_", code: "`", math: "$" }[action];
+    const n = marker.length;
+
+    if (
+      value.slice(start - n, start) === marker &&
+      value.startsWith(marker, end)
+    ) {
+      field.setRangeText(selected, start - n, end + n, "select");
+    } else {
+      field.setRangeText(marker + selected + marker, start, end, "end");
+      field.setSelectionRange(start + n, end + n);
+    }
+  }
+
+  // `body` is the guide text. `changed` runs after a format edits it.
+  function mountTools({ root, signal }, body, openInsert, changed) {
+    const tools = root.querySelector(".bpw-tools");
+
+    function useTool(action) {
+      if (action === "link" || action === "image") {
+        openInsert(action);
+        return;
+      }
+
+      format(body, action);
+      changed();
+    }
+
+    tools.addEventListener("mousedown", (event) => event.preventDefault());
+    tools.addEventListener("click", (event) => {
+      const tool = event.target.closest("[data-tool]");
+
+      if (!tool) return;
+
+      useTool(tool.dataset.tool);
+    });
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          (!event.ctrlKey && !event.metaKey) ||
+          event.altKey ||
+          event.isComposing
+        )
+          return;
+
+        const key = event.key.toLowerCase();
+        const action = { b: "bold", i: "italic", k: "link" }[key];
+
+        if (action && event.target === body) {
+          event.preventDefault();
+          useTool(action);
+        }
+      },
+      { signal },
+    );
+  }
+
+  provide("WriterTools", { mountTools });
+</script>
