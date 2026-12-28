@@ -1,7 +1,5 @@
 ---
 import PageHeading from "./PageHeading.astro";
-import "./community.css";
-import "./math.css";
 ---
 
 <article class="community-article">
@@ -27,3 +25,144 @@ import "./math.css";
   <slot />
   <div class="prose"></div>
 </article>
+
+<style is:global>
+  .community-page {
+    width: min(100%, 960px + 2 * var(--pad));
+    margin-inline: auto;
+    padding: var(--page-top) var(--pad) var(--section-gap);
+    overflow-wrap: anywhere;
+  }
+  .community-sheet {
+    width: min(100%, 720px);
+    margin-inline: auto;
+  }
+  .community-page.community-sheet {
+    width: min(100%, 720px + 2 * var(--pad));
+  }
+  .community-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+  .community-page > .community-row > :first-child,
+  .community-sheet > .community-row > :first-child {
+    margin-right: auto;
+  }
+  .community-page > :not(:first-child),
+  .community-publish > :not(:first-child),
+  .community-publish [data-publication] > :not(:first-child),
+  .community-decision form,
+  .community-decision form > :not(:first-child),
+  .community-decision > :not(:first-child) {
+    margin-top: 16px;
+  }
+  .community-guide,
+  .community-decision {
+    border-top: 1px solid var(--line);
+    padding-block: 22px;
+  }
+  .community-guide .community-row,
+  .community-guide p:not(:empty),
+  .community-article [data-subjects] {
+    margin-top: 10px;
+    font-size: var(--item-size);
+  }
+  .community-guide h2 a:hover,
+  .community-author[href]:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .community-article {
+    margin-block: var(--section-gap);
+  }
+  .community-article > header {
+    margin-bottom: 16px;
+  }
+  .community-article > .prose {
+    margin-top: var(--section-gap);
+  }
+  .edition-actions > .text-link {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+  }
+  .community-article [data-summary] {
+    margin-top: 20px;
+    font-size: var(--heading-size);
+  }
+  .community-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    margin-block: 20px 12px;
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    color: var(--accent);
+  }
+  .community-author > :first-child {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tint);
+  }
+  [data-moved] {
+    margin-block: 12px;
+  }
+  .community-decision label {
+    display: block;
+    cursor: pointer;
+  }
+  .community-decision summary {
+    cursor: pointer;
+    color: var(--accent);
+    padding-block: 10px;
+  }
+  .community-decision form > .community-row {
+    justify-content: flex-end;
+  }
+  .community-decision form > .community-row button {
+    min-height: 44px;
+  }
+  @media (max-width: 480px) {
+    .edition-actions {
+      gap: 6px;
+    }
+    .edition-actions > a span {
+      display: none;
+    }
+    .edition-actions > a {
+      width: 44px;
+      min-height: 44px;
+      padding-inline: 0;
+    }
+    .community-decision form > .community-row {
+      gap: var(--space-2);
+    }
+  }
+  .community-decision input {
+    width: 18px;
+    margin-inline-end: 8px;
+    height: 18px;
+    vertical-align: middle;
+    accent-color: var(--accent);
+  }
+  .community-decision ul {
+    padding-left: 20px;
+    font-size: var(--item-size);
+  }
+  .community-publish [data-published] {
+    display: inline-block;
+  }
+</style>
+
+<style is:global>
+  @import "katex/dist/katex.min.css" layer(system.math);
+</style>

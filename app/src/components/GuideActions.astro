@@ -1,0 +1,272 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import GuideActionPanel from "./GuideActionPanel.astro";
+---
+
+<template id="guide-account-template">
+  <section class="rd-account" aria-label="Reader actions"></section>
+</template>
+
+<template id="guide-access-template">
+  <GuideActionPanel>
+    <Notice />
+    <div class="rd-buttons">
+      <Button class="primary" hidden />
+      <a class="btn" hidden></a>
+    </div>
+  </GuideActionPanel>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { setNotice } from "../primitives/notice.js";
+  import {
+    accountRequest,
+    publicRequest,
+    watchAccount,
+  } from "../data/account.js";
+  import { openSignIn } from "../features/account-dialog.js";
+  import { clone, score } from "../features/reader-format.js";
+
+  const createAccount = () => clone("guide-account-template");
+  const createAccess = () => clone("guide-access-template");
+
+  function showAccess(panel, message, label, action, tone = "info") {
+    setNotice(panel.querySelector(".notice"), message, tone);
+
+    if (!action) return;
+
+    const link = typeof action === "string";
+    const control = panel.querySelector(link ? "a" : "button");
+    control.hidden = false;
+    control.textContent = label;
+
+    if (link) control.href = action;
+    else control.onclick = action;
+  }
+
+  function prompt(reader, ...access) {
+    const panel = createAccess();
+    reader.querySelector(".rd-account").replaceChildren(panel);
+    showAccess(panel, ...access);
+  }
+
+  // A public slug alone does not identify the teacher, or even the catalogue.
+  // A live item only gets account controls when it names the same local work.
+  async function localTarget(ctx, { local, info, gated }) {
+    if (local) return info;
+
+    const id = info.variant_id || (info.current && info.id);
+    const variant = info.variant_slug || (info.current && info.slug);
+    const shown = info.edition_id || info.current?.id;
+
+    if (!id || !variant) return null;
+
+    const query = new URLSearchParams({ slug: ctx.id, variant, guide_id: id });
+
+    // The approved text can be older than the text behind the teacher's link.
+    if (shown) query.set("edition", shown);
+
+    const match = await publicRequest(`/reader?${query}`, {
+      signal: ctx.signal,
+    });
+
+    if (!match) return null;
+
+    const { guide } = match;
+    const edition = info.current || info;
+
+    if (guide.title !== edition.title || guide.mature !== gated) return null;
+    // A kept name without an account is no author in the public answer. The
+    // edition already names the same work there.
+    if (shown ? guide.revision_id !== shown : guide.author !== info.author)
+      return null;
+    if (
+      !gated &&
+      (guide.body !== edition.body || guide.summary !== edition.summary)
+    )
+      return null;
+
+    return guide;
+  }
+
+  function unavailable(reader, gated) {
+    if (!gated) return reader.querySelector(".rd-account").remove();
+
+    prompt(
+      reader,
+      "This mature guide isn’t available in the local catalogue.",
+      "Browse local guides",
+      href("explore", "", { local: "1" }),
+      "warning",
+    );
+  }
+
+  function loadError(reader, error) {
+    const stale = error.status === 409;
+    prompt(
+      reader,
+      stale
+        ? "This guide or your vote has changed. Reopen it to continue."
+        : error.message,
+      stale ? "Reopen guide" : "Try again",
+      () => location.reload(),
+      "error",
+    );
+  }
+
+  async function bindReaderActions(ctx, data, draw, bindVoting) {
+    const { signal } = ctx;
+    let reader = draw();
+    let target;
+
+    try {
+      target = await localTarget(ctx, data);
+    } catch (error) {
+      if (signal.aborted) return;
+
+      return loadError(reader, error);
+    }
+
+    if (signal.aborted) return;
+    if (!target) return unavailable(reader, data.gated);
+
+    const path = `/reader/${target.guide_id}/${target.revision_id}`;
+    const current = data.variants.find((item) => item.slug === target.variant);
+    let account;
+    let opened = false;
+
+    // Clear the manuscript and the previous reader's private feedback even if
+    // the browser keeps this page for Back or a replacement is still loading.
+    signal.addEventListener(
+      "abort",
+      () => {
+        if (opened) reader.remove();
+        else reader.querySelector(".rd-account").replaceChildren();
+      },
+      { once: true },
+    );
+
+    watchAccount((user, error) => {
+      account?.abort();
+      account = new AbortController();
+      const lifetime = AbortSignal.any([account.signal, signal]);
+
+      if (opened) {
+        opened = false;
+        reader = draw();
+      }
+
+      if (error) return loadError(reader, error);
+      if (!user) {
+        const tally = current && score(current.votes || current);
+        const message = data.gated
+          ? "Sign in to confirm your age before reading this guide."
+          : [tally, "Sign in to vote on this guide."]
+              .filter(Boolean)
+              .join(" · ");
+
+        return prompt(reader, message, "Sign in", openSignIn);
+      }
+
+      const options = { userId: user.id, signal: lifetime };
+      async function load(confirm = false) {
+        prompt(reader, confirm ? "Opening guide…" : "Checking reader access…");
+        let status;
+
+        try {
+          status = await accountRequest(
+            path,
+            confirm
+              ? { ...options, method: "POST", body: { confirmed: true } }
+              : options,
+          );
+        } catch (error) {
+          if (!lifetime.aborted) loadError(reader, error);
+          return;
+        }
+
+        if (lifetime.aborted) return;
+
+        switch (status.access) {
+          case "date_of_birth_required":
+            return prompt(
+              reader,
+              "Add your date of birth to confirm your age.",
+              "Account settings",
+              href("settings", "", { section: "age" }),
+            );
+          case "underage":
+            return prompt(
+              reader,
+              "You must be at least 18 to read this guide.",
+              "Browse guides",
+              href(
+                "explore",
+                "",
+                data.local ? { local: "1" } : { type: "guides" },
+              ),
+              "warning",
+            );
+          case "confirmation_required":
+            return prompt(
+              reader,
+              "This guide contains mature content for readers aged 18 and over.",
+              "Show mature content",
+              () => load(true),
+              "warning",
+            );
+          case "allowed":
+            if (data.gated && !confirm)
+              return loadError(reader, { status: 409 });
+            if (confirm) {
+              opened = true;
+              reader = draw(status);
+            }
+            return bindVoting(
+              reader,
+              path,
+              options,
+              status,
+              confirm,
+              (error) => {
+                if (opened) {
+                  opened = false;
+                  reader = draw();
+                }
+
+                loadError(reader, error);
+              },
+            );
+          default:
+            return prompt(
+              reader,
+              "An active account is required.",
+              "Account settings",
+              href("settings"),
+              "warning",
+            );
+        }
+      }
+
+      load();
+    }, signal);
+  }
+
+  provide("GuideActions", {
+    createAccount,
+    createAccess,
+    showAccess,
+    bindReaderActions,
+  });
+</script>
+
+<style>
+  .rd-account {
+    margin-top: var(--section-gap);
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+</style>

@@ -13,16 +13,27 @@
   --tint: color-mix(in srgb, var(--accent) 7%, var(--paper));
   --mono: "JetBrains Mono Variable", monospace;
   --sans: "Mona Sans Variable", Arial, sans-serif;
-  --pad: clamp(16px, 4vw, 80px);
+  --page-width: 90rem;
+  --weight-regular: 400;
+  --weight-medium: 520;
+  --weight-strong: 650;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 32px;
+  --small-radius: 6px;
+  --panel-radius: 16px;
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 10%);
+  --pad: clamp(var(--space-3), 3vw, var(--space-4));
   --page-top: clamp(22px, 4svh, 52px);
   --section-gap: clamp(24px, 3vw, 48px);
   --title-size: clamp(26px, 2.3vw, 34px);
-  --heading-size: clamp(18px, 1.45vw, 22px);
-  --item-size: clamp(14px, 1.1vw, 16px);
-  --meta-size: clamp(12px, 0.9vw, 14px);
+  --heading-size: 1.375rem;
+  --item-size: 1rem;
+  --meta-size: 0.875rem;
   --control-radius: 10px;
   --mast-height: 48px;
-  --bar: calc(10px + var(--mast-height) + 8px);
+  --bar: var(--mast-height);
   --dock: env(safe-area-inset-bottom, 0px);
   --room: calc(100svh - var(--bar) - var(--dock));
 
@@ -46,4 +57,41 @@
   --strong: #657c96;
   --accent: #95bfec;
   --mark: #ff966e;
+}
+
+:root[data-typeface="system"],
+[data-face="system"] {
+  --sans: system-ui, sans-serif;
+}
+:root[data-typeface="serif"],
+[data-face="serif"] {
+  --sans: Georgia, serif;
+}
+:root[data-typeface="mono"],
+[data-face="mono"] {
+  --sans: var(--mono);
+}
+[data-face="mona"] {
+  --sans: "Mona Sans Variable", Arial, sans-serif;
+}
+[data-face] {
+  font-family: var(--sans);
+}
+:root[data-text-size="14"] {
+  font-size: 14px;
+}
+:root[data-text-size="16"] {
+  font-size: 16px;
+}
+:root[data-text-size="18"] {
+  font-size: 18px;
+}
+:root[data-text-size]:not([data-text-size="auto"]) {
+  --item-size: 1rem;
+  --heading-size: 1.3rem;
+  --title-size: 1.9rem;
+  --meta-size: max(12px, 0.82rem);
+}
+:root[data-text-size]:not([data-text-size="auto"]) .prose {
+  font-size: 1rem;
 }

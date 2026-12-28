@@ -1,0 +1,182 @@
+---
+import Button from "../primitives/Button.astro";
+---
+
+<template id="desk-composer">
+  <form class="dp-inline-editor" aria-label="Quick card" data-no-pan>
+    <textarea
+      name="text"
+      rows="3"
+      aria-label="Card text or link"
+      placeholder="Write a note, ask a question, or paste a link / YouTube / PDF…"
+      required
+    ></textarea>
+    <p class="dp-hint">Enter saves · Shift+Enter adds a line</p>
+    <footer>
+      <Button class="plain" data-act="cancel-panel">
+        Cancel
+      </Button>
+      <Button type="submit" class="primary">
+        Save
+      </Button>
+    </footer>
+  </form>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { classifyInput } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+
+  // One small form at a time can sit over the map.
+  function mountPanels(editor) {
+    const { ctx, state, stage, surface, viewport, paint, place } = editor;
+    let panel;
+    let captureText = "";
+
+    function close(restore = false) {
+      if (!panel) return;
+
+      const { form, lifetime, trigger } = panel;
+      panel = undefined;
+      lifetime.abort();
+      form.remove();
+
+      if (restore) {
+        const target = trigger?.isConnected ? trigger : surface;
+
+        target.focus({ preventScroll: true });
+      }
+    }
+
+    function putAway() {
+      if (panel?.form.elements.text)
+        captureText = panel.form.elements.text.value;
+
+      close();
+    }
+
+    // Panels are siblings of the transformed paper. Zoom never shrinks a
+    // text field or a touch target, and the drop point stays in world units.
+    function open(part, position) {
+      putAway();
+
+      const form = copy(part).firstElementChild;
+      const lifetime = new AbortController();
+      panel = { form, lifetime, trigger: document.activeElement };
+      stage.append(form);
+      form.onsubmit = (event) => event.preventDefault();
+
+      if (position) {
+        const left = Math.min(
+          position.x,
+          stage.clientWidth - form.offsetWidth - 8,
+        );
+        const top = Math.min(
+          position.y,
+          stage.clientHeight - form.offsetHeight - 8,
+        );
+
+        form.style.left = `${Math.max(8, left)}px`;
+        form.style.top = `${Math.max(8, top)}px`;
+        form.style.translate = "none";
+      }
+
+      return { form, signal: lifetime.signal };
+    }
+
+    function compose(point, media = false) {
+      if (panel?.form.elements.text) return panel.form.elements.text.focus();
+
+      if (state.view !== "canvas") {
+        state.view = "canvas";
+        paint();
+      }
+
+      let position;
+
+      if (point) {
+        const origin = viewport();
+        const zoom = surface.clientWidth / origin.width;
+        position = {
+          x: (point.x - origin.x) * zoom,
+          y: (point.y - origin.y) * zoom,
+        };
+      }
+
+      const { form } = open("composer", position);
+      const input = form.elements.text;
+      input.value = captureText;
+      captureText = "";
+
+      if (media)
+        form.querySelector(".dp-hint").textContent =
+          "Put a URL on the first line. Add notes below with Shift+Enter.";
+
+      input.onkeydown = (event) => {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing)
+          return;
+
+        event.preventDefault();
+        form.requestSubmit();
+      };
+      form.onsubmit = (event) => {
+        event.preventDefault();
+
+        if (!input.value.trim()) return input.focus();
+
+        if (place(classifyInput(input.value), point, !point)) close();
+      };
+      input.focus();
+    }
+
+    ctx.signal.addEventListener("abort", () => close(), { once: true });
+
+    return {
+      open,
+      close,
+      putAway,
+      compose,
+      isOpen: () => Boolean(panel),
+      closeWire() {
+        if (panel?.form.matches(".dp-wire-popover")) close();
+      },
+    };
+  }
+
+  provide("DeskPanels", { mountPanels });
+</script>
+
+<style is:global>
+  .dp-root .dp-stage form {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--strong);
+    box-shadow: var(--shadow-overlay);
+    border-radius: var(--control-radius);
+  }
+  .dp-root .dp-stage form {
+    z-index: 2;
+    top: 50%;
+    translate: -50% -50%;
+    gap: 9px;
+    width: min(340px, 100% - 16px);
+    max-height: calc(100% - 16px);
+    padding: 14px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .dp-stage form :is(header, footer) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .dp-stage form textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+</style>

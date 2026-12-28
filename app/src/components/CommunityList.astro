@@ -1,0 +1,129 @@
+---
+import { PenLine } from "@lucide/astro";
+import ActionLink from "../primitives/ActionLink.astro";
+import Notice from "../primitives/Notice.astro";
+import PageHeading from "./PageHeading.astro";
+---
+
+<template id="community-list">
+  <div class="community-page">
+    <header class="community-row">
+      <PageHeading page="guide">
+        <a class="text-link" href="/community/" hidden>
+          All Community guides
+        </a>
+        <h1>Community</h1>
+      </PageHeading>
+      <ActionLink class="primary" href="/drafts/">
+        <PenLine size={17} aria-hidden="true" /> My drafts
+      </ActionLink>
+    </header>
+    <Notice data-empty />
+    <div data-guides></div>
+    <nav class="community-row" aria-label="Community pages">
+      <a class="btn" hidden>
+        Newer guides
+      </a>
+      <a class="btn" hidden>
+        Older guides
+      </a>
+    </nav>
+  </div>
+</template>
+<template id="community-guide">
+  <article class="community-guide">
+    <h2>
+      <a class="bp-forward"></a>
+    </h2>
+    <div class="community-row">
+      <a class="text-link"></a>
+      <span class="eyebrow"></span>
+      <time class="eyebrow"></time>
+    </div>
+    <p></p>
+    <p class="muted"></p>
+  </article>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { publicRequest } from "../data/account.js";
+  import {
+    authorLink,
+    authorName,
+    editionLabel,
+    editionLink,
+    showDate,
+  } from "../features/editions.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  const clone = (name) =>
+    document
+      .getElementById(`community-${name}`)
+      .content.firstElementChild.cloneNode(true);
+
+  function pageNumber(value) {
+    const index = Number(value);
+    return Number.isInteger(index) && index > 0 && index < 2 ** 32 ? index : 1;
+  }
+
+  async function mount({ root, params, signal }) {
+    const author = params.get("author");
+    const page = pageNumber(params.get("page"));
+    const query = new URLSearchParams({ page });
+
+    if (author) query.set("author", author);
+
+    const { guides, more } = await publicRequest(`/community?${query}`, {
+      signal,
+    });
+
+    if (signal.aborted) return;
+
+    const screen = clone("list");
+
+    if (author) {
+      screen.querySelector("h1").textContent = `Community · @${author}`;
+      screen.querySelector("header .text-link").hidden = false;
+    }
+
+    const list = screen.querySelector("[data-guides]");
+
+    for (const guide of guides) {
+      const row = clone("guide");
+      const [title, byline] = row.querySelectorAll("a");
+      title.textContent = guide.title;
+      title.href = editionLink(guide.id);
+      byline.textContent = authorName(guide.author, guide.byline);
+
+      if (guide.author) byline.href = authorLink(guide.author);
+      else byline.className = "muted";
+
+      row.querySelector("span").textContent =
+        editionLabel(guide) + (guide.mature ? " · 18+" : "");
+      showDate(row.querySelector("time"), guide.published_at);
+      const [summary, subjects] = row.querySelectorAll("p");
+      summary.textContent = guide.summary;
+      subjects.textContent = guide.subjects.join(" · ");
+      list.append(row);
+    }
+
+    if (!guides.length)
+      setNotice(
+        screen.querySelector("[data-empty]"),
+        page > 1
+          ? "No more guides on this page."
+          : "No Community guides published yet.",
+      );
+
+    const [newer, older] = screen.querySelectorAll("nav a");
+    newer.hidden = page === 1;
+    newer.href = href("community", "", { author, page: page - 1 });
+    older.hidden = !more;
+    older.href = href("community", "", { author, page: page + 1 });
+    root.replaceChildren(screen);
+  }
+
+  provide("CommunityList", { mount });
+</script>

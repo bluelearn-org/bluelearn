@@ -1,0 +1,143 @@
+---
+import Button from "../primitives/Button.astro";
+---
+
+<template id="desk-write-note">
+  <div class="dp-types">
+    <label>
+      <input type="radio" name="kind" value="note" /> Note
+    </label>
+    <label>
+      <input type="radio" name="kind" value="question" /> Question
+    </label>
+  </div>
+  <textarea
+    aria-label="Note or question"
+    name="text"
+    rows="7"
+    required
+    autofocus
+  ></textarea>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button type="submit" class="primary" />
+  </footer>
+</template>
+<template id="desk-write-link">
+  <label>
+    Web address
+    <input type="text" name="url" inputmode="url" required autofocus />
+  </label>
+  <label>
+    Notes
+    <textarea name="text" rows="4"></textarea>
+  </label>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button type="submit" class="primary">
+      Save changes
+    </Button>
+  </footer>
+</template>
+<template id="desk-remove-item">
+  <p class="dp-excerpt"></p>
+  <p data-description></p>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button type="submit" class="dp-remove">
+      Remove from map
+    </Button>
+  </footer>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { dropVacatedIslands } from "../features/desk-graph.js";
+  import { cardCount, kindName } from "../features/desk-items.js";
+  import { classifyInput } from "../features/desk-maps.js";
+
+  function mountNotes({ state, popup, error, label, save, finish }) {
+    function editMedia(original) {
+      popup("write-link", "Edit link or media", {
+        prepare(form) {
+          form.elements.url.value = original.url;
+          form.elements.text.value = original.text ?? "";
+        },
+        submit(form) {
+          const url = form.elements.url.value.trim();
+          const media = classifyInput(`${url}\n${form.elements.text.value}`);
+
+          if (!url || media.url !== url)
+            return error("Enter an http or https address.");
+
+          const { id, x, y, islandId, hue } = original;
+          const nodes = state.board.nodes.map((node) =>
+            node === original ? { ...media, id, x, y, islandId, hue } : node,
+          );
+
+          if (save({ ...state.board, nodes, active: id })) finish(id);
+        },
+      });
+    }
+
+    function edit(original) {
+      popup("write-note", "Edit note or question", {
+        prepare(form) {
+          form.elements.kind.value = original.kind;
+          form.elements.text.value = original.text;
+          form.querySelector('[type="submit"]').textContent = "Save changes";
+        },
+        submit(form) {
+          const kind = form.elements.kind.value;
+          const text = form.elements.text.value;
+
+          if (!text.trim()) return error("Write something first.");
+
+          const nodes = state.board.nodes.map((n) =>
+            n.id === original.id ? { ...n, kind, text } : n,
+          );
+
+          if (save({ ...state.board, nodes, active: original.id }))
+            finish(original.id);
+        },
+      });
+    }
+
+    function remove(ids) {
+      const cards = state.board.nodes.filter((n) => ids.has(n.id));
+      const multiple = cards.length > 1;
+      const first = cards[0];
+      const what = multiple ? cardCount(cards.length) : kindName(first);
+
+      popup("remove-item", `Remove ${what}?`, {
+        prepare(form) {
+          form.querySelector(".dp-excerpt").textContent = cards
+            .map(label)
+            .join("\n");
+          form.querySelector("[data-description]").textContent =
+            `This also removes ${multiple ? "their" : "its"} connections. ` +
+            "Your library and drafts won’t change. This can’t be undone.";
+        },
+        submit() {
+          const nodes = state.board.nodes.filter((n) => !ids.has(n.id));
+          const links = state.board.links.filter(
+            ({ from, to }) => !ids.has(from) && !ids.has(to),
+          );
+          const next = nodes.at(-1)?.id;
+
+          const result = dropVacatedIslands(
+            { ...state.board, nodes, links, active: next },
+            ids,
+            state.index,
+          );
+
+          if (save(result)) finish(next);
+        },
+      });
+    }
+
+    return { edit, editMedia, remove };
+  }
+
+  provide("DeskNotes", { mountNotes });
+</script>

@@ -1,0 +1,114 @@
+---
+import { Mail } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import InboxSection from "./InboxSection.astro";
+import NotificationFeed from "./NotificationFeed.astro";
+import NotificationPreferences from "./NotificationPreferences.astro";
+---
+
+<template id="account-inbox-template">
+  <InboxSection
+    titleId="bluelearn-title"
+    title="From Bluelearn"
+    data-account-inbox
+  >
+    <Mail slot="icon" size={21} aria-hidden="true" />
+    <p role="status" data-account-status-line>
+      Checking account…
+    </p>
+    <Notice tone="error" data-account-error />
+    <Button class="primary" data-account-open hidden>
+      Sign in
+    </Button>
+    <div data-mailbox></div>
+  </InboxSection>
+</template>
+<NotificationPreferences />
+<NotificationFeed />
+
+<style>
+  p {
+    font-size: var(--item-size);
+    color: var(--muted);
+  }
+  p,
+  [data-account-error] {
+    margin-bottom: 16px;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { accountRequest, getAccount, watchAccount } from "../data/account.js";
+  import { openSignIn } from "../features/account-dialog.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function mount(
+    columns,
+    signal,
+    stamp,
+    { NotificationFeed, NotificationPreferences },
+  ) {
+    const section = document
+      .getElementById("account-inbox-template")
+      .content.firstElementChild.cloneNode(true);
+    columns.append(section);
+
+    const heading = section.querySelector("h2 span");
+    const status = section.querySelector("[data-account-status-line]");
+    const error = section.querySelector("[data-account-error]");
+    const open = section.querySelector("[data-account-open]");
+    const mailbox = section.querySelector("[data-mailbox]");
+    let session;
+
+    watchAccount((user, failure) => {
+      session?.abort();
+      mailbox.replaceChildren();
+      setNotice(error, "");
+      status.hidden = Boolean(user || failure);
+      open.hidden = Boolean(user);
+      heading.textContent = user ? `For @${user.username}` : "From Bluelearn";
+
+      if (!user) {
+        columns.append(section);
+        status.textContent = "Sign in to see your account notifications.";
+        open.textContent = failure ? "Try again" : "Sign in";
+        open.setAttribute("aria-haspopup", failure ? "false" : "dialog");
+        open.onclick = () => openSignIn();
+
+        if (failure) {
+          setNotice(error, failure.message);
+          open.onclick = async () => {
+            try {
+              await getAccount();
+            } catch (problem) {
+              if (!signal.aborted) setNotice(error, problem.message);
+            }
+          };
+        }
+        return;
+      }
+
+      columns.prepend(section);
+      session = new AbortController();
+      const lifetime = AbortSignal.any([signal, session.signal]);
+      const request = (path, options) =>
+        accountRequest(`/notices${path}`, {
+          ...options,
+          signal: lifetime,
+          userId: user.id,
+        });
+
+      // Only invalidate other views. No message, identity or count goes into
+      // browser storage or across tabs.
+      const changes = new BroadcastChannel("bluelearn:notices");
+      lifetime.addEventListener("abort", () => changes.close(), { once: true });
+      const inbox = { mailbox, signal: lifetime, request, changes };
+      NotificationPreferences.mount(inbox);
+      NotificationFeed.mount(inbox, stamp);
+    }, signal);
+  }
+
+  provide("AccountInbox", { mount });
+</script>

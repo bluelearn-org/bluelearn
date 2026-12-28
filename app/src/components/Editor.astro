@@ -1,0 +1,242 @@
+---
+import Check from "./Check.astro";
+import Write from "./Write.astro";
+
+type Props = { page: "write" | "check" };
+---
+
+{Astro.props.page === "write" ? <Write /> : <Check />}
+
+<script type="module">
+  import { navigate } from "astro:transitions/client";
+  import { register } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { blankDraft, draftKey, readDrafts } from "../features/drafts.js";
+  import { referencedImages } from "../features/draftImages.js";
+  import { guardEdits } from "../features/guard-edits.js";
+  import {
+    accountAutosave,
+    accountLink,
+    mountAccountWriter,
+    offerAccountCopy,
+  } from "../features/writer-account.js";
+  import { passNotice, setNotice } from "../primitives/notice.js";
+
+  // Opens the named draft. Write without another start opens the newest one.
+  function deviceDraft(id, newest) {
+    try {
+      const stored = id || (newest && readDrafts()[0]?.id);
+      const previous = stored ? localStorage.getItem(draftKey(stored)) : null;
+
+      if (previous) return { previous, draft: JSON.parse(previous) };
+
+      return {
+        previous,
+        notice:
+          id && "Draft not found on this device. Choose another from Drafts.",
+      };
+    } catch (error) {
+      if (!(error instanceof DOMException || error instanceof SyntaxError))
+        throw error;
+
+      return {
+        previous: null,
+        notice: "Could not open local drafts. Export your work before leaving.",
+      };
+    }
+  }
+
+  // `screen` is the Write or Check part. Its `start` finds what a new draft
+  // answers, and its `mount` fills the page from the open session.
+  async function open(ctx, parts, screen) {
+    const privateDraft = ctx.params.has("account");
+    const [source, markup] = await Promise.all([
+      privateDraft || ctx.id ? null : screen.start?.(ctx),
+      import("./markdown.js"),
+    ]);
+
+    if (ctx.signal.aborted) return;
+
+    const edit = (account) =>
+      editor(ctx, markup, source, account, parts, screen);
+
+    return privateDraft ? mountAccountWriter(ctx, edit) : edit();
+  }
+
+  function editor(ctx, markup, source, account, parts, screen) {
+    const { root } = ctx;
+    const signal = account?.signal ?? ctx.signal;
+    const checking = ctx.page === "check";
+    let routeURL = location.pathname + location.search;
+    const stored = account ?? deviceDraft(ctx.id, !checking && !source);
+
+    if (checking && !stored.draft) {
+      root.replaceChildren(
+        document.getElementById("check-missing").content.cloneNode(true),
+      );
+      return;
+    }
+
+    const draft = stored.draft || blankDraft(source);
+    draft.summary ??= "";
+    // Keep removed images available for undo, but out of the saved draft.
+    const images = draft.images || {};
+
+    function canonical() {
+      // Back/Forward can change the URL before Astro aborts this render.
+      if (signal.aborted || routeURL !== location.pathname + location.search)
+        return;
+
+      const url = href(ctx.page, draft.id);
+
+      if (routeURL === url) return;
+
+      history.replaceState(history.state, "", url);
+      routeURL = url;
+    }
+
+    if (source || stored.previous) canonical();
+
+    root.replaceChildren(
+      document.getElementById(`${ctx.page}-template`).content.cloneNode(true),
+    );
+    const report = (text) =>
+      setNotice(root.querySelector("[data-draft-message]"), text, "error");
+
+    if (stored.notice) report(stored.notice);
+
+    let timer;
+    const manuscript = () =>
+      markup.withImages(draft.body, referencedImages(draft.body, images));
+    parts.WriterActions.mountExport(root, draft, manuscript);
+    const remote = account && accountAutosave(root, account, images);
+    const local =
+      !account &&
+      parts.WriterNotices.deviceAutosave(root, draft, images, {
+        previous: stored.previous,
+        dirty: Boolean(source),
+        onNewId() {
+          canonical();
+          session.onNewId?.();
+        },
+      });
+    const save = remote ? remote.flush : local.save;
+
+    if (remote) {
+      for (const field of root.querySelectorAll("textarea, input, form"))
+        field.autocomplete = "off";
+
+      guardEdits(signal, () => !remote.dirty());
+    } else {
+      offerAccountCopy(ctx, draft, images, save);
+      guardEdits(signal, save);
+      window.addEventListener("pagehide", save, { signal });
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) save();
+      },
+      { signal },
+    );
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+
+        if (local) save();
+      },
+      { once: true },
+    );
+
+    function schedule(refresh) {
+      if (remote) {
+        remote.change();
+
+        if (!refresh) return;
+      } else local.touch();
+
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (local) save();
+
+        refresh?.();
+      }, 300);
+    }
+
+    async function move(page) {
+      if (!(await save()) || signal.aborted) return;
+
+      navigate(account ? accountLink(page, draft.id) : href(page, draft.id));
+    }
+
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          !(event.ctrlKey || event.metaKey) ||
+          event.altKey ||
+          event.isComposing ||
+          event.key.toLowerCase() !== "s"
+        )
+          return;
+
+        event.preventDefault();
+
+        if (remote) return remote.retry();
+        if (local.retry()) passNotice("Saved on this device", "success");
+      },
+      { signal },
+    );
+
+    const session = {
+      root,
+      signal,
+      account,
+      remote,
+      draft,
+      images,
+      checking,
+      renderBody: () => markup.markdown(manuscript()),
+      save,
+      commit: remote ? remote.change : local.commit,
+      isNew: () => Boolean(local) && local.isNew(),
+      // Check sets this to follow a draft that a save gives a new ID.
+      onNewId: undefined,
+      schedule,
+      move,
+      report,
+    };
+    screen.mount(ctx, session, parts);
+
+    return remote;
+  }
+
+  register("write", (ctx, parts) => open(ctx, parts, parts.Write), [
+    "Write",
+    "WriterActions",
+    "WriterNotices",
+    "WriterHeader",
+    "WriterDrafts",
+    "DraftEntries",
+    "WriterFields",
+    "WriterTools",
+    "WriterContext",
+    "WriterInsert",
+    "WriterPreview",
+  ]);
+  register("check", (ctx, parts) => open(ctx, parts, parts.Check), [
+    "Check",
+    "WriterActions",
+    "WriterNotices",
+    "WriterPreview",
+    "WriterSummary",
+    "ReviewTopics",
+    "DraftMap",
+    "WriterPlacement",
+    "WriterPublication",
+    "WriterDisclosure",
+    "GuidePlacement",
+  ]);
+</script>

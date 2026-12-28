@@ -1,0 +1,107 @@
+---
+import Notice from "../primitives/Notice.astro";
+import { HardDrive } from "@lucide/astro";
+import DraftEntries from "./DraftEntries.astro";
+import DraftShelf from "./DraftShelf.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <DraftShelf labelId="device-heading">
+      <Fragment slot="heading">
+        <HardDrive size={20} aria-hidden="true" /> On this device
+      </Fragment>
+      <Notice data-device-notice tone="error" />
+      <nav
+        class="bpw-picker bpw-index"
+        aria-labelledby="device-heading"
+        data-device-drafts
+      >
+        <DraftEntries removable />
+      </nav>
+    </DraftShelf>
+  </>
+)}
+
+<style>
+  nav.bpw-index[data-device-drafts] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { deleteDraft, readDrafts } from "../features/drafts.js";
+
+  function mountDeviceDrafts({ root, signal }, fillDraftLinks) {
+    const list = root.querySelector("[data-device-drafts]");
+    const notice = root.querySelector("[data-device-notice]");
+    const removers = list.getElementsByTagName("button");
+
+    try {
+      fillDraftLinks(list, readDrafts());
+    } catch (failure) {
+      if (!(failure instanceof DOMException)) throw failure;
+
+      list.hidden = true;
+      setNotice(notice, "Could not open drafts on this device.");
+      return;
+    }
+
+    function repaint(index) {
+      for (const node of list.querySelectorAll("a, button")) node.remove();
+
+      fillDraftLinks(list, readDrafts());
+      const next = removers[Math.min(index, removers.length - 1)];
+      (next ?? root.querySelector("[data-new-draft]")).focus();
+    }
+
+    list.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target.closest("[data-delete-draft]");
+
+        if (!button) return;
+
+        const link = button.previousElementSibling;
+        const name = link.querySelector("[data-draft-title]").textContent;
+        const saved = link.querySelector("small").textContent;
+        const question = `Permanently delete “${name}” (${saved}) and its images from this device? Account drafts, published editions and maps will stay.`;
+
+        if (!window.confirm(question)) return;
+
+        try {
+          const deleted = deleteDraft(
+            button.value,
+            Number(button.dataset.updated),
+          );
+          repaint(Array.prototype.indexOf.call(removers, button));
+
+          if (deleted)
+            setNotice(notice, `Deleted “${name}” from this device.`, "success");
+          else
+            setNotice(
+              notice,
+              "This draft changed in another tab, so it was not deleted. Check the latest version first.",
+              "warning",
+            );
+        } catch (error) {
+          if (!(error instanceof DOMException)) throw error;
+
+          setNotice(notice, "Could not delete this draft. Try again.", "error");
+        }
+      },
+      { signal },
+    );
+  }
+
+  provide("DeviceDrafts", { mountDeviceDrafts });
+</script>

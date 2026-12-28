@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from "astro/types";
+type Props = HTMLAttributes<"section"> & { live?: boolean };
+const { class: className, live, ...attrs } = Astro.props;
+---
+
+<section class={className} {...attrs}>
+  <header class="rd-heading">
+    <slot />
+  </header>
+  <div class="rd-tiles" aria-live={live ? "polite" : undefined}></div>
+</section>
+
+<style>
+  .rd-heading,
+  .rd-heading :global(h2) {
+    display: flex;
+    align-items: center;
+  }
+  .rd-heading {
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 42px;
+    margin-bottom: clamp(12px, 1.2cqi, 20px);
+  }
+  .rd-heading :global(h2) {
+    min-width: 0;
+    gap: 10px;
+    font-weight: var(--weight-medium);
+  }
+  .rd-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 1.55cqi, 28px);
+  }
+</style>

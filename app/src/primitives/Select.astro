@@ -1,0 +1,14 @@
+---
+import { ChevronDown } from "@lucide/astro";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"select"> & { wrapperClass?: string };
+const { class: className, wrapperClass, ...attrs } = Astro.props;
+---
+
+<span class:list={["select-wrap", wrapperClass]}>
+  <select class:list={["select", className]} {...attrs}>
+    <slot />
+  </select>
+  <ChevronDown aria-hidden="true" size={16} />
+</span>

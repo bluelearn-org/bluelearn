@@ -1,0 +1,204 @@
+---
+import IconButton from "../primitives/IconButton.astro";
+import { X } from "@lucide/astro";
+import { PREF_OPTIONS } from "../atlas/prefs.js";
+---
+
+<template id="atl-settings-template">
+  <section
+    class="atl-settings"
+    id="atl-settings"
+    aria-labelledby="atl-settings-title"
+    data-no-pan
+    hidden
+  >
+    <header>
+      <h2 id="atl-settings-title">Map settings</h2>
+      <IconButton data-act="close-settings" aria-label="Close settings">
+        <X size={18} aria-hidden="true" />
+      </IconButton>
+    </header>
+    {Object.entries(PREF_OPTIONS).map(([key, pref]) => (
+      <div class="atl-setting" role="group" aria-label={pref.label}>
+        <h3>{pref.label}</h3>
+        <div class="atl-options">
+          {pref.options.map((option) => (
+            <button
+              type="button"
+              data-pref={key}
+              data-value={String(option.value)}
+              aria-pressed="false"
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        {"description" in pref && <p>{pref.description}</p>}
+      </div>
+    ))}
+    <button type="button" class="text-link" data-act="defaults">
+      Reset defaults
+    </button>
+  </section>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+
+  function createSettings({ gear, signal }) {
+    const element = document
+      .getElementById("atl-settings-template")
+      .content.firstElementChild.cloneNode(true);
+    document.addEventListener("pointerdown", outside, { signal });
+    document.addEventListener("focusin", outside, { signal });
+
+    function show(open) {
+      element.hidden = !open;
+      gear.setAttribute("aria-expanded", String(open));
+
+      if (open) element.scrollTop = 0;
+    }
+
+    function outside({ target }) {
+      if (
+        !element.hidden &&
+        !element.contains(target) &&
+        !gear.contains(target)
+      )
+        show(false);
+    }
+
+    return {
+      element,
+      get open() {
+        return !element.hidden;
+      },
+      toggle() {
+        show(element.hidden);
+      },
+      close() {
+        show(false);
+        gear.focus({ preventScroll: true });
+      },
+    };
+  }
+
+  provide("AtlasSettings", { createSettings });
+</script>
+
+<style>
+  .atl-settings header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .atl-settings {
+    pointer-events: auto;
+    background-color: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: var(--atl-shadow);
+  }
+
+  /* Native controls in both floating sheets remain outside the pan gesture. */
+  .atl-settings {
+    position: absolute;
+    z-index: 3;
+    max-height: calc(100% - var(--atl-top) - var(--atl-bottom));
+    padding: 0 16px 16px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+    border-radius: var(--panel-radius);
+    box-shadow: var(--atl-deep-shadow);
+    cursor: auto;
+    user-select: text;
+    font-size: var(--meta-size);
+    z-index: 4;
+    top: var(--atl-top);
+    right: var(--atl-inset);
+    width: min(368px, 100% - 2 * var(--atl-inset));
+  }
+
+  .atl-settings header {
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    margin-inline: -16px;
+    padding: 4px 6px 0 16px;
+  }
+
+  .atl-settings h2 {
+    font-size: 18px;
+  }
+
+  .atl-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 8px;
+    padding-block: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .atl-setting:has([data-pref="calculation"]) {
+    grid-template-columns: 1fr;
+  }
+
+  .atl-setting [data-pref="calculation"] {
+    flex: 1;
+  }
+
+  .atl-setting h3 {
+    font: var(--weight-strong) 13px/1.3 var(--sans);
+    letter-spacing: 0;
+  }
+
+  .atl-setting p {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .atl-setting .atl-options {
+    padding: 3px;
+    background: var(--panel);
+    border-radius: var(--panel-radius);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font: var(--weight-medium) 12px/1.25 var(--sans);
+  }
+
+  .atl-setting .atl-options button {
+    min-height: 28px;
+    padding-inline: var(--space-2);
+  }
+
+  .atl-settings [data-act="defaults"] {
+    min-height: 36px;
+    font-weight: var(--weight-medium);
+  }
+
+  @media (max-width: 767px) {
+    .atl-setting .atl-options button {
+      min-height: 40px;
+    }
+
+    .atl-settings {
+      width: calc(100% - 16px);
+      max-width: 380px;
+    }
+  }
+  @media (max-width: 400px) {
+    .atl-setting {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .atl-setting .atl-options button {
+      flex: 1;
+    }
+  }
+</style>

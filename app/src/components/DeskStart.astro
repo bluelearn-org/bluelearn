@@ -1,0 +1,89 @@
+---
+import { Plus } from "@lucide/astro";
+---
+
+<template id="desk-start">
+  <section class="dp-start">
+    <h2>What are you trying to understand?</h2>
+    <p>Paste text or a link here.</p>
+    <h3 class="eyebrow"></h3>
+    <div class="dp-picks"></div>
+  </section>
+</template>
+<template id="desk-reference">
+  <button type="button">
+    <span>
+      <span class="eyebrow"></span>
+      <span data-title></span>
+    </span>
+    <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+  </button>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { kindText, reference, starters } from "../features/desk-items.js";
+  import { copy } from "../features/desk-template.js";
+
+  function referenceButton(item) {
+    const row = copy("reference").firstElementChild;
+
+    row.querySelector(".eyebrow").textContent =
+      kindText(item) + (item.author ? ` · ${item.author}` : "");
+    row.querySelector("[data-title]").textContent = item.title;
+
+    return row;
+  }
+
+  // The first cards offered on a map with no selected card.
+  function mountStart({ ctx, detail }) {
+    const recent = ctx.history.map((item) => reference("guide", item));
+    const starter = { picks: [], paint };
+
+    function paint() {
+      const saved = ctx.saved.length > 0,
+        visited = recent.length > 0;
+      starter.picks = (
+        saved ? ctx.saved : visited ? recent : starters(ctx)
+      ).slice(0, 3);
+      const start = copy("start");
+      start.querySelector("h3").textContent = saved
+        ? "From your library"
+        : visited
+          ? "Recently opened"
+          : "From Explore";
+
+      const picks = start.querySelector(".dp-picks");
+      for (const [i, item] of starter.picks.entries()) {
+        const row = referenceButton(item);
+        row.dataset.start = i;
+        row.title = "Add to map";
+        picks.append(row);
+      }
+
+      detail.replaceChildren(start);
+    }
+
+    return starter;
+  }
+
+  provide("DeskStart", { mountStart });
+</script>
+
+<style>
+  .dp-start {
+    max-width: 36rem;
+  }
+  .dp-start p {
+    color: var(--muted);
+    font-size: var(--item-size);
+    margin-block: 12px 20px;
+    max-width: 44ch;
+  }
+  .dp-start h3 {
+    margin-bottom: 8px;
+  }
+  .dp-start .dp-picks {
+    margin-bottom: 16px;
+  }
+</style>

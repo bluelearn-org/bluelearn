@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { Compass } from "@lucide/astro";
 import CataloguePage from "./CataloguePage.astro";
 import TeamArtwork from "./TeamArtwork.astro";
@@ -33,9 +34,7 @@ import TeamCard from "./TeamCard.astro";
       <ul id="teams-list" role="list" class="teams-cards"></ul>
       <div class="teams-empty" hidden>
         <p>No teams match these filters.</p>
-        <button class="btn" type="button">
-          Clear filters
-        </button>
+        <Button>Clear filters</Button>
       </div>
     </div>
   </div>
@@ -47,3 +46,299 @@ import TeamCard from "./TeamCard.astro";
 
 <TeamCard />
 <TeamArtwork />
+
+<script type="module">
+  import { register } from "../../main.js";
+  import { catalogueIndex } from "../../catalogue.js";
+  import { watchMedia } from "../../previews.js";
+  import { count, href } from "../../shared.js";
+  import { bindSearch, candidate } from "../features/search.js";
+
+  const alphabet = new Intl.Collator(undefined, { sensitivity: "base" });
+  const template = (name) =>
+    document.getElementById(`teams-${name}-template`).content.cloneNode(true);
+
+  function motif(text) {
+    if (/\b(games?|godot|platformer)\b/.test(text)) return "arcade";
+    if (/\b(music|guitar|piano)\b/.test(text)) return "music";
+    if (/\b(chemistry|titration|biology)\b/.test(text)) return "lab";
+    if (/\b(algorithms?|math|mathematics|geometry)\b/.test(text))
+      return "geometry";
+    if (
+      /\b(web|react|frontend|javascript|python|programming|html)\b/.test(text)
+    )
+      return "code";
+
+    return "orbit";
+  }
+
+  async function render(ctx, { TeamCard: { card, bindCredits } }) {
+    const { root, signal, guides, objectives } = ctx;
+
+    if (signal.aborted) return;
+    if (!objectives.length) {
+      root.replaceChildren(template("page"));
+      root.querySelector(".teams-search").remove();
+      return;
+    }
+
+    const { entries, subjects, bySlug } = await catalogueIndex(ctx);
+
+    if (signal.aborted) return;
+
+    const paths = entries
+      .filter(({ type }) => type === "maps")
+      .sort((a, b) => alphabet.compare(a.item.title, b.item.title));
+    const categories = subjects.filter(
+      ({ paths: items }) => items.length && items.length < paths.length,
+    );
+    const authorsBySlug = new Map();
+    for (const { slug, author } of guides) {
+      if (author) authorsBySlug.set(slug, author);
+    }
+
+    const page = template("page").firstElementChild;
+    page.querySelector(".teams-empty").remove();
+    page.append(template("browser"));
+    const input = page.querySelector(".teams-search input");
+    const resultCount = page.querySelector(".catalogue-count");
+    const picker = page.querySelector(".teams-picker");
+    const list = page.querySelector(".teams-cards");
+    const empty = page.querySelector(".teams-empty");
+    let selected = "";
+
+    if (paths.length === 2) list.classList.add("teams-pair");
+    if (categories.length) {
+      for (const subject of categories) {
+        const chip = template("subject").firstElementChild;
+        chip.dataset.subject = subject.slug;
+        chip.append(template(`${motif(subject.text)}-badge`), subject.name);
+        picker.append(chip);
+      }
+    } else {
+      picker.remove();
+    }
+
+    const chips = page.querySelectorAll(".teams-picker button");
+
+    const refreshMedia = watchMedia(ctx);
+    const palettes = new Map();
+    const candidates = [];
+    const tiles = new Map();
+    for (const { item, tags, text } of paths) {
+      const kind = motif(text);
+      const palette = palettes.get(kind) || 0;
+      palettes.set(kind, palette + 1);
+      const tile = card(item, kind, palette % 4, authorsBySlug);
+      bindCredits(tile, item, authorsBySlug, ctx, refreshMedia);
+      list.append(tile);
+
+      const team = candidate("path", item, { tags });
+      candidates.push(team);
+      tiles.set(team.key, tile);
+    }
+
+    root.replaceChildren(page);
+    refreshMedia();
+
+    const inSubject = ({ tags }) =>
+      tags.some((tag) => bySlug.get(tag.slug)?.slug === selected);
+
+    function show(hits) {
+      let next = list.firstElementChild;
+
+      // Moving a card drops focus inside it, so move only cards out of rank order.
+      for (const { key } of hits) {
+        const tile = tiles.get(key);
+        tile.hidden = false;
+
+        if (tile === next) next = next.nextElementSibling;
+        else list.insertBefore(tile, next);
+      }
+
+      for (; next; next = next.nextElementSibling) next.hidden = true;
+
+      empty.hidden = hits.length !== 0;
+      resultCount.textContent =
+        hits.length === paths.length
+          ? count(hits.length, "team")
+          : `${hits.length} of ${count(paths.length, "team")}`;
+    }
+
+    function syncFilters() {
+      const url = href("teams", "", {
+        subject: selected,
+        q: input.value.trim(),
+      });
+      history.replaceState(history.state, "", url);
+    }
+
+    input.value = ctx.params.get("q") || "";
+    const initial = bySlug.get(ctx.params.get("subject"))?.slug;
+
+    if (categories.some((subject) => subject.slug === initial))
+      selected = initial;
+
+    function paintSelection() {
+      for (const chip of chips)
+        chip.setAttribute(
+          "aria-pressed",
+          String(chip.dataset.subject === selected),
+        );
+
+      if (picker.scrollWidth <= picker.clientWidth) return;
+
+      const active = picker.querySelector('[aria-pressed="true"]');
+      const bounds = picker.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+
+      if (rect.left < bounds.left) picker.scrollLeft += rect.left - bounds.left;
+      else if (rect.right > bounds.right)
+        picker.scrollLeft += rect.right - bounds.right;
+    }
+
+    paintSelection();
+
+    const teamSearch = bindSearch({
+      input,
+      signal,
+      anchor: page.querySelector(".teams-search"),
+      source: () => (selected ? candidates.filter(inSubject) : candidates),
+      onResults: show,
+      onInput: syncFilters,
+    });
+
+    function select(slug) {
+      selected = slug;
+      paintSelection();
+      syncFilters();
+      teamSearch.refresh();
+    }
+
+    for (const chip of chips) chip.onclick = () => select(chip.dataset.subject);
+    empty.querySelector("button").onclick = () => {
+      input.value = "";
+      select("");
+      input.focus();
+    };
+  }
+
+  register("teams", render, ["TeamCard"]);
+</script>
+
+<style>
+  .teams-browser {
+    --team-gap: clamp(16px, 1.65cqw, 24px);
+    display: grid;
+    grid-template-columns: clamp(195px, 17cqw, 224px) minmax(0, 1fr);
+    gap: clamp(20px, 2.3cqw, 36px);
+    align-items: start;
+  }
+
+  .teams-picker button {
+    display: flex;
+    align-items: center;
+  }
+
+  .teams-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .teams-picker .eyebrow {
+    margin: 18px 12px 5px;
+    font-weight: var(--weight-medium);
+  }
+
+  .teams-picker button {
+    min-height: 46px;
+    padding: 7px 12px;
+    gap: 10px;
+    border-radius: var(--control-radius);
+    text-align: left;
+    font-size: var(--item-size);
+    line-height: 1.25;
+    font-weight: var(--weight-medium);
+  }
+
+  .teams-picker button:hover {
+    background: var(--tint);
+    color: var(--accent);
+  }
+
+  .teams-picker button[aria-pressed="true"] {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 13%, var(--paper));
+    font-weight: var(--weight-strong);
+  }
+
+  .teams-picker button :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+
+  .teams-results:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .teams-empty {
+    display: grid;
+    color: var(--muted);
+    justify-items: center;
+    gap: 12px;
+    padding-block: var(--section-gap);
+  }
+
+  .teams-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .teams-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+    gap: var(--team-gap);
+  }
+
+  .teams-cards:has(:global(.team-card:not([hidden]) > details[open])) {
+    align-items: start;
+  }
+
+  .teams-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container workspace (max-width: 970px) {
+    .teams-browser {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 14px;
+    }
+
+    .teams-picker {
+      flex-direction: row;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      padding: var(--space-1);
+      margin: -4px;
+      scrollbar-width: thin;
+    }
+
+    .teams-picker .eyebrow {
+      display: none;
+    }
+
+    .teams-picker button {
+      flex: none;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+  }
+
+  @container workspace (max-width: 690px) {
+    .teams-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

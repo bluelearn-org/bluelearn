@@ -1,0 +1,81 @@
+---
+import GuidePanel from "./GuidePanel.astro";
+---
+
+<template id="guide-toc-template">
+  <GuidePanel id="rd-toc" label="On this page" />
+</template>
+
+<template id="guide-heading-template">
+  <li>
+    <button type="button"></button>
+  </li>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { clone } from "../features/reader-format.js";
+
+  function createContents(headings) {
+    const toc = clone("guide-toc-template");
+    const level = Math.min(...headings.map((h) => Number(h.tagName[1])));
+    const list = toc.querySelector("ol");
+    for (const heading of headings) {
+      const row = clone("guide-heading-template");
+      const button = row.firstElementChild;
+      button.classList.toggle("rd-subhead", Number(heading.tagName[1]) > level);
+      button.textContent = heading.textContent.trim();
+      list.append(row);
+    }
+
+    return toc;
+  }
+
+  function followContents(reader, headings, { closeMenus, reveal }, signal) {
+    const bar = reader.querySelector(".rd-bar");
+    const toc = reader.querySelector(":scope > .rd-toc");
+    const jumps = toc.querySelectorAll("button");
+    let current;
+    function mark(i) {
+      if (current === i) return;
+      jumps[current]?.removeAttribute("aria-current");
+      current = i;
+      jumps[i].setAttribute("aria-current", "location");
+      reveal(toc);
+    }
+    jumps.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        closeMenus();
+        headings[i].tabIndex = -1;
+        headings[i].focus({ preventScroll: true });
+        headings[i].scrollIntoView({ block: "start" });
+        mark(i);
+      }),
+    );
+    function follow() {
+      const top = bar.getBoundingClientRect().bottom + 24;
+      mark(
+        Math.max(
+          0,
+          headings.findLastIndex(
+            (heading) => heading.getBoundingClientRect().top <= top,
+          ),
+        ),
+      );
+    }
+    window.addEventListener("scroll", follow, { passive: true, signal });
+    follow();
+  }
+
+  provide("GuideToc", { createContents, followContents });
+</script>
+
+<style>
+  li button {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  li .rd-subhead {
+    padding-left: 26px;
+  }
+</style>

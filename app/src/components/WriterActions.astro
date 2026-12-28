@@ -1,0 +1,126 @@
+---
+import Button from "../primitives/Button.astro";
+import { Download, Eye, ListChecks, PenLine } from "@lucide/astro";
+
+interface Props {
+  wiring?: boolean;
+  page?: "write" | "check";
+}
+const { wiring, page } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <Button
+      class="plain bpw-export"
+      aria-label="Export this guide as Markdown"
+      title="Download the guide and its images as Markdown (.md)"
+    >
+      <Download size={18} stroke-width={1.7} aria-hidden="true" />
+      <span>Export</span>
+    </Button>
+    <Button class="bpw-toggle" title={page === "write" ? "Preview" : undefined}>
+      <Eye size={18} stroke-width={1.7} aria-hidden="true" />
+      {page === "write" ? (
+        <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+      ) : (
+        <ListChecks size={18} aria-hidden="true" />
+      )}
+      <span>Preview</span>
+    </Button>
+  </>
+)}
+
+<style is:global>
+  .bpw-actions {
+    padding-inline: 0;
+    padding-bottom: 12px;
+    gap: var(--space-2);
+  }
+  .bpw-actions .btn {
+    white-space: nowrap;
+  }
+  .bpw-export {
+    margin-left: auto;
+  }
+  .bpw .bpw-export:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .bpw-toggle {
+    min-width: 116px;
+    justify-content: center;
+  }
+  @container workspace (max-width: 600px) {
+    .bpw-actions {
+      gap: 2px;
+      padding-bottom: 8px;
+    }
+    .bpw-actions .btn {
+      padding-inline: 10px;
+      gap: 6px;
+    }
+    .bpw-actions .bpw-toggle {
+      min-width: 0;
+    }
+    .bpw-export span {
+      display: none;
+    }
+    .bpw-actions .bpw-export {
+      justify-content: center;
+      width: 42px;
+    }
+  }
+  @container workspace (max-width: 500px) {
+    .bpw-actions .btn {
+      padding-inline: 6px;
+    }
+    .bpw-top .bpw-toggle {
+      width: 42px;
+    }
+    .bpw-top .bpw-toggle span {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  }
+  @container workspace (max-width: 350px) {
+    .bpw-review .bpw-toggle svg {
+      display: none;
+    }
+    .bpw-top :is(.bpw-export, .bpw-toggle) {
+      width: 36px;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  function exportMarkdown({ title, summary }, body) {
+    const blob = new Blob(
+      [title ? `# ${title}\n\n` : "", summary ? `${summary}\n\n` : "", body],
+      {
+        type: "text/markdown;charset=utf-8",
+      },
+    );
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${
+      title
+        .trim()
+        .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+        .slice(0, 80) || "guide"
+    }.md`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 0);
+  }
+
+  function mountExport(root, draft, manuscript) {
+    root.querySelector(".bpw-export").onclick = () =>
+      exportMarkdown(draft, manuscript());
+  }
+
+  provide("WriterActions", { mountExport });
+</script>

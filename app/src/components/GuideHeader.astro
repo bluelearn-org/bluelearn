@@ -1,0 +1,135 @@
+---
+import PageHeading from "./PageHeading.astro";
+---
+
+<template id="guide-header-template">
+  <header class="rd-head">
+    <PageHeading page="guide">
+      <h1></h1>
+    </PageHeading>
+    <a class="rd-byline">
+      <span class="rd-stamp" aria-hidden="true"></span>
+      <span class="bp-forward"></span>
+    </a>
+    <div class="rd-meta">
+      <span class="rd-length"></span>
+      <time></time>
+      <span>Official guide</span>
+    </div>
+  </header>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { clone, setDate } from "../features/reader-format.js";
+
+  function initials(name) {
+    const words = name.match(/[\p{L}\p{N}]+/gu) || [name];
+
+    return words.length > 1
+      ? words[0][0] + words[1][0]
+      : Array.from(words[0]).slice(0, 2).join("");
+  }
+
+  function createHeader(
+    { info, edition, title, byline, local, gated },
+    subjects,
+  ) {
+    const { author } = info;
+    const head = clone("guide-header-template");
+    head.querySelector("h1").textContent = title;
+    const credit = head.querySelector(".rd-byline");
+    if (author) {
+      if (byline) credit.href = byline;
+      credit.querySelector(".rd-stamp").textContent = initials(author);
+      credit.querySelector(".bp-forward").textContent = author;
+    } else {
+      credit.textContent = info.byline || "Deleted account";
+    }
+
+    const meta = head.querySelector(".rd-meta");
+    const [duration, publication, official] = meta.children;
+
+    if (info.duration_minutes)
+      duration.textContent = `${info.duration_minutes} min read`;
+    else duration.remove();
+    if (edition.created_at) setDate(publication, edition.created_at);
+    else publication.remove();
+    if (!info.is_official) official.remove();
+
+    for (const tag of info.tags || []) {
+      const query =
+        local || subjects.some((subject) => subject.slug === tag.slug)
+          ? { subject: tag.slug, local }
+          : { q: tag.name, type: "guides" };
+      const anchor = document.createElement("a");
+      anchor.href = href("explore", "", query);
+      anchor.textContent = tag.name;
+      meta.append(anchor);
+    }
+    if (local || gated) {
+      const labels = [
+        local && "Local catalogue",
+        gated && "18+ · Mature content",
+      ];
+      meta.append(labels.filter(Boolean).join(" · "));
+    }
+
+    return head;
+  }
+
+  provide("GuideHeader", { createHeader });
+</script>
+
+<style>
+  .rd-head {
+    margin-bottom: var(--section-gap);
+  }
+  .rd-head h1 {
+    text-wrap: balance;
+    scroll-margin-top: calc(var(--bar) + var(--tools) + 20px);
+  }
+  .rd-byline {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    max-width: 100%;
+    margin-block: 20px 12px;
+    color: var(--accent);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+  }
+  .rd-byline:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .rd-stamp {
+    display: inline-grid;
+    flex: none;
+    width: var(--size, 38px);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--tint);
+    font-size: calc(var(--size, 38px) * 0.38);
+    font-weight: var(--weight-medium);
+  }
+  .rd-meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .rd-meta :global(a) {
+    color: var(--accent);
+  }
+  .rd-meta :global(a:hover) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

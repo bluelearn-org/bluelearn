@@ -1,0 +1,38 @@
+---
+import { ChevronDown } from "@lucide/astro";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<details class:list={["bpw-help", className]}>
+  <summary>
+    <slot name="summary" />
+    <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+  </summary>
+  <slot />
+</details>
+
+<style is:global>
+  .bpw-help {
+    padding: 10px var(--bpw-edge) 24px;
+  }
+  .bpw-help summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+    font-size: var(--meta-size);
+    color: var(--muted);
+  }
+  .bpw-help summary::-webkit-details-marker {
+    display: none;
+  }
+  .bpw-help[open] svg {
+    transform: rotate(180deg);
+  }
+</style>

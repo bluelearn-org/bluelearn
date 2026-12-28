@@ -1,0 +1,79 @@
+---
+import SettingsChoice from "./SettingsChoice.astro";
+import SettingsSection from "./SettingsSection.astro";
+---
+
+<template id="reading-history-template">
+  <SettingsSection aria-label="Reading history">
+    <SettingsChoice
+      type="checkbox"
+      name="rememberHistory"
+      describedby="history-hint"
+    >
+      <span data-history-label>Remember reading history</span>
+    </SettingsChoice>
+    <p id="history-hint"></p>
+  </SettingsSection>
+</template>
+
+<style>
+  p {
+    max-width: 56ch;
+    margin-inline-start: 28px;
+    color: var(--muted);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { watchAccount } from "../data/account.js";
+
+  function mount(ctx) {
+    const { root, signal } = ctx;
+    const section = document
+      .getElementById("reading-history-template")
+      .content.firstElementChild.cloneNode(true);
+    const remember = section.querySelector("input");
+    const label = section.querySelector("[data-history-label]");
+    const hint = section.querySelector("#history-hint");
+    let ownerId;
+    root.append(section);
+
+    // The shelf already names the first account. Only a rename changes it.
+    watchAccount((user) => {
+      if (user && user.id === ownerId && !ctx.shelfDevice)
+        label.textContent = `Remember reading history for @${user.username}`;
+
+      ownerId = user?.id;
+    }, signal);
+
+    if (ctx.shelfUnavailable) {
+      remember.disabled = true;
+      hint.textContent = "Reading history is unavailable. Reload to try again.";
+      return;
+    }
+
+    label.textContent = ctx.shelfDevice
+      ? "Remember reading history in this browser"
+      : `Remember reading history for ${ctx.shelfLabel}`;
+    hint.textContent = ctx.shelfDevice
+      ? "Anyone using this browser profile can see these reads. Turning this off keeps existing entries."
+      : "Keeps the last 100 guides you open while signed in, on any device. Turning this off keeps existing entries. Browser history stays separate.";
+    remember.checked = ctx.rememberHistory;
+    remember.addEventListener(
+      "change",
+      async () => {
+        remember.disabled = true;
+        await ctx.setRememberHistory(remember.checked);
+
+        if (signal.aborted) return;
+
+        remember.checked = ctx.rememberHistory;
+        remember.disabled = false;
+      },
+      { signal },
+    );
+  }
+
+  provide("ReadingHistory", { mount });
+</script>

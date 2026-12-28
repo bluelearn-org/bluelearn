@@ -1,0 +1,243 @@
+---
+import { ArrowRight, ChevronDown, Focus, Maximize2 } from "@lucide/astro";
+---
+
+<template id="mp-toolbar-template">
+  <div class="mp-tools">
+    <label class="mp-jump">
+      <span>Jump to</span>
+      <b></b>
+      <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+      <select aria-label="Jump to a map item"></select>
+    </label>
+    <label class="mp-jump mp-direction">
+      <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
+      <span></span>
+      <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
+      <select aria-label="Path direction"></select>
+    </label>
+    <button class="mp-focus" data-act="focus">
+      <Focus size={18} stroke-width={1.7} aria-hidden="true" />
+      <span></span>
+    </button>
+    <button data-act="overview">
+      <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
+      <span></span>
+    </button>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+
+  function createToolbar(clone, { items, walkthrough, canFocus, canOverview }) {
+    const element = clone("toolbar").firstElementChild;
+    const find = (selector) => element.querySelector(selector);
+    const jump = find(".mp-jump select");
+
+    if (!walkthrough) find(".mp-direction").remove();
+    if (!canFocus) find('[data-act="focus"]').remove();
+    if (!canOverview) find('[data-act="overview"]').remove();
+
+    for (const item of items)
+      jump.add(new Option(`${item.number} · ${item.title}`, item.index));
+
+    return {
+      element,
+      bind(ctx, stage, update) {
+        const { signal } = ctx;
+        const picker = find(".mp-direction select");
+        jump.addEventListener("change", () => stage.select(items[jump.value]), {
+          signal,
+        });
+
+        if (!picker) return;
+
+        for (const [value, label] of Object.entries(ctx.directions))
+          picker.add(new Option(label, value));
+
+        picker.addEventListener(
+          "change",
+          () => {
+            if (!ctx.setPathDirection(picker.value)) {
+              picker.value = stage.view.direction;
+              return;
+            }
+
+            stage.change({ direction: picker.value });
+            update();
+          },
+          { signal },
+        );
+      },
+      update(view, selected, position, directions) {
+        find(".mp-jump b").textContent = position;
+        jump.value = String(selected.index);
+
+        if (walkthrough) {
+          find(".mp-direction select").value = view.direction;
+          find(".mp-direction span").textContent = directions[view.direction];
+        }
+
+        if (canOverview) {
+          const button = find('[data-act="overview"]');
+          button.hidden = view.list;
+          button.setAttribute("aria-pressed", String(view.overview));
+          button.querySelector("span").textContent = view.overview
+            ? "Zoom to item"
+            : "Whole tree";
+        }
+
+        if (canFocus) {
+          const button = find('[data-act="focus"]');
+          button.setAttribute("aria-pressed", String(view.focus));
+          button.title = view.focus
+            ? "Show the whole path"
+            : "Show this item and its immediate connections";
+          button.querySelector("span").textContent = view.focus
+            ? "Clear focus"
+            : "Focus path";
+        }
+      },
+    };
+  }
+
+  provide("MapToolbar", { createToolbar });
+</script>
+
+<style>
+  .mp-tools {
+    display: flex;
+    align-items: stretch;
+    flex: 0 0 var(--mp-tools);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    padding: 0 var(--mp-gutter) 0 calc(var(--pad) - 8px);
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .mp-tools button,
+  .mp-jump {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: var(--control-radius);
+    color: var(--accent);
+    min-height: 42px;
+    padding-inline: var(--space-2);
+  }
+
+  .mp-tools button:hover,
+  .mp-jump:hover {
+    color: var(--accent);
+    background: var(--tint);
+  }
+
+  .mp-jump {
+    margin-right: auto;
+    white-space: nowrap;
+  }
+
+  .mp-jump b {
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .mp-jump select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .mp-jump:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .mp-jump svg {
+    width: 14px;
+  }
+
+  .mp-direction {
+    margin-right: 0;
+  }
+
+  .mp-direction svg:first-child {
+    width: 18px;
+  }
+
+  :global(.mp[data-direction="UP"]) .mp-direction svg:first-child {
+    transform: rotate(-90deg);
+  }
+
+  :global(.mp[data-direction="DOWN"]) .mp-direction svg:first-child {
+    transform: rotate(90deg);
+  }
+
+  :global(.mp[data-direction="LEFT"]) .mp-direction svg:first-child {
+    transform: rotate(180deg);
+  }
+
+  button.mp-focus[aria-pressed="true"] {
+    color: var(--mark);
+    background: var(--tint);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  :global(.mp-listing) .mp-direction {
+    display: none;
+  }
+
+  @container workspace (max-width: 940px) {
+    .mp-jump > span {
+      display: none;
+    }
+
+    .mp-tools {
+      gap: var(--space-2);
+    }
+  }
+  @container workspace (max-width: 810px) {
+    .mp-jump > span {
+      display: inline;
+    }
+
+    .mp-tools {
+      padding-inline: calc(var(--pad) - 8px);
+    }
+
+    .mp-tools button {
+      min-width: 42px;
+    }
+  }
+  @container workspace (max-width: 540px) {
+    .mp-jump > span {
+      display: none;
+    }
+
+    .mp-tools {
+      font-size: 13px;
+      gap: 3px;
+    }
+
+    .mp-direction:last-child > span {
+      display: inline;
+    }
+
+    .mp-jump {
+      gap: var(--space-1);
+    }
+  }
+  @container workspace (max-width: 400px) {
+    .mp-tools .mp-focus {
+      gap: var(--space-1);
+    }
+  }
+</style>

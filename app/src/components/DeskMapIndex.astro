@@ -1,7 +1,11 @@
 ---
 import { Grid2x2, PenLine, Trash } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
+import DeskAccountIndex from "./DeskAccountIndex.astro";
 ---
+
+<DeskAccountIndex />
 
 <template id="desk-index">
   <section class="dp-collection dp-index">
@@ -10,34 +14,9 @@ import Notice from "../primitives/Notice.astro";
       On this device<span class="dp-count"></span>
     </h2>
     <ul></ul>
-    <p class="dp-explain">
-      Choose New map to start a map on this device.
-    </p>
+    <p class="dp-explain">Choose New map to start a map on this device.</p>
   </section>
 </template>
-
-<template id="desk-account-index">
-  <section class="dp-collection dp-index">
-    <h2 class="dp-collection-title">
-      <span data-owner>My account</span><span class="dp-count"></span>
-    </h2>
-    <Notice tone="info" />
-    <button type="button" class="btn" data-retry hidden></button>
-    <ul></ul>
-  </section>
-</template>
-
-<template id="desk-account-gate">
-  <section class="dp-collection">
-    <h1>Account map</h1>
-    <Notice tone="info" />
-    <div class="dp-actions">
-      <a class="dp-link" href="/maps/">My maps</a>
-      <button type="button" class="btn" data-retry hidden></button>
-    </div>
-  </section>
-</template>
-
 <template id="desk-map-row">
   <li class="dp-record">
     <a class="dp-map-title">
@@ -59,7 +38,6 @@ import Notice from "../primitives/Notice.astro";
     </div>
   </li>
 </template>
-
 <template id="desk-missing-map">
   <div class="dp-collection">
     <Notice tone="error">
@@ -67,3 +45,197 @@ import Notice from "../primitives/Notice.astro";
     </Notice>
   </div>
 </template>
+<template id="desk-remove-map">
+  <p class="dp-excerpt"></p>
+  <p>
+    This permanently deletes the map and its contents, not your library or
+    drafts.
+  </p>
+  <footer>
+    <Button data-act="close" autofocus>
+      Cancel
+    </Button>
+    <Button type="submit" class="dp-remove">
+      Remove map
+    </Button>
+  </footer>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { cardCount } from "../features/desk-items.js";
+  import { parseImportedMap } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+
+  function mapRow(map, url, count) {
+    const row = copy("map-row");
+    row.querySelector(".dp-map-title").href = url;
+    row.querySelector("strong").textContent = map.name;
+    row.querySelector(".dp-byline").textContent = cardCount(count);
+    row
+      .querySelector("[data-rename]")
+      .setAttribute("aria-label", `Rename map: ${map.name}`);
+    row
+      .querySelector("[data-remove]")
+      .setAttribute("aria-label", `Remove map: ${map.name}`);
+
+    return row;
+  }
+
+  function mountIndex(desk, parts, message) {
+    const { ctx, shell, work, dialog, popup, store, error, on } = desk;
+    const { signal } = ctx;
+    const nameMap = parts.DeskMapName.mapNaming(desk, paintIndex);
+    const create = shell.querySelector("[data-new-map]");
+
+    function removeMap(map, remove) {
+      popup("remove-map", "Remove map?", {
+        prepare(form) {
+          form.querySelector(".dp-excerpt").textContent = map.name;
+        },
+        submit: remove,
+      });
+    }
+
+    function paintIndex(focusId) {
+      const { maps } = store;
+      const content = copy("index");
+      const list = content.querySelector("ul");
+      content.querySelector(".dp-count").textContent = String(maps.length);
+
+      if (maps.length) content.querySelector(".dp-explain").remove();
+      else list.remove();
+
+      for (const [i, map] of maps.entries()) {
+        const row = mapRow(map, href("maps", map.id), map.board.nodes.length);
+        row.querySelector("[data-rename]").dataset.rename = i;
+        row.querySelector("[data-remove]").dataset.remove = i;
+        list.append(row);
+      }
+
+      work.replaceChildren(content);
+
+      if (focusId) {
+        const index = maps.findIndex((map) => map.id === focusId);
+
+        work
+          .querySelector(`[data-rename="${index}"]`)
+          ?.focus({ preventScroll: true });
+      }
+    }
+
+    parts.DeskAccountIndex.mountAccountIndex(
+      desk,
+      { nameMap, removeMap, row: mapRow },
+      parts.DeskAccountGate,
+    );
+
+    const importButton = shell.querySelector("[data-import-map]");
+    const upload = shell.querySelector('input[type="file"]');
+
+    if (message) {
+      create.disabled = true;
+      importButton.disabled = true;
+      return;
+    }
+
+    on(importButton, "click", () => upload.click());
+    on(upload, "change", async () => {
+      const file = upload.files[0];
+
+      if (!file) return;
+
+      upload.value = "";
+      let text;
+
+      try {
+        text = await file.text();
+      } catch (err) {
+        if (!(err instanceof DOMException)) throw err;
+
+        return error("This file couldn’t be read. Choose another JSON file.");
+      }
+
+      if (signal.aborted) return;
+
+      const result = parseImportedMap(text);
+
+      if (!result.ok) return error(result.message);
+
+      if (store.save([...store.maps, result.map])) store.open(result.map);
+    });
+    on(create, "click", () => nameMap());
+    on(work, "click", (event) => {
+      const { maps } = store;
+      const rename = event.target.closest("[data-rename]");
+      const remove = event.target.closest("[data-remove]");
+
+      if (rename) return nameMap(maps[rename.dataset.rename]);
+      if (!remove) return;
+
+      const map = maps[remove.dataset.remove];
+
+      removeMap(map, () => {
+        if (!store.save(maps.filter((other) => other !== map))) return;
+
+        dialog.close();
+        paintIndex();
+        create.focus({ preventScroll: true });
+      });
+    });
+
+    paintIndex();
+  }
+
+  provide("DeskMapIndex", { mountIndex });
+</script>
+
+<style>
+  .dp-map-title:hover strong {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  :global(.dp-work:has(+ .dp-index)) {
+    flex: none;
+  }
+  .dp-map-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 42px;
+  }
+  .dp-map-title > span:last-child {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+  .dp-map-title strong {
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+  }
+  .dp-map-mark {
+    color: var(--accent);
+  }
+  .dp-map-mark :global(svg) {
+    width: 28px;
+    height: 28px;
+  }
+  [data-remove]:hover {
+    color: var(--mark);
+  }
+  .dp-record .dp-actions {
+    gap: 0;
+  }
+  @container workspace (max-width: 460px) {
+    .dp-record {
+      gap: var(--space-1);
+    }
+    .dp-map-title {
+      gap: var(--space-2);
+    }
+  }
+</style>

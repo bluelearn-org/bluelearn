@@ -1,0 +1,162 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import InboxOption from "./InboxOption.astro";
+---
+
+<template id="notification-preferences-template">
+  <details>
+    <summary>Notification preferences</summary>
+    <p>Changes apply to new notifications.</p>
+    <div data-options></div>
+    <template data-option>
+      <InboxOption>
+        <span></span>
+      </InboxOption>
+    </template>
+    <p role="status" data-saved></p>
+    <Notice tone="error" data-preference-error />
+    <Button data-retry-options hidden>
+      Try again
+    </Button>
+  </details>
+</template>
+
+<style>
+  p {
+    font-size: var(--item-size);
+    color: var(--muted);
+  }
+  details {
+    padding-block: 12px;
+    border-block: 1px dashed var(--rule);
+    margin-bottom: 16px;
+  }
+  summary {
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: var(--weight-medium);
+  }
+  p:not(:empty) {
+    margin-block: 10px;
+  }
+  [data-options] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    column-gap: 12px;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  const labels = {
+    guide_upvotes: "Upvotes on my guides",
+    guide_downvotes: "Downvotes on my guides",
+    variant_created: "New variants of my guides",
+    variant_edited: "Edits to my variants",
+    guide_review_decision: "Review decisions on my guides",
+    variant_review_decision: "Review decisions on my variants",
+    review_assignment: "New review assignments",
+    review_deadline: "Review deadlines",
+  };
+
+  function mount({ mailbox, request, signal, changes }) {
+    const details = document
+      .getElementById("notification-preferences-template")
+      .content.firstElementChild.cloneNode(true);
+    mailbox.append(details);
+    const options = details.querySelector("[data-options]");
+    const template =
+      details.querySelector("[data-option]").content.firstElementChild;
+    const error = details.querySelector("[data-preference-error]");
+    const status = details.querySelector("[data-saved]");
+    const retry = details.querySelector("[data-retry-options]");
+    let busy = false;
+    let stale = true;
+
+    async function load() {
+      if (busy || !details.open || !stale) return;
+
+      busy = true;
+      stale = false;
+      retry.hidden = true;
+      options.replaceChildren();
+      status.textContent = "Loading preferences…";
+      setNotice(error, "");
+
+      try {
+        const preferences = await request("/preferences");
+
+        if (signal.aborted) return;
+
+        status.textContent = "";
+        for (const { type, enabled } of preferences) {
+          const label = template.cloneNode(true);
+          const input = label.querySelector("input");
+          label.querySelector("span").textContent = labels[type];
+          input.checked = enabled;
+          input.onchange = () => save(type, input);
+          options.append(label);
+        }
+      } catch (problem) {
+        if (signal.aborted) return;
+
+        status.textContent = "";
+        setNotice(error, problem.message);
+        retry.hidden = false;
+      } finally {
+        busy = false;
+        if (!signal.aborted && stale) load();
+      }
+    }
+
+    async function save(type, input) {
+      busy = true;
+      const enabled = input.checked;
+      const controls = options.querySelectorAll("input");
+      for (const control of controls) control.disabled = true;
+      status.textContent = "Saving…";
+      setNotice(error, "");
+
+      try {
+        await request(`/preferences/${type}`, {
+          method: "PUT",
+          body: { enabled },
+        });
+
+        if (signal.aborted) return;
+
+        status.textContent = "Preference saved.";
+        changes.postMessage("preferences");
+      } catch (problem) {
+        if (signal.aborted) return;
+
+        input.checked = !enabled;
+        status.textContent = "";
+        setNotice(error, problem.message);
+      } finally {
+        busy = false;
+        if (!signal.aborted) {
+          for (const control of controls) control.disabled = false;
+          if (document.activeElement === document.body) input.focus();
+          if (stale) load();
+        }
+      }
+    }
+
+    function invalidate() {
+      stale = true;
+      load();
+    }
+
+    retry.onclick = invalidate;
+    details.ontoggle = load;
+    changes.addEventListener("message", ({ data }) => {
+      if (data === "preferences") invalidate();
+    });
+  }
+
+  provide("NotificationPreferences", { mount });
+</script>

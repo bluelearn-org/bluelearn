@@ -1,0 +1,29 @@
+---
+import Screen from "./Screen.astro";
+
+type Props = { page: "drafts" | "write" | "check" | "review" };
+---
+
+<Screen page={Astro.props.page}>
+  <slot />
+</Screen>
+
+<style is:global>
+  .bpw {
+    --bpw-rail: clamp(276px, 26cqi, 348px);
+    --bpw-edge: clamp(18px, 2cqi, 28px);
+    --bpw-row: 54px;
+    display: flex;
+    flex-direction: column;
+    min-height: var(--room);
+    overflow-wrap: anywhere;
+  }
+  .bpw :is(button, a, input, select, textarea) {
+    scroll-margin-block: calc(var(--bar) + 70px) calc(var(--dock) + 24px);
+  }
+  @container workspace (max-width: 600px) {
+    .bpw {
+      --bpw-row: 48px;
+    }
+  }
+</style>

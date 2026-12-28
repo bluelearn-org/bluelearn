@@ -1,21 +1,64 @@
 ---
-import Settings from "../components/Settings.astro";
+import AccountSecurity from "../components/AccountSecurity.astro";
+import BrowserPreferences from "../components/BrowserPreferences.astro";
+import PageHeading from "../components/PageHeading.astro";
 import Profile from "../components/Profile.astro";
+import ReadingHistory from "../components/ReadingHistory.astro";
+import UpcomingPreviews from "../components/UpcomingPreviews.astro";
 import Screen from "../layouts/Screen.astro";
-import "../../personal.css";
 ---
 
 <Screen page="settings">
-  <Settings />
+  <template id="settings-template">
+    <header class="page-head">
+      <PageHeading page="settings">
+        <h1>Settings</h1>
+      </PageHeading>
+    </header>
+  </template>
   <template id="welcome-template">
     <header class="page-head">
       <h1>Welcome to Bluelearn</h1>
     </header>
-    <Profile welcome />
   </template>
-  <script>
-    import { register } from "../../main.js";
-    import { renderSettings } from "../features/settings.js";
-    register("settings", renderSettings);
-  </script>
+  <template id="previews-template">
+    <UpcomingPreviews />
+  </template>
+  <Profile />
+  <Profile welcome />
+  <AccountSecurity />
+  <ReadingHistory />
+  <BrowserPreferences />
 </Screen>
+
+<script type="module">
+  import { register } from "../../main.js";
+
+  function render(ctx, parts) {
+    const welcome = ctx.params.get("welcome") === "1";
+    const show = (name) =>
+      ctx.root.append(
+        document.getElementById(`${name}-template`).content.cloneNode(true),
+      );
+
+    show(welcome ? "welcome" : "settings");
+    parts.Profile.mount(ctx, welcome, parts);
+
+    if (welcome) return;
+
+    parts.AccountSecurity.mount(ctx);
+    show("previews");
+    parts.ReadingHistory.mount(ctx);
+    parts.BrowserPreferences.mount(ctx);
+  }
+
+  register("settings", render, [
+    "Profile",
+    "ProfileOverview",
+    "BirthDate",
+    "AccountActivity",
+    "AccountSecurity",
+    "ReadingHistory",
+    "BrowserPreferences",
+  ]);
+</script>

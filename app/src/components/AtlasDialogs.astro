@@ -1,0 +1,239 @@
+---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+import { X } from "@lucide/astro";
+---
+
+<template id="atl-dialogs-template">
+  <dialog class="atl-copy" aria-labelledby="atl-copy-heading">
+    <header>
+      <h2 id="atl-copy-heading">Copy to My maps</h2>
+      <IconButton data-act="cancel-copy" aria-label="Cancel">
+        <X size={18} aria-hidden="true" />
+      </IconButton>
+    </header>
+    <p class="atl-copy-title"></p>
+    <p class="eyebrow">Private · This browser</p>
+    <Notice tone="error" />
+    <div class="atl-destinations"></div>
+    <form>
+      <input
+        type="text"
+        name="mapName"
+        maxlength="100"
+        placeholder="New private map…"
+        aria-label="New private map name"
+        required
+      />
+      <Button type="submit" class="primary">
+        Create &amp; copy
+      </Button>
+    </form>
+  </dialog>
+  <Notice class="atl-copied" tone="success" dismiss hidden>
+    <a slot="action" class="text-link bp-forward">
+      Open in My maps
+    </a>
+  </Notice>
+</template>
+
+<script type="module">
+  import { href } from "../../shared.js";
+  import { provide } from "../../main.js";
+  import { copyFromWorldToMap, readMaps } from "../features/desk-maps.js";
+  import { guideCount } from "../features/map-stage.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function createCopy(signal, route) {
+    const elements = document
+      .getElementById("atl-dialogs-template")
+      .content.cloneNode(true);
+    const dialog = elements.querySelector(".atl-copy");
+    const error = dialog.querySelector(".notice");
+    const notice = elements.querySelector(".atl-copied");
+    const choices = dialog.querySelector(".atl-destinations");
+    const form = dialog.querySelector("form");
+    let stored, payload;
+
+    dialog
+      .querySelector('[data-act="cancel-copy"]')
+      .addEventListener("click", () => dialog.close(), { signal });
+    choices.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target.closest("button");
+
+        if (button) save({ mapId: button.value });
+      },
+      { signal },
+    );
+    form.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        save({ newMapName: form.elements.mapName.value.trim() });
+      },
+      { signal },
+    );
+    signal.addEventListener("abort", () => dialog.close(), { once: true });
+
+    return {
+      elements,
+      guide(guide) {
+        open({ type: "guide", guide: reference(guide) }, guide.title);
+      },
+      planet({ title, hue, guides, edges }) {
+        const published = guides.filter((guide) => !guide.requestId);
+        open(
+          {
+            type: "island",
+            title,
+            hue,
+            guides: published.map(reference),
+            edges: edges
+              .filter((edge) => !edge.request)
+              .map(({ from, to }) => [from, to]),
+          },
+          `${title} · ${guideCount(published.length)}`,
+        );
+      },
+    };
+
+    function reference({ slug, title, author, summary, variant }) {
+      return {
+        slug,
+        title,
+        author,
+        summary,
+        variant,
+        path: "world",
+        node: slug,
+        route: route?.slug,
+      };
+    }
+
+    function open(source, title) {
+      payload = source;
+      stored = readMaps();
+      dialog.querySelector(".atl-copy-title").textContent = title;
+      notice.hidden = true;
+      setNotice(error, stored.message ?? "");
+      form.reset();
+      form.hidden = Boolean(stored.message);
+      choices.replaceChildren();
+
+      for (const map of stored.maps) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "bp-forward";
+        button.value = map.id;
+        button.textContent = map.name;
+        choices.append(button);
+      }
+
+      dialog.showModal();
+
+      if (!form.hidden)
+        (choices.firstElementChild ?? form.elements.mapName).focus();
+    }
+
+    function save(target) {
+      const result = copyFromWorldToMap(stored, target, payload);
+
+      if (!result.ok) return setNotice(error, result.message);
+
+      dialog.close();
+      notice.querySelector("a").href = href("maps", result.mapId);
+      setNotice(
+        notice,
+        result.addedCount
+          ? `Copied ${guideCount(result.addedCount)} to ${result.mapName}.`
+          : `Already on ${result.mapName}.`,
+      );
+    }
+  }
+
+  provide("AtlasDialogs", { createCopy });
+</script>
+
+<style>
+  .atl-copy header,
+  .atl-copy form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .atl-destinations :global(button:hover) {
+    color: var(--accent);
+    background: var(--tint);
+  }
+
+  .atl-copy header {
+    justify-content: space-between;
+  }
+
+  .atl-copy {
+    width: min(460px, 92vw);
+    max-height: 80dvh;
+    padding: var(--space-3);
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--panel-radius);
+  }
+
+  .atl-copy::backdrop {
+    background: var(--veil);
+  }
+
+  .atl-copy header {
+    margin-bottom: 8px;
+  }
+
+  .atl-copy .notice,
+  .atl-destinations:not(:empty),
+  .atl-copy form {
+    margin-top: 16px;
+  }
+
+  .atl-copy form {
+    flex-wrap: wrap;
+  }
+
+  .atl-copy input {
+    min-width: 0;
+    min-height: 42px;
+    padding-inline: var(--space-2);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--control-radius);
+    flex: 1 1 12rem;
+    font-size: var(--item-size);
+  }
+
+  .atl-destinations :global(button) {
+    display: block;
+    width: 100%;
+    padding: var(--space-2);
+    min-height: 44px;
+    border-bottom: 1px solid var(--line);
+    color: var(--accent);
+    text-align: start;
+  }
+
+  .atl-copied {
+    position: absolute;
+    z-index: 5;
+    inset: auto 0 16px;
+    margin-inline: auto;
+    width: min(36rem, 100% - 16px);
+    max-height: 80%;
+    overflow: auto;
+    border-radius: var(--control-radius);
+    box-shadow: var(--atl-shadow);
+  }
+</style>

@@ -1,0 +1,381 @@
+---
+import IconButton from "../primitives/IconButton.astro";
+import { Search, X } from "@lucide/astro";
+import WriterHelp from "./WriterHelp.astro";
+import WritingGuidelines from "./WritingGuidelines.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <aside class="bpw-side">
+      <div class="bpw-context">
+        <div class="bpw-panel-heading">
+          <h2>Context</h2>
+          <IconButton aria-label="Close context">
+            <X size={18} stroke-width={1.7} aria-hidden="true" />
+          </IconButton>
+        </div>
+        <div class="bpw-source"></div>
+        <WritingGuidelines />
+        <template class="bpw-note-template">
+          <section class="bpw-origin">
+            <h3 class="eyebrow">Private note</h3>
+            <p class="bpw-note" tabindex="0"></p>
+            <small>Not in the preview or export.</small>
+            <a class="bpw-source-link" hidden>
+              <span class="bp-forward">Back to the map</span>
+            </a>
+          </section>
+        </template>
+        <template class="bpw-source-template">
+          <section class="bpw-origin">
+            <h3 class="eyebrow"></h3>
+            <a class="bpw-source-link">
+              <span class="bp-forward"></span>
+            </a>
+            <p hidden></p>
+            <small data-source-author hidden></small>
+            <small data-source-variant hidden></small>
+          </section>
+        </template>
+        <section>
+          <h3 class="eyebrow bpw-match-label"></h3>
+          <label class="bpw-find">
+            <Search size={18} stroke-width={1.7} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Find a guide or an open request"
+              placeholder="Guide, subject or request"
+            />
+          </label>
+          <div class="bpw-results"></div>
+        </section>
+        <WriterHelp>
+          <Fragment slot="summary">Markdown syntax</Fragment>
+          <p>
+            <code>## Heading</code>
+            <code>**Bold** or _italic_</code>
+            <code>[Text](url)</code>
+            <code>$x^2$</code>
+          </p>
+        </WriterHelp>
+      </div>
+    </aside>
+    <dialog class="bpw-drawer" aria-label="Context"></dialog>
+  </>
+)}
+
+<style>
+  .bpw-panel-heading,
+  .bpw-find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bpw-side {
+    min-width: 0;
+    margin-inline: calc(-1 * var(--bpw-edge));
+  }
+  .bpw-side > div {
+    position: sticky;
+    top: var(--bar);
+    max-height: var(--room);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .bpw-panel-heading {
+    min-height: var(--bpw-row);
+    padding-inline: var(--bpw-edge);
+    justify-content: space-between;
+  }
+  .bpw-panel-heading .icon-btn {
+    margin-right: -10px;
+    color: var(--muted);
+  }
+  .bpw-context section {
+    padding: 12px var(--bpw-edge);
+  }
+  .bpw-context .eyebrow {
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .bpw-origin .eyebrow {
+    color: var(--accent);
+  }
+  .bpw-source-link {
+    color: var(--accent);
+    font-size: var(--item-size);
+    line-height: 1.35;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.012em;
+  }
+  .bpw-origin p {
+    font-size: var(--meta-size);
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+  .bpw-note {
+    white-space: pre-wrap;
+    overflow: auto;
+    max-height: 32vh;
+  }
+  .bpw-origin small {
+    display: block;
+    color: var(--muted);
+    font: var(--weight-regular) var(--meta-size)/1.5 var(--sans);
+    letter-spacing: normal;
+    margin-top: 10px;
+  }
+  .bpw-find {
+    min-height: 42px;
+    padding-inline: 10px;
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    color: var(--muted);
+  }
+  .bpw-find:focus-within {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+  }
+  .bpw-find :global(svg) {
+    flex: none;
+  }
+  .bpw-find input {
+    min-width: 0;
+    width: 100%;
+    min-height: 38px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: var(--meta-size);
+    color: var(--ink);
+  }
+  .bpw-find input::placeholder {
+    color: var(--muted);
+  }
+  .bpw-results {
+    margin-top: 10px;
+  }
+  .bpw-source-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bpw-context code {
+    display: block;
+    font: 12px/2 var(--mono);
+  }
+  :global(.bpw-folded) .bpw-side,
+  :global(.bpw-reading) .bpw-side {
+    display: none;
+  }
+  .bpw-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(400px, 100%);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    overscroll-behavior: contain;
+    overflow: auto;
+  }
+  .bpw-drawer::backdrop {
+    background: var(--veil);
+  }
+  .bpw-drawer .bpw-panel-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+  @container workspace (max-width: 920px) {
+    :global(.bpw-work) .bpw-side {
+      display: none;
+    }
+    .bpw-side {
+      margin-inline: 0;
+    }
+    .bpw-side > div {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      width: min(100%, 78ch);
+      margin-inline: auto;
+      --bpw-edge: 0px;
+    }
+    .bpw-find input {
+      font-size: var(--item-size);
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { relatedGuides } from "../features/draft-terms.js";
+  import { bindSearch, candidate } from "../features/search.js";
+
+  const citable = (guide) => candidate("guide", guide, { action: "Cite" });
+  function sourceLabel(source) {
+    return (
+      {
+        request: "Request & guidelines",
+        guide: "Source & guidelines",
+        note: "Note & guidelines",
+      }[source?.kind] || "Writing guidelines"
+    );
+  }
+  function renderSource(context, source) {
+    if (!source) return;
+
+    const note = source.kind === "note";
+    const template = context.querySelector(
+      note ? ".bpw-note-template" : ".bpw-source-template",
+    );
+    const origin = template.content.cloneNode(true);
+
+    if (note) {
+      origin.querySelector("p").textContent = source.text;
+
+      if (source.mapId && source.nodeId) {
+        const link = origin.querySelector("a");
+        link.href = href("maps", source.mapId, { card: source.nodeId });
+        link.hidden = false;
+      }
+    } else {
+      const request = source.kind === "request";
+      origin.querySelector("h3").textContent = request
+        ? "Answering a request"
+        : "Variant of";
+
+      const link = origin.querySelector("a");
+      link.href = request
+        ? href("requests", "", { request: source.id })
+        : href("guide", source.slug, {
+            variant: source.variant,
+            local: source.local,
+          });
+      link.querySelector("span").textContent =
+        source.title || (request ? "View requests" : source.slug);
+
+      const summary = origin.querySelector("p");
+      const author = origin.querySelector("[data-source-author]");
+      const variant = origin.querySelector("[data-source-variant]");
+
+      if (source.summary) {
+        summary.textContent = source.summary;
+        summary.hidden = false;
+      }
+      if (source.author) {
+        author.textContent = `By ${source.author}`;
+        author.hidden = false;
+      }
+      if (source.variant) {
+        variant.textContent = `Edition · ${source.variant}`;
+        variant.hidden = false;
+      }
+    }
+
+    context.querySelector(".bpw-source").append(origin);
+  }
+
+  // The panel moves between the side column and the drawer. `onCite` receives
+  // the chosen guide or request.
+  function mountContext({ guides, requests }, { root, signal, draft }, onCite) {
+    const $ = (name) => root.querySelector(`.bpw-${name}`);
+    const work = $("work");
+    const side = $("side");
+    const drawer = $("drawer");
+    const context = $("context");
+    const open = $("open");
+    const query = $("find").querySelector("input");
+    const matchLabel = $("match-label");
+    open.querySelector("span").textContent = sourceLabel(draft.source);
+    renderSource(context, draft.source);
+    let newest = false;
+    let searchable;
+
+    function contextCandidates() {
+      if (!query.value.trim()) {
+        const related = relatedGuides(guides, draft, false);
+        newest = related.newest;
+
+        return related.guides.map(citable);
+      }
+
+      searchable ??= [
+        ...guides.map(citable),
+        ...requests
+          .filter((request) => request.status === "open")
+          .map((request) => candidate("request", request)),
+      ];
+
+      return searchable;
+    }
+
+    const contextSearch = bindSearch({
+      input: query,
+      signal,
+      source: contextCandidates,
+      onResults(_hits, q) {
+        matchLabel.textContent = q.trim()
+          ? "Search results"
+          : newest
+            ? "Latest guides"
+            : "Related guides";
+      },
+      onSelect(hit) {
+        if (drawer.open) drawer.close();
+
+        onCite(hit);
+      },
+      list: $("results"),
+      inline: true,
+      browse: true,
+      limit: 8,
+      empty: "No matches. Try a different search.",
+    });
+
+    open.onclick = () => {
+      work.classList.remove("bpw-folded");
+
+      if (side.offsetWidth) context.querySelector("button").focus();
+      else {
+        drawer.append(context);
+        drawer.showModal();
+      }
+    };
+    context.querySelector("button").onclick = () => {
+      if (drawer.open) drawer.close();
+      else {
+        work.classList.add("bpw-folded");
+        open.focus();
+      }
+    };
+    drawer.addEventListener("close", () => side.prepend(context), {
+      signal,
+    });
+
+    return {
+      refresh: contextSearch.refresh,
+      show(visible) {
+        context.hidden = !visible;
+        if (visible) contextSearch.refresh();
+      },
+    };
+  }
+
+  provide("WriterContext", { mountContext });
+</script>

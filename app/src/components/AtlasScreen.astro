@@ -1,203 +1,478 @@
 ---
-import {
-  Bookmark,
-  ChevronDown,
-  Grid2x2,
-  Orbit,
-  Compass,
-  Telescope,
-  List,
-  Map as MapIcon,
-  Minus,
-  PenLine,
-  Plus,
-  Settings,
-  X,
-} from "@lucide/astro";
-import { PREF_OPTIONS } from "../atlas/prefs.js";
-import PageHeading from "./PageHeading.astro";
-import Notice from "../primitives/Notice.astro";
+import AtlasControls from "./AtlasControls.astro";
+import AtlasDialogs from "./AtlasDialogs.astro";
+import AtlasHeader from "./AtlasHeader.astro";
+import AtlasList from "./AtlasList.astro";
+import AtlasSettings from "./AtlasSettings.astro";
+import AtlasStage from "./AtlasStage.astro";
 ---
 
 <template id="atlas-template">
   <div class="atl">
-    <header class="atl-head">
-      <PageHeading page="map">
-        <h1>Every guide</h1>
-        <p class="atl-summary"></p>
-      </PageHeading>
-      <div class="atl-actions">
-        <label class="atl-studies btn plain" hidden>
-          <Grid2x2 size={18} aria-hidden="true" />
-          Canvas studies
-          <ChevronDown size={16} aria-hidden="true" />
-          <select aria-label="Canvas studies">
-            <option value="" selected disabled>Choose a path</option>
-            <option value="shape-test-big-tree">Shape test: big tree</option>
-          </select>
-        </label>
-        <button type="button" class="btn primary" data-act="switch">
-          <List size={18} aria-hidden="true" />
-          <MapIcon size={18} aria-hidden="true" />
-          <span>View list</span>
-        </button>
-        <button type="button" class="icon-btn" data-act="save" aria-label="Bookmark map">
-          <Bookmark size={18} aria-hidden="true" />
-        </button>
-      </div>
-    </header>
-
     <div class="atl-work">
-      <div class="atl-stage" role="region" aria-label="World map" tabindex="0">
-        <div class="atl-hud atl-top">
-          <div class="atl-find">
-            <nav class="atl-crumbs atl-pill" aria-label="Map location" data-no-pan>
-              <Orbit size={18} aria-hidden="true" />
-              <span data-home>Solar system</span>
-              <button type="button" data-act="orbit" hidden>Solar system</button>
-              <button type="button" data-act="islands" hidden></button>
-              <span data-current aria-current="page" hidden></span>
-            </nav>
-            <label class="atl-jump atl-pill" data-no-pan>
-              <select aria-label="Jump to a guide">
-                <option value="" disabled>Find a guide…</option>
-              </select>
-            </label>
-          </div>
-          <div class="atl-tools">
-            <button type="button" class="btn atl-pill" data-no-pan data-act="all" hidden>
-              <Grid2x2 size={16} aria-hidden="true" /> Full graph
-            </button>
-            <div class="atl-options atl-pill" role="group" aria-label="Growth orientation" data-no-pan>
-              {PREF_OPTIONS.dir.options.map(({ value, label }) => (
-                <button type="button" data-pref="dir" data-value={value} aria-pressed="false">
-                  {label}
-                </button>
-              ))}
-            </div>
-            <button type="button" class="atl-pill atl-copy-body" data-act="copy-body" aria-haspopup="dialog" data-no-pan hidden>
-              + Copy<span> planet</span>
-            </button>
-            <button
-              type="button"
-              class="icon-btn atl-pill"
-              data-act="settings"
-              aria-controls="atl-settings"
-              aria-expanded="false"
-              aria-label="Map settings"
-              title="Map settings"
-              data-no-pan
-            >
-              <Settings size={19} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <section class="atl-settings" id="atl-settings" aria-labelledby="atl-settings-title" data-no-pan hidden>
-          <header>
-            <h2 id="atl-settings-title">Map settings</h2>
-            <button type="button" class="icon-btn" data-act="close-settings" aria-label="Close settings">
-              <X size={18} aria-hidden="true" />
-            </button>
-          </header>
-          {Object.entries(PREF_OPTIONS).map(([key, pref]) => (
-            <div class="atl-setting" role="group" aria-label={pref.label}>
-              <h3>{pref.label}</h3>
-              <div class="atl-options">
-                {pref.options.map((option) => (
-                  <button type="button" data-pref={key} data-value={String(option.value)} aria-pressed="false">
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              {"description" in pref && <p>{pref.description}</p>}
-            </div>
-          ))}
-          <button type="button" class="text-link" data-act="defaults">Reset defaults</button>
-        </section>
-
-        <svg class="atl-defs" width="0" height="0" aria-hidden="true">
-          <defs>
-            <marker id="atl-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-              <polygon points="0,0 8,4 0,8"></polygon>
-            </marker>
-          </defs>
-        </svg>
-        <div class="atl-scenery" aria-hidden="true"></div>
-        <div class="atl-world"></div>
-
-        <section class="atl-popover" aria-labelledby="atl-guide-title" tabindex="-1" data-no-pan hidden>
-          <header>
-            <p class="atl-eyebrow"></p>
-            <button type="button" class="icon-btn" data-act="dismiss" aria-label="Close guide preview">
-              <X size={18} aria-hidden="true" />
-            </button>
-          </header>
-          <h2 id="atl-guide-title"></h2>
-          <p class="atl-byline"></p>
-          <p class="atl-description"></p>
-          <div class="atl-guide-actions">
-            <button type="button" class="btn primary" data-act="write-guide" hidden>
-              <PenLine size={16} aria-hidden="true" /> Write this guide
-            </button>
-            <a class="btn primary bp-forward">Open guide</a>
-            <button type="button" class="btn" data-act="copy-guide" aria-haspopup="dialog">+ Copy to My maps</button>
-          </div>
-          <nav class="atl-links" aria-label="Connected guides"></nav>
-        </section>
-
-        <div class="atl-hud atl-bottom">
-          <div class="atl-legend atl-pill" data-no-pan>
-            <span>Leads to</span>
-            <span>Near</span>
-          </div>
-          <div class="atl-hint">
-            <Telescope size={19} aria-hidden="true" />
-            <span></span>
-          </div>
-          <div class="atl-zoom atl-pill" role="group" aria-label="Map zoom" data-no-pan>
-            <button type="button" data-act="minus" aria-label="Zoom out">
-              <Minus size={18} aria-hidden="true" />
-            </button>
-            <button type="button" data-act="reset" title="Reset zoom">100%</button>
-            <button type="button" data-act="plus" aria-label="Zoom in">
-              <Plus size={18} aria-hidden="true" />
-            </button>
-            <button type="button" data-act="fit" title="Fit to canvas">Fit</button>
-            <button type="button" data-act="up" hidden>
-              <Compass size={16} aria-hidden="true" /> <span></span>
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="atl-list" role="region" aria-label="Guide list" tabindex="0" hidden></div>
+      <AtlasStage />
+      <AtlasList />
     </div>
-
-    <dialog class="atl-copy" aria-labelledby="atl-copy-heading">
-      <header>
-        <h2 id="atl-copy-heading">Copy to My maps</h2>
-        <button type="button" class="icon-btn" data-act="cancel-copy" aria-label="Cancel">
-          <X size={18} aria-hidden="true" />
-        </button>
-      </header>
-      <p class="atl-copy-title"></p>
-      <p class="eyebrow">Private · This browser</p>
-      <Notice tone="error" />
-      <div class="atl-destinations"></div>
-      <form>
-        <input
-          type="text"
-          name="mapName"
-          maxlength="100"
-          placeholder="New private map…"
-          aria-label="New private map name"
-          required
-        />
-        <button type="submit" class="btn primary">Create &amp; copy</button>
-      </form>
-    </dialog>
-    <Notice class="atl-copied" tone="success" dismiss hidden>
-      <a slot="action" class="text-link bp-forward">Open in My maps</a>
-    </Notice>
   </div>
 </template>
+
+{/* A script inside a template does not run, so these parts stay outside it. */}
+<AtlasHeader />
+<AtlasControls />
+<AtlasSettings />
+<AtlasDialogs />
+
+<script type="module">
+  import { href } from "../../shared.js";
+  import { provide } from "../../main.js";
+  import { readWorld } from "../atlas/landing.js";
+  import { buildGravityModel } from "../atlas/model.js";
+  import {
+    DEFAULT_PREFS,
+    PREF_OPTIONS,
+    readPrefs,
+    savePrefs,
+  } from "../atlas/prefs.js";
+  import { atlasList, mountAtlasStage } from "../atlas/stage.js";
+  import { readMap } from "../data/graph.js";
+  import { mapVariant } from "../data/map-variant.js";
+  import { openDraft } from "../features/drafts.js";
+  import { passNotice } from "../primitives/notice.js";
+
+  const live = import.meta.env.BLUEPRINT_LIVE;
+
+  async function render(ctx, parts) {
+    const { root, params, signal } = ctx;
+    const routeSlug = params.get("route");
+    const [stored, path] = await Promise.all([
+      readWorld(),
+      routeSlug &&
+        !ctx.arrival &&
+        ctx.get(`/objectives/${encodeURIComponent(routeSlug)}`),
+    ]);
+
+    if (signal.aborted) return;
+
+    const world = {
+      ...stored,
+      requests: live
+        ? ctx.requests
+        : (await import("../data/sample-requests.js")).sampleRequests(
+            stored.guides,
+          ),
+    };
+
+    let prefs = readPrefs();
+    const dir = params.get("dir");
+
+    if (PREF_OPTIONS.dir.options.some(({ value }) => value === dir))
+      prefs = { ...prefs, dir };
+
+    const node = params.get("node");
+    const variant = params.get("variant");
+
+    if (node && variant) {
+      const index = world.guides.findIndex((guide) => guide.slug === node);
+
+      if (index >= 0) {
+        const alternate = await mapVariant(node, variant, signal);
+        world.guides = world.guides.with(index, {
+          ...world.guides[index],
+          ...alternate,
+          minutes: alternate.duration_minutes,
+        });
+      }
+    }
+
+    if (signal.aborted) return;
+
+    let model = buildGravityModel(world, ctx.guides, prefs);
+    const subject = params.get("subject");
+    const route = path
+      ? routeThrough(model, routeSlug, path)
+      : routeSlug &&
+        catalogueRoute(
+          model,
+          ctx.objectives.find((item) => item.slug === routeSlug),
+        );
+    const destination = subject && subjectPlace(model, subject, ctx);
+    let planetId =
+      destination?.planet ?? model.bodyById.get(params.get("planet"))?.id;
+    let islandId = destination?.island ?? params.get("island");
+    let selectedSlug = destination?.node ?? model.guideBySlug.get(node)?.slug;
+    let listMode = params.get("view") === "list";
+
+    if ((node && !selectedSlug) || (subject && !destination))
+      passNotice("This item isn’t on the current world map.", "warning");
+    else if (routeSlug && !route?.slugs.size)
+      passNotice(
+        "No guides on this path are on the current world map.",
+        "warning",
+      );
+
+    if (!planetId && !selectedSlug)
+      selectedSlug = route?.slugs.values().next().value;
+
+    const template = document.getElementById("atlas-template");
+    const shell = template.content.firstElementChild.cloneNode(true);
+    const find = (selector) => shell.querySelector(selector);
+    const viewport = find(".atl-stage");
+    const list = find(".atl-list");
+    const copy = parts.AtlasDialogs.createCopy(signal, route);
+    let placement;
+    const header = parts.AtlasHeader.createHeader(ctx, route, () => placement);
+    const controls = parts.AtlasControls.createControls({
+      signal,
+      onPick: pick,
+    });
+    const settings = parts.AtlasSettings.createSettings({
+      gear: controls.gear,
+      signal,
+    });
+
+    shell.prepend(header.element);
+    viewport.prepend(controls.element, settings.element);
+    shell.append(copy.elements);
+    header.summarize(model);
+    controls.fill(model);
+    root.append(shell);
+    const stage = mountAtlasStage(shell, {
+      signal,
+      onVisit: visit,
+      onPick: pick,
+      onDismiss: dismiss,
+    });
+    shell.addEventListener("click", activate, { signal });
+    document.addEventListener("keydown", escape, { signal });
+    update();
+    ctx.arrival?.enter?.(shell);
+
+    function update() {
+      // Follow a selected guide even when gravity moves it between a planet and the belt.
+      const guide = model.guideBySlug.get(selectedSlug);
+
+      if (guide) {
+        const belt = model.beltBySlug.get(guide.slug);
+        const local =
+          belt &&
+          belt.nearestBodyId === planetId &&
+          prefs.standalone !== "hide";
+
+        if (!local) planetId = guide.bodyId;
+      }
+
+      const body = model.bodyById.get(planetId);
+      const islands = body?.islands ?? [];
+      const all = islands.length > 0 && islandId === "all";
+      const island = all
+        ? null
+        : islands.find((place) =>
+            guide
+              ? place.members.has(guide.slug) || place.belt.includes(guide)
+              : place.id === islandId,
+          );
+      islandId = all ? "all" : island?.id;
+
+      const place = guide?.title || island?.title || (all && "All guides");
+      const title = [route?.title, body?.title, place]
+        .filter(Boolean)
+        .join(" · ");
+      placement = {
+        title: title || "Every guide",
+        planet: body?.id,
+        island: islandId,
+        node: guide?.slug,
+        variant: guide?.variant,
+        view: listMode ? "list" : undefined,
+        route: route?.slug,
+      };
+      header.update(listMode);
+      controls.select(selectedSlug);
+
+      shell.dataset.motion = prefs.motion;
+      shell.dataset.density = prefs.density;
+      shell.dataset.dir = prefs.dir;
+      viewport.hidden = listMode;
+      list.hidden = !listMode;
+
+      for (const button of shell.querySelectorAll("[data-pref]")) {
+        const { pref, value } = button.dataset;
+        button.setAttribute(
+          "aria-pressed",
+          String(prefs[pref]) === value ? "true" : "false",
+        );
+      }
+
+      if (listMode) {
+        atlasList(list, model, selectedSlug, pick, prefs.standalone, route);
+
+        if (route) {
+          for (const row of list.querySelectorAll("[data-slug]"))
+            row.classList.toggle("is-route", route.slugs.has(row.dataset.slug));
+        }
+      } else {
+        stage.render({ model, body, island, all, guide, prefs, route });
+      }
+
+      const address = href("map", "world", {
+        planet: body?.id,
+        island: islandId,
+        node: selectedSlug,
+        dir: prefs.dir,
+        route: route?.slug,
+        variant: guide?.variant,
+        view: listMode ? "list" : null,
+      });
+
+      if (address !== location.pathname + location.search)
+        history.replaceState(history.state, "", address);
+    }
+
+    function visit(id, topic) {
+      planetId = id;
+      islandId = topic;
+      selectedSlug = null;
+
+      update();
+      viewport.focus({ preventScroll: true });
+    }
+
+    function pick(slug) {
+      selectedSlug = slug;
+
+      if (listMode || model.guideBySlug.get(slug)?.bodyId !== planetId)
+        islandId = null;
+      if (listMode) planetId = model.beltBySlug.get(slug)?.nearestBodyId;
+
+      listMode = false;
+      update();
+      find(".atl-popover").focus({ preventScroll: true });
+    }
+
+    function dismiss() {
+      if (!selectedSlug) return;
+      const origin = viewport.querySelector(".atl-world .is-selected");
+      selectedSlug = null;
+      update();
+      (origin?.isConnected ? origin : viewport).focus({ preventScroll: true });
+    }
+
+    function configure(patch) {
+      const previous = prefs;
+      prefs = savePrefs({ ...prefs, ...patch });
+
+      if (
+        previous.belt !== prefs.belt ||
+        previous.calculation !== prefs.calculation ||
+        previous.requests !== prefs.requests
+      ) {
+        model = buildGravityModel(world, ctx.guides, prefs);
+        if (!model.guideBySlug.has(selectedSlug)) selectedSlug = null;
+        header.summarize(model);
+        controls.fill(model);
+      }
+
+      update();
+    }
+
+    function escape(event) {
+      if (event.key !== "Escape" || event.defaultPrevented || listMode) return;
+      if (document.querySelector("dialog[open]")) return;
+
+      if (settings.open) settings.close();
+      else if (selectedSlug) dismiss();
+      else if (islandId) visit(planetId);
+      else if (model.bodyById.has(planetId)) visit(null);
+      else return;
+
+      event.preventDefault();
+    }
+
+    function activate(event) {
+      const button = event.target.closest("button");
+
+      if (!button || button.disabled) return;
+
+      const { act, pref, value } = button.dataset;
+
+      if (pref) {
+        if (button.getAttribute("aria-pressed") !== "true")
+          configure({
+            [pref]:
+              typeof DEFAULT_PREFS[pref] === "boolean"
+                ? value === "true"
+                : value,
+          });
+
+        return;
+      }
+
+      switch (act) {
+        case "switch":
+          listMode = !listMode;
+
+          return update();
+        case "settings":
+          return settings.toggle();
+        case "close-settings":
+          return settings.close();
+        case "defaults":
+          return configure(DEFAULT_PREFS);
+        case "write-guide": {
+          const {
+            requestId: id,
+            title,
+            summary,
+          } = model.guideBySlug.get(selectedSlug);
+
+          return openDraft((error) => passNotice(error, "error"), {
+            kind: "request",
+            id,
+            title,
+            summary,
+          });
+        }
+        case "copy-guide":
+          return copy.guide(model.guideBySlug.get(selectedSlug));
+        case "copy-body":
+          return copy.planet(model.bodyById.get(planetId));
+      }
+    }
+  }
+
+  // Home already knows the featured reading order. Do not block the camera on
+  // fetching a full revision; a shared route URL still opens the complete path.
+  function catalogueRoute(model, objective) {
+    if (!objective) return null;
+
+    const slugs = new Set();
+    const links = new Set();
+    for (const { slug } of objective.featured_sub_objective ?? []) {
+      if (model.guideBySlug.has(slug)) slugs.add(slug);
+    }
+    for (const slug of slugs) {
+      for (const next of model.guideBySlug.get(slug).leadsTo)
+        if (slugs.has(next)) links.add(`${slug} ${next}`);
+    }
+
+    return { slug: objective.slug, title: objective.title, slugs, links };
+  }
+
+  function subjectPlace(model, subject, ctx) {
+    // A tag can span several planets. Prefer the place with the most matches,
+    // using snapshot order to break ties, then try paths tagged with it.
+    const counts = new Map();
+    let best;
+    let belt;
+    for (const guide of model.guides) {
+      if (
+        guide.requestId ||
+        !guide.subjects.some((tag) => tag.slug === subject)
+      )
+        continue;
+
+      const body = model.bodyById.get(guide.bodyId);
+      if (!body) {
+        belt ??= guide.slug;
+        continue;
+      }
+
+      const island = body.islands.find((place) =>
+        place.members.has(guide.slug),
+      );
+      const place = island ?? body;
+      const count = (counts.get(place) ?? 0) + 1;
+      counts.set(place, count);
+      if (!best || count > best.count)
+        best = { count, planet: body.id, island: island?.id };
+    }
+    if (best) return best;
+    if (belt) return { node: belt };
+
+    for (const slug of ctx.paths?.[subject] ?? []) {
+      const path = ctx.objectives.find((item) => item.slug === slug);
+      const step = path?.featured_sub_objective?.find((item) =>
+        model.guideBySlug.has(item.slug),
+      );
+      if (step) return { node: step.slug };
+    }
+  }
+
+  function routeThrough(model, slug, { objective, snapshot }) {
+    const path = readMap(snapshot, []);
+    const slugs = new Set();
+    const links = new Set();
+
+    for (const { slug } of path.items) {
+      if (model.guideBySlug.has(slug)) slugs.add(slug);
+    }
+    for (const { from, to } of path.edges) {
+      if (slugs.has(from.slug) && slugs.has(to.slug))
+        links.add(`${from.slug} ${to.slug}`);
+    }
+
+    return { slug, title: objective.title, slugs, links };
+  }
+
+  provide("AtlasScreen", { render });
+</script>
+
+<style>
+  .atl {
+    --atl-inset: 16px;
+    --atl-tone: var(--accent);
+    --atl-shadow: 0 2px 7px rgb(24 43 66 / 5%);
+    --atl-deep-shadow:
+      0 10px 36px rgb(24 43 66 / 14%), 0 2px 6px rgb(24 43 66 / 5%);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content minmax(560px, 1fr);
+    min-height: var(--room);
+    isolation: isolate;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  :global([data-theme="night"]) .atl {
+    --atl-shadow: none;
+    --atl-deep-shadow: 0 10px 40px rgb(0 0 0 / 36%);
+  }
+
+  /* The camera only transforms the world. Its instruments stay on the paper. */
+  .atl-work {
+    position: relative;
+    overflow: clip;
+  }
+
+  .atl-work > :global(:focus-visible) {
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 979px) {
+    .atl {
+      --atl-inset: 10px;
+    }
+  }
+  @media (max-width: 767px) {
+    .atl {
+      --atl-inset: 8px;
+      grid-template-rows: max-content minmax(360px, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .atl :global(*),
+    .atl :global(*::before),
+    .atl :global(*::after) {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+  .atl[data-motion="instant"] :global(*),
+  .atl[data-motion="instant"] :global(*::before),
+  .atl[data-motion="instant"] :global(*::after) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+</style>

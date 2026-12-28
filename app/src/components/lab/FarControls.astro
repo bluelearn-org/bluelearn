@@ -1,0 +1,75 @@
+---
+import Button from "../../primitives/Button.astro";
+import IconButton from "../../primitives/IconButton.astro";
+import { Minus, Plus } from "@lucide/astro";
+import { SIZES } from "../../data/far-world";
+---
+
+<header class="far-bar">
+  <h1>Far view</h1>
+  <label class="far-size">
+    Guides
+    <select name="points">
+      {SIZES.map((size) => (
+        <option value={size}>{size.toLocaleString("en")}</option>
+      ))}
+    </select>
+  </label>
+  <p class="far-band" aria-live="polite"></p>
+  <div class="far-zoom">
+    <IconButton data-zoom="out" aria-label="Zoom out">
+      <Minus size={18} stroke-width={1.7} aria-hidden="true" />
+    </IconButton>
+    <span class="far-scale"></span>
+    <IconButton data-zoom="in" aria-label="Zoom in">
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+    </IconButton>
+    <Button data-zoom="fit">Fit</Button>
+  </div>
+</header>
+<style>
+  .far-bar {
+    grid-area: bar;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .far-bar h1 {
+    font-size: var(--heading-size);
+  }
+  .far-size {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .far-size select {
+    min-height: 42px;
+    padding-inline: 10px;
+    border: 1px solid var(--rule);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .far-band {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .far-zoom {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: auto;
+  }
+  .far-scale {
+    min-width: 5ch;
+    text-align: center;
+    font: var(--weight-medium) 13px var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,19 +1,39 @@
 ---
 import AtlasScreen from "../components/AtlasScreen.astro";
+import Home from "../components/Home.astro";
 import MapScreen from "../components/MapScreen.astro";
 import Screen from "../layouts/Screen.astro";
-import "../../map.css";
-import "../atlas/atlas.css";
-import "../components/home.css";
 ---
 
 <Screen page="map">
+  <!-- Keep the outgoing landing overlay styled during the world zoom. -->
+  <Home transitionOnly />
   <AtlasScreen />
   <MapScreen />
-  <script>
-    import { register } from "../../main.js";
-    import { render } from "../../map.js";
-
-    register("map", render);
-  </script>
 </Screen>
+
+<script type="module">
+  import { register } from "../../main.js";
+
+  register(
+    "map",
+    (ctx, parts) =>
+      ctx.id === "world"
+        ? parts.AtlasScreen.render(ctx, parts)
+        : parts.MapScreen.render(ctx, parts),
+    [
+      "AtlasScreen",
+      "AtlasHeader",
+      "AtlasControls",
+      "AtlasSettings",
+      "AtlasDialogs",
+      "MapScreen",
+      "MapHeader",
+      "MapRecords",
+      "MapToolbar",
+      "MapCanvas",
+      "MapFooter",
+      "MapInspector",
+    ],
+  );
+</script>

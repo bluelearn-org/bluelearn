@@ -1,8 +1,11 @@
 ---
-import { ChevronRight, Plus } from "@lucide/astro";
+import { Plus } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
 import CataloguePage from "./CataloguePage.astro";
 import RequestBrief from "./RequestBrief.astro";
+import RequestInbox from "./RequestInbox.astro";
+import RequestForm from "./RequestForm.astro";
 ---
 
 <template id="requests-board-template">
@@ -23,101 +26,203 @@ import RequestBrief from "./RequestBrief.astro";
           Community
         </a>
       </nav>
-      <button type="button" class="btn primary" data-new-request>
+      <Button class="primary" data-new-request>
         <Plus aria-hidden="true" size={17} /> New request
-      </button>
+      </Button>
       <Notice data-board-notice />
     </div>
-    <div class="catalogue-body paper-sheet rq-layout" hidden>
-      <div class="rq-inbox">
-        <div class="rq-tools">
-          <h2>Newest first</h2>
-          <label class="rq-unclaimed">
-            <input type="checkbox" />
-            Unclaimed only
-          </label>
-        </div>
-        <select aria-label="Filter community requests" hidden>
-          <option value="all">All requests</option>
-          <option value="mine">My requests</option>
-          <option value="answered">My answers</option>
-          <option value="open">Open requests</option>
-          <option value="waiting">No answers yet</option>
-          <option value="resolved">Resolved requests</option>
-        </select>
-        <ol role="list" aria-label="Guide requests"></ol>
-      </div>
-      <article
-        class="rq-brief"
-        id="rq-brief"
-        aria-label="Selected request"
-        aria-live="polite"
-        tabindex="-1"
-      ></article>
-    </div>
+    <div class="catalogue-body rq-layout" hidden></div>
     <div class="rq-empty" hidden>
       <h2></h2>
-      <button type="button" class="btn" hidden></button>
+      <Button hidden />
       <a class="text-link" hidden></a>
     </div>
-    <dialog aria-labelledby="rq-new-title" class="rq-new">
-      <form method="dialog" data-astro-reload autocomplete="off">
-        <h2 id="rq-new-title">Request a guide</h2>
-        <p class="muted">
-          Posting as <strong></strong> on the community board. Omit private details.
-        </p>
-        <label>
-          Title
-          <input name="topic" maxlength="50" required autofocus />
-          <span class="eyebrow">Up to 50 characters</span>
-        </label>
-        <label>
-          What would you like to learn?
-          <textarea name="summary" rows="4" maxlength="500"></textarea>
-          <span class="eyebrow">Optional · Up to 500 characters</span>
-        </label>
-        <Notice tone="error" />
-        <footer>
-          <button type="button" class="btn plain">
-            Cancel
-          </button>
-          <button type="submit" class="btn primary">
-            Post request
-          </button>
-        </footer>
-      </form>
-    </dialog>
   </CataloguePage>
 </template>
-
-<template id="requests-ticket-template">
-  <li>
-    <button type="button" aria-pressed="false" aria-controls="rq-brief">
-      <strong></strong>
-      <span></span>
-      <small></small>
-      <ChevronRight aria-hidden="true" size={18} stroke-width={1.7} />
-    </button>
-  </li>
-</template>
-
-<template id="requests-no-matches-template">
-  <li class="rq-empty">No matching requests.</li>
-</template>
-
+<RequestInbox />
 <RequestBrief />
+<RequestForm />
+
+<script type="module">
+  import { register } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { watchAccount, accountRequest } from "../data/account.js";
+  import { openSignIn } from "../features/account-dialog.js";
+  import { setNotice } from "../primitives/notice.js";
+  const catalogueName = import.meta.env.BLUEPRINT_LIVE
+    ? "Official requests"
+    : "Sample requests";
+
+  const template = (name) =>
+    document
+      .getElementById(`requests-${name}-template`)
+      .content.cloneNode(true);
+
+  function render(
+    { root, requests, requestsUnavailable, params, signal },
+    { RequestInbox, RequestBrief, RequestForm },
+  ) {
+    const initial = params.get("request");
+    const community = initial
+      ? initial.startsWith("local-")
+      : params.get("board") === "community";
+    const board = template("board").firstElementChild;
+    const catalogue = board.querySelector("[data-catalogue]");
+    const local = board.querySelector("[data-community]");
+    const status = board.querySelector("[role=status]");
+    const layout = board.querySelector(".rq-layout");
+    layout.append(template("inbox"), template("panel"));
+    board.append(template("form"));
+    const search = board.querySelector(".rq-search");
+    const empty = board.querySelector(".rq-empty");
+    const action = empty.querySelector("button");
+    const link = empty.querySelector("a");
+    const notice = board.querySelector("[data-board-notice]");
+    catalogue.textContent = catalogueName;
+    catalogue.href = href("requests");
+    local.href = href("requests", "", { board: "community" });
+    (community ? local : catalogue).setAttribute("aria-current", "page");
+    search.hidden = true;
+    root.replaceChildren(board);
+    RequestForm(board, signal);
+
+    function unavailable(title, label, target) {
+      status.textContent = "";
+      empty.hidden = false;
+      empty.querySelector("h2").textContent = title;
+      const control = typeof target === "function" ? action : link;
+      control.hidden = false;
+      control.textContent = label;
+
+      if (control === action) action.onclick = target;
+      else link.href = target;
+    }
+
+    function show(rows, lifetime, userId) {
+      if (initial && !rows.some((row) => row.id === initial)) {
+        unavailable(
+          community
+            ? "This community request is unavailable."
+            : "This request is not open in this catalogue.",
+          "Browse requests",
+          community ? local.href : catalogue.href,
+        );
+        return;
+      }
+      if (!rows.length) {
+        unavailable(
+          community ? "No community requests yet" : "No open requests",
+          community ? catalogueName : "Browse community requests",
+          community ? catalogue.href : local.href,
+        );
+        return;
+      }
+
+      layout.hidden = search.hidden = false;
+      RequestInbox({
+        board,
+        rows,
+        params,
+        signal: lifetime,
+        userId,
+        brief: RequestBrief,
+      });
+    }
+
+    if (!community) {
+      if (requestsUnavailable) {
+        unavailable("The catalogue is unavailable.", "Try again", () =>
+          location.reload(),
+        );
+        return;
+      }
+
+      const open = requests
+        .filter((row) => row.status === "open")
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+      show(open, signal);
+      return;
+    }
+
+    let session;
+    status.textContent = "Checking account…";
+    watchAccount(async (user, error) => {
+      session?.abort();
+      layout.hidden =
+        search.hidden =
+        empty.hidden =
+        action.hidden =
+        link.hidden =
+          true;
+      board.querySelector(".rq-inbox ol").replaceChildren();
+      board.querySelector(".rq-brief").replaceChildren();
+      search.querySelector("input").value = "";
+
+      if (notice.dataset.tone !== "warning") setNotice(notice, "");
+
+      if (error) {
+        unavailable("Couldn’t check your account.", "Try again", () =>
+          location.reload(),
+        );
+        return;
+      }
+      if (!user) {
+        unavailable(
+          "Sign in to see community requests.",
+          "Sign in",
+          openSignIn,
+        );
+        return;
+      }
+
+      status.textContent = "Loading community requests…";
+      session = new AbortController();
+      const lifetime = AbortSignal.any([signal, session.signal]);
+      let rows;
+
+      try {
+        rows = await communityRequests(user.id, lifetime);
+      } catch (error) {
+        if (lifetime.aborted) return;
+
+        unavailable("Couldn’t load community requests.", "Try again", () =>
+          location.reload(),
+        );
+        setNotice(notice, error.message, "error");
+        return;
+      }
+
+      if (!lifetime.aborted) show(rows, lifetime, user.id);
+    }, signal);
+  }
+
+  async function communityRequests(userId, signal) {
+    const rows = await accountRequest("/requests", { userId, signal });
+
+    return rows.map((row) => ({
+      ...row,
+      id: `local-${row.id}`,
+      localId: row.id,
+      status: row.resolved_edition_id ? "resolved" : "open",
+      subjects: row.subjects.map((name) => ({ name })),
+      answers: row.answers.map((answer) => ({
+        ...answer,
+        credit: answer.username ? `@${answer.username}` : "Deleted account",
+      })),
+      objectives: [],
+    }));
+  }
+
+  register("requests", render, ["RequestInbox", "RequestBrief", "RequestForm"]);
+</script>
 
 <style>
-  :global(.catalogue-page.rq-board) {
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
   .rq-controls,
-  .rq-controls nav,
-  .rq-new footer {
+  .rq-controls nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
   }
   .rq-controls {
     justify-content: space-between;
@@ -129,51 +234,41 @@ import RequestBrief from "./RequestBrief.astro";
   .rq-controls [aria-current="page"] {
     border-color: var(--accent);
     box-shadow: inset 0 -2px var(--accent);
-    font-weight: 620;
-  }
-  .rq-inbox:has(select:not([hidden])) {
-    grid-template-rows: auto auto minmax(0, 1fr);
+    font-weight: var(--weight-strong);
   }
   .rq-empty > h2 {
     margin-bottom: 16px;
   }
-  .rq-new {
-    width: min(32rem, 100% - 24px);
-    max-height: calc(100dvh - 24px - var(--dock));
-    padding: 20px;
-    color: var(--ink);
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    overscroll-behavior: contain;
-  }
-  .rq-new::backdrop {
-    background: var(--veil);
-  }
-  .rq-new form,
-  .rq-new label {
+  :global(.rq-board) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: max(30rem, var(--room));
   }
-  .rq-new form {
-    gap: 16px;
+  .rq-layout {
+    display: grid;
+    grid-template-columns: minmax(19rem, 36%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    /* Fit the content; long lists and briefs scroll inside the room. */
+    align-self: start;
+    max-height: 100%;
   }
-  .rq-new footer {
-    justify-content: flex-end;
+  .rq-layout:has(:global(.rq-brief[hidden])) :global(.rq-inbox) {
+    grid-column: 1 / -1;
+    border-right: none;
   }
-  .rq-new :is(input, textarea),
-  .rq-inbox select {
-    min-height: 44px;
-    border: 1px solid var(--strong);
-    border-radius: var(--control-radius);
-    background: var(--sheet);
-    padding: 8px 12px;
-    font-size: 1rem;
-    resize: vertical;
+  .rq-empty {
+    padding: 24px var(--pad);
   }
-  .rq-inbox select {
-    margin: 8px 14px;
-    min-width: 0;
+  @container workspace (max-width: 820px) {
+    :global(.rq-board) {
+      display: block;
+      height: auto;
+    }
+    .rq-layout {
+      display: block;
+    }
+    .rq-layout {
+      max-height: none;
+    }
   }
 </style>

@@ -1,17 +1,125 @@
 ---
 import { User } from "@lucide/astro";
-import "./math.css";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
 ---
 
-<article class="bpw-preview" hidden></article>
-<template class="bpw-preview-content">
-  <div class="eyebrow">Draft preview · Only on this device</div>
-  <h1></h1>
-  <p class="bpw-deck" hidden></p>
-  <div class="bpw-byline">
-    <User size={18} stroke-width={1.7} aria-hidden="true" /> By you
-  </div>
-  <div class="prose">
-    <p class="muted">Your guide text will appear here.</p>
-  </div>
-</template>
+{!wiring && (
+  <>
+    <article class="bpw-preview" hidden></article>
+    <template class="bpw-preview-content">
+      <div class="eyebrow">Draft preview · Only on this device</div>
+      <h1></h1>
+      <p class="bpw-deck" hidden></p>
+      <div class="bpw-byline">
+        <User size={18} stroke-width={1.7} aria-hidden="true" /> By you
+      </div>
+      <div class="prose">
+        <p class="muted">Your guide text will appear here.</p>
+      </div>
+    </template>
+  </>
+)}
+
+<style>
+  .bpw-byline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bpw-preview :global(h1) {
+    font-size: var(--title-size);
+    line-height: 1.16;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.032em;
+  }
+  .bpw-deck {
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+    color: var(--muted);
+    white-space: pre-wrap;
+  }
+  .bpw-preview .eyebrow {
+    color: var(--mark);
+    margin-bottom: 20px;
+  }
+  .bpw-preview :global(h1) {
+    margin-block: 0 16px;
+  }
+  .bpw-byline {
+    margin-bottom: 24px;
+    font-size: var(--item-size);
+  }
+  .bpw-byline :global(svg) {
+    color: var(--accent);
+  }
+  :global(.bpw-review) .bpw-preview {
+    width: min(100%, 78ch);
+    margin-inline: auto;
+  }
+</style>
+
+<style is:global>
+  @import "katex/dist/katex.min.css" layer(system.math);
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  function bindPreview(
+    { root, account, draft, checking, renderBody, save },
+    onToggle,
+  ) {
+    const preview = root.querySelector(".bpw-preview");
+    const template = root.querySelector(".bpw-preview-content");
+    const toggle = root.querySelector(".bpw-toggle");
+    const [previewIcon, editIcon, label] = toggle.children;
+    // Check also offers a Community preview.
+    const previewLabel = checking ? "Preview draft" : "Preview";
+    let editingScroll = 0;
+
+    if (account)
+      template.content.querySelector(".eyebrow").textContent =
+        "Draft preview · Private account draft";
+
+    label.textContent = previewLabel;
+    editIcon.toggleAttribute("hidden", true);
+
+    toggle.onclick = () => {
+      const show = preview.hidden;
+
+      if (show) editingScroll = window.scrollY;
+
+      save();
+      onToggle(show);
+      preview.hidden = !show;
+      previewIcon.toggleAttribute("hidden", show);
+      editIcon.toggleAttribute("hidden", !show);
+      label.textContent = show ? (checking ? "Check" : "Edit") : previewLabel;
+      toggle.title = label.textContent;
+
+      if (show) {
+        const content = template.content.cloneNode(true);
+        content.querySelector("h1").textContent =
+          draft.title?.trim() || "Untitled guide";
+
+        if (draft.summary.trim()) {
+          const deck = content.querySelector(".bpw-deck");
+          deck.textContent = draft.summary;
+          deck.hidden = false;
+        }
+
+        if (draft.body.trim())
+          content.querySelector(".prose").innerHTML = renderBody();
+
+        preview.append(content);
+      } else preview.replaceChildren();
+
+      window.scrollTo(0, show ? 0 : editingScroll);
+    };
+  }
+
+  provide("WriterPreview", { bindPreview });
+</script>

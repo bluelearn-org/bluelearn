@@ -1,0 +1,275 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="desk-share-people">
+  <section aria-labelledby="dp-share-people">
+    <h3 id="dp-share-people">People</h3>
+    <label>
+      Name, @username or full email
+      <input
+        type="search"
+        name="person"
+        maxlength="254"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+        autocomplete="off"
+        enterkeyhint="done"
+        aria-describedby="dp-share-hint"
+      />
+    </label>
+    <p class="dp-hint" id="dp-share-hint" role="status" data-share-hint></p>
+    <Button type="submit" class="primary" data-share-email hidden />
+    <Notice data-share-people-notice />
+    <p class="dp-hint" data-share-empty>
+      No one is invited yet.
+    </p>
+    <ul
+      class="dp-share-invites"
+      aria-label="Invited people"
+      data-share-invites
+    ></ul>
+    <template data-share-invite>
+      <li>
+        <div>
+          <strong></strong>
+          <span class="dp-hint"></span>
+        </div>
+        <Button>Remove</Button>
+      </li>
+    </template>
+  </section>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { accountRequest } from "../data/account.js";
+  import { copy } from "../features/desk-template.js";
+  import { bindSearch, candidate } from "../features/search.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  const fullEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // A leading @ starts a username. An @ anywhere else is part of an email address,
+  // which must never reach the people search.
+  const emailLike = (q) => q.includes("@", 1);
+
+  function mountPeople({
+    form,
+    host,
+    options,
+    path,
+    change,
+    load,
+    describeError,
+  }) {
+    const { signal, userId } = options;
+    const section = copy("share-people").firstElementChild;
+    const find = (name) => section.querySelector(`[data-share-${name}]`);
+    host.append(section);
+    const notice = find("people-notice");
+    const { person } = form.elements;
+    const list = find("invites");
+    const row = find("invite").content;
+    const emailButton = find("email");
+    const hint = find("hint");
+    let invites = [];
+    let people = [];
+    let lookup;
+    let timer;
+    let looking = false;
+    let lookupError = "";
+
+    function paintInvites() {
+      find("empty").hidden = invites.length > 0;
+      list.replaceChildren(
+        ...invites.map((invite) => {
+          const item = row.cloneNode(true);
+          const name = invite.display_name || invite.username || invite.email;
+          const remove = item.querySelector("button");
+          item.querySelector("strong").textContent = name;
+          item.querySelector("span").textContent = invite.username
+            ? `@${invite.username}`
+            : "Email invitation";
+          remove.setAttribute("aria-label", `Remove ${name}`);
+          remove.onclick = () => removeInvite(invite, name);
+
+          return item;
+        }),
+      );
+    }
+
+    function invite(body, name) {
+      return change(notice, `Inviting ${name}…`, async () => {
+        await accountRequest(`${path}/invites`, {
+          ...options,
+          method: "POST",
+          body,
+        });
+
+        if (signal.aborted) return;
+
+        person.value = "";
+        lookUp("");
+        search.refresh();
+        setNotice(notice, `${name} is invited.`, "success");
+        person.focus();
+        await load();
+      });
+    }
+
+    function removeInvite(entry, name) {
+      return change(notice, `Removing ${name}…`, async () => {
+        const index = invites.indexOf(entry);
+        await accountRequest(`${path}/invites/${entry.id}`, {
+          ...options,
+          method: "DELETE",
+        });
+
+        if (signal.aborted) return;
+
+        setNotice(notice, `${name} was removed.`, "success");
+
+        if (await load())
+          (
+            list.querySelectorAll("button")[
+              Math.min(index, invites.length - 1)
+            ] ?? person
+          ).focus();
+      });
+    }
+
+    function lookUp(q) {
+      clearTimeout(timer);
+      lookup?.abort();
+      lookupError = "";
+      looking = q.replace(/^@/, "").length >= 2 && !emailLike(q);
+
+      if (!looking) {
+        people = [];
+        return;
+      }
+
+      const current = new AbortController();
+      lookup = current;
+      timer = setTimeout(async () => {
+        try {
+          const found = await accountRequest(
+            `/people?q=${encodeURIComponent(q.replace(/^@/, ""))}`,
+            {
+              userId,
+              signal: AbortSignal.any([signal, current.signal]),
+            },
+          );
+
+          if (current.signal.aborted || signal.aborted) return;
+
+          people = found.filter((entry) => entry.id !== userId);
+        } catch (error) {
+          if (current.signal.aborted || signal.aborted) return;
+
+          people = [];
+          lookupError = describeError(error);
+        }
+
+        looking = false;
+        search.refresh();
+      }, 200);
+    }
+
+    function describe(hits, q) {
+      const email = fullEmail.test(q) && !q.startsWith("@");
+      const invited =
+        email &&
+        invites.some((entry) => entry.email?.toLowerCase() === q.toLowerCase());
+      let text = "";
+
+      emailButton.hidden = !email || invited;
+      emailButton.textContent = `Invite ${q}`;
+
+      if (invited) text = "This email is already invited.";
+      else if (email)
+        text =
+          "Bluelearn won’t send an email. The map appears in their My maps when they sign in with this address.";
+      else if (emailLike(q)) text = "Enter the full email address.";
+      else if (lookupError) text = lookupError;
+      else if (hits.length) text = "";
+      else if (looking) text = "Searching…";
+      else if (q.replace(/^@/, "").length >= 2)
+        text = "No one found. Try their @username or full email.";
+
+      if (hint.textContent !== text) hint.textContent = text;
+    }
+
+    const search = bindSearch({
+      input: person,
+      signal,
+      empty: "",
+      semantic: false,
+      onInput: lookUp,
+      onResults: describe,
+      source: () =>
+        people.map((entry) => {
+          const invited = invites.some(
+            (other) => other.account_id === entry.id,
+          );
+
+          // Account matches already have public names. They need not be teachers.
+          return candidate("person", entry, {
+            url: null,
+            portrait: null,
+            meta: `@${entry.username}`,
+            action: invited ? "Invited" : "Invite",
+            disabled: invited,
+          });
+        }),
+      onSelect: ({ item, title }) => invite({ account_id: item.id }, title),
+    });
+
+    signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const email = person.value.trim();
+
+      if (!emailButton.hidden) invite({ email }, email);
+    };
+
+    return {
+      show(next) {
+        invites = next;
+        paintInvites();
+        search.refresh();
+      },
+    };
+  }
+
+  provide("DeskSharePeople", { mountPeople });
+</script>
+
+<style>
+  [data-share-hint]:empty {
+    display: none;
+  }
+  .dp-share-invites li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--line);
+  }
+  .dp-share-invites li > div {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .dp-share-invites strong {
+    font-size: 15px;
+    font-weight: var(--weight-medium);
+  }
+  .dp-share-invites :global(.btn) {
+    flex: none;
+  }
+</style>

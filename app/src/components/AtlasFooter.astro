@@ -1,0 +1,146 @@
+---
+import { Compass, Minus, Plus, Telescope } from "@lucide/astro";
+---
+
+<div class="atl-hud atl-bottom">
+  <div class="atl-legend atl-pill" data-no-pan>
+    <span>Leads to</span>
+    <span>Near</span>
+  </div>
+  <div class="atl-hint">
+    <Telescope size={19} aria-hidden="true" />
+    <span></span>
+  </div>
+  <div class="atl-zoom atl-pill" role="group" aria-label="Map zoom" data-no-pan>
+    <button type="button" data-act="minus" aria-label="Zoom out">
+      <Minus size={18} aria-hidden="true" />
+    </button>
+    <button type="button" data-act="reset" title="Reset zoom">
+      100%
+    </button>
+    <button type="button" data-act="plus" aria-label="Zoom in">
+      <Plus size={18} aria-hidden="true" />
+    </button>
+    <button type="button" data-act="fit" title="Fit to canvas">
+      Fit
+    </button>
+    <button type="button" data-act="up" hidden>
+      <Compass size={16} aria-hidden="true" /> <span></span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .atl-zoom,
+  .atl-legend,
+  .atl-legend span {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .atl-bottom {
+    bottom: var(--atl-inset);
+  }
+
+  .atl-hint {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 4px;
+    color: var(--muted);
+    text-shadow: 0 1px 5px var(--paper);
+  }
+
+  .atl-hint svg,
+  .atl-zoom [data-act="up"] {
+    color: var(--accent);
+  }
+
+  :global(.atl-stage[data-altitude="sea"]) .atl-hint svg {
+    display: none;
+  }
+
+  :global(.atl-stage[data-altitude="sea"]) .atl-hint::before,
+  :global(.atl-stage[data-altitude="surface"]) .atl-legend::before {
+    content: "";
+    width: 66px;
+    height: 52px;
+    background: url("/atlas/adam-landing.webp") center / 85px auto no-repeat;
+  }
+
+  :global(.atl-stage[data-altitude="surface"]) .atl-legend::before {
+    width: 46px;
+    height: 36px;
+    background-size: 60px;
+  }
+
+  .atl-zoom button:hover {
+    color: var(--accent);
+    background: var(--tint);
+  }
+
+  .atl-legend {
+    padding-inline: 15px;
+    gap: var(--space-3);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: default;
+  }
+
+  .atl-legend span::before {
+    content: "";
+    width: 22px;
+    border-top: 2px solid var(--accent);
+  }
+
+  .atl-legend span:nth-child(2)::before {
+    border-top-style: dotted;
+  }
+
+  .atl-zoom [data-act="up"] {
+    display: flex;
+    gap: 6px;
+  }
+
+  .atl-zoom {
+    gap: 0;
+    padding-inline: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .atl-zoom button {
+    display: grid;
+    place-items: center;
+    min-width: 38px;
+    height: 34px;
+    padding-inline: 9px;
+    border-radius: var(--panel-radius);
+  }
+
+  .atl-zoom [data-act="reset"] {
+    min-width: 56px;
+  }
+
+  .atl-zoom [data-act="fit"],
+  .atl-zoom [data-act="up"] {
+    padding-inline: 12px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 767px) {
+    .atl-zoom button {
+      height: 40px;
+      min-width: 40px;
+    }
+
+    .atl-bottom {
+      justify-content: center;
+    }
+
+    .atl-hint,
+    .atl-legend {
+      display: none;
+    }
+  }
+</style>

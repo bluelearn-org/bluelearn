@@ -24,3 +24,105 @@ import { Funnel, Search } from "@lucide/astro";
     </select>
   </label>
 </form>
+
+<style>
+  .hero-search {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    top: 57%;
+    width: 92%;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 5px 7px;
+    gap: var(--space-1);
+    min-height: 58px;
+    border-radius: var(--panel-radius);
+  }
+  .hero-search:hover {
+    border-color: var(--strong);
+  }
+  .hero-search:focus-within {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .hero-search :global(svg[aria-hidden="true"]) {
+    stroke-width: 1.1;
+  }
+  .hero-search input {
+    border: 0;
+    outline: none;
+    min-width: 0;
+    flex: 1;
+    background: none;
+    font-size: var(--item-size);
+  }
+  .hero-search input::placeholder {
+    color: var(--muted);
+  }
+  .scope-choice {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    color: var(--muted);
+    border-radius: var(--control-radius);
+  }
+  .scope-choice select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .scope-choice:hover,
+  .scope-choice:focus-within,
+  .scope-choice:has(option:checked:not([value=""])) {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .scope-choice:focus-within {
+    outline: 2px solid var(--mark);
+  }
+  .scope-choice:has(option:checked:not([value=""]))::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    border-radius: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--mark);
+    pointer-events: none;
+  }
+  .hero-search button {
+    color: var(--muted);
+    border-radius: var(--control-radius);
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+  }
+  .hero-search button:hover {
+    background: var(--tint);
+  }
+  .hero-search button :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  @container workspace (max-width: 860px) {
+    .hero-search {
+      min-height: 50px;
+      padding: 3px;
+      width: 100%;
+      border-radius: var(--panel-radius);
+    }
+    .hero-search button {
+      height: 42px;
+      width: 42px;
+    }
+  }
+</style>

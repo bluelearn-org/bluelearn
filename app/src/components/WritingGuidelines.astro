@@ -1,13 +1,12 @@
 ---
-import { BookOpen, ChevronDown } from "@lucide/astro";
+import { BookOpen } from "@lucide/astro";
+import WriterHelp from "./WriterHelp.astro";
 ---
 
-<details class="bpw-help bpw-guidelines">
-  <summary>
-    <BookOpen size={17} aria-hidden="true" />
-    Quick Guidelines
-    <ChevronDown size={18} aria-hidden="true" />
-  </summary>
+<WriterHelp class="bpw-guidelines">
+  <Fragment slot="summary">
+    <BookOpen size={17} aria-hidden="true" /> Quick Guidelines
+  </Fragment>
   <p>
     Community guides follow the terms of service. For verification, a reviewer
     checks your guide against the{" "}
@@ -18,7 +17,8 @@ import { BookOpen, ChevronDown } from "@lucide/astro";
       rel="noopener noreferrer"
     >
       Bluelearn Content Standards
-    </a>.
+    </a>
+    .
   </p>
   <h3>Choose one idea</h3>
   <p>
@@ -52,4 +52,33 @@ import { BookOpen, ChevronDown } from "@lucide/astro";
     explains. Add alt text that describes what the reader needs to know.
   </p>
   <slot />
-</details>
+</WriterHelp>
+
+<style is:global>
+  .bpw-help.bpw-guidelines {
+    padding-block: 0 12px;
+  }
+  .bpw-help.bpw-guidelines summary {
+    gap: var(--space-2);
+    color: var(--accent);
+    font-weight: var(--weight-medium);
+  }
+  .bpw-help.bpw-guidelines summary svg:last-child {
+    margin-left: auto;
+  }
+  .bpw-help.bpw-guidelines h3 {
+    font: var(--weight-medium) 15px/1.4 var(--sans);
+    letter-spacing: normal;
+    margin-top: 16px;
+  }
+  .bpw-help.bpw-guidelines p {
+    font-size: var(--meta-size);
+    line-height: 1.55;
+    margin-top: 6px;
+    color: var(--muted);
+  }
+  /* The review column rules a line above each section. */
+  .bpw-review-side .bpw-help.bpw-guidelines {
+    padding: 20px 0 0;
+  }
+</style>

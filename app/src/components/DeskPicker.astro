@@ -1,0 +1,114 @@
+---
+import IconButton from "../primitives/IconButton.astro";
+import { X } from "@lucide/astro";
+---
+
+<template id="desk-pick">
+  <form
+    class="dp-inline-editor dp-picker"
+    aria-label="Add a guide or path"
+    data-no-pan
+  >
+    <header>
+      <h2>Guide or path</h2>
+      <IconButton data-act="cancel-panel" aria-label="Close">
+        <X size={18} stroke-width={1.7} aria-hidden="true" />
+      </IconButton>
+    </header>
+    <input
+      type="search"
+      name="query"
+      placeholder="Search by title or teacher"
+      aria-label="Search by title or teacher"
+    />
+    <select name="shelf" aria-label="Look in"></select>
+    <div class="dp-results"></div>
+  </form>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { sameWork } from "../data/shelf.js";
+  import { reference } from "../features/desk-items.js";
+  import { bindSearch, candidate } from "../features/search.js";
+
+  function mountPicker({ ctx, state, place }, panels) {
+    const recent = ctx.history.map((item) => reference("guide", item));
+
+    return function pick() {
+      const groups = {
+        Saved: ctx.saved,
+        Recent: recent,
+        Guides: ctx.guides.map((g) => reference("guide", g)),
+        Paths: ctx.objectives.map((m) => reference("map", m)),
+      };
+      const catalogue = {
+        guide: new Map(ctx.guides.map((g) => [g.slug, g])),
+        map: new Map(ctx.objectives.map((m) => [m.slug, m])),
+      };
+      const offers = new Map();
+
+      function offer(ref) {
+        const kind = ref.kind === "map" ? "path" : "guide";
+        // Only the base explanation can borrow details from the catalogue.
+        const listed =
+          !ref.variant &&
+          !ref.local &&
+          !ref.edition &&
+          catalogue[ref.kind].get(ref.slug);
+        const added = state.board.nodes.some((node) => sameWork(node, ref));
+
+        return candidate(kind, listed || ref, {
+          ref,
+          url: null,
+          action: added ? "Added" : "Add",
+          disabled: added,
+        });
+      }
+
+      function offered(name) {
+        if (!offers.has(name)) offers.set(name, groups[name]?.map(offer) ?? []);
+
+        return offers.get(name);
+      }
+
+      const { form, signal } = panels.open("pick");
+      const shelf = form.elements.shelf;
+
+      for (const [name, items] of Object.entries(groups)) {
+        if (items.length)
+          shelf.add(new Option(`${name} (${items.length})`, name));
+      }
+
+      const results = bindSearch({
+        input: form.elements.query,
+        signal,
+        source: () => offered(shelf.value),
+        onSelect({ ref }) {
+          if (place(ref)) panels.close();
+        },
+        list: form.querySelector(".dp-results"),
+        inline: true,
+        browse: true,
+        empty: "No matches here. Try another shelf or search.",
+      });
+      shelf.onchange = results.refresh;
+      form.elements.query.focus();
+    };
+  }
+
+  provide("DeskPicker", { mountPicker });
+</script>
+
+<style is:global>
+  .dp-root .dp-stage .dp-picker {
+    width: min(490px, 100% - 16px);
+  }
+  .dp-stage .dp-results {
+    overflow: auto;
+    max-height: min(34dvh, 300px);
+  }
+  .dp-picker header {
+    margin-top: -6px;
+  }
+</style>

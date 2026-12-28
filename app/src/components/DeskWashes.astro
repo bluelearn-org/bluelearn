@@ -1,0 +1,83 @@
+<template id="desk-wash">
+  <button type="button" class="dp-wash"></button>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { DESK_HUES } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+
+  function paintWashes(host, value, clear = false) {
+    function dot(hue, name) {
+      const button = copy("wash").firstElementChild;
+      button.dataset.hue = hue ?? "";
+      button.title = name;
+      button.setAttribute("aria-label", name);
+      button.setAttribute("aria-pressed", value === hue);
+
+      if (hue !== null) button.style.setProperty("--bp-hue", hue);
+
+      host.append(button);
+    }
+
+    host.replaceChildren();
+
+    for (const { hue, name } of DESK_HUES) dot(hue, `${name} wash`);
+
+    if (clear) dot(null, "Clear wash");
+  }
+
+  provide("DeskWashes", { paintWashes });
+</script>
+
+<style>
+  /* Folio paper uses the same daylight and night inks as the public atlas. */
+  :global(.dp-island),
+  :global(.dp-washed) {
+    --bp-wash: light-dark(
+      oklch(94% 0.032 var(--bp-hue)),
+      oklch(26% 0.042 var(--bp-hue))
+    );
+    --dp-ink: light-dark(
+      oklch(40% 0.088 var(--bp-hue)),
+      oklch(83% 0.09 var(--bp-hue))
+    );
+    --dp-rule: color-mix(in oklab, var(--dp-ink) 48%, var(--bp-wash));
+  }
+  :global(.dp-washes) {
+    display: flex;
+    align-items: center;
+  }
+  .dp-wash {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 32px;
+    border-radius: var(--small-radius);
+  }
+  .dp-wash::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1px solid
+      light-dark(oklch(49% 0.09 var(--bp-hue)), oklch(80% 0.08 var(--bp-hue)));
+    background: light-dark(
+      oklch(77% 0.09 var(--bp-hue)),
+      oklch(63% 0.1 var(--bp-hue))
+    );
+  }
+  .dp-wash[data-hue=""]::before {
+    border: 1px solid var(--strong);
+    background: linear-gradient(
+      135deg,
+      var(--paper) 44%,
+      var(--mark) 45% 55%,
+      var(--paper) 56%
+    );
+  }
+  .dp-wash:is(:hover, [aria-pressed="true"])::before {
+    outline: 1.5px solid var(--ink);
+    outline-offset: 2px;
+  }
+</style>

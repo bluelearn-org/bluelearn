@@ -1,0 +1,240 @@
+---
+import Notice from "../primitives/Notice.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <section class="bpw-placement" hidden>
+      <h2 id="placement-label">Path placement</h2>
+      <p class="bpw-reason"></p>
+      <Notice data-placement-warning tone="warning" />
+      <select aria-labelledby="placement-label">
+        <option value="alone">Stand alone</option>
+        <option value="beside">Beside another guide</option>
+        <option value="between">Between two guides</option>
+      </select>
+      <label hidden>
+        <span>Beside</span>
+        <select></select>
+      </label>
+      <label hidden>
+        After yours<select></select>
+      </label>
+      <div class="bpw-plan" aria-live="polite">
+        <div></div>
+        <strong></strong>
+        <div></div>
+      </div>
+    </section>
+  </>
+)}
+
+<style>
+  .bpw-reason {
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+  .bpw-placement select {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    color: var(--ink);
+    background: var(--paper);
+    margin-top: 8px;
+    font: 14px var(--sans);
+    text-overflow: ellipsis;
+  }
+  .bpw-placement > select,
+  .bpw-placement label {
+    display: block;
+    margin-top: 16px;
+    font-size: var(--meta-size);
+  }
+  .bpw-plan {
+    margin-top: 20px;
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--meta-size);
+  }
+  .bpw-plan > * {
+    position: relative;
+    padding-left: 28px;
+  }
+  .bpw-plan > *::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 9px;
+    height: 9px;
+    background: var(--paper);
+    border: 1px solid var(--accent);
+  }
+  .bpw-plan > strong {
+    color: var(--mark);
+    font-weight: var(--weight-strong);
+  }
+  .bpw-plan > strong::before {
+    border-color: var(--mark);
+    background: var(--mark);
+  }
+  .bpw-plan[data-mode="between"] > :not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 14px;
+    bottom: -21px;
+    border-left: 1px solid var(--accent);
+  }
+  .bpw-plan[data-mode="beside"] {
+    padding-left: 28px;
+  }
+  .bpw-plan[data-mode="beside"] > :first-child::after {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 9px;
+    bottom: -26px;
+    width: 14px;
+    border: 1px solid var(--accent);
+    border-right: 0;
+  }
+  @container workspace (max-width: 920px) {
+    .bpw-placement select {
+      font-size: var(--item-size);
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  function placement(panel, draft, guides, matches, save) {
+    if (!guides.length) return;
+
+    const source = draft.source;
+    const origin =
+      source?.kind === "guide" &&
+      guides.find((guide) => guide.slug === source.slug);
+    const suggestion = origin || matches[0];
+    const choices = [
+      ...new Set([...(origin ? [origin] : []), ...matches, ...guides]),
+    ];
+    const [position, first, second] = panel.querySelectorAll("select");
+    const reason = panel.querySelector(".bpw-reason");
+    const warning = panel.querySelector("[data-placement-warning]");
+    const diagram = panel.querySelector(".bpw-plan");
+    const [before, yours, after] = diagram.children;
+    const options = document.createDocumentFragment();
+
+    for (const guide of choices) {
+      const work = guide === origin ? source : guide;
+      const credit = work.author ? ` · ${work.author}` : "";
+      options.append(
+        new Option((work.title || guide.title) + credit, guide.slug),
+      );
+    }
+
+    panel.hidden = false;
+    first.append(options.cloneNode(true));
+    second.append(options);
+    yours.textContent = draft.title.trim() || "Untitled guide";
+
+    if (guides.length < 2) position.lastElementChild.remove();
+
+    const saved = draft.placement;
+    const automatic = !saved || saved.suggested;
+
+    if (automatic) {
+      position.value = suggestion ? "beside" : "alone";
+      reason.textContent = origin
+        ? "Suggested because you started from this guide."
+        : suggestion
+          ? "Suggested because the topics are related."
+          : "No close match yet.";
+    } else {
+      position.value = saved.mode;
+      first.value = saved.first;
+      second.value = saved.second;
+      reason.hidden = true;
+
+      if (
+        !position.value ||
+        (saved.mode !== "alone" && !first.value) ||
+        (saved.mode === "between" && !second.value)
+      ) {
+        position.value = "alone";
+        setNotice(
+          warning,
+          "A guide in your saved choice is unavailable. Choose a new placement to replace it.",
+        );
+      }
+    }
+
+    function draw() {
+      const alone = position.value === "alone";
+      const between = position.value === "between";
+      first.parentElement.hidden = alone;
+      first.previousElementSibling.textContent = between
+        ? "Before yours"
+        : "Beside";
+      second.parentElement.hidden = !between;
+
+      if (!first.value) first.selectedIndex = 0;
+
+      if (between) {
+        for (const option of second.options)
+          option.disabled = option.value === first.value;
+
+        if (!second.value || first.value === second.value)
+          second.selectedIndex = first.selectedIndex === 0 ? 1 : 0;
+      }
+
+      diagram.hidden = alone;
+      if (alone) return;
+
+      diagram.dataset.mode = position.value;
+      before.textContent = first.selectedOptions[0].text;
+      after.hidden = !between;
+      after.textContent = between ? second.selectedOptions[0].text : "";
+    }
+
+    function choice(suggested) {
+      const mode = position.value;
+      const result = { mode, suggested };
+
+      if (mode !== "alone") result.first = first.value;
+      if (mode === "between") result.second = second.value;
+      if (
+        source?.variant &&
+        [result.first, result.second].includes(source.slug)
+      )
+        result.variant = source.variant;
+
+      return result;
+    }
+
+    draw();
+
+    if (automatic) draft.placement = choice(true);
+
+    panel.addEventListener("change", () => {
+      draw();
+      draft.placement = choice(false);
+      warning.hidden = true;
+      reason.hidden = true;
+      save();
+    });
+  }
+
+  provide("WriterPlacement", { placement });
+</script>

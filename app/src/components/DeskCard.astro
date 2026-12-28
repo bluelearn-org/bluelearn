@@ -1,0 +1,244 @@
+---
+import { GripVertical } from "@lucide/astro";
+---
+
+<template id="desk-tile">
+  <button
+    type="button"
+    class="dp-node"
+    data-node
+    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+  >
+    <span class="dp-node-kind eyebrow">
+      <GripVertical size={18} stroke-width={1.7} aria-hidden="true" />
+    </span>
+    <span class="dp-node-title"></span>
+    <span class="dp-node-author"></span>
+  </button>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { template } from "../features/desk-template.js";
+
+  // The caller adds the kind to the returned badge, so each view can phrase it.
+  function createCard(node, { title, caption, thumbnail, handle = false }) {
+    const card = template("tile").firstElementChild.cloneNode(true);
+    const badge = card.querySelector(".dp-node-kind");
+    const author = card.querySelector(".dp-node-author");
+    card.style.left = `${node.x}px`;
+    card.style.top = `${node.y}px`;
+    card.dataset.node = node.id;
+    card.querySelector(".dp-node-title").textContent = title;
+
+    if (node.hue != null) {
+      card.classList.add("dp-washed");
+      card.style.setProperty("--bp-hue", node.hue);
+    }
+
+    if (handle) badge.classList.add("dp-handle");
+    else badge.replaceChildren();
+
+    if (caption) author.textContent = caption;
+    else author.remove();
+
+    if (thumbnail) badge.after(thumbnail);
+
+    return { card, badge };
+  }
+
+  provide("DeskCard", { createCard });
+</script>
+
+<style is:global>
+  .dp-root .dp-node {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: var(--dp-w);
+    height: var(--dp-h);
+    border: 1px solid var(--strong);
+    border-radius: var(--control-radius);
+    text-align: left;
+    background: var(--paper);
+    scroll-margin: 12px;
+    cursor: grab;
+  }
+  .dp-node:hover {
+    border-color: var(--accent);
+  }
+  .dp-node[aria-pressed="true"] {
+    border-color: var(--mark);
+    box-shadow: inset 0 0 0 1px var(--mark);
+    background: var(--tint);
+  }
+  .dp-node[aria-pressed="true"] .dp-node-kind {
+    color: var(--mark);
+  }
+  .dp-root .dp-node[data-light] {
+    cursor: pointer;
+  }
+  .dp-node[data-light="near"][aria-pressed="false"] {
+    border-color: var(--accent);
+  }
+  .dp-node[data-light="trail"]:not(:hover, :focus) {
+    opacity: 0.7;
+  }
+  .dp-node[data-light="quiet"]:not(:hover, :focus) {
+    opacity: 0.36;
+  }
+  .dp-node[data-light="branch"] {
+    border-style: dashed;
+    color: var(--accent);
+  }
+  .dp-node[data-light="branch"]:is(:hover, :focus) {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--tint);
+  }
+  .dp-root .dp-node[aria-pressed="true"] {
+    z-index: 4;
+  }
+  .dp-root .dp-node:is(:focus-visible, .dp-moving) {
+    z-index: 6;
+  }
+  .dp-root .dp-node.dp-moving {
+    opacity: 0.85;
+    cursor: grabbing;
+    border-style: dashed;
+  }
+  .dp-node-kind {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 7px;
+    height: 42px;
+    padding-inline: 14px 9px;
+    color: var(--accent);
+  }
+  .dp-node-kind svg:first-child {
+    width: 15px;
+    height: 15px;
+  }
+  .dp-handle svg:last-child {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  .dp-node-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    margin: 4px 14px 0;
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  .dp-node-title:not(:last-child) {
+    -webkit-line-clamp: 2;
+  }
+  .dp-node-author {
+    color: var(--muted);
+    font-size: var(--meta-size);
+    margin: auto 14px 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dp-root .dp-node.dp-washed[data-kind][aria-pressed] {
+    --dp-annotation: var(--dp-ink);
+    background: var(--bp-wash);
+  }
+  .dp-node.dp-washed[aria-pressed="false"]:not(:hover) {
+    border-color: var(--dp-rule);
+  }
+  .dp-node.dp-washed[aria-pressed="false"] .dp-node-kind {
+    color: var(--dp-ink);
+  }
+  /* Media stays inside the same 224 × 168 routing footprint as other cards. */
+  .dp-node:is([data-kind="video"], [data-kind="link"], [data-kind="document"]) {
+    padding-bottom: 35px;
+  }
+  .dp-node:is([data-kind="video"], [data-kind="link"], [data-kind="document"])
+    .dp-node-kind {
+    height: 31px;
+  }
+  .dp-node:is([data-kind="video"], [data-kind="link"], [data-kind="document"])
+    .dp-node-author {
+    margin: 4px 14px 0;
+    font-size: 12px;
+  }
+  .dp-node .dp-thumb {
+    width: 96px;
+    margin-inline: 14px;
+    pointer-events: none;
+  }
+  .dp-node .dp-thumb + .dp-node-title {
+    -webkit-line-clamp: 1;
+    font-size: var(--meta-size);
+  }
+  .dp-linking .dp-node {
+    cursor: crosshair;
+  }
+  .dp-linking .dp-node:is(:hover, :focus-visible, .dp-target) {
+    outline: 2px dashed var(--mark);
+    outline-offset: 4px;
+  }
+  .dp-node[data-kind="guide"] .dp-node-kind {
+    gap: 5px;
+    height: 30px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .dp-node[data-kind="guide"] > .bp-preview {
+    flex: none;
+    width: auto;
+    height: 63px;
+    margin-inline: 7px;
+    border-radius: var(--small-radius);
+    pointer-events: none;
+  }
+  .dp-node[data-kind="guide"] .dp-node-title {
+    -webkit-line-clamp: 2;
+    margin: 5px 10px 0;
+    overflow-wrap: anywhere;
+    font-size: 17px;
+    font-weight: var(--weight-strong);
+    line-height: 1.16;
+  }
+  .dp-node[data-kind="guide"] .dp-node-author {
+    flex: none;
+    margin: auto 10px 7px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .dp-node-duration {
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-node .dp-handle .dp-node-duration + svg {
+    margin-left: 0;
+  }
+  .dp-node[data-kind="note"] {
+    --dp-annotation: var(--mark);
+  }
+  .dp-node[data-kind="question"] {
+    --dp-annotation: var(--accent);
+  }
+  .dp-root
+    .dp-node:is([data-kind="note"], [data-kind="question"]):not(
+      [aria-pressed="true"]
+    ) {
+    background-color: color-mix(in srgb, var(--dp-annotation) 8%, var(--paper));
+  }
+  .dp-node:is([data-kind="note"], [data-kind="question"]) .dp-node-title {
+    -webkit-line-clamp: 4;
+    margin: 7px 13px 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+</style>

@@ -1,0 +1,358 @@
+---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+import { Copy, Link, X } from "@lucide/astro";
+import DeskSharePeople from "./DeskSharePeople.astro";
+---
+
+<DeskSharePeople />
+
+<template id="desk-share">
+  <dialog class="dp-share" aria-labelledby="dp-share-heading">
+    <form novalidate>
+      <header>
+        <h2 id="dp-share-heading">Share this map</h2>
+        <IconButton data-act="close" aria-label="Close">
+          <X size={18} stroke-width={1.7} aria-hidden="true" />
+        </IconButton>
+      </header>
+      <p class="dp-hint">
+        The last save is read-only. Notes and drafts stay private.
+      </p>
+      <Notice data-share-status />
+      <Button data-share-retry hidden>
+        Try again
+      </Button>
+      <div data-share-body hidden>
+        <section aria-labelledby="dp-share-link">
+          <h3 id="dp-share-link">Link</h3>
+          <div data-share-off>
+            <Button class="primary" data-share-create>
+              <Link size={18} stroke-width={1.7} aria-hidden="true" />
+              Create link
+            </Button>
+          </div>
+          <div data-share-on hidden>
+            <div class="dp-share-address">
+              <label>
+                Anyone with this link can view
+                <input type="text" name="address" readonly />
+              </label>
+              <Button class="primary" data-share-copy>
+                <Copy size={18} stroke-width={1.7} aria-hidden="true" />
+                Copy
+              </Button>
+            </div>
+            <div class="dp-share-link-actions">
+              <Button data-share-rotate aria-describedby="dp-share-link-hint">
+                Replace link
+              </Button>
+              <Button
+                class="dp-remove"
+                data-share-revoke
+                aria-describedby="dp-share-link-hint"
+              >
+                Turn off link
+              </Button>
+            </div>
+            <p class="dp-hint" id="dp-share-link-hint">
+              Both options disable this link but keep invitations active.
+            </p>
+          </div>
+          <Notice data-share-link-notice />
+        </section>
+      </div>
+    </form>
+  </dialog>
+</template>
+<template id="desk-share-device">
+  <dialog class="dp-share" aria-labelledby="dp-share-heading">
+    <form>
+      <header>
+        <h2 id="dp-share-heading">Sign in to save &amp; share this map</h2>
+        <IconButton data-act="close" aria-label="Close">
+          <X size={18} stroke-width={1.7} aria-hidden="true" />
+        </IconButton>
+      </header>
+      <p>Save a private copy to your account, then open it to share.</p>
+      <footer>
+        <Button data-act="close">Cancel</Button>
+        <Button class="primary" data-continue autofocus>
+          Sign in
+        </Button>
+      </footer>
+    </form>
+  </dialog>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { accountRequest, getAccount } from "../data/account.js";
+  import { openSignIn } from "../features/account-dialog.js";
+  import { copy } from "../features/desk-template.js";
+  import { passNotice, setNotice } from "../primitives/notice.js";
+
+  const shareErrors = {
+    400: "Check the name or email and try again.",
+    404: "This map or person is unavailable. Close this window and try again.",
+    409: "Sharing changed elsewhere. Close this window and try again.",
+    422: "Check the name or email and try again.",
+  };
+  const shareMessage = (error) => shareErrors[error.status] || error.message;
+
+  function shareMap({ dialog, signal, user, id, people: peoplePart }) {
+    const find = (name) => dialog.querySelector(`[data-share-${name}]`);
+    const form = dialog.querySelector("form");
+    const status = find("status");
+    const retry = find("retry");
+    const linkNotice = find("link-notice");
+    const create = find("create");
+    const { address } = form.elements;
+    const options = { userId: user.id, signal };
+    const path = `/boards/${id}`;
+    let busy = false;
+    const people = peoplePart.mountPeople({
+      form,
+      host: find("body"),
+      options,
+      path,
+      change,
+      load,
+      describeError: shareMessage,
+    });
+
+    function paintLink(token) {
+      find("off").hidden = Boolean(token);
+      find("on").hidden = !token;
+      address.value = token
+        ? new URL(href("maps", "", { share: token }), location.origin).href
+        : "";
+    }
+
+    // Returns false after showing its own error, so a completed change is never
+    // reported as failed because only the refresh failed.
+    async function load() {
+      retry.hidden = true;
+
+      try {
+        const state = await accountRequest(`${path}/share`, options);
+
+        if (signal.aborted) return false;
+
+        paintLink(state.token);
+        people.show(state.invites);
+        find("body").hidden = false;
+        setNotice(status, "");
+
+        return true;
+      } catch (error) {
+        if (!signal.aborted) {
+          setNotice(status, shareMessage(error), "error");
+          retry.hidden = false;
+        }
+
+        return false;
+      }
+    }
+
+    // Changes run one at a time, so an older answer cannot replace a newer one.
+    async function change(notice, progress, run) {
+      if (busy) return;
+
+      busy = true;
+      form.setAttribute("aria-busy", "true");
+      setNotice(notice, progress, "info");
+
+      try {
+        await run();
+      } catch (error) {
+        if (!signal.aborted) setNotice(notice, shareMessage(error), "error");
+      } finally {
+        busy = false;
+        form.removeAttribute("aria-busy");
+      }
+    }
+
+    function changeLink(action, progress, done) {
+      return change(linkNotice, progress, async () => {
+        const { token } = await accountRequest(`${path}/share`, {
+          ...options,
+          method: "POST",
+          body: { action },
+        });
+
+        if (signal.aborted) return;
+
+        paintLink(token);
+        setNotice(linkNotice, done, "success");
+        (token ? find("copy") : create).focus();
+      });
+    }
+
+    create.onclick = () =>
+      changeLink(
+        "enable",
+        "Creating a link…",
+        "Link created. Copy it to share.",
+      );
+    find("rotate").onclick = () =>
+      changeLink(
+        "rotate",
+        "Replacing the link…",
+        "New link ready. The old link no longer works.",
+      );
+    find("revoke").onclick = () =>
+      changeLink(
+        "revoke",
+        "Turning off the link…",
+        "Link turned off. It no longer opens this map.",
+      );
+    find("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(address.value);
+        setNotice(linkNotice, "Link copied.", "success");
+      } catch {
+        address.focus();
+        address.select();
+        setNotice(
+          linkNotice,
+          "Couldn’t copy. The link is selected, so you can copy it yourself.",
+          "info",
+        );
+      }
+    };
+
+    const start = () => change(status, "Loading sharing settings…", load);
+    retry.onclick = async () => {
+      await start();
+
+      // Loading hides this button, which would drop the keyboard focus.
+      if (!signal.aborted)
+        (retry.hidden ? form.elements.person : retry).focus();
+    };
+    start();
+  }
+
+  function mountShare({ ctx, shell: editor }, account, people) {
+    const { id, signal } = ctx;
+    const button = editor.querySelector('[data-act="share"]');
+    let opening = false;
+
+    function show(name) {
+      const content = copy(name);
+      const dialog = content.querySelector("dialog");
+      const session = new AbortController();
+
+      // The map has document shortcuts that would consume Escape.
+      dialog.addEventListener("keydown", (event) => event.stopPropagation());
+      dialog.addEventListener("close", () => {
+        session.abort();
+        dialog.remove();
+      });
+      dialog.addEventListener("click", (event) => {
+        if (event.target.closest('[data-act="close"]')) dialog.close();
+      });
+      signal.addEventListener("abort", () => dialog.close(), {
+        once: true,
+        signal: session.signal,
+      });
+      editor.append(content);
+      dialog.showModal();
+
+      return { dialog, signal: AbortSignal.any([signal, session.signal]) };
+    }
+
+    button.hidden = false;
+    button.addEventListener(
+      "click",
+      async () => {
+        if (opening) return;
+
+        opening = true;
+        let user;
+
+        try {
+          user = await getAccount();
+        } catch (error) {
+          if (!signal.aborted) passNotice(error.message, "error");
+          return;
+        } finally {
+          opening = false;
+        }
+
+        if (signal.aborted) return;
+        if (!account) offerAccount(user);
+        else if (user) shareMap({ ...show("share"), user, id, people });
+        else openSignIn();
+      },
+      { signal },
+    );
+
+    function offerAccount(user) {
+      const { dialog } = show("share-device");
+      const action = dialog.querySelector("[data-continue]");
+
+      if (user) {
+        dialog.querySelector("h2").textContent = "Save this map to share it";
+        action.textContent = "Save to my account";
+      }
+
+      action.onclick = async () => {
+        dialog.close();
+
+        if (!user && !(await openSignIn())) return;
+        if (!signal.aborted) editor.querySelector("[data-account-map]").click();
+      };
+    }
+  }
+
+  provide("DeskShare", { mountShare });
+</script>
+
+<style is:global>
+  .dp-root .dp-share :is(section, [data-share-body], [data-share-on]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .dp-root .dp-share [data-share-body] {
+    gap: 24px;
+  }
+  .dp-root .dp-share section + section {
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .dp-root .dp-share h3 {
+    font-size: var(--item-size);
+    font-weight: var(--weight-strong);
+  }
+  .dp-root .dp-share :is(p, h3) {
+    margin: 0;
+  }
+  .dp-root .dp-share label input {
+    margin-top: 6px;
+  }
+  .dp-root
+    .dp-share
+    :is([data-share-create], [data-share-email], [data-share-retry]) {
+    justify-self: start;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .dp-share-address {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-2);
+  }
+  .dp-share-address .btn {
+    min-height: 44px;
+  }
+  .dp-share-link-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

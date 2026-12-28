@@ -16,3 +16,48 @@
     </div>
   </li>
 </template>
+
+<style>
+  li {
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .community-sides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-3);
+    margin-top: 12px;
+  }
+  .community-sides > div {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+  }
+  .community-sides .prose {
+    margin-top: 8px;
+    font-size: var(--item-size);
+  }
+  .community-sides .prose > :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .community-sides :global(:is(ins, del)) {
+    text-decoration-thickness: 2px;
+    color: var(--ink);
+  }
+  .community-sides :global(ins) {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .community-sides :global(del) {
+    background: color-mix(in srgb, var(--mark) 18%, transparent);
+  }
+  /* A line through an image or a formula is hard to see. */
+  .community-sides :global(:is(ins, del):has(img, .math)) {
+    display: inline-block;
+    max-width: 100%;
+    outline: 2px solid var(--accent);
+  }
+  .community-sides :global(del:has(img, .math)) {
+    outline: 2px dashed var(--mark);
+  }
+</style>

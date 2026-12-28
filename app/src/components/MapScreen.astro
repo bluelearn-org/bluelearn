@@ -1,143 +1,382 @@
 ---
-import {
-  ArrowRight,
-  ChevronDown,
-  ChevronRight,
-  Focus,
-  Maximize2,
-  Minus,
-  Plus,
-  X,
-} from "@lucide/astro";
+import ActionLink from "../primitives/ActionLink.astro";
 import Notice from "../primitives/Notice.astro";
 import MapCanvas from "./MapCanvas.astro";
+import MapFooter from "./MapFooter.astro";
 import MapHeader from "./MapHeader.astro";
 import MapInspector from "./MapInspector.astro";
+import MapRecords from "./MapRecords.astro";
+import MapToolbar from "./MapToolbar.astro";
 ---
 
-<template id="map-template">
-  <template id="mp-layout-template">
-    <div class="mp">
-      <div class="mp-work"></div>
-    </div>
-  </template>
-  <template id="mp-copy-guide-template">
-    <button type="button" class="btn mp-copy-guide" data-act="copy-guide" aria-haspopup="dialog">
-      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-      Copy to My maps
-    </button>
-  </template>
-  <template id="mp-copy-template">
-    <dialog class="mp-copy" aria-labelledby="mp-copy-heading">
-      <header>
-        <h2 id="mp-copy-heading">Copy to My maps</h2>
-        <button type="button" class="icon-btn" data-act="cancel-copy" aria-label="Cancel">
-          <X size={18} stroke-width={1.7} aria-hidden="true" />
-        </button>
-      </header>
-      <p class="mp-copy-title"></p>
-      <p class="eyebrow">Private · This browser</p>
-      <Notice tone="error" />
-      <div class="mp-destinations"></div>
-      <form>
-        <input
-          type="text"
-          name="mapName"
-          maxlength="100"
-          placeholder="New private map…"
-          aria-label="New private map name"
-          required
-        />
-        <button type="submit" class="btn primary">Create &amp; copy</button>
-      </form>
-    </dialog>
-    <Notice class="mp-copied" tone="success" dismiss hidden>
-      <a slot="action" class="text-link bp-forward">Open in My maps</a>
-    </Notice>
-  </template>
-  <template id="mp-unavailable-template">
-    <div class="boot">
-      <h1>Path unavailable</h1>
-      <Notice tone="warning">
-        This link names a path, or a version of it, that can’t be opened.
-        <a slot="action" class="btn" href="/explore/?type=maps">
-          Browse paths
-        </a>
-      </Notice>
-    </div>
-  </template>
-  <template id="mp-empty-template">
-    <Notice class="mp-empty">
-      This path has no guides yet.
-      <a slot="action" class="text-link">
-        <span class="bp-forward">Browse paths</span>
-      </a>
-    </Notice>
-  </template>
-  <template id="mp-stage-template">
-    <div class="mp-stage">
-      <div class="mp-tools">
-        <label class="mp-jump">
-          <span>Jump to</span>
-          <b></b>
-          <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
-          <select aria-label="Jump to a map item"></select>
-        </label>
-        <label class="mp-jump mp-direction">
-          <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
-          <span></span>
-          <ChevronDown size={18} stroke-width={1.7} aria-hidden="true" />
-          <select aria-label="Path direction"></select>
-        </label>
-        <button class="mp-focus" data-act="focus">
-          <Focus size={18} stroke-width={1.7} aria-hidden="true" />
-          <span></span>
-        </button>
-        <button data-act="overview">
-          <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
-          <span></span>
-        </button>
-        <button data-act="fold-all" hidden>
-          <Minus size={18} stroke-width={1.7} aria-hidden="true" />
-          Fold all
-        </button>
-      </div>
-      <div class="mp-viewport" role="region" tabindex="0"></div>
-      <div class="mp-foot">
-        <div class="mp-key">
-          <i class="mp-dashes"></i>
-          <span data-reading></span>
-          <i class="mp-arrow"></i>
-          <span data-edge></span>
-        </div>
-        <span class="mp-count"></span>
-        <button class="mp-inspect" data-act="inspect">
-          Details{" "}
-          <ChevronRight size={18} stroke-width={1.7} aria-hidden="true" />
-        </button>
-        <div class="mp-scale">
-          <button data-act="minus" aria-label="Zoom out">
-            <Minus size={18} stroke-width={1.7} aria-hidden="true" />
-          </button>
-          <button
-            data-act="reset"
-            title="Reset zoom and center selection"
-          ></button>
-          <button data-act="plus" aria-label="Zoom in">
-            <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-          </button>
-          <button
-            data-act="center"
-            title="Center selection"
-            aria-label="Center selection"
-          >
-            <Maximize2 size={18} stroke-width={1.7} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    </div>
-  </template>
-  <MapHeader />
-  <MapInspector />
+<template id="mp-layout-template">
+  <div class="mp">
+    <div class="mp-work"></div>
+  </div>
 </template>
+
+<template id="mp-unavailable-template">
+  <div class="boot">
+    <h1>Path unavailable</h1>
+    <Notice tone="warning">
+      This link names a path, or a version of it, that can’t be opened.
+      <ActionLink slot="action" href="/explore/?type=maps">
+        Browse paths
+      </ActionLink>
+    </Notice>
+  </div>
+</template>
+
+<template id="mp-empty-template">
+  <Notice class="mp-empty">
+    This path has no guides yet.
+    <a slot="action" class="text-link">
+      <span class="bp-forward">Browse paths</span>
+    </a>
+  </Notice>
+</template>
+
+<MapHeader />
+<MapRecords />
+<MapToolbar />
 <MapCanvas />
+<MapFooter />
+<MapInspector />
+
+<script type="module">
+  import { href } from "../../shared.js";
+  import { studies, studyModel } from "../../studies.js";
+  import { provide } from "../../main.js";
+  import { number, readMap } from "../data/graph.js";
+  import { mapVariant } from "../data/map-variant.js";
+  import { bindMapBookmark } from "../features/map-bookmark.js";
+  import { isWalkthrough } from "../features/map-stage.js";
+  import { passNotice } from "../primitives/notice.js";
+
+  const live = import.meta.env.BLUEPRINT_LIVE;
+
+  function optionalText(node, value) {
+    if (value) node.textContent = value;
+    else node.remove();
+  }
+
+  function fillTeacher(link, name) {
+    if (!name) return link.remove();
+
+    link.href = href("teacher", name);
+    link.textContent = name;
+  }
+
+  const monthYear = new Intl.DateTimeFormat("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+  const ordinal = new Intl.PluralRules("en-GB", { type: "ordinal" });
+  const suffix = { one: "st", two: "nd", few: "rd", other: "th" };
+
+  function fillDate(time, value) {
+    const date = new Date(value);
+    const day = date.getDate();
+
+    time.dateTime = value;
+    time.textContent = `${day}${suffix[ordinal.select(day)]} ${monthYear.format(date)}`;
+  }
+
+  const clone = (name) =>
+    document.getElementById(`mp-${name}-template`).content.cloneNode(true);
+  // The parts share these to fill their own templates.
+  const kit = { clone, fillDate, fillTeacher, optionalText };
+
+  async function render(ctx, parts) {
+    const { root, id, params, signal } = ctx;
+    // An old link can name one version of a path. A newer one must not replace it.
+    const pinned = params.get("revision")?.toLowerCase();
+    const study = !live && studies.find((entry) => entry.slug === id);
+    let objective, model;
+
+    if (study) {
+      objective = study;
+      model = studyModel(study, ctx.guides);
+      document.title = `${study.title} · Bluelearn`;
+    } else {
+      const result = await ctx
+        .get(`/objectives/${encodeURIComponent(id)}`)
+        .catch((error) => {
+          if (error.status !== 404) throw error;
+        });
+
+      if (signal.aborted) return;
+      if (
+        !result ||
+        (pinned && pinned !== result.objective.current_revision_id)
+      )
+        return root.replaceChildren(clone("unavailable"));
+
+      objective = result.objective;
+      document.title = `${objective.title} · Bluelearn`;
+      model = readMap(result.snapshot, ctx.guides);
+    }
+    const { items } = model;
+    const requested = model.byId.get(params.get("node"));
+    const variant = params.get("variant");
+
+    if (requested?.slug && variant) {
+      const alternate = await mapVariant(requested.slug, variant, signal);
+
+      if (signal.aborted) return;
+
+      requested.guide = alternate;
+      requested.title = alternate.title;
+      requested.summary = alternate.summary;
+    }
+
+    if (params.has("node") && !requested)
+      passNotice("This item is no longer on the path.", "warning");
+
+    const initial = requested || items[0];
+    let bookmarkPosition = {};
+    const tree = Boolean(study?.tree);
+    const canOverview = tree;
+    const overview = canOverview && params.get("view") === "overview";
+    let showDetails = !!requested && !overview;
+    const walkthrough = isWalkthrough(model, study);
+    const canFocus = !study && walkthrough;
+    const minZoom = tree ? 40 : 90;
+    const viewer = clone("layout").firstElementChild;
+    const { authorLink, createHeading, updateHeading } = parts.MapHeader;
+    const heading = createHeading(kit, { objective, items, study, signal });
+    const work = viewer.querySelector(".mp-work");
+    viewer.prepend(heading);
+
+    if (!study)
+      parts.MapRecords.bindRecords(ctx, heading, objective, kit, authorLink);
+
+    bindMapBookmark(
+      ctx,
+      heading.querySelector('[data-act="save"]'),
+      { slug: id, title: objective.title, author: objective.curator },
+      () => bookmarkPosition,
+    );
+
+    if (!initial) {
+      const empty = clone("empty").firstElementChild;
+      empty.querySelector("a").href = href("explore", "", { type: "maps" });
+      work.replaceWith(empty);
+      root.append(viewer);
+      return;
+    }
+
+    const frame = clone("stage").firstElementChild;
+    const viewport = frame.firstElementChild;
+    const toolbar = parts.MapToolbar.createToolbar(clone, {
+      items,
+      walkthrough,
+      canFocus,
+      canOverview,
+    });
+    const footer = parts.MapFooter.createFooter(clone, {
+      model,
+      study,
+      minZoom,
+    });
+    const inspector = parts.MapInspector.createInspector(kit, { model, study });
+    frame.prepend(toolbar.element);
+    frame.append(footer.element);
+    work.append(frame, inspector.element);
+    root.append(viewer);
+
+    const compact = () =>
+      getComputedStyle(viewer).getPropertyValue("--mp-compact").trim() === "1";
+
+    const stage = parts.MapCanvas.mountCanvas(viewport, model, id, {
+      signal,
+      study,
+      selected: initial,
+      direction: ctx.pathDirection,
+      list: params.get("view") === "list",
+      focus:
+        canFocus &&
+        (params.get("focus") === "1" ||
+          (items.length > 32 && !params.has("node") && !params.has("focus"))),
+      overview,
+      onSelect(_item, cause) {
+        if (cause !== "fold") showDetails = true;
+
+        update();
+      },
+      onFallback: update,
+    });
+    toolbar.bind(ctx, stage, update);
+
+    function update() {
+      const view = stage.view;
+      const { selected } = stage;
+      const query = { node: selected.id };
+
+      if (selected.guide?.variant) query.variant = selected.guide.variant;
+      if (view.focus) query.focus = "1";
+      if (view.list) query.view = "list";
+      if (view.overview) query.view = "overview";
+
+      bookmarkPosition = query;
+
+      history.replaceState(
+        history.state,
+        "",
+        href("map", id, { ...query, revision: pinned }),
+      );
+      viewer.classList.toggle("mp-show", Boolean(selected && showDetails));
+      viewer.classList.toggle("mp-listing", view.list);
+      viewer.classList.toggle("mp-overview", view.overview);
+
+      if (walkthrough) viewer.dataset.direction = view.direction;
+
+      viewport.setAttribute("aria-label", view.list ? "List" : "Map");
+      updateHeading(
+        heading,
+        view.list,
+        !study &&
+          href("map", "world", {
+            route: id,
+            node: selected.slug,
+            variant: query.variant,
+          }),
+      );
+      const position = `${selected.number} / ${number(items.length)}`;
+      toolbar.update(view, selected, position, ctx.directions);
+      footer.update(stage);
+      inspector.update(selected, position, { path: id, ...query });
+    }
+
+    function dismiss() {
+      showDetails = false;
+      viewer.classList.remove("mp-show");
+      stage.center({ focus: true });
+    }
+
+    viewer.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target.closest("button");
+
+        if (!button || button.disabled) return;
+
+        const { pick, act } = button.dataset;
+
+        if (pick != null) {
+          stage.select(items[pick]);
+
+          if (!event.detail) inspector.focus();
+
+          return;
+        }
+
+        if (act == null) return;
+
+        const view = stage.view;
+
+        switch (act) {
+          case "prev":
+            return stage.select(items[stage.selected.index - 1]);
+          case "next":
+            return stage.select(items[stage.selected.index + 1]);
+          case "close":
+            return dismiss();
+          case "inspect":
+            viewer.classList.add("mp-show");
+            showDetails = true;
+            inspector.focus();
+            return;
+          case "focus":
+            stage.change({ focus: !view.focus });
+            return update();
+          case "overview":
+            showDetails = false;
+            stage.change({ overview: !view.overview });
+            return update();
+          case "switch":
+            stage.change({ overview: false, list: !view.list });
+            return update();
+          case "minus":
+          case "plus":
+          case "reset":
+            stage.zoomTo(
+              act === "reset" ? 100 : view.zoom + (act === "plus" ? 10 : -10),
+            );
+            return footer.updateZoom(stage.view);
+          case "center":
+            stage.center({ animate: true });
+        }
+      },
+      { signal },
+    );
+    viewer.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          event.key !== "Escape" ||
+          event.target.closest("dialog") ||
+          !compact() ||
+          !showDetails
+        )
+          return;
+
+        event.preventDefault();
+        dismiss();
+      },
+      { signal },
+    );
+    update();
+    footer.updateZoom(stage.view);
+
+    await stage.ready;
+  }
+
+  provide("MapScreen", { render });
+</script>
+
+<style>
+  .mp {
+    --mp-compact: 0;
+    --mp-tools: 54px;
+    --mp-gutter: clamp(18px, 2.2cqw, 34px);
+    display: flex;
+    flex-direction: column;
+    height: var(--room);
+    min-height: 450px;
+    background: var(--paper);
+    color: var(--ink);
+    isolation: isolate;
+  }
+
+  .mp-empty {
+    padding: var(--pad);
+  }
+
+  .mp-work {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .mp :global(button:disabled) {
+    cursor: default;
+    opacity: 0.36;
+  }
+
+  @container workspace (max-width: 810px) {
+    .mp {
+      --mp-compact: 1;
+      --mp-tools: 46px;
+      --mp-gutter: var(--pad);
+      height: auto;
+      min-height: var(--room);
+    }
+
+    .mp-work {
+      flex-direction: column;
+      flex: 1 0 390px;
+    }
+  }
+</style>

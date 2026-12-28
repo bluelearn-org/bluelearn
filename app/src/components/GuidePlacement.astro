@@ -1,37 +1,45 @@
 ---
+import Button from "../primitives/Button.astro";
 import { X } from "@lucide/astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
 ---
 
-<div class="guide-placement">
-  {
-    [
-      ["prerequisites", "Prerequisites"],
-      ["next", "Next guides"],
-    ].map(([name, label]) => (
-      <div>
-        <label>
-          {label}
-          <select name={name}>
-            <option value="">Add a Verified guide…</option>
-          </select>
-        </label>
-        <div role="group" aria-label={`Selected ${label.toLowerCase()}`} />
-      </div>
-    ))
-  }
-  <template>
-    <button class="btn" type="button">
-      <span></span>
-      <X size={16} aria-hidden="true" />
-    </button>
-  </template>
-</div>
+{!wiring && (
+  <>
+    <div class="guide-placement">
+      {[
+        ["prerequisites", "Prerequisites"],
+        ["next", "Next guides"],
+      ].map(([name, label]) => (
+        <div>
+          <label>
+            {label}
+            <select name={name}>
+              <option value="">Add a Verified guide…</option>
+            </select>
+          </label>
+          <div role="group" aria-label={`Selected ${label.toLowerCase()}`} />
+        </div>
+      ))}
+      <template>
+        <Button>
+          <span></span>
+          <X size={16} aria-hidden="true" />
+        </Button>
+      </template>
+    </div>
+  </>
+)}
 
 <style>
   .guide-placement {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-3);
   }
   select {
     display: block;
@@ -47,7 +55,7 @@ import { X } from "@lucide/astro";
   [role="group"] {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
     margin-top: 8px;
   }
   button {
@@ -57,3 +65,66 @@ import { X } from "@lucide/astro";
     text-align: start;
   }
 </style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  function mountGuidePlacement(root, guides, initial) {
+    const panel = root.querySelector(".guide-placement");
+    const chip = panel.querySelector("template").content.firstElementChild;
+    const selects = panel.querySelectorAll("select");
+    const options = new Map();
+    const choices = document.createDocumentFragment();
+
+    for (const { slug, title } of guides) {
+      choices.append(new Option(`${title} · ${slug}`, slug));
+      options.set(slug, []);
+    }
+
+    for (const select of selects) {
+      select.options.length = 1;
+      select.append(choices.cloneNode(true));
+      for (const option of select.options)
+        options.get(option.value)?.push(option);
+    }
+
+    const selected = {};
+    for (const select of selects) {
+      const group = select.parentElement.nextElementSibling;
+      group.replaceChildren();
+      const values = new Set();
+      selected[select.name] = values;
+
+      function add(slug) {
+        const pair = options.get(slug);
+        if (pair?.[0].disabled) return;
+
+        values.add(slug);
+        for (const option of pair ?? []) option.disabled = true;
+        const remove = chip.cloneNode(true);
+        const title = pair?.[0].text ?? `${slug} (unavailable)`;
+        remove.querySelector("span").textContent = title;
+        remove.setAttribute("aria-label", `Remove ${title}`);
+        remove.onclick = () => {
+          values.delete(slug);
+          for (const option of pair ?? []) option.disabled = false;
+          remove.remove();
+          select.focus();
+        };
+        group.append(remove);
+      }
+
+      for (const slug of initial[select.name]) add(slug);
+      select.onchange = () => {
+        if (select.value) add(select.value);
+        select.value = "";
+      };
+    }
+
+    return () => ({
+      prerequisites: [...selected.prerequisites],
+      next: [...selected.next],
+    });
+  }
+
+  provide("GuidePlacement", { mountGuidePlacement });
+</script>

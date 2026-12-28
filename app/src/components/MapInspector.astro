@@ -1,4 +1,5 @@
 ---
+import IconButton from "../primitives/IconButton.astro";
 import { ChevronLeft, ChevronRight, MessagesSquare, X } from "@lucide/astro";
 ---
 
@@ -6,25 +7,19 @@ import { ChevronLeft, ChevronRight, MessagesSquare, X } from "@lucide/astro";
   <aside class="mp-inspector" aria-label="Selected item">
     <div class="mp-nav">
       <span class="eyebrow" aria-live="polite"></span>
-      <button
-        class="icon-btn"
+      <IconButton
         data-act="prev"
         title="Previous item"
         aria-label="Previous item"
       >
         <ChevronLeft size={18} stroke-width={1.7} aria-hidden="true" />
-      </button>
-      <button
-        class="icon-btn"
-        data-act="next"
-        title="Next item"
-        aria-label="Next item"
-      >
+      </IconButton>
+      <IconButton data-act="next" title="Next item" aria-label="Next item">
         <ChevronRight size={18} stroke-width={1.7} aria-hidden="true" />
-      </button>
-      <button class="icon-btn" data-act="close" aria-label="Close details">
+      </IconButton>
+      <IconButton data-act="close" aria-label="Close details">
         <X size={18} stroke-width={1.7} aria-hidden="true" />
-      </button>
+      </IconButton>
     </div>
     <div class="mp-info"></div>
   </aside>
@@ -68,3 +63,297 @@ import { ChevronLeft, ChevronRight, MessagesSquare, X } from "@lucide/astro";
 <template id="mp-no-prerequisites-template">
   <p class="mp-none">No prerequisites marked.</p>
 </template>
+
+<script type="module">
+  import { href } from "../../shared.js";
+  import { provide } from "../../main.js";
+  import { guideCount, kind } from "../features/map-stage.js";
+
+  function details(kit, item, params, multiple, study, near) {
+    const { clone, fillTeacher, optionalText } = kit;
+    const detail = clone("detail");
+    detail.querySelector("h2").textContent = item.title;
+    const author = item.guide?.author;
+    const duration = item.guide?.duration_minutes ?? item.guide?.minutes;
+    const credit = detail.querySelector(".mp-credit");
+
+    if (author || duration) {
+      const [byline, minutes] = credit.children;
+
+      if (author) byline.before("By ");
+
+      fillTeacher(byline, author);
+      optionalText(minutes, duration && `${duration} min`);
+    } else credit.remove();
+
+    const guide = detail.querySelector("[data-guide]");
+    const request = detail.querySelector("[data-request]");
+
+    if (item.members) {
+      guide.remove();
+      request.remove();
+    } else if (item.request_id) {
+      guide.remove();
+      request.href = href("requests", "", { request: item.request_id });
+    } else {
+      request.remove();
+      guide.href = href("guide", item.slug, params);
+    }
+
+    optionalText(
+      detail.querySelector("[data-summary]"),
+      item.summary || item.guide?.summary,
+    );
+    optionalText(detail.querySelector("[data-note]"), item.note);
+
+    const links = detail.querySelector(".mp-links");
+    function related(title, items, counts = false) {
+      if (!items?.length) return;
+
+      const section = clone("related").firstElementChild;
+      section.firstElementChild.textContent = title;
+      for (const item of items) {
+        const button = clone("related-item").firstElementChild;
+        button.dataset.pick = item.index;
+        button.firstElementChild.textContent = item.number;
+        const count = button.querySelector("small");
+        count.before(item.title);
+        optionalText(count, counts && guideCount(item.guideCount));
+        section.append(button);
+      }
+
+      links.append(section);
+    }
+
+    related("In this group", item.members);
+    if (item.parent) related("Part of", [item.parent]);
+    if (study) related("From", item.before);
+    else if (item.before.length) related("Prerequisites", item.before);
+    else links.append(clone("no-prerequisites"));
+
+    if (study?.tree && item.parent)
+      related("Group leads to", item.parent.after, true);
+    else related("Leads to", item.after, Boolean(study?.tree));
+
+    related("Near", near);
+
+    for (const { goal, path, i } of item.orders) {
+      related(
+        multiple
+          ? `Order to ${goal.title}`
+          : `Reading order · ${i + 1} of ${path.length}`,
+        path.filter((_, j) => Math.abs(i - j) === 1),
+      );
+    }
+
+    return detail;
+  }
+
+  // A near link has no direction, so each end lists the other.
+  function nearOf(model) {
+    const lists = new Map();
+    const add = (a, b) => {
+      if (!lists.has(a)) lists.set(a, []);
+
+      lists.get(a).push(b);
+    };
+
+    for (const { from, to } of model.near ?? []) {
+      add(from, to);
+      add(to, from);
+    }
+
+    return lists;
+  }
+
+  function createInspector(kit, { model, study }) {
+    const element = kit.clone("inspector").firstElementChild;
+    const find = (selector) => element.querySelector(selector);
+    const near = nearOf(model);
+
+    return {
+      element,
+      focus() {
+        find(".mp-detail h2").focus({ preventScroll: true });
+      },
+      update(selected, position, placement) {
+        find('[data-act="prev"]').disabled = selected.index === 0;
+        find('[data-act="next"]').disabled =
+          selected.index === model.items.length - 1;
+        find(".mp-nav span").textContent = `${kind(selected)} ${position}`;
+        find(".mp-info").replaceChildren(
+          details(
+            kit,
+            selected,
+            placement,
+            model.orders.size > 1,
+            study,
+            near.get(selected),
+          ),
+        );
+        element.scrollTop = 0;
+      },
+    };
+  }
+
+  provide("MapInspector", { createInspector });
+</script>
+
+<style>
+  .mp-nav {
+    display: flex;
+    align-items: stretch;
+    flex: 0 0 var(--mp-tools);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .mp-related small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-weight: var(--weight-regular);
+  }
+
+  .mp-nav [data-act="close"] {
+    display: none;
+  }
+
+  .mp-inspector {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 clamp(288px, 27cqw, 364px);
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .mp-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    align-items: center;
+    padding: 0 var(--mp-gutter);
+    background: var(--paper);
+  }
+
+  .mp-nav .eyebrow {
+    color: var(--accent);
+    margin-right: auto;
+  }
+
+  .mp-info {
+    padding: 12px var(--mp-gutter) var(--mp-gutter);
+    overflow-wrap: anywhere;
+  }
+
+  .mp-detail {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mp-detail h2 {
+    text-wrap: balance;
+  }
+
+  .mp-credit,
+  .mp-none {
+    font-size: var(--meta-size);
+    color: var(--muted);
+  }
+
+  .mp-credit {
+    margin-top: 6px;
+  }
+
+  .mp-credit a + span::before {
+    content: " · ";
+    margin-right: 3px;
+  }
+
+  .mp-detail .mp-open {
+    margin-top: 20px;
+    min-height: 46px;
+  }
+
+  .mp-detail p {
+    margin-top: 18px;
+    font-size: var(--item-size);
+    color: var(--muted);
+  }
+
+  .mp-none,
+  .mp-related {
+    margin-top: 24px;
+  }
+
+  .mp-related h3 {
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  .mp-related button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    padding: 12px 0;
+    border-radius: var(--control-radius);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .mp-ref {
+    color: var(--accent);
+    font-size: var(--meta-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mp-related button:hover {
+    color: var(--accent);
+    background: var(--tint);
+  }
+
+  @container workspace (max-width: 810px) {
+    :global(.mp:not(.mp-show)) .mp-inspector {
+      display: none;
+    }
+
+    .mp-inspector {
+      --mp-tools: 42px;
+      flex: 0 0 auto;
+      max-height: min(48%, 370px, 100% - 220px);
+      border-top: 1px solid var(--rule);
+    }
+
+    .mp-nav {
+      padding-right: 6px;
+    }
+
+    .mp-nav [data-act="close"] {
+      display: inline-flex;
+      margin-left: 6px;
+    }
+
+    .mp-info {
+      padding-top: 8px;
+    }
+
+    .mp-detail .mp-open {
+      margin-top: 12px;
+      min-height: 42px;
+    }
+
+    .mp-detail p,
+    .mp-related,
+    .mp-none {
+      margin-top: 14px;
+    }
+  }
+</style>

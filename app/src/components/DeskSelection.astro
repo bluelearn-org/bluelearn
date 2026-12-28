@@ -1,0 +1,124 @@
+<template id="desk-selection">
+  <div
+    class="dp-selection-bar"
+    data-no-pan
+    role="group"
+    aria-label="Selected cards"
+    hidden
+  >
+    <span data-selection-count aria-live="polite"></span>
+    <button type="button" data-act="group">
+      Make island
+    </button>
+    <div class="dp-washes" role="group" aria-label="Card wash"></div>
+    <button type="button" data-act="remove-selected">
+      Remove
+    </button>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { cardCount } from "../features/desk-items.js";
+  import { copy } from "../features/desk-template.js";
+
+  function mountSelection({ state, selectedIds, stage, parts }) {
+    const bar = copy("selection").firstElementChild;
+    stage.append(bar);
+
+    function paint() {
+      bar.hidden = state.view !== "canvas" || !selectedIds.size;
+
+      if (bar.hidden) return;
+
+      bar.querySelector("[data-selection-count]").textContent = cardCount(
+        selectedIds.size,
+      );
+      const first = selectedIds.values().next().value;
+      let wash = state.index.get(first).hue ?? null;
+
+      for (const nodeId of selectedIds) {
+        if ((state.index.get(nodeId).hue ?? null) === wash) continue;
+
+        wash = undefined;
+        break;
+      }
+
+      parts.DeskWashes.paintWashes(bar.querySelector(".dp-washes"), wash, true);
+    }
+
+    return { bar, paint };
+  }
+
+  provide("DeskSelection", { mountSelection });
+</script>
+
+<style>
+  .dp-selection-bar {
+    display: flex;
+    align-items: center;
+  }
+  .dp-selection-bar button {
+    min-height: 34px;
+    padding: 4px 8px;
+    border-radius: var(--small-radius);
+    white-space: nowrap;
+  }
+  .dp-selection-bar {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--strong);
+    box-shadow: var(--shadow-overlay);
+    border-radius: var(--control-radius);
+  }
+  .dp-selection-bar {
+    bottom: 14px;
+    translate: -50% 0;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    font: var(--weight-medium) 13px/1.35 var(--sans);
+  }
+  .dp-selection-bar [data-selection-count] {
+    white-space: nowrap;
+    padding-inline: var(--space-1);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-selection-bar [data-act="group"] {
+    color: var(--accent);
+  }
+  .dp-selection-bar [data-act="remove-selected"] {
+    color: var(--mark);
+  }
+  .dp-selection-bar [data-act]:hover {
+    background: var(--tint);
+  }
+  @container desk-stage (max-width: 490px) {
+    .dp-selection-bar {
+      gap: 1px 6px;
+      width: min(280px, 100% - 16px);
+      bottom: 8px;
+    }
+    .dp-selection-bar .dp-washes {
+      order: 1;
+      justify-content: center;
+      width: 100%;
+    }
+    .dp-selection-bar .dp-washes :global(button) {
+      width: min(24px, 9cqw);
+      height: 27px;
+    }
+  }
+  @container workspace (max-width: 600px) {
+    .dp-selection-bar {
+      bottom: 60px;
+    }
+  }
+</style>

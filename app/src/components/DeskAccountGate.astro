@@ -1,0 +1,138 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="desk-account-gate">
+  <section class="dp-collection">
+    <h1>Account map</h1>
+    <Notice tone="info">
+      <Button slot="action" data-retry hidden />
+    </Notice>
+    <div class="dp-actions">
+      <a class="dp-link" href="/maps/">
+        My maps
+      </a>
+    </div>
+  </section>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { accountRequest } from "../data/account.js";
+  import { openSignIn } from "../features/account-dialog.js";
+  import { accountMessage, watchOwner } from "../features/desk-account.js";
+  import { openAccountBoard } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function gate(section, text, action, run, tone = "info") {
+    setNotice(section.querySelector(".notice"), text, tone);
+    const button = section.querySelector("[data-retry]");
+    button.hidden = !action;
+    button.textContent = action || "";
+    button.onclick = run || null;
+  }
+
+  function signedIn(section, user, error, prompt) {
+    if (error) {
+      gate(
+        section,
+        error.message,
+        "Try again",
+        () => location.reload(),
+        "error",
+      );
+    } else if (!user) {
+      gate(section, prompt, "Sign in", () => openSignIn());
+    }
+
+    return Boolean(user);
+  }
+
+  function openGate(root, title) {
+    const section = copy("account-gate").firstElementChild;
+    section.querySelector("h1").textContent = title;
+    root.replaceChildren(section);
+
+    return section;
+  }
+
+  function mountAccountMap(ctx, start) {
+    const { root, params, signal } = ctx;
+    const id = params.get("account");
+    const section = openGate(root, "Account map");
+
+    if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id) || ctx.id) {
+      gate(section, "This account map link is invalid.", null, null, "error");
+      return;
+    }
+
+    window.addEventListener("pagehide", () => root.replaceChildren(), {
+      signal,
+    });
+    window.addEventListener(
+      "pageshow",
+      (event) => {
+        if (event.persisted) location.reload();
+      },
+      { signal },
+    );
+
+    gate(section, "Opening account map…");
+    watchOwner(signal, async (user, error, current) => {
+      root.replaceChildren(section);
+
+      if (!signedIn(section, user, error, "Sign in to open your account maps."))
+        return;
+
+      gate(section, "Opening account map…");
+      let map;
+      try {
+        map = await accountRequest(`/boards/${id}`, {
+          userId: user.id,
+          signal: current,
+        });
+      } catch (failure) {
+        if (!current.aborted)
+          gate(
+            section,
+            accountMessage(failure),
+            failure.status === 404 ? null : "Try again",
+            () => location.reload(),
+            "error",
+          );
+        return;
+      }
+
+      if (current.aborted) return;
+      if (!openAccountBoard(map.board)) {
+        gate(
+          section,
+          "This map contains an invalid card or link.",
+          null,
+          null,
+          "error",
+        );
+        return;
+      }
+
+      const account = { user, map };
+
+      if (map.board.nodes.some((node) => node.accountDraftId)) {
+        try {
+          account.drafts = await accountRequest("/drafts", {
+            userId: user.id,
+            signal: current,
+          });
+        } catch (failure) {
+          account.draftError = failure.message;
+        }
+      }
+
+      if (!current.aborted) start({ ...ctx, id, signal: current }, account);
+    });
+  }
+
+  provide("DeskAccountGate", { gate, mountAccountMap, openGate, signedIn });
+</script>

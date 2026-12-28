@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import Notice from "../primitives/Notice.astro";
 ---
 
@@ -19,10 +20,36 @@ import Notice from "../primitives/Notice.astro";
     </button>
   </div>
   <Notice>
-    <button slot="action" type="button" class="btn" data-retry hidden>
+    <Button slot="action" data-retry hidden>
       Try again
-    </button>
+    </Button>
   </Notice>
   <p data-result role="status"></p>
   <ol></ol>
 </section>
+
+<style>
+  .community-comparison {
+    padding-block: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .community-comparison > :global(:not(:first-child)) {
+    margin-top: 16px;
+  }
+  .community-comparison > ol {
+    margin-bottom: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .community-comparison h2 {
+    scroll-margin-top: calc(var(--bar) + 20px);
+  }
+  .comparison-tools h2 {
+    margin-right: auto;
+  }
+  .comparison-tools > :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>

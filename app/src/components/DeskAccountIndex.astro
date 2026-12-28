@@ -1,0 +1,180 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+---
+
+<template id="desk-account-index">
+  <section class="dp-collection dp-index">
+    <h2 class="dp-collection-title">
+      <span data-owner>My account</span>
+      <span class="dp-count"></span>
+    </h2>
+    <Notice tone="info">
+      <Button slot="action" data-retry hidden />
+    </Notice>
+    <ul></ul>
+  </section>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { accountRequest } from "../data/account.js";
+  import {
+    accountAddress,
+    accountMessage,
+    watchOwner,
+  } from "../features/desk-account.js";
+  import { copy } from "../features/desk-template.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function mountAccountIndex(
+    desk,
+    { nameMap, removeMap, row },
+    { gate, signedIn },
+  ) {
+    const { signal } = desk.ctx;
+    const { dialog } = desk;
+    const section = copy("account-index").firstElementChild;
+    desk.work.after(section);
+    const list = section.querySelector("ul");
+    const heading = section.querySelector("[data-owner]");
+    const count = section.querySelector(".dp-count");
+    const shared = section.cloneNode(true);
+    shared.querySelector("[data-owner]").textContent = "Shared with me";
+    shared.hidden = true;
+    section.after(shared);
+
+    async function loadShared(options) {
+      gate(shared, "Loading shared maps…");
+      try {
+        const maps = await accountRequest("/shared", options);
+        if (options.signal.aborted) return;
+
+        shared.querySelector(".dp-count").textContent = String(maps.length);
+        gate(
+          shared,
+          maps.length ? "" : "No maps have been shared with you yet.",
+        );
+        const records = shared.querySelector("ul");
+        for (const map of maps) {
+          const record = row(
+            map,
+            href("maps", "", { shared: map.id }),
+            map.count,
+          );
+          record.querySelector(".dp-actions").remove();
+          records.append(record);
+        }
+      } catch (error) {
+        if (!options.signal.aborted)
+          gate(
+            shared,
+            accountMessage(error),
+            "Try again",
+            () => loadShared(options),
+            "error",
+          );
+      }
+    }
+
+    watchOwner(signal, (user, error, current) => {
+      list.replaceChildren();
+      count.textContent = "";
+      heading.textContent = user ? `@${user.username}` : "My account";
+      shared.hidden = !user;
+      shared.querySelector("ul").replaceChildren();
+      shared.querySelector(".dp-count").textContent = "";
+
+      if (!signedIn(section, user, error, "Sign in to open your account maps."))
+        return;
+
+      const options = { signal: current, userId: user.id };
+      loadShared(options);
+      let editing;
+      current.addEventListener(
+        "abort",
+        () => {
+          if (editing && dialog.contains(editing)) dialog.close();
+        },
+        { once: true },
+      );
+
+      async function change(map, form, name) {
+        if (current.aborted) return;
+
+        const submit = form.querySelector('[type="submit"]');
+
+        if (submit.disabled) return;
+
+        submit.disabled = true;
+        try {
+          await accountRequest(`/boards/${map.id}`, {
+            ...options,
+            method: name ? "PATCH" : "DELETE",
+            body: { version: map.version, name },
+          });
+        } catch (error) {
+          if (current.aborted) return;
+
+          submit.disabled = false;
+          if (dialog.contains(form))
+            setNotice(
+              form.querySelector(".notice"),
+              accountMessage(error),
+              "error",
+            );
+          else gate(section, accountMessage(error), "Refresh", load, "error");
+          if (error.status === 409 || error.status === 404) load();
+          return;
+        }
+
+        if (current.aborted) return;
+        if (dialog.contains(form)) dialog.close();
+        load();
+      }
+
+      async function load() {
+        list.replaceChildren();
+        count.textContent = "";
+        gate(section, "Loading account maps…");
+        let maps;
+        try {
+          maps = await accountRequest("/boards", options);
+        } catch (error) {
+          if (!current.aborted)
+            gate(section, accountMessage(error), "Try again", load, "error");
+          return;
+        }
+
+        if (current.aborted) return;
+
+        count.textContent = String(maps.length);
+        gate(
+          section,
+          maps.length
+            ? ""
+            : "Open a map on this device and choose Save to my account.",
+        );
+        for (const map of maps) {
+          const record = row(map, accountAddress(map.id), map.count);
+          const rename = record.querySelector("[data-rename]");
+          const remove = record.querySelector("[data-remove]");
+          rename.onclick = () => {
+            nameMap(map, null, (form, name) => change(map, form, name));
+            editing = dialog.querySelector("form");
+          };
+          remove.onclick = () => {
+            removeMap(map, (form) => change(map, form));
+            editing = dialog.querySelector("form");
+          };
+          list.append(record);
+        }
+      }
+
+      load();
+    });
+  }
+
+  provide("DeskAccountIndex", { mountAccountIndex });
+</script>

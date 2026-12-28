@@ -1,0 +1,172 @@
+<template id="desk-list">
+  <div class="dp-list">
+    <p class="dp-hint">Only solid arrows set the reading order.</p>
+    <ol></ol>
+  </div>
+</template>
+<template id="desk-list-row">
+  <li>
+    <button type="button" data-node>
+      <span>
+        <span class="eyebrow"></span>
+        <span data-title></span>
+      </span>
+    </button>
+  </li>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { readingOrder } from "../features/desk-graph.js";
+  import { isMedia, mediaNote } from "../features/desk-items.js";
+  import { copy, template } from "../features/desk-template.js";
+
+  // Lists cards in reading order. `describe` gives the parts of one row.
+  function showList(surface, ids, showKind, describe) {
+    const content = copy("list");
+    const list = content.querySelector("ol");
+    const record = template("list-row");
+
+    for (const id of ids) {
+      const { node, title, thumbnail, note, link, pressed } = describe(id);
+      const row = record.cloneNode(true);
+      const button = row.querySelector("button");
+      const badge = row.querySelector(".eyebrow");
+      button.dataset.node = id;
+      showKind(badge, node);
+      row.querySelector("[data-title]").textContent = title;
+
+      if (pressed !== undefined) button.setAttribute("aria-pressed", pressed);
+      if (node.author) badge.append(` · ${node.author}`);
+      if (thumbnail) button.prepend(thumbnail);
+
+      if (note) {
+        const snippet = document.createElement("small");
+        snippet.textContent = note;
+        button.lastElementChild.append(snippet);
+      }
+
+      if (link) button.after(link);
+
+      list.append(row);
+    }
+
+    surface.replaceChildren(content);
+  }
+
+  function mountList({ state, surface, label, parts }) {
+    const { mediaLink, thumbnail } = parts.DeskMedia;
+    const { showKind } = parts.DeskKinds;
+
+    function describe(id) {
+      const node = state.index.get(id);
+      const row = { node, title: label(node), pressed: id === state.active };
+
+      if (!isMedia(node)) return row;
+
+      return {
+        ...row,
+        note: mediaNote(node),
+        thumbnail: node.kind === "video" && node.thumb && thumbnail(node),
+        link: node.url && mediaLink(node),
+      };
+    }
+
+    return {
+      paint() {
+        showList(surface, readingOrder(state.before), showKind, describe);
+      },
+    };
+  }
+
+  provide("DeskList", { mountList, showList });
+</script>
+
+<style is:global>
+  .dp-list button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 14px;
+    text-align: left;
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+  .dp-list button:hover {
+    color: var(--accent);
+  }
+  .dp-list .eyebrow {
+    display: block;
+    margin-bottom: 5px;
+  }
+  .dp-list .dp-hint {
+    padding: 12px var(--pad);
+  }
+  .dp-list ol {
+    counter-reset: dp-index;
+  }
+  .dp-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .dp-list li:has(.dp-external) {
+    padding-inline-end: var(--pad);
+  }
+  .dp-list li button {
+    min-width: 0;
+  }
+  .dp-list .dp-external {
+    max-width: 38%;
+    flex: none;
+  }
+  .dp-list .dp-thumb {
+    width: min(20%, 90px);
+  }
+  .dp-list .eyebrow svg {
+    width: 15px;
+    height: 15px;
+    margin-right: 6px;
+  }
+  .dp-list small {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    color: var(--muted);
+    overflow: hidden;
+  }
+  .dp-list button {
+    padding: 14px var(--pad);
+    counter-increment: dp-index;
+    scroll-margin-top: var(--bar);
+  }
+  .dp-list button::before {
+    content: counter(dp-index, decimal-leading-zero);
+    flex: none;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: var(--meta-size);
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-list button[aria-pressed="true"] {
+    background: var(--tint);
+    font-weight: var(--weight-strong);
+  }
+  .dp-list button[aria-pressed="true"]::before {
+    color: var(--mark);
+  }
+  @container desk-stage (max-width: 490px) {
+    .dp-list li:has(.dp-external) {
+      display: grid;
+      padding: 0;
+      gap: 0;
+    }
+    .dp-list .dp-external {
+      justify-self: start;
+      max-width: calc(100% - 2 * var(--pad));
+      margin: 0 var(--pad) 14px;
+    }
+  }
+</style>

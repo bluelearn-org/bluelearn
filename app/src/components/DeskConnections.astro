@@ -1,0 +1,282 @@
+---
+import Button from "../primitives/Button.astro";
+import IconButton from "../primitives/IconButton.astro";
+import { Link, X } from "@lucide/astro";
+---
+
+<template id="desk-wire">
+  <form class="dp-wire-popover" data-no-pan aria-label="Edit connection">
+    <header>
+      <h3>Connection</h3>
+      <IconButton data-act="cancel-panel" aria-label="Close">
+        <X size={18} stroke-width={1.7} aria-hidden="true" />
+      </IconButton>
+    </header>
+    <input
+      type="text"
+      name="label"
+      aria-label="Connection label"
+      maxlength="60"
+      placeholder="Add a short label"
+    />
+    <div class="dp-types">
+      <label>
+        <input type="radio" name="kind" value="order" /> Order →
+      </label>
+      <label>
+        <input type="radio" name="kind" value="related" /> Related ···
+      </label>
+    </div>
+    <footer>
+      <Button class="dp-remove" data-act="disconnect">
+        Disconnect
+      </Button>
+      <Button type="submit" class="primary">
+        Save
+      </Button>
+    </footer>
+  </form>
+</template>
+<template id="desk-edit-connection">
+  <p class="dp-excerpt"></p>
+  <label>
+    Connection
+    <select name="side">
+      <option value="before">Comes before</option>
+      <option value="after">Comes after</option>
+      <option value="related">Related</option>
+    </select>
+  </label>
+  <label>
+    Label
+    <input type="text" name="label" maxlength="60" autofocus />
+  </label>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button type="submit" class="primary">
+      Save changes
+    </Button>
+  </footer>
+</template>
+<template id="desk-connect">
+  <p class="dp-excerpt"></p>
+  <label>
+    Connection
+    <select name="side">
+      <option value="before">Comes before</option>
+      <option value="after">Comes after</option>
+      <option value="related">Related ···</option>
+    </select>
+  </label>
+  <label>
+    Other card<select name="other"></select>
+  </label>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button type="submit" class="primary">
+      <Link size={18} stroke-width={1.7} aria-hidden="true" />
+      Connect
+    </Button>
+  </footer>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { readingOrder } from "../features/desk-graph.js";
+  import { names } from "../features/desk-items.js";
+  import { passNotice, resolveNotice } from "../primitives/notice.js";
+
+  function mountConnections(editor, panels) {
+    const { ctx, account, state, dialog, popup, error, label } = editor;
+    const { surface, stage, detail, save, changeBoard, finish, paint, reveal } =
+      editor;
+
+    function linked(a, b) {
+      return state.board.links.some(
+        ({ from, to }) => (a === from && b === to) || (a === to && b === from),
+      );
+    }
+
+    function cycle(from, to) {
+      if (!readingOrder(state.before, from).has(to)) return false;
+
+      error("That would create a loop. Reverse the order or choose Related.");
+
+      return true;
+    }
+
+    function link(from, to, kind = "order") {
+      const key = account ? "desk:account:link" : `desk:${ctx.id}:link`;
+
+      if (from === to)
+        return passNotice("Choose a different card.", "warning", { key });
+
+      resolveNotice(key);
+
+      if (linked(from, to)) return passNotice("Already connected.");
+      if (kind === "order" && cycle(from, to)) return;
+
+      const next = dialog.open ? state.active : to;
+      const links = [...state.board.links, { from, to, kind }];
+
+      if (save({ ...state.board, links, active: next })) finish(next);
+    }
+
+    function connect() {
+      const options = state.board.nodes.filter(
+        (n) => n.id !== state.active && !linked(n.id, state.active),
+      );
+
+      popup("connect", "Connect cards", {
+        prepare(form) {
+          form.querySelector(".dp-excerpt").textContent = label(
+            state.index.get(state.active),
+          );
+
+          for (const node of options) {
+            form.elements.other.add(
+              new Option(
+                `${names[node.kind]} · ${label(node).slice(0, 100)}`,
+                node.id,
+              ),
+            );
+          }
+        },
+        submit(form) {
+          const id = Number(form.elements.other.value);
+          const side = form.elements.side.value;
+
+          if (side === "after") link(id, state.active);
+          else link(state.active, id, side === "related" ? "related" : "order");
+        },
+      });
+    }
+
+    function disconnect(link) {
+      const links = state.board.links.filter((edge) => edge !== link);
+
+      if (changeBoard({ ...state.board, links, active: state.active })) {
+        panels.close();
+        reveal(true);
+      }
+    }
+
+    function edit(edgeId) {
+      const link = state.board.links[edgeId];
+      const other = link.from === state.active ? link.to : link.from;
+
+      popup("edit-connection", "Edit connection", {
+        prepare(form) {
+          form.querySelector(".dp-excerpt").textContent =
+            `${label(state.index.get(state.active))} · ${label(state.index.get(other))}`;
+          form.elements.side.value =
+            link.kind === "related"
+              ? "related"
+              : link.from === state.active
+                ? "before"
+                : "after";
+          form.elements.label.value = link.label ?? "";
+        },
+        submit(form) {
+          const side = form.elements.side.value;
+          const from = side === "after" ? other : state.active;
+          const to = side === "after" ? state.active : other;
+          const kind = side === "related" ? "related" : "order";
+
+          if (
+            kind === "order" &&
+            (link.kind === "related" || from !== link.from)
+          ) {
+            const parents = new Map(state.before);
+            if (link.kind !== "related")
+              parents.set(
+                link.to,
+                parents.get(link.to).filter((id) => id !== link.from),
+              );
+
+            if (readingOrder(parents, from).has(to))
+              return error(
+                "That would create a loop. Choose Related or keep the original order.",
+              );
+          }
+
+          const links = state.board.links.slice();
+          links[edgeId] = {
+            from,
+            to,
+            kind,
+            label: form.elements.label.value.trim(),
+          };
+
+          if (!save({ ...state.board, links, active: state.active })) return;
+
+          dialog.close();
+          paint();
+          detail.querySelector(`[data-edit-wire="${edgeId}"]`)?.focus();
+        },
+      });
+    }
+
+    function editWire(button) {
+      const edgeId = button.dataset.wire;
+      const link = state.board.links[edgeId];
+      const rect = button.getBoundingClientRect();
+      const bounds = stage.getBoundingClientRect();
+      const { form } = panels.open("wire", {
+        x: rect.left - bounds.left,
+        y: rect.bottom - bounds.top + 6,
+      });
+
+      form.elements.label.value = link.label ?? "";
+      form.elements.kind.value = link.kind ?? "order";
+      form.querySelector('[data-act="disconnect"]').onclick = () =>
+        disconnect(link);
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        const kind = form.elements.kind.value;
+        const label = form.elements.label.value.trim();
+
+        if (
+          kind === "order" &&
+          link.kind === "related" &&
+          cycle(link.from, link.to)
+        )
+          return;
+
+        const links = state.board.links.map((edge) =>
+          edge === link ? { ...edge, kind, label } : edge,
+        );
+
+        if (changeBoard({ ...state.board, links })) {
+          panels.close();
+          surface.querySelector(`[data-wire="${edgeId}"]`)?.focus();
+        }
+      };
+      form.elements.label.focus();
+    }
+
+    return { link, connect, disconnect, edit, editWire };
+  }
+
+  provide("DeskConnections", { mountConnections });
+</script>
+
+<style is:global>
+  .dp-wire-popover header {
+    margin-top: -6px;
+  }
+  .dp-stage .dp-types {
+    gap: 14px;
+    font-size: var(--meta-size);
+  }
+  .dp-wire-popover .dp-types label {
+    flex: 1;
+    background: var(--panel);
+    border-radius: var(--small-radius);
+    justify-content: center;
+  }
+  .dp-wire-popover .dp-types label:has(:checked) {
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+</style>

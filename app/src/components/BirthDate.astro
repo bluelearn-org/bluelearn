@@ -1,0 +1,182 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+
+interface Props {
+  welcome?: boolean;
+}
+const { welcome } = Astro.props;
+---
+
+<template id={welcome ? "welcome-birth-date-template" : "birth-date-template"}>
+  <details data-age open={welcome}>
+    <summary>Date of birth (optional)</summary>
+    <p class="muted">
+      Private. Used to check your age for mature content.
+      {welcome && " Add later in Settings."}
+    </p>
+    <form autocomplete="off" method="post" hidden>
+      <input
+        type="date"
+        name="date_of_birth"
+        min="0001-01-01"
+        aria-label="Date of birth"
+      />
+      <div class="profile-line">
+        <Button type="submit" class="primary">
+          {welcome ? "Continue" : "Save date"}
+        </Button>
+        <Button data-clear hidden>
+          Clear date
+        </Button>
+      </div>
+    </form>
+    <Notice>
+      Loading your date of birth…
+      <Button slot="action" hidden>
+        Try again
+      </Button>
+    </Notice>
+  </details>
+</template>
+
+<style>
+  input {
+    max-width: 18rem;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { accountRequest } from "../data/account.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function mount(content, owner, { welcome, focus }) {
+    const panel = document
+      .getElementById(
+        welcome ? "welcome-birth-date-template" : "birth-date-template",
+      )
+      .content.firstElementChild.cloneNode(true);
+    content.append(panel);
+    const path = "/profile/date-of-birth";
+    const notice = panel.querySelector(".notice");
+    const retry = notice.querySelector("button");
+    const form = panel.querySelector("form");
+    const field = form.elements.date_of_birth;
+    const submit = form.querySelector('[type="submit"]');
+    const clear = form.querySelector("[data-clear]");
+    let saved;
+
+    function update() {
+      clear.hidden = !field.value;
+      submit.disabled = !welcome && field.value === (saved.date_of_birth ?? "");
+      setNotice(notice, "");
+    }
+
+    async function load() {
+      retry.hidden = true;
+      setNotice(notice, "Loading your date of birth…", "info");
+      try {
+        saved = await accountRequest(path, owner);
+
+        if (owner.signal.aborted) return;
+
+        form.hidden = false;
+        field.max = new Date().toISOString().slice(0, 10);
+        field.value = saved.date_of_birth ?? "";
+        update();
+
+        if (focus) field.focus();
+      } catch (error) {
+        if (owner.signal.aborted) return;
+
+        setNotice(notice, error.message, "error");
+        retry.hidden = false;
+      }
+    }
+
+    retry.onclick = load;
+    field.oninput = update;
+    clear.onclick = () => {
+      field.value = "";
+      update();
+      field.focus();
+    };
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+
+      if (submit.disabled) return;
+
+      const date = field.value || null;
+
+      if (welcome && date === saved.date_of_birth) {
+        location.replace("/");
+        return;
+      }
+
+      const hadFocus = form.contains(document.activeElement);
+      field.disabled = submit.disabled = clear.disabled = true;
+      setNotice(notice, "Saving…", "info");
+      try {
+        saved = await accountRequest(path, {
+          ...owner,
+          method: "PATCH",
+          body: { date_of_birth: date, expected_updated_at: saved.updated_at },
+        });
+
+        if (owner.signal.aborted) return;
+        if (welcome) {
+          location.replace("/");
+          return;
+        }
+
+        setNotice(
+          notice,
+          date ? "Date of birth saved." : "Date of birth removed.",
+          "success",
+        );
+      } catch (error) {
+        if (owner.signal.aborted) return;
+
+        if (error.status === 412) {
+          form.hidden = true;
+          retry.hidden = false;
+          retry.textContent = "Load saved date";
+          setNotice(
+            notice,
+            "The saved date changed elsewhere. Load it before editing again.",
+            "error",
+          );
+        } else {
+          submit.disabled = false;
+          setNotice(
+            notice,
+            error.status === 422
+              ? "Enter a valid date of birth that is not in the future."
+              : error.message,
+            "error",
+          );
+        }
+      } finally {
+        field.disabled = clear.disabled = false;
+
+        if (
+          !owner.signal.aborted &&
+          hadFocus &&
+          document.activeElement === document.body
+        ) {
+          const target = form.hidden ? retry : field;
+          target.focus({ preventScroll: true });
+          notice.scrollIntoView({ block: "nearest" });
+        }
+      }
+    };
+
+    if (focus || welcome) {
+      panel.open = true;
+      load();
+    } else panel.addEventListener("toggle", load, { once: true });
+  }
+
+  provide("BirthDate", { mount });
+</script>

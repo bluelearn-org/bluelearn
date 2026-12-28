@@ -1,6 +1,13 @@
 ---
-import { Minus, Plus } from "@lucide/astro";
+import MapCards from "./MapCards.astro";
+import MapList from "./MapList.astro";
 ---
+
+<template id="mp-stage-template">
+  <div class="mp-stage">
+    <div class="mp-viewport" role="region" tabindex="0"></div>
+  </div>
+</template>
 
 <template id="map-canvas-template">
   <template id="mp-field-template">
@@ -10,81 +17,271 @@ import { Minus, Plus } from "@lucide/astro";
       </div>
     </div>
   </template>
-
-  <template id="mp-study-card-template">
-    <button class="mp-card mp-rich">
-      <span class="mp-card-title"></span>
-      <span class="mp-caption"></span>
-    </button>
-  </template>
-
-  <template id="mp-group-template">
-    <button class="mp-card mp-group">
-      <span>
-        <small></small>
-      </span>
-    </button>
-    <button class="mp-fold">
-      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-      <Minus size={18} stroke-width={1.7} aria-hidden="true" />
-    </button>
-  </template>
-
-  <template id="mp-branch-template">
-    <button class="mp-branch" hidden>
-      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
-      <span>
-        <small></small>
-      </span>
-    </button>
-  </template>
-
-  <template id="mp-ghost-template">
-    <button class="mp-ghost">
-      <span></span>
-      <small>Near</small>
-    </button>
-  </template>
-
-  <template id="mp-public-card-template">
-    <button class="mp-card mp-rich mp-public">
-      <span class="mp-card-meta">
-        <span data-duration></span>
-      </span>
-      <span class="mp-card-title"></span>
-      <span class="mp-caption"></span>
-    </button>
-  </template>
-
-  <template id="mp-card-template">
-    <button class="mp-card" tabindex="-1">
-      <span class="mp-card-meta">
-        <span>
-          <span class="mp-slash">/</span>
-        </span>
-        <span data-duration></span>
-      </span>
-      <span class="mp-card-title"></span>
-    </button>
-  </template>
-
-  <template id="mp-start-template">
-    <small class="mp-start">Start</small>
-  </template>
-
-  <template id="mp-list-template">
-    <ol class="mp-list"></ol>
-  </template>
-
-  <template id="mp-row-template">
-    <li>
-      <button class="mp-row">
-        <span class="mp-ref"></span>
-        <span>
-          <strong></strong>
-          <span class="mp-line-meta"></span>
-        </span>
-      </button>
-    </li>
-  </template>
+  <MapCards />
+  <MapList />
 </template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { mountMap } from "../features/map-stage.js";
+  import { passNotice, resolveNotice } from "../primitives/notice.js";
+
+  // A drawing that fails leaves the list in its place.
+  function mountCanvas(viewport, model, id, { onFallback, ...options }) {
+    const drawing = `path:${id}:connections`;
+
+    return mountMap(viewport, model, {
+      ...options,
+      onDraw: () => resolveNotice(drawing),
+      onError() {
+        passNotice(
+          "Could not draw the connections. Showing the list instead.",
+          "warning",
+          { key: drawing },
+        );
+        onFallback();
+      },
+    });
+  }
+
+  provide("MapCanvas", { mountCanvas });
+</script>
+
+<style>
+  .mp-stage {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .mp-viewport {
+    --mp-trace: color-mix(in srgb, var(--accent) 68%, var(--paper));
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--strong) transparent;
+  }
+
+  .mp-viewport.mp-plane {
+    background: var(--paper);
+    cursor: grab;
+  }
+
+  .mp-viewport.mp-panning,
+  .mp-viewport.mp-panning :global(button) {
+    cursor: grabbing;
+  }
+
+  .mp-viewport[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .mp-viewport[aria-busy="true"]:empty::before {
+    content: "Drawing connections…";
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--muted);
+    font: 12px var(--mono);
+  }
+
+  .mp-viewport:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .mp-field {
+    position: relative;
+    min-width: 100%;
+    min-height: 100%;
+    overflow: clip;
+    user-select: none;
+  }
+
+  .mp-plate {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(var(--mp-scale));
+  }
+
+  .mp-plate::before,
+  .mp-plate::after {
+    content: "";
+    position: absolute;
+    inset: -25px;
+    pointer-events: none;
+    --cross: linear-gradient(var(--strong) 0 0);
+    background:
+      var(--cross) left 0 top 6px,
+      var(--cross) right 0 top 6px,
+      var(--cross) left 0 bottom 6px,
+      var(--cross) right 0 bottom 6px;
+    background-repeat: no-repeat;
+    background-size: 13px 1px;
+  }
+
+  .mp-plate::after {
+    background-position:
+      left 6px top 0,
+      right 6px top 0,
+      left 6px bottom 0,
+      right 6px bottom 0;
+    background-size: 1px 13px;
+  }
+
+  .mp-plate > svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  :global(.mp-order) {
+    fill: none;
+    stroke: var(--mp-trace);
+    stroke-width: 1.1;
+  }
+
+  :global(.mp-order path) {
+    stroke-dasharray: 4 4;
+  }
+
+  :global(.mp-order circle) {
+    fill: var(--paper);
+  }
+
+  :global(.mp-order circle.is-current) {
+    fill: var(--mark);
+    stroke: var(--mark);
+  }
+
+  :global(.mp-wire) {
+    color: var(--mp-trace);
+  }
+
+  :global(.mp-wire.is-current) {
+    color: var(--mark);
+  }
+
+  :global(.mp-selection) {
+    color: var(--mark);
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+
+  :global(.mp-wire path) {
+    fill: currentColor;
+  }
+
+  :global(.mp-near) {
+    fill: none;
+    stroke: var(--mp-trace);
+    stroke-width: 2;
+    stroke-dasharray: 0.1 7;
+    stroke-linecap: round;
+  }
+
+  :global(.mp-wire .mp-link) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+
+  :global(.mp-wire.is-current .mp-link) {
+    stroke-width: 2;
+  }
+
+  :global(.mp-wire[data-light="branch"] .mp-link) {
+    stroke-dasharray: 5 5;
+  }
+
+  :global(.mp-wire[data-light="trail"]) {
+    color: var(--mark);
+  }
+
+  :global(.mp-wire[data-light="trail"] .mp-link) {
+    stroke-width: 2.5;
+  }
+
+  :global(.mp-wire[data-light="quiet"]) {
+    opacity: 0.4;
+  }
+
+  :global(.mp-wire.is-route) {
+    color: var(--mark);
+  }
+
+  :global(.mp-wire.is-route .mp-link) {
+    stroke-width: 2.5;
+  }
+
+  :global(.mp-overview .mp-routed .mp-wire:not(.is-route)) {
+    opacity: 0.35;
+  }
+
+  :global(.mp-overview .mp-wire.is-route .mp-link) {
+    stroke-width: calc(1.8px / var(--mp-scale));
+  }
+
+  :global(.mp-region) {
+    display: none;
+  }
+
+  :global(.mp-overview .mp-region) {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    pointer-events: none;
+    padding: 3px 9px;
+    border-radius: var(--control-radius);
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    color: var(--ink);
+    font: var(--weight-strong) 12px/1.2 var(--sans);
+    white-space: nowrap;
+    transform: translate(-50%, -50%) scale(calc(1 / var(--mp-scale)));
+    box-shadow: var(--shadow-overlay);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.mp-wire[data-light]) {
+      transition:
+        opacity var(--motion-highlight) var(--motion-ease),
+        background-color var(--motion-highlight) var(--motion-ease),
+        border-color var(--motion-highlight) var(--motion-ease);
+    }
+  }
+  :global(.mp-overview) .mp-viewport {
+    overflow: hidden;
+    cursor: default;
+  }
+
+  :global(.mp-overview) .mp-plate::before,
+  :global(.mp-overview) .mp-plate::after {
+    display: none;
+  }
+
+  :global(.mp-overview .mp-wire .mp-link) {
+    stroke-width: calc(1.1px / var(--mp-scale));
+  }
+
+  :global(.mp-overview .mp-wire[data-light="trail"] .mp-link),
+  :global(.mp-overview .mp-wire.is-current .mp-link) {
+    stroke-width: calc(1.8px / var(--mp-scale));
+  }
+
+  :global(.mp-overview .mp-tip) {
+    transform: scale(clamp(2, 0.7 / var(--mp-scale), 5));
+  }
+
+  @container workspace (max-width: 810px) {
+    .mp-plate::before,
+    .mp-plate::after {
+      display: none;
+    }
+  }
+</style>

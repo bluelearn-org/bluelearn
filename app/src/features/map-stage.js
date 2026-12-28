@@ -985,7 +985,7 @@ export function mountMap(host, model, options) {
     if (redraw) {
       drawingKey = key;
       const part = visiblePart(model, selected, focus);
-      host.classList.toggle("grid-paper", !list);
+      host.classList.toggle("mp-plane", !list);
       plan = undefined;
 
       if (list) {
@@ -1301,7 +1301,7 @@ export function mountMap(host, model, options) {
     destroy() {
       lifetime.abort();
       host.replaceChildren();
-      host.classList.remove("grid-paper");
+      host.classList.remove("mp-plane");
       host.removeAttribute("aria-busy");
     },
   };

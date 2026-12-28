@@ -1,0 +1,210 @@
+---
+import GuidePanel from "./GuidePanel.astro";
+---
+
+<template id="guide-path-template">
+  <GuidePanel id="rd-path" label="Reading order">
+    <a class="rd-map-title"></a>
+  </GuidePanel>
+</template>
+
+<template id="guide-step-template">
+  <li>
+    <a>
+      <span class="rd-number"></span>
+      <span>
+        <small>Requested guide</small>
+      </span>
+    </a>
+  </li>
+</template>
+
+<template id="guide-neighbors-template">
+  <nav class="rd-neighbors" aria-label="Continue on this path">
+    <a class="rd-previous">
+      <span class="eyebrow">Previous in path</span>
+    </a>
+    <a class="rd-next">
+      <span class="eyebrow">Next in path</span>
+    </a>
+  </nav>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { studies } from "../../studies.js";
+  import { readMap } from "../data/graph.js";
+  import { clone } from "../features/reader-format.js";
+
+  async function mapContext({ get, id: slug, params }, path) {
+    // The world has no objective. Like a study, it only links back to its map.
+    if (path === "world" || studies.some((study) => study.slug === path)) {
+      const options = {
+        node: slug,
+        view: params.get("view"),
+        route: params.get("route"),
+      };
+
+      return {
+        placement: { path, ...options },
+        mapLink: href("map", path, {
+          ...options,
+          variant: params.get("variant"),
+        }),
+      };
+    }
+
+    const { objective, snapshot } = await get(
+      `/objectives/${encodeURIComponent(path)}`,
+    );
+    const { items: steps } = readMap(snapshot, []);
+    const current =
+      steps.find(
+        (step) => step.id === params.get("node") && step.slug === slug,
+      ) || steps.find((step) => step.slug === slug);
+    const node = current?.id || "";
+    const index = steps.indexOf(current);
+    const options = {};
+    if (params.get("focus") === "1") options.focus = "1";
+    if (params.get("view") === "list") options.view = "list";
+    const mapLink = href(
+      "map",
+      path,
+      node ? { node, ...options, variant: params.get("variant") } : options,
+    );
+    const stepHref = (step) =>
+      step.slug
+        ? href("guide", step.slug, {
+            path,
+            node: step.id,
+            variant: step.variant || step.variant_slug,
+            ...options,
+          })
+        : href("map", path, { node: step.id, ...options });
+    return {
+      placement: { path, node, ...options },
+      mapLink,
+      order: { steps, index, title: objective.title, stepHref },
+    };
+  }
+
+  // Returns the rail and the links to the steps on either side of this guide.
+  function createPath(order, mapLink) {
+    const panel = clone("guide-path-template");
+    const { steps, index, title, stepHref } = order;
+
+    if (index >= 0)
+      panel.querySelector(".eyebrow").textContent =
+        `${index + 1} of ${steps.length}`;
+
+    const mapTitle = panel.querySelector(".rd-map-title");
+    mapTitle.href = mapLink;
+    mapTitle.textContent = title;
+    const list = panel.querySelector("ol");
+    steps.forEach((step, i) => {
+      const row = clone("guide-step-template");
+      const anchor = row.firstElementChild;
+      const [number, label] = anchor.children;
+
+      if (i === index) {
+        anchor.setAttribute("aria-current", "step");
+        anchor.tabIndex = -1;
+      } else {
+        anchor.href = stepHref(step);
+      }
+
+      number.textContent = step.number;
+
+      if (step.slug) label.firstElementChild.remove();
+
+      label.append(step.title ?? "");
+      list.append(row);
+    });
+
+    if (index < 0) return { panel };
+
+    const neighbors = clone("guide-neighbors-template");
+
+    const [prev, next] = neighbors.children;
+
+    function setNeighbor(anchor, step) {
+      if (!step) {
+        anchor.remove();
+        return;
+      }
+
+      anchor.href = stepHref(step);
+
+      if (!step.slug) anchor.firstElementChild.append(" · Request");
+
+      anchor.append(step.title ?? "");
+    }
+
+    setNeighbor(prev, steps[index - 1]);
+    setNeighbor(next, steps[index + 1]);
+
+    return { panel, neighbors: neighbors.childElementCount ? neighbors : null };
+  }
+
+  provide("GuidePathRail", { mapContext, createPath });
+</script>
+
+<style>
+  .rd-map-title {
+    display: block;
+    margin: 0 12px 14px;
+    color: var(--accent);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+  .rd-map-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  li a {
+    font-size: var(--item-size);
+  }
+  .rd-number {
+    flex: none;
+    white-space: nowrap;
+    font-size: var(--meta-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  li small {
+    display: block;
+    color: var(--mark);
+    font-size: var(--meta-size);
+  }
+  [aria-current] .rd-number {
+    color: inherit;
+  }
+  .rd-neighbors {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  .rd-neighbors a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .rd-neighbors a {
+    display: grid;
+    flex: 1;
+    gap: 6px;
+    color: var(--accent);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+  }
+  .rd-neighbors .rd-next {
+    text-align: right;
+  }
+
+  @container workspace (max-width: 640px) {
+    .rd-neighbors {
+      flex-direction: column;
+    }
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import Button from "../primitives/Button.astro";
+import { Plus } from "@lucide/astro";
+---
+
+<template id="desk-choose-map">
+  <p class="dp-excerpt"></p>
+  <ul class="dp-picks"></ul>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button class="primary" data-create>
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      New map
+    </Button>
+  </footer>
+</template>
+<template id="desk-map-choice">
+  <li>
+    <button type="button" data-destination>
+      <span data-map-name></span>
+      <Plus size={18} stroke-width={1.7} aria-hidden="true" />
+      <span class="dp-added" hidden>
+        On map
+      </span>
+    </button>
+  </li>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { sameWork } from "../data/shelf.js";
+  import { withItem } from "../features/desk-maps.js";
+  import { template } from "../features/desk-template.js";
+
+  function mapPicking({ store, popup, availableWidth }, nameMap) {
+    return function chooseMap(item) {
+      const { maps } = store;
+
+      if (!maps.length) return nameMap(null, item);
+
+      popup("choose-map", "Add to map", {
+        prepare(form) {
+          form.querySelector(".dp-excerpt").textContent = item.title;
+          const choices = form.querySelector(".dp-picks");
+          const record = template("map-choice");
+
+          for (const [i, map] of maps.entries()) {
+            const row = record.cloneNode(true);
+            row.querySelector("button").dataset.destination = i;
+            const name = row.querySelector("[data-map-name]");
+            name.textContent = map.name;
+
+            if (map.board.nodes.some((n) => sameWork(n, item))) {
+              name.classList.add("bp-forward");
+              row.querySelector("svg").remove();
+              row.querySelector(".dp-added").hidden = false;
+            }
+
+            choices.append(row);
+          }
+        },
+        click(button) {
+          if (button.hasAttribute("data-create")) return nameMap(null, item);
+          if (!button.hasAttribute("data-destination")) return;
+
+          const map = maps[button.dataset.destination];
+          const pin = map.board.nodes.find((n) => sameWork(n, item));
+
+          if (pin) return store.open(map, pin.id);
+
+          const board = withItem(map.board, item, availableWidth());
+
+          if (store.update({ ...map, board })) store.open(map, board.active);
+        },
+      });
+    };
+  }
+
+  provide("DeskMapPicker", { mapPicking });
+</script>
+
+<style>
+  .dp-added {
+    color: var(--muted);
+    font-size: var(--meta-size);
+    white-space: nowrap;
+  }
+  .dp-picks {
+    max-height: min(44dvh, 440px);
+    overflow: auto;
+    padding-inline: 3px;
+  }
+</style>

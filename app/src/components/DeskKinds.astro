@@ -1,0 +1,64 @@
+---
+import {
+  BookOpen,
+  CircleQuestionMark,
+  FilePen,
+  FileText,
+  Link,
+  Map,
+  PenLine,
+  Video,
+} from "@lucide/astro";
+---
+
+<template id="desk-kind-note">
+  <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-question">
+  <CircleQuestionMark size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-draft">
+  <FilePen size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-link">
+  <Link size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-video">
+  <Video size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-document">
+  <FileText size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-guide">
+  <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+<template id="desk-kind-map">
+  <Map size={18} stroke-width={1.7} aria-hidden="true" />
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { kindText } from "../features/desk-items.js";
+  import { copy } from "../features/desk-template.js";
+
+  function showKind(badge, item, alternate) {
+    badge.prepend(copy(`kind-${item.kind}`), kindText(item, alternate));
+  }
+
+  provide("DeskKinds", { showKind });
+</script>
+
+<style is:global>
+  .dp-kind {
+    display: flex;
+    align-items: center;
+  }
+  .dp-kind {
+    gap: 7px;
+    color: var(--accent);
+  }
+  .dp-kind svg {
+    width: 15px;
+    height: 15px;
+  }
+</style>

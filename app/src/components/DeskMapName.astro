@@ -1,0 +1,65 @@
+---
+import Button from "../primitives/Button.astro";
+---
+
+<template id="desk-map-name">
+  <label>
+    Map name
+    <input type="text" name="mapName" maxlength="100" required autofocus />
+  </label>
+  <p class="dp-hint" hidden></p>
+  <footer>
+    <Button data-act="close">Cancel</Button>
+    <Button type="submit" class="primary" />
+  </footer>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { newMap, withItem } from "../features/desk-maps.js";
+
+  function mapNaming(desk, renamed) {
+    const { dialog, store, popup, error, availableWidth } = desk;
+
+    return function nameMap(map, item, rename) {
+      popup("map-name", map ? "Rename map" : "New map", {
+        prepare(form) {
+          form.elements.mapName.value = map?.name ?? "";
+          form.querySelector('[type="submit"]').textContent = map
+            ? "Save name"
+            : "Create map";
+
+          if (!map) {
+            const hint = form.querySelector(".dp-hint");
+            hint.textContent = item
+              ? `On this device · Starts with ${item.title}`
+              : "Anyone using this browser profile can open this device map.";
+            hint.hidden = false;
+          }
+        },
+        submit(form) {
+          const name = form.elements.mapName.value.trim();
+
+          if (!name) return error("Give this map a name.");
+
+          if (rename) return rename(form, name);
+          if (map) {
+            if (name !== map.name && !store.update({ ...map, name })) return;
+
+            dialog.close();
+            renamed(map.id);
+          } else {
+            const next = newMap(name);
+
+            if (item) next.board = withItem(next.board, item, availableWidth());
+
+            if (store.save([...store.maps, next]))
+              store.open(next, next.board.active);
+          }
+        },
+      });
+    };
+  }
+
+  provide("DeskMapName", { mapNaming });
+</script>

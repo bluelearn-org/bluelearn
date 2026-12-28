@@ -1,0 +1,324 @@
+---
+import { GripVertical } from "@lucide/astro";
+---
+
+<template id="desk-island">
+  <section class="dp-island">
+    <header
+      class="dp-island-head"
+      role="group"
+      data-island-drag
+      tabindex="0"
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+    >
+      <GripVertical size={18} stroke-width={1.7} aria-hidden="true" />
+      <input
+        type="text"
+        maxlength="100"
+        aria-label="Island title"
+        data-no-pan
+      />
+      <span data-card-count></span>
+      <div
+        class="dp-washes"
+        role="group"
+        aria-label="Island wash"
+        data-no-pan
+      ></div>
+      <div class="dp-island-actions">
+        <button type="button" data-act="fold" aria-expanded="true">
+          − Fold
+        </button>
+        <button type="button" data-act="ungroup">
+          Ungroup
+        </button>
+      </div>
+    </header>
+  </section>
+</template>
+<template id="desk-folio">
+  <section
+    class="dp-island dp-folio"
+    data-island-drag
+    tabindex="0"
+    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+  >
+    <h3></h3>
+    <div class="dp-landmarks"></div>
+    <div class="dp-island-actions">
+      <span data-card-count></span>
+      <button type="button" data-act="fold" aria-expanded="false">
+        Open +
+      </button>
+    </div>
+  </section>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { dropVacatedIslands } from "../features/desk-graph.js";
+  import { cardCount } from "../features/desk-items.js";
+  import {
+    createIsland,
+    renameIsland,
+    tintIsland,
+    toggleIslandFold,
+  } from "../features/desk-maps.js";
+  import { copy } from "../features/desk-template.js";
+
+  function placeIsland(part, { hue }, { x, y, w, h }, count) {
+    part.style.setProperty("--bp-hue", hue);
+    part.style.left = `${x}px`;
+    part.style.top = `${y}px`;
+    part.style.width = `${w}px`;
+    part.style.height = `${h}px`;
+    part.querySelector("[data-card-count]").textContent = cardCount(count);
+  }
+
+  function mountIslands(editor, camera, bar) {
+    const { state, selectedIds, surface, on, label, save, changeBoard } =
+      editor;
+    const { paintWashes } = editor.parts.DeskWashes;
+
+    function plate(island, members, rect) {
+      const part = copy(island.folded ? "folio" : "island").firstElementChild;
+      const drag = island.folded ? part : part.querySelector("header");
+      part.dataset.island = island.id;
+      placeIsland(part, island, rect, members.length);
+      drag.dataset.islandDrag = island.id;
+      drag.setAttribute(
+        "aria-label",
+        `${island.title} · Drag or use arrow keys to move`,
+      );
+
+      if (island.folded) {
+        part.querySelector("h3").textContent = island.title;
+        const landmarks = part.querySelector(".dp-landmarks");
+
+        for (const member of members.slice(0, 2)) {
+          const slip = document.createElement("span");
+          slip.textContent = label(member);
+          landmarks.append(slip);
+        }
+      } else {
+        const input = part.querySelector("input");
+        input.defaultValue = island.title;
+        paintWashes(part.querySelector(".dp-washes"), island.hue);
+      }
+
+      return part;
+    }
+
+    function element(islandId) {
+      return surface.querySelector(`[data-island="${CSS.escape(islandId)}"]`);
+    }
+
+    function recolor(islandId, value) {
+      const hue = value === "" ? null : Number(value);
+      let next;
+
+      if (islandId) next = tintIsland(state.board, islandId, hue);
+      else {
+        const nodes = state.board.nodes.map((n) =>
+          selectedIds.has(n.id) ? { ...n, hue } : n,
+        );
+        next = { ...state.board, nodes };
+      }
+
+      if (!changeBoard(next)) return;
+
+      const host = islandId ? element(islandId) : bar;
+      host
+        .querySelector(`[data-hue="${value}"]`)
+        .focus({ preventScroll: true });
+    }
+
+    function group() {
+      const result = createIsland(state.board, selectedIds, {
+        hue: state.index.get(state.active)?.hue,
+      });
+      const next = dropVacatedIslands(result.board, selectedIds, state.index);
+
+      if (!changeBoard(next)) return;
+
+      camera.reveal(result.island);
+      const input = element(result.island.id).querySelector("input");
+      input.focus({ preventScroll: true });
+      input.select();
+    }
+
+    function fold(islandId) {
+      if (!changeBoard(toggleIslandFold(state.board, islandId))) return;
+
+      const part = element(islandId);
+      camera.reveal(
+        state.board.islands.find((island) => island.id === islandId),
+      );
+      part.querySelector('[data-act="fold"]').focus({ preventScroll: true });
+    }
+
+    on(surface, "change", (event) => {
+      const input = event.target;
+
+      if (!input.matches(".dp-island input")) return;
+
+      const drag = input.closest("[data-island-drag]");
+      const title = input.value.trim() || input.defaultValue;
+      input.value = title;
+
+      if (title === input.defaultValue) return;
+      if (!save(renameIsland(state.board, drag.dataset.islandDrag, title)))
+        return;
+
+      input.defaultValue = title;
+      drag.setAttribute(
+        "aria-label",
+        `${title} · Drag or use arrow keys to move`,
+      );
+    });
+
+    return { plate, recolor, group, fold };
+  }
+
+  provide("DeskIslands", { mountIslands, placeIsland });
+</script>
+
+<style is:global>
+  .dp-island {
+    position: absolute;
+    z-index: 0;
+    container: island / inline-size;
+    color: var(--dp-ink);
+    background: color-mix(in oklab, var(--bp-wash) 68%, transparent);
+    border: 1px solid var(--dp-rule);
+    border-radius: var(--small-radius);
+  }
+  .dp-island-head {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: var(--space-2);
+    height: 50px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--dp-rule);
+    border-radius: var(--small-radius) var(--small-radius) 0 0;
+    background: var(--bp-wash);
+  }
+  .dp-island [data-island-drag],
+  .dp-folio {
+    cursor: grab;
+  }
+  .dp-island.dp-moving,
+  .dp-island [data-island-drag]:active {
+    cursor: grabbing;
+  }
+  .dp-island-head input {
+    min-width: 0;
+    width: 100%;
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    border-radius: var(--small-radius);
+    color: var(--ink);
+    background: transparent;
+    font: var(--weight-strong) 17px/1.2 var(--sans);
+    text-overflow: ellipsis;
+    user-select: text;
+  }
+  .dp-island-head input:is(:hover, :focus) {
+    background: var(--paper);
+    border-color: var(--dp-rule);
+  }
+  .dp-island-actions {
+    display: flex;
+    align-items: center;
+  }
+  .dp-island-actions,
+  .dp-island [data-card-count] {
+    white-space: nowrap;
+    font: var(--weight-medium) 13px/1.2 var(--sans);
+  }
+  .dp-island-actions button {
+    min-height: 34px;
+    padding: 4px 8px;
+    border-radius: var(--small-radius);
+    white-space: nowrap;
+  }
+  .dp-island-actions button:hover {
+    background: var(--paper);
+  }
+  @container island (max-width: 572px) {
+    .dp-island-head {
+      grid-template-columns: 18px auto minmax(0, 1fr) auto;
+      gap: 0 3px;
+      height: 54px;
+      padding: 1px 6px;
+    }
+    .dp-island-head input {
+      grid-column: 2 / 4;
+      padding-block: 1px;
+      font-size: 15px;
+    }
+    .dp-island-head [data-card-count] {
+      grid-area: 2 / 1 / 3 / 3;
+      font-size: 12px;
+    }
+    .dp-island-head .dp-washes {
+      grid-area: 2 / 3 / 3 / 5;
+      justify-self: end;
+    }
+    .dp-island-head .dp-washes button {
+      height: 24px;
+      width: min(7.8cqw, 24px);
+    }
+    .dp-island-head .dp-island-actions button {
+      min-height: 24px;
+      padding: 2px 5px;
+      font-size: 12px;
+    }
+  }
+  .dp-folio {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 6px;
+    padding: 12px 15px 7px;
+    background: var(--bp-wash);
+    box-shadow:
+      0 2px 0 var(--paper),
+      0 3px 0 var(--dp-rule),
+      0 5px 0 var(--paper),
+      0 6px 0 var(--dp-rule),
+      0 10px 14px -5px light-dark(#1729381f, #0006);
+  }
+  .dp-folio:is(:hover, :focus-visible) {
+    border-color: var(--dp-ink);
+  }
+  .dp-folio h3,
+  .dp-landmarks span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dp-folio h3 {
+    color: var(--ink);
+    font-size: 22px;
+    font-weight: var(--weight-strong);
+  }
+  .dp-landmarks {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .dp-landmarks span {
+    max-width: 100%;
+    padding: 2px 7px;
+    background: color-mix(in oklab, var(--paper) 72%, var(--bp-wash));
+    color: var(--ink);
+    border-radius: var(--small-radius);
+    font: var(--weight-medium) 13px/1.4 var(--sans);
+  }
+  .dp-folio .dp-island-actions {
+    justify-content: space-between;
+  }
+</style>

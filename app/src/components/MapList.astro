@@ -1,0 +1,84 @@
+<template id="mp-list-template">
+  <ol class="mp-list"></ol>
+</template>
+
+<template id="mp-row-template">
+  <li>
+    <button class="mp-row">
+      <span class="mp-ref"></span>
+      <span>
+        <strong></strong>
+        <span class="mp-line-meta"></span>
+      </span>
+    </button>
+  </li>
+</template>
+
+<style>
+  .mp-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    padding: 12px 0;
+    border-radius: var(--control-radius);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .mp-ref {
+    color: var(--accent);
+    font-size: var(--meta-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mp-row:hover {
+    color: var(--accent);
+    background: var(--tint);
+  }
+
+  .mp-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .mp-row {
+    padding: 18px var(--mp-gutter, var(--pad)) 18px var(--pad);
+    gap: 18px;
+  }
+
+  .mp-row strong {
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.012em;
+  }
+
+  .mp-line-meta {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--meta-size);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
+
+  .mp-row[aria-current="true"] {
+    background: var(--tint);
+    font-weight: var(--weight-strong);
+  }
+
+  .mp-row:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @container workspace (max-width: 540px) {
+    .mp-row {
+      padding-block: 14px;
+      gap: 12px;
+    }
+  }
+</style>

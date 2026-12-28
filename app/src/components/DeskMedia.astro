@@ -1,0 +1,93 @@
+---
+import { ExternalLink } from "@lucide/astro";
+---
+
+<template id="desk-external">
+  <a class="dp-external" target="_blank" rel="noopener noreferrer" data-no-pan>
+    <span></span>
+    <ExternalLink size={14} stroke-width={1.7} aria-hidden="true" />
+  </a>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { copy } from "../features/desk-template.js";
+
+  function mediaLink(item, title = item.title || item.url) {
+    const link = copy("external").firstElementChild;
+    const badge = [item.ext?.toUpperCase(), item.host]
+      .filter(Boolean)
+      .join(" · ");
+
+    link.href = item.url;
+    link.title = item.url;
+    link.firstElementChild.textContent = badge || item.url;
+    link.setAttribute("aria-label", `Open ${title} in a new tab`);
+
+    return link;
+  }
+
+  function thumbnail(item) {
+    const image = document.createElement("img");
+
+    image.className = "dp-thumb";
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.onerror = () => image.remove();
+    image.src = item.thumb;
+
+    return image;
+  }
+
+  provide("DeskMedia", { mediaLink, thumbnail });
+</script>
+
+<style is:global>
+  .dp-external span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dp-thumb {
+    display: block;
+    flex: none;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--small-radius);
+    background: var(--panel);
+  }
+  .dp-external {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding-inline: 7px;
+    color: var(--accent);
+    background: var(--tint);
+    border-radius: var(--small-radius);
+    font: var(--weight-medium) 12px/1.3 var(--sans);
+  }
+  .dp-external:hover {
+    color: var(--paper);
+    background: var(--accent);
+  }
+  .dp-board .dp-external {
+    position: absolute;
+    z-index: 3;
+    max-width: calc(var(--dp-w) - 24px);
+  }
+  .dp-detail .dp-thumb {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .dp-detail .dp-external {
+    max-width: 100%;
+    margin-block: 12px;
+    min-height: 38px;
+    font-size: var(--meta-size);
+  }
+  .dp-linking .dp-external {
+    pointer-events: none;
+  }
+</style>

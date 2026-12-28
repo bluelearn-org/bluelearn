@@ -1,0 +1,87 @@
+---
+import { PenLine, LinkBroken } from "@lucide/astro";
+---
+
+<template id="desk-relation">
+  <div class="dp-relation">
+    <button type="button" data-jump>
+      <span class="eyebrow"></span>
+      <span></span>
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
+      data-edit-wire
+      title="Edit connection"
+    >
+      <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+    </button>
+    <button type="button" class="icon-btn" data-cut title="Disconnect">
+      <LinkBroken size={18} stroke-width={1.7} aria-hidden="true" />
+    </button>
+  </div>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { copy } from "../features/desk-template.js";
+
+  // Without an edge ID the row only leads to the other card.
+  function relationRow({ id, title, direction, details, edgeId }) {
+    const row = copy("relation");
+    const jump = row.querySelector("[data-jump]");
+    const cut = row.querySelector("[data-cut]");
+    const edit = row.querySelector("[data-edit-wire]");
+    jump.dataset.jump = id;
+    jump.firstElementChild.textContent = [direction, ...details]
+      .filter(Boolean)
+      .join(" · ");
+    jump.lastElementChild.textContent = title;
+
+    if (edgeId === undefined) {
+      cut.remove();
+      edit.remove();
+    } else {
+      const name = title.slice(0, 50);
+      edit.dataset.editWire = edgeId;
+      edit.setAttribute("aria-label", `Edit connection to ${name}`);
+      cut.dataset.cut = edgeId;
+      cut.setAttribute("aria-label", `Disconnect ${name}`);
+    }
+
+    return row;
+  }
+
+  provide("DeskRelation", { relationRow });
+</script>
+
+<style>
+  .dp-relation {
+    display: flex;
+    align-items: center;
+  }
+  .dp-relation button:hover {
+    color: var(--accent);
+  }
+  .dp-relation .eyebrow {
+    display: block;
+    margin-bottom: 5px;
+  }
+  .dp-relation {
+    gap: var(--space-2);
+    justify-content: space-between;
+  }
+  .dp-relation [data-jump] {
+    min-width: 0;
+    text-align: left;
+    font-size: var(--meta-size);
+    padding-block: 12px;
+    flex: 1;
+  }
+  .dp-relation [data-jump] > span:last-child {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

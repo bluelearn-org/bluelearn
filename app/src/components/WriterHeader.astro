@@ -1,0 +1,147 @@
+---
+import Button from "../primitives/Button.astro";
+import { BookOpen } from "@lucide/astro";
+import PageHeading from "./PageHeading.astro";
+import WriterActions from "./WriterActions.astro";
+import WriterDrafts from "./WriterDrafts.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{wiring ? (
+  <>
+    <WriterDrafts wiring />
+    <WriterActions wiring />
+  </>
+) : (
+  <>
+    <header class="page-head bpw-actions">
+      <PageHeading page="write">
+        <h1>Write a guide</h1>
+      </PageHeading>
+      <button
+        type="button"
+        class="bpw-open"
+        title="Open context and writing guidelines"
+      >
+        <BookOpen size={18} stroke-width={1.7} aria-hidden="true" />
+        <span></span>
+      </button>
+      <div class="bpw-commands">
+        <WriterDrafts />
+        <WriterActions page="write" />
+        <Button class="primary bpw-next" aria-describedby="bpw-next-reason">
+          Check &amp; place
+        </Button>
+      </div>
+    </header>
+  </>
+)}
+
+<style>
+  .bpw-open {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  :global(.bpw-top) .bpw-actions {
+    padding-block: var(--space-3) var(--space-1);
+  }
+  .bpw-actions :global(.page-heading) {
+    --art-size: 40px;
+    margin-right: auto;
+    gap: 6px;
+  }
+  .bpw-commands {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: inherit;
+    min-width: 0;
+    margin-left: auto;
+  }
+  .bpw-open {
+    display: none;
+    color: var(--accent);
+    gap: 7px;
+    min-height: 42px;
+    font: var(--weight-strong) 14px var(--sans);
+  }
+  .bpw-open:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  :global(.bpw-folded) .bpw-open {
+    display: flex;
+  }
+  :global(.bpw-reading) .bpw-actions :global(.page-heading),
+  :global(.bpw-reading) .bpw-open {
+    display: none;
+  }
+  @container workspace (max-width: 920px) {
+    .bpw-open {
+      display: flex;
+    }
+  }
+  @container workspace (max-width: 600px) {
+    :global(.bpw-top) .bpw-actions {
+      padding-top: var(--space-2);
+    }
+    .bpw-actions :global(.page-heading) {
+      --art-size: 32px;
+    }
+    .bpw-commands {
+      width: 100%;
+    }
+    .bpw-open {
+      font-size: 13px;
+    }
+  }
+  @container workspace (max-width: 500px) {
+    .bpw-open {
+      justify-content: center;
+      width: 42px;
+    }
+    .bpw-open span {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  }
+  @container workspace (max-width: 350px) {
+    .bpw-actions .bpw-commands .bpw-next {
+      gap: 3px;
+      font-size: 13px;
+    }
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+
+  // The reason sits in the notice row, beside the save status.
+  function mountHeader({ root, draft, move }) {
+    const next = root.querySelector(".bpw-next");
+    const download = root.querySelector(".bpw-export");
+    const reason = root.querySelector(".bpw-next-reason");
+    next.onclick = () => move("check");
+
+    return function updateActions() {
+      const empty =
+        !draft.body.trim() && !draft.title.trim() && !draft.summary.trim();
+      download.disabled = empty;
+      next.disabled = empty;
+      reason.textContent = empty
+        ? "Add a title, summary or guide text to check and place."
+        : "";
+    };
+  }
+
+  provide("WriterHeader", { mountHeader });
+</script>

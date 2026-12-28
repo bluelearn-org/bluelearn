@@ -1,0 +1,193 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import DraftMap from "./DraftMap.astro";
+import EditionChange from "./EditionChange.astro";
+import PageHeading from "./PageHeading.astro";
+import ReviewTopics from "./ReviewTopics.astro";
+import WriterActions from "./WriterActions.astro";
+import WriterDisclosure from "./WriterDisclosure.astro";
+import WriterNotices from "./WriterNotices.astro";
+import WriterPlacement from "./WriterPlacement.astro";
+import WriterPreview from "./WriterPreview.astro";
+import WriterPublication from "./WriterPublication.astro";
+import WriterSummary from "./WriterSummary.astro";
+import WritingGuidelines from "./WritingGuidelines.astro";
+
+const verified =
+  "A verifier reviews this edition before it becomes public. Follow its progress in Drafts.";
+const community =
+  "Anyone can read this edition immediately. It won’t go to a verifier.";
+---
+
+<template id="check-template">
+  <div class="bpw bpw-review">
+    <header class="page-head bpw-actions">
+      <Button class="plain bpw-back">
+        <ArrowLeft size={18} aria-hidden="true" />
+        Back to writing
+      </Button>
+      <WriterActions page="check" />
+    </header>
+    <WriterNotices />
+    <div class="bpw-check">
+      <header class="bpw-review-title">
+        <PageHeading page="check">
+          <div class="eyebrow">Check your guide</div>
+          <h1></h1>
+        </PageHeading>
+      </header>
+      <div class="bpw-review-columns">
+        <div class="bpw-review-main">
+          <WriterSummary />
+          <ReviewTopics />
+          <DraftMap />
+        </div>
+        <aside class="bpw-review-side">
+          <WriterPlacement />
+          <WritingGuidelines />
+          <WriterPublication {verified} {community} />
+        </aside>
+      </div>
+    </div>
+    <WriterPreview />
+    <WriterDisclosure {verified} {community} />
+  </div>
+</template>
+
+{/* Astro scripts inside the template are inert. Mount the controllers without repeating the markup. */}
+<WriterActions wiring />
+<WriterNotices wiring />
+<WriterPreview wiring />
+<WriterSummary wiring />
+<ReviewTopics wiring />
+<DraftMap wiring />
+<WriterPlacement wiring />
+<WriterPublication wiring />
+<WriterDisclosure wiring />
+<EditionChange />
+<template id="check-missing">
+  <div class="boot">
+    <PageHeading page="check">
+      <h1>Draft unavailable</h1>
+    </PageHeading>
+    <Notice tone="error">
+      Open a draft from this browser to review it.
+      <a slot="action" class="btn" href="/drafts/">
+        Open drafts
+      </a>
+    </Notice>
+  </div>
+</template>
+
+<style>
+  .bpw-review {
+    width: min(100%, 1080px + 2 * var(--pad));
+    margin-inline: auto;
+    padding: 0 var(--pad) var(--section-gap);
+  }
+  .bpw-back {
+    color: var(--accent);
+  }
+  @container workspace (width > 600px) {
+    .bpw-back {
+      padding-inline: 0;
+    }
+  }
+  .bpw-review-title {
+    margin-block: 14px var(--section-gap);
+  }
+  .bpw-review-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 34%);
+    gap: var(--section-gap);
+  }
+  .bpw-review-main,
+  .bpw-review-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 24px;
+  }
+  .bpw-review-main > :global(* + *),
+  .bpw-review-side > :global(* + *) {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  @container workspace (max-width: 920px) {
+    .bpw-review-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bpw-review {
+      max-width: calc(78ch + 2 * var(--pad));
+    }
+  }
+  @container workspace (max-width: 350px) {
+    .bpw-back {
+      font-size: 13px;
+    }
+  }
+</style>
+
+<style is:global>
+  .bpw-check p {
+    font-size: var(--meta-size);
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { relatedGuides } from "../features/draft-terms.js";
+
+  function reviewFields({ summary, summarySuggested, tags, placement }) {
+    return JSON.stringify({ summary, summarySuggested, tags, placement });
+  }
+
+  function mount(ctx, session, parts) {
+    const { guides, subjects } = ctx;
+    const { root, signal, account, draft, commit } = session;
+    parts.WriterPreview.bindPreview(session, (show) => {
+      root.querySelector(".bpw-check").hidden = show;
+    });
+    const related = relatedGuides(guides, draft, true).guides;
+    const original = reviewFields(draft);
+    root.querySelector("h1").textContent =
+      draft.title.trim() || "Untitled guide";
+    const paragraph = parts.WriterSummary.mountSummary(session);
+    parts.ReviewTopics.reviewTopics(
+      { root, guides, subjects, signal, account: Boolean(account) },
+      related,
+      draft,
+      paragraph,
+      commit,
+    );
+    parts.WriterPlacement.placement(
+      root.querySelector(".bpw-placement"),
+      draft,
+      guides,
+      related,
+      commit,
+    );
+
+    if (reviewFields(draft) !== original) commit();
+
+    root.querySelector(".bpw-back").onclick = () => session.move("write");
+
+    if (account) {
+      root.querySelector("[data-draft-map]").remove();
+      root.querySelector("[data-device-only]").remove();
+      parts.WriterPublication.mountPublication(ctx, session, {
+        ...parts.WriterDisclosure,
+        ...parts.GuidePlacement,
+      });
+      return;
+    }
+
+    session.onNewId = parts.DraftMap.draftMap(root, draft, commit, signal);
+  }
+
+  provide("Check", { mount });
+</script>

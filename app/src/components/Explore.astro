@@ -1,9 +1,9 @@
 ---
-import { ChevronDown, List, Map, X } from "@lucide/astro";
-import ExploreDiagram from "./ExploreDiagram.astro";
-import ExploreResults from "./ExploreResults.astro";
 import CataloguePage from "./CataloguePage.astro";
-import SourceChoice from "./SourceChoice.astro";
+import ExploreDiagram from "./ExploreDiagram.astro";
+import ExploreFilters from "./ExploreFilters.astro";
+import ExploreLocal from "./ExploreLocal.astro";
+import ExploreResults from "./ExploreResults.astro";
 import SubjectFollows from "./SubjectFollows.astro";
 import Subjects from "./Subjects.astro";
 ---
@@ -20,73 +20,326 @@ import Subjects from "./Subjects.astro";
       placeholder: "Search titles, subjects or teachers",
       clearable: true,
     }}
-  >
-    <div class="bx-filters">
-      <div class="bx-from">
-        <SourceChoice />
-        <a class="text-link bp-forward" href="/explore/?local=1">Local guides</a>
-      </div>
-      <div class="bx-types" role="group" aria-label="Type">
-        <button type="button" data-type="">
-          All <span></span>
-        </button>
-        <div class="bx-guide-types">
-          <button type="button" data-type="guides">
-            Guides <span></span>
-          </button>
-          <div class="bx-reveal" inert>
-            <div class="bx-categories" role="group" aria-label="Guide type">
-              <button type="button" data-category="practical">
-                Practical <span></span>
-              </button>
-              <button type="button" data-category="theoretical">
-                Theoretical <span></span>
-              </button>
-            </div>
-          </div>
-        </div>
-        <label class="bx-select bx-guide-picker">
-          <select aria-label="Guide type">
-            <option value="" hidden disabled data-label="Guides"></option>
-            <option value="guides" data-label="All guides"></option>
-            <option value="practical" data-label="Practical"></option>
-            <option value="theoretical" data-label="Theoretical"></option>
-          </select>
-          <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
-        </label>
-        <button type="button" data-type="maps">
-          Paths <span></span>
-        </button>
-        <button type="button" data-type="subjects">
-          Subjects <span></span>
-        </button>
-      </div>
-      <div class="bx-tools">
-        <label class="bx-select bx-subject">
-          <select name="subject" aria-label="Subject">
-            <option value="">All subjects</option>
-          </select>
-          <ChevronDown aria-hidden="true" size={18} stroke-width={1.7} />
-        </label>
-        <button type="button" class="bx-toggle" aria-controls="bx-plate">
-          <Map aria-hidden="true" size={18} stroke-width={1.7} />
-          <List aria-hidden="true" size={18} stroke-width={1.7} />
-          <span></span>
-        </button>
-        <a class="bx-reset">
-          <X aria-hidden="true" size={18} stroke-width={1.7} /> Clear
-        </a>
-      </div>
-    </div>
-    <SubjectFollows />
-    <section
-      class="bx-plate"
-      id="bx-plate"
-      aria-label="Subject map"
-      hidden
-    ></section>
-    <ExploreResults />
-    <Subjects />
-  </CataloguePage>
+  />
 </template>
+
+{/* A script inside a template never runs, so each part owns its own template. */}
+<ExploreFilters />
+<SubjectFollows />
 <ExploreDiagram />
+<ExploreResults />
+<Subjects />
+<ExploreLocal />
+
+<style is:global>
+  .bx-index {
+    --bx-gap: clamp(18px, 2.2cqw, 38px);
+  }
+
+  /* The heading holds the art of every view. Explore's own art is the default. */
+  .page-art:is([data-art="paths"], [data-art="subjects"]),
+  .bx-index:has(
+      :is([data-type="maps"], [data-type="subjects"])[aria-pressed="true"]
+    )
+    [data-art="explore"] {
+    display: none;
+  }
+  .bx-index:has([data-type="maps"][aria-pressed="true"]) [data-art="paths"],
+  .bx-index:has([data-type="subjects"][aria-pressed="true"])
+    [data-art="subjects"] {
+    display: block;
+  }
+  .bx-index :is(ul, ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .bx-index :is(button, a) > svg {
+    flex-shrink: 0;
+  }
+
+  .search-field.bx-search {
+    padding-inline-end: 4px;
+  }
+  .bx-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+</style>
+
+<script type="module">
+  import { catalogueIndex } from "../../catalogue.js";
+  import { register } from "../../main.js";
+  import { watchMedia } from "../../previews.js";
+  import { count, href } from "../../shared.js";
+  import { bindSearch, candidate, rank } from "../features/search.js";
+  import { showSources } from "../features/source.js";
+
+  // Inactive tabs need their own literal pass over `reach`. Meaning matches arrive
+  // for the active tab only, so merge them into the enclosing totals. The
+  // Subjects tab lists every subject, whichever one is chosen.
+  function tally(hits, q, reach) {
+    const found = new Map(hits.map((hit) => [hit.key, hit]));
+    for (const hit of q ? rank(reach, q) : reach) found.set(hit.key, hit);
+
+    const totals = {
+      "": 0,
+      guides: 0,
+      maps: 0,
+      subjects: 0,
+      practical: 0,
+      theoretical: 0,
+    };
+
+    for (const { kind, item } of found.values()) {
+      if (kind === "subject") {
+        totals.subjects++;
+        continue;
+      }
+
+      totals[""]++;
+
+      if (kind === "path") {
+        totals.maps++;
+      } else {
+        totals.guides++;
+        totals[item.knowledge_type]++;
+      }
+    }
+
+    return totals;
+  }
+
+  async function render(ctx, parts) {
+    const { root, params, source } = ctx;
+
+    if (params.get("local") === "1") {
+      if (ctx.signal.aborted) return;
+
+      return parts.ExploreLocal.render(ctx);
+    }
+
+    const index = await catalogueIndex(ctx);
+
+    if (ctx.signal.aborted) return;
+
+    const { subjects, bySlug } = index;
+    const { kindByType } = parts.ExploreFilters;
+    const candidates = index.entries.map(({ type, item, tags }) =>
+      candidate(kindByType[type], item, { tags }),
+    );
+    const refreshMedia = watchMedia(ctx);
+    // Every link to Explore keeps the source of this page.
+    const topicURL = (subject, type) =>
+      href("explore", "", { subject, type, source });
+    const clearURL = href("explore", "", { source });
+    const template = document.getElementById("explore-template");
+    root.replaceChildren(template.content.cloneNode(true));
+
+    const find = (selector) => root.querySelector(selector);
+    const subjectCount = find(".catalogue-count");
+    const subjectTotal = count(subjects.length, "subject");
+    const search = find("[name=q]");
+    const { placeholder, ariaLabel } = search;
+    const clearSearch = find(".bx-search button");
+    search.value = params.get("q") || "";
+
+    // A filter is offered only when this catalogue has something for it.
+    const filters = parts.ExploreFilters.mount({
+      params,
+      subjects,
+      bySlug,
+      hasPaths: ctx.objectives.length > 0,
+      hasKinds: ctx.guides.some((guide) => guide.knowledge_type),
+      clearURL,
+      onType(previous) {
+        if (filters.type === "subjects") {
+          follows.choose("");
+          directory.open();
+        } else if (previous === "subjects") {
+          // The directory can change the follows that this panel has already read.
+          directory.clearLetter();
+          follows.refresh();
+        }
+
+        refresh();
+      },
+      onSubject() {
+        chooseFollow();
+        refresh();
+      },
+      onToggle: refresh,
+    });
+    const follows = parts.SubjectFollows.mount({
+      subjects: ctx.subjects,
+      signal: ctx.signal,
+    });
+    const diagram = parts.ExploreDiagram.mount({
+      renderer: parts.ExplorePathPreview,
+      ctx,
+      subjects,
+      bySlug,
+      topicURL,
+      onChange: syncURL,
+    });
+    const results = parts.ExploreResults.mount({
+      pathResult: parts.ExplorePathResult,
+      params,
+      isEmpty: !candidates.length,
+      hasLengths: candidates.some(({ item }) => item.duration_minutes),
+      clearURL,
+      topicURL,
+      onSort: refresh,
+      onPage: syncURL,
+    });
+    const directory = parts.Subjects.mount({
+      ctx,
+      subjects,
+      topicURL,
+      onLetter() {
+        search.value = "";
+        refresh();
+      },
+      SubjectFollows: parts.SubjectFollows,
+    });
+    find(".bx-index").append(
+      filters.view,
+      follows.panel,
+      diagram.view,
+      results.view,
+      directory.view,
+    );
+
+    // Browse aliases together, but never infer an account follow from a name.
+    function chooseFollow() {
+      follows.choose(bySlug.has(filters.slug) ? filters.slug : "");
+    }
+    chooseFollow();
+
+    if (filters.type === "subjects") directory.open();
+
+    // The first results come from the address, so only later results rewrite it.
+    let restoring = true;
+
+    function updateSources() {
+      showSources(root, source, (other) =>
+        href("explore", "", {
+          source: other,
+          q: search.value.trim(),
+          ...(filters.type === "subjects"
+            ? { type: filters.type }
+            : {
+                subject: filters.slug,
+                sort: results.sort === "newest" ? "" : results.sort,
+                view: filters.listOnly ? "list" : "",
+              }),
+        }),
+      );
+    }
+
+    function syncURL() {
+      const { type, slug } = filters;
+      const query = {
+        source,
+        q: search.value.trim(),
+        type,
+        ...(type === "subjects"
+          ? { letter: directory.letter }
+          : {
+              subject: slug,
+              knowledge_type: filters.knowledge,
+              sort: results.sort !== "newest" && results.sort,
+              view: filters.listOnly && "list",
+              p: results.page > 1 && results.page,
+              preview: filters.mapOpen && diagram.preview,
+              path: filters.mapOpen && diagram.path,
+            }),
+      };
+      const active = Object.fromEntries(
+        Object.entries(query).filter(([, value]) => value),
+      );
+      window.history.replaceState(
+        window.history.state,
+        "",
+        href("explore", "", active),
+      );
+      ctx.catalogueFilters(type, slug);
+    }
+
+    function show(hits, q) {
+      const { type, slug } = filters;
+      const listsSubjects = type === "subjects";
+      const reach = type
+        ? candidates.filter(filters.inSubject).concat(directory.candidates)
+        : directory.candidates;
+      filters.show(tally(hits, q, reach), q);
+
+      search.placeholder = listsSubjects ? "Search subjects" : placeholder;
+      search.ariaLabel = listsSubjects ? "Search subjects" : ariaLabel;
+      subjectCount.textContent =
+        listsSubjects && (q || directory.letter)
+          ? `${hits.length} of ${subjectTotal}`
+          : subjectTotal;
+      clearSearch.hidden = !search.value;
+
+      diagram.view.hidden = !filters.mapOpen;
+      if (filters.mapOpen) diagram.show(bySlug.get(filters.subject));
+
+      results.show(hits, {
+        q,
+        type,
+        slug,
+        isPreview: filters.mapOpen && !filters.subject,
+      });
+      directory.view.hidden = !listsSubjects;
+
+      if (listsSubjects) {
+        directory.show(hits);
+        refreshMedia();
+      }
+
+      updateSources();
+
+      if (!restoring) syncURL();
+    }
+
+    function refresh() {
+      results.firstPage();
+      catalogueSearch.refresh();
+    }
+
+    clearSearch.addEventListener("click", () => {
+      search.value = "";
+      search.focus();
+      refresh();
+    });
+
+    const catalogueSearch = bindSearch({
+      input: search,
+      signal: ctx.signal,
+      anchor: find(".bx-search"),
+      source: () =>
+        filters.type === "subjects"
+          ? directory.inLetter()
+          : candidates.filter(
+              (work) => filters.inSubject(work) && filters.inTab(work),
+            ),
+      onInput: () => {
+        results.firstPage();
+        directory.clearLetter();
+      },
+      onResults: show,
+    });
+    restoring = false;
+  }
+
+  register("explore", render, [
+    "ExploreFilters",
+    "SubjectFollows",
+    "ExploreDiagram",
+    "ExplorePathPreview",
+    "ExplorePathResult",
+    "ExploreResults",
+    "Subjects",
+    "ExploreLocal",
+  ]);
+</script>

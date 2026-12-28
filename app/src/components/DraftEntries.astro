@@ -3,30 +3,142 @@ import { PenLine, Trash } from "@lucide/astro";
 import IconButton from "../primitives/IconButton.astro";
 
 interface Props {
+  wiring?: boolean;
   removable?: boolean;
 }
-
-const { removable } = Astro.props;
+const { wiring, removable } = Astro.props;
 ---
 
-<template class="bpw-draft-entry">
-  <a>
-    <span>
-      <span data-draft-title></span>
-      <small></small>
-    </span>
-    <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
-  </a>
-  {
-    removable && (
-      <IconButton
-        data-delete-draft
-        aria-label="Delete draft"
-        title="Delete draft"
-      >
-        <Trash size={18} stroke-width={1.7} aria-hidden="true" />
-      </IconButton>
-    )
+{!wiring && (
+  <>
+    <template class="bpw-draft-entry">
+      <a>
+        <span>
+          <span data-draft-title></span>
+          <small></small>
+        </span>
+        <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+      </a>
+      {removable && (
+        <IconButton
+          data-delete-draft
+          aria-label="Delete draft"
+          title="Delete draft"
+        >
+          <Trash size={18} stroke-width={1.7} aria-hidden="true" />
+        </IconButton>
+      )}
+    </template>
+    <p data-draft-empty>Start writing to save your first draft here.</p>
+  </>
+)}
+
+<style is:global>
+  .bpw-picker p {
+    font-size: var(--meta-size);
+    line-height: 1.55;
+    margin-top: 8px;
   }
-</template>
-<p data-draft-empty>Start writing to save your first draft here.</p>
+  .bpw-picker small {
+    display: block;
+    color: var(--muted);
+    margin-top: 5px;
+    font: var(--weight-regular) var(--meta-size)/1.5 var(--sans);
+    letter-spacing: normal;
+  }
+  .bpw-picker {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(360px, 100cqi - 2 * var(--pad));
+    max-height: min(55dvh, 480px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: var(--control-radius);
+    box-shadow: var(--shadow-overlay);
+  }
+  .bpw-picker p,
+  .bpw-picker > a {
+    padding: 10px 12px;
+  }
+  .bpw-picker > a {
+    border-radius: var(--control-radius);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+  }
+  .bpw-picker > a svg {
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  .bpw-picker > a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .bpw-picker > a[aria-current] {
+    color: var(--accent);
+    background: var(--tint);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+
+  const date = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  const draftName = (draft) => draft.title?.trim() || "Untitled guide";
+
+  function fillDraftLinks(list, items, current, account = false) {
+    const template = list.querySelector(".bpw-draft-entry");
+    const links = document.createDocumentFragment();
+
+    for (const item of items) {
+      const entry = template.content.cloneNode(true);
+      const link = entry.querySelector("a");
+      const remove = entry.querySelector("[data-delete-draft]");
+      const saved = date.format(
+        account ? Date.parse(item.updated_at) : item.updated,
+      );
+      link.href = account
+        ? href("write", "", { account: item.id })
+        : href("write", item.id);
+      link.querySelector("[data-draft-title]").textContent = draftName(item);
+      link.querySelector("small").textContent = saved;
+
+      if (item.id === current) link.setAttribute("aria-current", "page");
+      else link.querySelector("svg").remove();
+
+      if (remove) {
+        remove.value = item.id;
+        remove.dataset.updated = item.updated;
+        remove.setAttribute(
+          "aria-label",
+          `Delete draft: ${draftName(item)}, ${saved}`,
+        );
+      }
+
+      links.append(...entry.children);
+    }
+
+    list.querySelector("[data-draft-empty]").hidden = items.length !== 0;
+    list.append(links);
+  }
+
+  provide("DraftEntries", { draftName, fillDraftLinks });
+</script>

@@ -1,0 +1,300 @@
+<div class="atl-scenery" aria-hidden="true"></div>
+<div class="atl-world"></div>
+
+<style>
+  .atl-world,
+  :global(.atl-scene),
+  :global(.atl-sky) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .atl-scenery,
+  .atl-scenery::before,
+  .atl-scenery::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .atl-scenery {
+    background:
+      radial-gradient(
+        ellipse at 50% 45%,
+        light-dark(#edf6ff, #182944),
+        transparent 73%
+      ),
+      linear-gradient(
+        150deg,
+        light-dark(#f8f6ff, #14182b),
+        light-dark(#f3faff, #0e1624)
+      );
+  }
+
+  .atl-scenery::before,
+  .atl-scenery::after {
+    content: "";
+    transition: opacity 540ms ease;
+  }
+
+  .atl-scenery::before {
+    background: url("/atlas/starlight.svg") center;
+    opacity: 0.84;
+  }
+
+  .atl-scenery::after {
+    background:
+      linear-gradient(
+        light-dark(#e6f7ff66, #10263c88),
+        light-dark(#e6f7ff66, #10263c88)
+      ),
+      url("/atlas/ripples.svg") center,
+      radial-gradient(
+        ellipse,
+        light-dark(#c0f2f5, #14475b),
+        light-dark(#e6f7ff, #10263c)
+      );
+    opacity: 0;
+  }
+
+  :global(.atl-stage:not([data-altitude="orbit"])) .atl-scenery::before {
+    opacity: 0;
+  }
+
+  :global(.atl-stage[data-altitude="sea"]) .atl-scenery::after {
+    opacity: 1;
+  }
+
+  :global(.atl-stage[data-altitude="surface"]) .atl-scenery {
+    background: color-mix(in srgb, var(--panel) 42%, var(--paper));
+  }
+
+  :global(.atl-stage[data-altitude="surface"]) .atl-scenery::after {
+    opacity: 0.08;
+  }
+
+  .atl-world,
+  :global(.atl-scene) {
+    transform-origin: 0 0;
+  }
+
+  /* Keep subject colour in the orbital glyphs. The reading surface uses paper and ink. */
+  :global(.atl-planet),
+  :global(.atl-asteroid) {
+    --atl-tone: light-dark(
+      oklch(42% 0.075 var(--bp-hue)),
+      oklch(78% 0.065 var(--bp-hue))
+    );
+  }
+
+  :global(.atl-sky) {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+  }
+
+  :global(.atl-orbit),
+  :global(.atl-chord) {
+    vector-effect: non-scaling-stroke;
+    stroke: var(--strong);
+    stroke-width: 1;
+  }
+
+  :global(.atl-orbit) {
+    stroke: light-dark(#89a9cc, #7997c9);
+    opacity: 0.36;
+  }
+
+  :global(.atl-orbit.is-belt) {
+    stroke-dasharray: 1 7;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+    opacity: 0.46;
+  }
+
+  :global(.atl-chord) {
+    stroke: var(--accent);
+    opacity: 0;
+    stroke-dasharray: 4 6;
+    transition:
+      opacity var(--motion-highlight),
+      stroke-width var(--motion-highlight);
+  }
+
+  :global(.atl-chord.is-strong) {
+    stroke-dasharray: none;
+  }
+
+  :global(.atl-chord.is-active) {
+    opacity: 0.92;
+    stroke-width: 2;
+  }
+
+  :global(.atl-planet),
+  :global(.atl-asteroid),
+  :global(.atl-island) {
+    position: absolute;
+  }
+
+  :global(.atl-planet) {
+    border-radius: 50%;
+    color: var(--atl-tone);
+  }
+
+  :global(.atl-disc) {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, currentColor 24%, transparent),
+      transparent
+    );
+  }
+
+  :global(.atl-disc img),
+  :global(.atl-island img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    transition: transform 320ms var(--motion-ease-out);
+    filter: drop-shadow(0 5px 5px rgb(10 26 60 / 17%));
+  }
+
+  :global(.atl-planet.is-sun .atl-disc) {
+    background: url("/atlas/sunlight.svg") center / contain no-repeat;
+    filter: drop-shadow(0 0 28px rgb(255 198 95 / 24%));
+  }
+
+  :global(.atl-planet.is-sun img) {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+  }
+
+  :global(.atl-caption),
+  :global(.atl-island) {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    color: var(--muted);
+    text-align: center;
+    font: var(--weight-medium) clamp(14px, 12px / var(--atl-scale, 1), 21px)/1.2
+      var(--sans);
+    text-shadow:
+      0 0 6px var(--paper),
+      0 0 12px var(--paper);
+  }
+
+  :global(.atl-caption) {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 4px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  :global(.atl-caption strong),
+  :global(.atl-island strong) {
+    color: var(--ink);
+    font: var(--weight-strong)
+      clamp(19px, 16px / var(--atl-scale, 1), 26px)/1.15 var(--sans);
+    letter-spacing: -0.025em;
+  }
+
+  :global(.atl-planet.is-sun strong) {
+    font-size: 1.55em;
+  }
+
+  :global(.atl-planet:is(:hover, :focus-visible)),
+  :global(.atl-island:is(:hover, :focus-visible)) {
+    z-index: 1;
+  }
+
+  :global(.atl-planet:is(:hover, :focus-visible) img) {
+    transform: translateY(-4px) scale(1.11);
+  }
+
+  :global(.atl-planet:is(:hover, :focus-visible) strong) {
+    color: var(--atl-tone);
+  }
+
+  :global(.atl-asteroid) {
+    border-radius: 50%;
+    color: var(--atl-tone);
+    background: url("/atlas/rock.svg") center / cover no-repeat;
+  }
+
+  :global(.atl-asteroid::after) {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: max(100%, 24px / var(--atl-scale, 1));
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  :global(.atl-asteroid:is(:hover, :focus-visible, .is-selected)) {
+    z-index: 1;
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  :global(.atl-planet.is-route .atl-disc),
+  :global(.atl-asteroid.is-route) {
+    outline: 3px solid var(--mark);
+    outline-offset: 6px;
+  }
+
+  :global(.atl-island) {
+    align-content: start;
+    border-radius: var(--panel-radius);
+    color: light-dark(#315b6d, #b0d7e5);
+  }
+
+  :global(.atl-island img) {
+    width: 81%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+
+  :global(.atl-island:is(:hover, :focus-visible) img) {
+    transform: translateY(-7px) scale(1.09);
+  }
+
+  :global(.atl-island.is-route strong),
+  :global(.atl-island:is(:hover, :focus-visible) strong) {
+    color: var(--accent);
+  }
+
+  :global(.atl-passage) {
+    stroke: light-dark(#427d91, #9bd9e7);
+    stroke-linecap: round;
+    stroke-width: 2;
+    stroke-dasharray: 3 8;
+    opacity: 0.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (max-width: 767px) {
+    :global(.atl-caption) {
+      font-size: clamp(14px, 11px / var(--atl-scale, 1), 27px);
+    }
+
+    :global(.atl-caption strong) {
+      font-size: clamp(19px, 14px / var(--atl-scale, 1), 34px);
+    }
+
+    :global(.atl-asteroid::after) {
+      width: max(100%, 44px / var(--atl-scale, 1));
+    }
+  }
+</style>

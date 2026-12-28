@@ -1,0 +1,329 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import { ArrowLeft, ArrowRight, Link, PenLine, Trash } from "@lucide/astro";
+---
+
+<template id="desk-detail">
+  <button type="button" class="dp-return dp-link" data-act="back">
+    <ArrowLeft size={18} stroke-width={1.7} aria-hidden="true" />
+    <span></span>
+  </button>
+  <section>
+    <header>
+      <h2 class="eyebrow dp-kind"></h2>
+      <button type="button" class="icon-btn" data-act="remove">
+        <Trash size={18} stroke-width={1.7} aria-hidden="true" />
+      </button>
+    </header>
+    <button type="button" class="dp-link" data-act="fold" hidden></button>
+    <h3 class="dp-name"></h3>
+    <a class="dp-credit"></a>
+    <p class="dp-guide-summary" hidden></p>
+    <a class="btn primary" data-open>
+      <span class="bp-forward"></span>
+    </a>
+    <p class="dp-excerpt"></p>
+    <Notice tone="warning" data-unreadable-draft>
+      This card has no available draft.
+    </Notice>
+    <button type="button" class="dp-link" data-act="relink" hidden>
+      Link a draft
+    </button>
+    <button type="button" class="dp-link" data-act="unlink" hidden>
+      Unlink draft
+    </button>
+    <div class="dp-actions">
+      <Button data-act="edit">
+        <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
+        Edit
+      </Button>
+      <Button data-act="draft">
+        <span class="bp-forward">Make a draft</span>
+      </Button>
+    </div>
+  </section>
+  <section class="dp-trail">
+    <h3 class="eyebrow">Your trail</h3>
+    <ol></ol>
+  </section>
+  <section data-connections>
+    <header>
+      <h3 class="eyebrow">Connections</h3>
+      <button type="button" class="dp-link" data-act="connect">
+        <Link size={18} stroke-width={1.7} aria-hidden="true" />
+        Connect
+      </button>
+    </header>
+    <p class="dp-hint"></p>
+  </section>
+  <section data-nudges>
+    <h3 class="eyebrow">Map controls</h3>
+    <div class="dp-nudge" role="group" aria-label="Move selected card">
+      {["left", "up", "down", "right"].map((dir) => (
+        <button
+          type="button"
+          class={`icon-btn dp-${dir}`}
+          data-move={dir}
+          aria-label={`Move ${dir}`}
+          title={`Move ${dir}`}
+        >
+          <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+    <p class="dp-hint">
+      Move cards by dragging or using arrow keys. Shift-click to select more.
+      Drag empty space to pan.
+    </p>
+    <p class="dp-hint" id="desk-link-hint">
+      Drag the arrow to a card or select each in turn. Escape cancels. Select a
+      wire to edit it.
+    </p>
+  </section>
+</template>
+<template id="desk-step">
+  <li>
+    <button type="button" data-jump></button>
+    <ArrowRight size={18} stroke-width={1.7} aria-hidden="true" />
+  </li>
+</template>
+<template id="desk-current-step">
+  <li aria-current="step">
+    <span></span>
+  </li>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { neighborsOf } from "../features/desk-graph.js";
+  import {
+    address,
+    isMedia,
+    kindName,
+    kindText,
+    mediaNote,
+  } from "../features/desk-items.js";
+  import { copy } from "../features/desk-template.js";
+
+  function mountInspector(editor, { covers, drafts, starter }) {
+    const { account, detail, label, parts, state } = editor;
+    const { mediaLink, thumbnail } = parts.DeskMedia;
+    const { showKind } = parts.DeskKinds;
+    const { showCredit } = parts.DeskShell;
+    const { relationRow } = parts.DeskRelation;
+
+    function paintTrail(journey, currentId) {
+      const steps = journey.querySelector("ol");
+
+      for (const id of state.trail) {
+        const current = id === currentId;
+        const step = copy(current ? "current-step" : "step");
+        const text = step.querySelector(current ? "span" : "button");
+        text.textContent = label(state.index.get(id));
+
+        if (!current) text.dataset.jump = id;
+
+        steps.append(step);
+      }
+    }
+
+    function paintConnections(connections, node, reading) {
+      const { board, index } = state;
+      const hint = connections.querySelector(".dp-hint");
+      const neighbors = neighborsOf(board, index, node.id);
+      const related = reading
+        ? neighbors.filter(({ link }) => link.kind !== "related")
+        : neighbors;
+
+      if (reading || related.length >= board.nodes.length - 1)
+        connections.querySelector('[data-act="connect"]').remove();
+
+      if (!related.length) {
+        hint.textContent = reading
+          ? "No connections yet. Switch to Map to add one."
+          : board.nodes.length < 2
+            ? "Add another card to connect the two."
+            : "Connect cards to set a reading order.";
+        return;
+      }
+
+      for (const { edgeId, node: target, outgoing, link } of related) {
+        const order = outgoing ? "After this" : "Before this";
+        const row = relationRow({
+          id: target.id,
+          title: label(target),
+          direction: link.kind === "related" ? "Related" : order,
+          details: [link.label, kindText(target), target.author],
+          edgeId: reading ? undefined : edgeId,
+        });
+        connections.append(row);
+      }
+
+      hint.remove();
+    }
+
+    function paint() {
+      const { board, index, view, trail } = state;
+      const n = index.get(state.active);
+
+      if (!n) return starter.paint();
+
+      const activeIsland = n.islandId
+        ? board.islands.find((island) => island.id === n.islandId)
+        : undefined;
+
+      const kind = kindName(n);
+      const reading = view === "focus";
+      const content = copy("detail");
+      content.querySelector(".dp-return span").textContent =
+        view === "list" ? "Back to list" : "Back to map";
+      showKind(content.querySelector(".dp-kind"), n);
+
+      const remove = content.querySelector('[data-act="remove"]');
+      if (reading) remove.remove();
+      else {
+        remove.title = `Remove ${kind} from map`;
+        remove.setAttribute("aria-label", remove.title);
+      }
+
+      const name = content.querySelector(".dp-name");
+      const credit = content.querySelector(".dp-credit");
+      const open = content.querySelector("[data-open]");
+      const excerpt = content.querySelector(".dp-excerpt");
+      const unreadable = content.querySelector("[data-unreadable-draft]");
+      const actions = content.querySelector(".dp-actions");
+      unreadable.hidden = n.kind !== "draft" || drafts.isAvailable(n);
+      content.querySelector('[data-act="relink"]').hidden =
+        reading || unreadable.hidden;
+      content.querySelector('[data-act="unlink"]').hidden =
+        reading || n.kind !== "draft" || !drafts.isLinked(n);
+
+      if (activeIsland?.folded && view === "canvas") {
+        const island = content.querySelector('[data-act="fold"]');
+        island.hidden = false;
+        island.dataset.island = activeIsland.id;
+        island.textContent = `Open ${activeIsland.title} +`;
+      }
+
+      if (n.kind === "guide" || n.kind === "map" || n.kind === "draft") {
+        name.textContent = label(n);
+        showCredit(credit, n.author);
+        actions.remove();
+
+        excerpt.remove();
+
+        if (!unreadable.hidden) open.remove();
+        else {
+          open.href = address(n);
+          open.firstElementChild.textContent = `Open ${kind}`;
+        }
+
+        if (n.kind === "guide" && n.summary) {
+          const summary = content.querySelector(".dp-guide-summary");
+          summary.textContent = n.summary;
+          summary.hidden = false;
+        }
+      } else if (isMedia(n)) {
+        const text = mediaNote(n);
+        name.textContent = label(n);
+        credit.remove();
+        if (reading) actions.remove();
+        else actions.querySelector('[data-act="draft"]').remove();
+
+        if (n.url) open.replaceWith(mediaLink(n));
+        else open.remove();
+
+        if (n.kind === "video" && n.thumb) name.after(thumbnail(n));
+        if (text) excerpt.textContent = text;
+        else excerpt.remove();
+      } else {
+        name.remove();
+        credit.remove();
+        if (n.requestId) {
+          open.href = href("requests", "", { request: n.requestId });
+          open.firstElementChild.textContent = "Open request";
+        } else open.remove();
+
+        if (account)
+          actions.querySelector('[data-act="draft"] span').textContent =
+            "Make a device draft";
+        excerpt.textContent = n.text;
+        if (reading) actions.remove();
+      }
+
+      const journey = content.querySelector(".dp-trail");
+
+      if (reading && trail.length > 1) paintTrail(journey, n.id);
+      else journey.remove();
+
+      paintConnections(content.querySelector("[data-connections]"), n, reading);
+
+      if (view !== "canvas") content.querySelector("[data-nudges]").remove();
+      else if (activeIsland?.folded)
+        content.querySelector(".dp-nudge").remove();
+
+      covers.inspect(content, n);
+
+      detail.replaceChildren(content);
+      detail.scrollTop = 0;
+    }
+
+    return { paint };
+  }
+
+  provide("DeskInspector", { mountInspector });
+</script>
+
+<style>
+  .dp-nudge {
+    display: flex;
+    align-items: center;
+  }
+  [data-act="remove"]:hover {
+    color: var(--mark);
+  }
+  .dp-trail ol,
+  .dp-trail li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dp-trail ol {
+    flex-wrap: wrap;
+    row-gap: 0;
+    color: var(--mark);
+    font-size: var(--meta-size);
+  }
+  .dp-trail li {
+    max-width: 100%;
+    min-height: 42px;
+  }
+  .dp-trail :is(button, span) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dp-trail button {
+    min-height: 42px;
+    color: var(--accent);
+  }
+  .dp-trail button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dp-nudge {
+    margin-block: 12px;
+    gap: var(--space-1);
+  }
+  .dp-left :global(svg) {
+    transform: rotate(180deg);
+  }
+  .dp-up :global(svg) {
+    transform: rotate(-90deg);
+  }
+  .dp-down :global(svg) {
+    transform: rotate(90deg);
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { Bookmark, Plus, X } from "@lucide/astro";
 
 interface Props {
@@ -13,10 +14,8 @@ const { isHistory } = Astro.props;
       <a class="dp-link" data-scope></a>
       {isHistory && (
         <>
-          <button type="button" class="btn" data-record></button>
-          <button type="button" class="btn" data-clear>
-            Clear history
-          </button>
+          <Button data-record />
+          <Button data-clear>Clear history</Button>
         </>
       )}
     </div>
@@ -28,12 +27,12 @@ const { isHistory } = Astro.props;
             <h2 id="clear-history-heading">Clear reading history?</h2>
             <p class="dp-explain" data-confirm-text></p>
             <footer class="dp-actions">
-              <button class="btn" type="submit" value="cancel" autofocus>
+              <Button type="submit" value="cancel" autofocus>
                 Cancel
-              </button>
-              <button class="btn primary" type="submit" value="clear">
+              </Button>
+              <Button class="primary" type="submit" value="clear">
                 Clear history
-              </button>
+              </Button>
             </footer>
           </form>
         </dialog>
@@ -59,7 +58,6 @@ const { isHistory } = Astro.props;
     </a>
   </section>
 </template>
-
 <template id="desk-shelf-row">
   <li class="dp-record">
     <div>
@@ -71,10 +69,10 @@ const { isHistory } = Astro.props;
       </div>
     </div>
     <div class="dp-actions">
-      <button type="button" class="btn" data-place>
+      <Button data-place>
         <Plus size={18} stroke-width={1.7} aria-hidden="true" />
         <span>Add to map</span>
-      </button>
+      </Button>
       <button type="button" class="icon-btn dp-bookmark" data-save>
         <Bookmark size={18} stroke-width={1.7} aria-hidden="true" />
       </button>
@@ -86,3 +84,242 @@ const { isHistory } = Astro.props;
     </div>
   </li>
 </template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { href } from "../../shared.js";
+  import { sameWork } from "../data/shelf.js";
+  import { address, kindName, reference } from "../features/desk-items.js";
+  import { copy, template } from "../features/desk-template.js";
+
+  function mountShelf({ ctx, work }, chooseMap, { DeskKinds, DeskShell }) {
+    const { showKind } = DeskKinds;
+    const { showCredit } = DeskShell;
+    const { root, signal, shelfDevice, shelfLabel, shelfAccount } = ctx;
+    const isHistory = ctx.page === "history";
+    const browser = { scope: "browser" };
+    root.querySelector("[data-private]").textContent = shelfDevice
+      ? "Shared in this browser"
+      : `Private · ${shelfLabel}`;
+
+    if (shelfDevice && shelfAccount) {
+      const sibling = isHistory ? "library" : "history";
+      root.querySelector(".page-head a.btn").href = href(sibling, "", browser);
+    }
+
+    const dates =
+      isHistory &&
+      new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    const record = template("shelf-row");
+
+    function paint(focus) {
+      const entries = isHistory ? ctx.history : ctx.saved;
+      const content = copy("shelf");
+      const list = content.querySelector("ul");
+      const scope = content.querySelector("[data-scope]");
+      const empty = content.querySelector(".dp-shelf > .dp-explain");
+      content.querySelector(".dp-count").textContent = String(entries.length);
+
+      if (shelfAccount) {
+        scope.textContent = shelfDevice
+          ? `View ${shelfAccount}`
+          : "View this browser";
+        scope.href = href(ctx.page, "", shelfDevice ? {} : browser);
+      } else scope.remove();
+
+      if (isHistory) {
+        const remember = content.querySelector("[data-record]");
+        const clear = content.querySelector("[data-clear]");
+        const status = content.querySelector("[data-history-state]");
+        const destination = shelfDevice
+          ? "in this browser"
+          : `for ${shelfLabel} across devices`;
+        const scope = shelfDevice
+          ? `${destination} when signed out`
+          : destination;
+        remember.textContent = ctx.rememberHistory
+          ? "Pause history"
+          : "Turn on history";
+        status.textContent = ctx.rememberHistory
+          ? `Keeping the last 100 guides you open ${scope}.`
+          : `History is off ${scope}.`;
+        clear.hidden = !entries.length;
+        content.querySelector("[data-confirm-text]").textContent =
+          `This removes every entry ${destination}. Your library will stay as it is.`;
+
+        if (!ctx.rememberHistory)
+          empty.textContent =
+            "Turn on history to keep the guides you open next.";
+      }
+
+      if (entries.length) empty.remove();
+      else list.remove();
+
+      for (const [index, entry] of entries.entries()) {
+        const item = isHistory ? reference("guide", entry) : entry;
+        const row = record.cloneNode(true);
+        const saved = !isHistory || ctx.saved.some((s) => sameWork(s, item));
+        const path =
+          item.path && ctx.objectives.find((map) => map.slug === item.path);
+        const at = isHistory && entry.at;
+        const badge = row.querySelector(".dp-kind");
+        showKind(badge, item);
+        if (item.edition) badge.append(" · Community edition");
+        if (at && Number.isFinite(new Date(at).getTime()))
+          badge.append(` · ${dates.format(at)}`);
+
+        const title = row.querySelector(".dp-title");
+        title.href = address(item);
+        title.textContent = item.title;
+        const byline = row.querySelector(".dp-byline");
+
+        if (item.author || path) {
+          const credit = byline.querySelector(".dp-credit");
+
+          if (item.local && item.author) credit.textContent = item.author;
+          else showCredit(credit, item.author);
+
+          const link = byline.querySelector("[data-path]");
+
+          if (path) {
+            if (item.author) link.before(" · ");
+            link.href = address({
+              kind: "map",
+              slug: item.path,
+              node: item.node,
+              focus: item.focus,
+              view: item.view,
+              route: item.route,
+              variant: item.variant,
+            });
+            link.textContent = path.title;
+          } else link.remove();
+        } else byline.remove();
+
+        const place = row.querySelector("[data-place]");
+        place.dataset.place = index;
+        const placeLabel = shelfDevice ? "Add to map" : "Add to browser map";
+        place.querySelector("span").textContent = placeLabel;
+        place.setAttribute("aria-label", `${placeLabel}: ${item.title}`);
+        const bookmark = row.querySelector("[data-save]");
+        const action = saved
+          ? `Remove ${kindName(item)} from library`
+          : `Save ${kindName(item)} to library`;
+        bookmark.dataset.save = index;
+        bookmark.title = `${action} · ${shelfLabel}`;
+        bookmark.setAttribute("aria-label", `${bookmark.title}: ${item.title}`);
+        bookmark.setAttribute("aria-pressed", saved);
+
+        if (isHistory) {
+          const forget = row.querySelector("[data-forget]");
+          forget.dataset.forget = index;
+          forget.title = "Remove from history";
+          forget.setAttribute("aria-label", `${forget.title}: ${item.title}`);
+        }
+
+        list.append(row);
+      }
+
+      work.replaceChildren(content);
+
+      if (!focus) return;
+
+      const target =
+        work.querySelector(focus) || work.querySelector(".dp-browse");
+      target.focus({ preventScroll: true });
+    }
+
+    async function update(button, action, focus) {
+      const buttons = work.querySelectorAll("button");
+      for (const control of buttons) control.disabled = true;
+
+      const result = await action();
+
+      if (signal.aborted) return;
+      if (result !== undefined) return paint(focus);
+
+      for (const control of buttons) control.disabled = false;
+      button.focus({ preventScroll: true });
+    }
+
+    work.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target.closest("button");
+
+        if (!button || button.closest("dialog")) return;
+
+        const entries = isHistory ? ctx.history : ctx.saved;
+        const { place, save, forget } = button.dataset;
+
+        if (place !== undefined) {
+          const entry = entries[place];
+          chooseMap(reference(entry.kind || "guide", entry));
+        } else if (save !== undefined) {
+          const item = isHistory
+            ? reference("guide", entries[save])
+            : entries[save];
+          update(button, () => ctx.toggleSave(item), `[data-save="${save}"]`);
+        } else if (forget !== undefined) {
+          update(
+            button,
+            () => ctx.forgetHistory(entries[forget]),
+            `[data-forget="${forget}"]`,
+          );
+        } else if (button.hasAttribute("data-record")) {
+          update(
+            button,
+            () => ctx.setRememberHistory(!ctx.rememberHistory),
+            "[data-record]",
+          );
+        } else if (button.hasAttribute("data-clear")) {
+          const confirm = work.querySelector("[data-confirm-clear]");
+          confirm.returnValue = "";
+          confirm.onclose = () => {
+            if (!signal.aborted && confirm.returnValue === "clear")
+              update(button, () => ctx.forgetHistory(), "[data-record]");
+          };
+          confirm.showModal();
+        }
+      },
+      { signal },
+    );
+
+    paint();
+  }
+
+  provide("DeskShelf", { mountShelf });
+</script>
+
+<style>
+  .dp-shelf ul {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+  }
+  .dp-browse {
+    margin-top: 8px;
+  }
+  .dp-title {
+    font-size: var(--item-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+  }
+  .dp-title {
+    display: inline-block;
+    margin-block: 5px;
+  }
+  .dp-bookmark[aria-pressed="true"] :global(svg) {
+    fill: var(--accent);
+    color: var(--accent);
+  }
+  @container workspace (max-width: 460px) {
+    .dp-shelf .dp-record {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+  }
+</style>

@@ -1,0 +1,257 @@
+---
+import Button from "../primitives/Button.astro";
+import Notice from "../primitives/Notice.astro";
+import { User } from "@lucide/astro";
+import DraftEntries from "./DraftEntries.astro";
+import DraftShelf from "./DraftShelf.astro";
+
+interface Props {
+  wiring?: boolean;
+}
+const { wiring } = Astro.props;
+---
+
+{!wiring && (
+  <>
+    <DraftShelf labelId="account-heading" data-account-drafts>
+      <Fragment slot="heading">
+        <User size={20} aria-hidden="true" />
+        <span>My account</span>
+      </Fragment>
+      <Notice tone="error" />
+      <p role="status">Checking your account…</p>
+      <Button hidden>Sign in</Button>
+      <nav
+        class="bpw-picker bpw-index"
+        aria-labelledby="account-heading"
+        hidden
+      >
+        <DraftEntries />
+      </nav>
+      <Button class="plain" data-manage hidden>
+        Select drafts
+      </Button>
+      <form data-delete-drafts hidden>
+        <fieldset>
+          <legend>Select up to 100 account drafts to delete</legend>
+          <div data-choices></div>
+          <Button type="submit" disabled>
+            Delete selected
+          </Button>
+          <Button class="plain" data-cancel>
+            Cancel
+          </Button>
+        </fieldset>
+      </form>
+    </DraftShelf>
+  </>
+)}
+
+<style>
+  :global(.notice:not([hidden])) + p {
+    margin-top: 12px;
+  }
+  [role="status"] {
+    color: var(--muted);
+    font-size: var(--item-size);
+  }
+  button {
+    margin-top: 12px;
+  }
+  fieldset {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  [data-choices] :global(label) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding-block: 10px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  [data-choices] :global(input) {
+    accent-color: var(--accent);
+  }
+</style>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { accountRequest, getAccount, watchAccount } from "../data/account.js";
+  import { openSignIn } from "../features/account-dialog.js";
+
+  function mountAccountDrafts(
+    { root, signal },
+    { draftName, fillDraftLinks, showSubmissions },
+  ) {
+    const section = root.querySelector("[data-account-drafts]");
+    const submissions = root.querySelector("[data-submissions]");
+    const heading = section.querySelector("h2 span");
+    const list = section.querySelector("nav");
+    const notice = section.querySelector(".notice");
+    const status = section.querySelector("p[role=status]");
+    const action = section.querySelector("button");
+    const manage = section.querySelector("[data-manage]");
+    const form = section.querySelector("[data-delete-drafts]");
+    const choices = form.querySelector("[data-choices]");
+    const fieldset = form.querySelector("fieldset");
+    const submit = form.querySelector("[type=submit]");
+    let pending;
+
+    function retry(error, run) {
+      status.hidden = true;
+      setNotice(notice, error.message, "error");
+      action.textContent = "Try again";
+      action.onclick = run;
+      action.hidden = false;
+    }
+
+    async function show(user, error, receipt) {
+      pending?.abort();
+      submissions.hidden = true;
+      submissions.querySelector("[data-submission-list]").replaceChildren();
+      list.hidden = true;
+      manage.hidden = true;
+      manage.onclick = null;
+      form.hidden = true;
+      form.onsubmit = null;
+      choices.replaceChildren();
+
+      for (const link of list.querySelectorAll("a")) link.remove();
+
+      heading.textContent = user ? `@${user.username}` : "My account";
+      setNotice(notice, receipt || "", receipt ? "success" : "error");
+      action.hidden = true;
+      action.onclick = null;
+      status.hidden = false;
+
+      if (error) {
+        retry(error, async () => {
+          action.disabled = true;
+
+          try {
+            await getAccount();
+          } catch (error) {
+            setNotice(notice, error.message, "error");
+          } finally {
+            action.disabled = false;
+          }
+        });
+        return;
+      }
+      if (!user) {
+        status.textContent = "Sign in to open drafts saved to your account.";
+        action.textContent = "Sign in";
+        action.onclick = () => openSignIn();
+        action.hidden = false;
+        return;
+      }
+
+      status.textContent = "Loading drafts…";
+      pending = new AbortController();
+      const request = AbortSignal.any([signal, pending.signal]);
+      showSubmissions(submissions, { userId: user.id, signal: request });
+
+      try {
+        const drafts = await accountRequest("/drafts", {
+          userId: user.id,
+          signal: request,
+        });
+
+        if (request.aborted) return;
+        if (!drafts.length) {
+          status.textContent = "No drafts saved to this account yet.";
+
+          if (receipt) root.querySelector("[data-new-draft]").focus();
+
+          return;
+        }
+
+        fillDraftLinks(list, drafts, undefined, true);
+        status.hidden = true;
+        list.hidden = false;
+        manage.hidden = false;
+        manage.onclick = () => selectDrafts(user, drafts, request);
+
+        if (receipt) manage.focus();
+      } catch (error) {
+        if (!request.aborted) retry(error, () => show(user));
+      }
+    }
+
+    function selectDrafts(user, drafts, request) {
+      setNotice(notice, "", "error");
+      list.hidden = true;
+      manage.hidden = true;
+      fieldset.disabled = false;
+      form.hidden = false;
+      const selected = new Set();
+      const dates = list.querySelectorAll("a small");
+
+      for (const [i, draft] of drafts.entries()) {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.onchange = () => {
+          if (box.checked) selected.add(draft);
+          else selected.delete(draft);
+
+          submit.disabled = !selected.size || selected.size > 100;
+          submit.textContent = `Delete selected (${selected.size})`;
+        };
+
+        label.append(box, `${draftName(draft)} · ${dates[i].textContent}`);
+        choices.append(label);
+      }
+
+      submit.disabled = true;
+      submit.textContent = "Delete selected";
+      choices.querySelector("input").focus();
+      form.querySelector("[data-cancel]").onclick = () => {
+        form.hidden = true;
+        form.onsubmit = null;
+        choices.replaceChildren();
+        manage.hidden = false;
+        list.hidden = false;
+        manage.focus();
+      };
+
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+
+        if (!selected.size || fieldset.disabled) return;
+
+        const what =
+          selected.size === 1 ? "1 draft" : `${selected.size} drafts`;
+        const confirm = `Permanently delete ${what} from @${user.username}? Device copies and published editions will stay.`;
+
+        if (!window.confirm(confirm)) return;
+
+        fieldset.disabled = true;
+
+        try {
+          await accountRequest("/drafts", {
+            method: "DELETE",
+            userId: user.id,
+            signal: request,
+            body: Array.from(selected, ({ id, version }) => ({ id, version })),
+          });
+
+          if (!request.aborted)
+            await show(user, null, `Deleted ${what} from @${user.username}.`);
+        } catch (error) {
+          if (request.aborted) return;
+
+          form.hidden = true;
+          retry(error, () => show(user));
+        }
+      };
+    }
+
+    watchAccount(show, signal);
+  }
+
+  provide("AccountDrafts", { mountAccountDrafts });
+</script>

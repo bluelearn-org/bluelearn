@@ -1,24 +1,25 @@
 ---
+import Button from "../primitives/Button.astro";
+import PageHeading from "./PageHeading.astro";
 import {
   Bookmark,
   BookOpen,
   ChevronDown,
   Clock,
   Grid2x2,
-  RotateCcwClock,
   List,
   Map as MapIcon,
+  RotateCcwClock,
   Users,
-  X,
 } from "@lucide/astro";
-import Notice from "../primitives/Notice.astro";
-import PageHeading from "./PageHeading.astro";
 ---
 
 <template id="mp-study-head-template">
   <header class="mp-head">
     <div class="mp-byline">
-      <PageHeading page="paths"><h1></h1></PageHeading>
+      <PageHeading page="paths">
+        <h1></h1>
+      </PageHeading>
       <div class="mp-actions"></div>
     </div>
     <p class="mp-summary"></p>
@@ -28,7 +29,9 @@ import PageHeading from "./PageHeading.astro";
 <template id="mp-path-head-template">
   <header class="mp-head">
     <div class="mp-byline">
-      <PageHeading page="paths"><h1></h1></PageHeading>
+      <PageHeading page="paths">
+        <h1></h1>
+      </PageHeading>
     </div>
     <div class="mp-byline">
       <div class="mp-actions"></div>
@@ -45,20 +48,12 @@ import PageHeading from "./PageHeading.astro";
           <Clock size={18} stroke-width={1.7} aria-hidden="true" />
           <span data-duration></span>
         </span>
-        <a class="text-link bp-forward" data-world>Show on world map</a>
+        <a class="text-link bp-forward" data-world>
+          Show on world map
+        </a>
       </div>
       <p></p>
     </div>
-    <dialog aria-labelledby="mp-record-title">
-      <form method="dialog">
-        <h2 id="mp-record-title"></h2>
-        <button class="icon-btn" aria-label="Close">
-          <X size={18} stroke-width={1.7} aria-hidden="true" />
-        </button>
-      </form>
-      <Notice />
-      <div class="mp-records" aria-live="polite"></div>
-    </dialog>
   </header>
 </template>
 
@@ -77,32 +72,30 @@ import PageHeading from "./PageHeading.astro";
 </template>
 
 <template id="mp-heading-actions-template">
-  <button class="btn primary" data-act="switch">
+  <Button class="primary" data-act="switch">
     <List size={18} stroke-width={1.7} aria-hidden="true" />
     <MapIcon size={18} stroke-width={1.7} aria-hidden="true" />
     <span></span>
-  </button>
-  <button
-    class="btn"
+  </Button>
+  <Button
     data-act="contributors"
     aria-haspopup="dialog"
     title="Contributors"
     aria-label="Contributors"
   >
     <Users size={18} stroke-width={1.7} aria-hidden="true" />
-  </button>
-  <button
-    class="btn"
+  </Button>
+  <Button
     data-act="revisions"
     aria-haspopup="dialog"
     title="Revision history"
     aria-label="Revision history"
   >
     <RotateCcwClock size={18} stroke-width={1} aria-hidden="true" />
-  </button>
-  <button class="btn mp-save" data-act="save">
+  </Button>
+  <Button class="mp-save" data-act="save">
     <Bookmark size={18} stroke-width={1.7} aria-hidden="true" />
-  </button>
+  </Button>
 </template>
 
 <template id="mp-author-template">
@@ -112,14 +105,285 @@ import PageHeading from "./PageHeading.astro";
   </a>
 </template>
 
-<template id="mp-revision-template">
-  <section>
-    <h3></h3>
-    <div class="mp-meta">
-      <time></time>
-      <a class="text-link"></a>
-      <span></span>
-    </div>
-    <p></p>
-  </section>
-</template>
+<script type="module">
+  import { navigate } from "astro:transitions/client";
+  import { href } from "../../shared.js";
+  import { studies } from "../../studies.js";
+  import { provide } from "../../main.js";
+  import { guideCount } from "../features/map-stage.js";
+
+  const live = import.meta.env.BLUEPRINT_LIVE;
+
+  function authorLink(clone, username, id) {
+    const link = clone("author").firstElementChild;
+    const [image, label] = link.children;
+
+    if (id) image.src = `/api/avatar/${encodeURIComponent(id)}`;
+    else image.remove();
+
+    link.href = href("teacher", username);
+    label.textContent = `@${username ?? ""}`;
+
+    return link;
+  }
+
+  function createHeading(kit, { objective, items, study, signal }) {
+    const { clone, fillDate, optionalText } = kit;
+    const heading = clone(study ? "study-head" : "path-head").firstElementChild;
+    const actions = heading.querySelector(".mp-actions");
+    heading.querySelector("h1").textContent = objective.title;
+
+    if (!live) {
+      const picker = clone("study-picker").firstElementChild;
+      const select = picker.querySelector("select");
+      const shapeTest = select.lastElementChild;
+
+      for (const { slug, title } of studies)
+        select.add(new Option(title, slug), shapeTest);
+
+      select.value = study?.slug ?? "";
+      select.addEventListener(
+        "change",
+        () => navigate(href("map", select.value)),
+        { signal },
+      );
+      (study ? actions : heading.querySelector(".mp-byline")).append(picker);
+    }
+
+    actions.append(clone("heading-actions"));
+
+    if (!items.length) actions.querySelector('[data-act="switch"]').remove();
+
+    if (study) {
+      for (const button of actions.querySelectorAll("[aria-haspopup]"))
+        button.remove();
+
+      heading.querySelector(".mp-summary").textContent = study.summary;
+
+      return heading;
+    }
+
+    if (objective.curator)
+      actions.before(
+        authorLink(clone, objective.curator, objective.curator_id),
+      );
+
+    let requests = 0;
+    for (const item of items) if (item.request_id) requests++;
+
+    fillDate(heading.querySelector("time"), objective.created_at);
+    heading.querySelector("[data-guides]").textContent = guideCount(
+      items.length - requests,
+    );
+    optionalText(
+      heading.querySelector("[data-requests]"),
+      requests && `${requests} request${requests === 1 ? "" : "s"}`,
+    );
+    const duration = heading.querySelector("[data-duration]");
+
+    if (objective.duration_minutes)
+      duration.textContent = `${objective.duration_minutes} min`;
+    else duration.parentElement.remove();
+
+    optionalText(heading.querySelector(".mp-summary p"), objective.summary);
+    heading.querySelector("[data-world]").hidden = !items.some(
+      (item) => item.slug,
+    );
+
+    return heading;
+  }
+
+  function updateHeading(heading, listMode, worldAddress) {
+    const toggle = heading.querySelector('[data-act="switch"]');
+    const [listIcon, mapIcon, label] = toggle.children;
+    toggle.title = listMode ? "View map" : "View list";
+    toggle.setAttribute("aria-label", toggle.title);
+    listIcon.toggleAttribute("hidden", listMode);
+    mapIcon.toggleAttribute("hidden", !listMode);
+    label.textContent = toggle.title;
+
+    if (worldAddress) heading.querySelector("[data-world]").href = worldAddress;
+  }
+
+  provide("MapHeader", { authorLink, createHeading, updateHeading });
+</script>
+
+<style>
+  .mp-head {
+    display: grid;
+    gap: 12px;
+    padding: var(--page-top) var(--pad) 12px;
+    font-size: var(--item-size);
+    overflow-wrap: anywhere;
+  }
+
+  .mp-byline,
+  .mp-actions,
+  .mp-author,
+  .mp-meta,
+  .mp-meta span {
+    display: flex;
+    align-items: center;
+  }
+
+  .mp-byline {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .mp-author {
+    gap: 10px;
+    min-width: 0;
+    color: var(--accent);
+    font-weight: var(--weight-medium);
+    width: fit-content;
+  }
+
+  .mp-author:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mp-author img {
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .mp-actions {
+    margin-left: auto;
+    gap: var(--space-2);
+  }
+
+  .mp-actions .btn:not(.primary) {
+    width: 42px;
+    padding: 0;
+  }
+
+  .mp-actions .btn:not(.primary, :hover, [aria-pressed="true"]) {
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .mp-summary {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .mp-meta {
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: var(--meta-size);
+    color: var(--muted);
+  }
+
+  .mp-meta span {
+    gap: 6px;
+  }
+
+  .mp-meta svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .mp-save[aria-pressed="true"] {
+    background: var(--tint);
+    color: var(--accent);
+  }
+
+  .mp-save[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+
+  .mp-studies {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding-inline: 6px;
+    border-radius: var(--control-radius);
+    color: var(--accent);
+    font-size: var(--meta-size);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  .mp-studies select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .mp-studies:hover {
+    background: var(--tint);
+  }
+
+  .mp-studies:focus-within {
+    outline: 2px solid var(--accent);
+  }
+
+  @container workspace (max-width: 810px) {
+    .mp-head {
+      padding-bottom: 6px;
+      gap: 10px;
+    }
+
+    .mp-author img {
+      width: 32px;
+      height: 32px;
+    }
+
+    .mp-author {
+      gap: 7px;
+    }
+
+    .mp-actions {
+      gap: var(--space-1);
+    }
+
+    .mp-summary {
+      gap: 6px;
+    }
+
+    .mp-meta {
+      gap: 4px 12px;
+    }
+
+    @media (max-height: 760px) {
+      :global(.mp-show) .mp-summary {
+        display: none;
+      }
+    }
+  }
+  @container workspace (max-width: 540px) {
+    .mp-actions .primary {
+      width: 42px;
+      padding: 0;
+    }
+
+    .mp-actions .primary span {
+      display: none;
+    }
+  }
+  @container workspace (max-width: 400px) {
+    .mp-byline {
+      gap: var(--space-1);
+    }
+
+    .mp-actions {
+      gap: 2px;
+    }
+
+    .mp-actions .btn:not(.primary),
+    .mp-actions .primary {
+      width: 40px;
+    }
+
+    .mp-meta {
+      gap: 4px 8px;
+    }
+  }
+</style>

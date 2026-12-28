@@ -69,7 +69,7 @@ summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 42px;
   vertical-align: middle;
   line-height: 1.3;
@@ -81,8 +81,8 @@ summary {
 .btn {
   padding: 8px 15px;
   border: 1px solid var(--rule);
-  font-size: 14px;
-  font-weight: 520;
+  font-size: var(--meta-size);
+  font-weight: var(--weight-medium);
 }
 .btn.plain {
   border-color: transparent;
@@ -106,12 +106,26 @@ summary {
   background: var(--accent);
   color: var(--paper);
 }
-/* The nonbreaking space keeps the arrow with the last word, even in flex rows. */
-.bp-forward::after {
-  content: "\00a0\2192" / "";
-  font: 540 clamp(12px, 0.8em, 15px) var(--sans);
-  vertical-align: 0.2em;
-  white-space: nowrap;
+.segments {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.segments > :is(a, button)[aria-current]:not([aria-current="false"]),
+.segments > button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+}
+.field,
+.select {
+  min-width: 0;
+  min-height: 42px;
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--control-radius);
+  background: var(--paper);
 }
 .text-link {
   color: var(--accent);
@@ -132,8 +146,8 @@ summary {
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow-overlay);
 }
 .search-options {
   display: grid;
@@ -164,7 +178,7 @@ summary {
 .search-all {
   align-items: center;
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .search-kind {
   flex: 0 0 7ch;
@@ -194,7 +208,7 @@ summary {
   flex: none;
   color: var(--accent);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .search-open {
   display: flex;
@@ -212,7 +226,7 @@ summary {
 }
 .search-options mark {
   color: var(--accent);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
   background: none;
 }
 .search-hit[aria-disabled="true"] {
@@ -224,7 +238,8 @@ summary {
 }
 .search-options [data-active] {
   background: color-mix(in srgb, var(--strong) 14%, var(--paper));
-  box-shadow: inset 3px 0 var(--accent);
+  color: var(--ink);
+  font-weight: var(--weight-strong);
 }
 @media (hover: hover) {
   .search-hit:not([aria-disabled="true"], [data-active]):hover,
@@ -242,7 +257,7 @@ summary {
     flex-basis: 100%;
   }
 }
-/* Forced colours remove the tint and the inset bar of the active row. */
+/* Forced colours remove the tint of the active row. */
 @media (forced-colors: active) {
   .search-options [data-active] {
     outline: 2px solid Highlight;
@@ -267,4 +282,72 @@ summary {
   :is(.btn, .icon-btn):not(:disabled):active {
     scale: 0.98;
   }
+}
+
+.select-wrap {
+  position: relative;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+}
+.select-wrap select {
+  appearance: none;
+  padding-inline: 12px 32px;
+  max-width: 100%;
+  font-size: var(--meta-size);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.select-wrap select:hover {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.select-wrap select option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.select-wrap svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  width: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.select-wrap:has(> select[hidden]) {
+  display: none;
+}
+.popover {
+  position: relative;
+}
+.popover > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  list-style: none;
+  padding: var(--space-2) 12px;
+  border-radius: var(--control-radius);
+  font-weight: var(--weight-medium);
+}
+.popover > summary::-webkit-details-marker {
+  display: none;
+}
+.popover > summary + * {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: 1;
+  max-height: calc(100dvh - var(--bar) - var(--space-3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: max-content;
+  max-width: calc(100vw - var(--space-4));
+  padding: var(--space-2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow-overlay);
 }

@@ -1,0 +1,195 @@
+---
+import IconButton from "../primitives/IconButton.astro";
+import Notice from "../primitives/Notice.astro";
+import { X } from "@lucide/astro";
+---
+
+<template id="mp-records-template">
+  <dialog aria-labelledby="mp-record-title">
+    <form method="dialog">
+      <h2 id="mp-record-title"></h2>
+      <IconButton aria-label="Close">
+        <X size={18} stroke-width={1.7} aria-hidden="true" />
+      </IconButton>
+    </form>
+    <Notice />
+    <div class="mp-records" aria-live="polite"></div>
+  </dialog>
+</template>
+
+<template id="mp-revision-template">
+  <section>
+    <h3></h3>
+    <div class="mp-meta">
+      <time></time>
+      <a class="text-link"></a>
+      <span></span>
+    </div>
+    <p></p>
+  </section>
+</template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+
+  function bindRecords(ctx, heading, objective, kit, authorLink) {
+    const { clone, fillDate, fillTeacher, optionalText } = kit;
+    const dialog = clone("records").firstElementChild;
+    const records = dialog.querySelector(".mp-records");
+    const status = dialog.querySelector(".notice");
+    let latest = 0;
+
+    async function open(kind) {
+      const ticket = ++latest;
+      const people = kind === "contributors";
+      const path = `/objectives/${encodeURIComponent(objective.slug)}/${kind}`;
+      dialog.querySelector("h2").textContent = people
+        ? "Contributors"
+        : "Revision history";
+      records.replaceChildren();
+      setNotice(status, "Loading…", "info");
+      dialog.showModal();
+
+      try {
+        const result = await ctx.get(path);
+
+        if (ctx.signal.aborted || ticket !== latest || !dialog.open) return;
+
+        const fragment = document.createDocumentFragment();
+
+        if (people) {
+          for (const user of result.contributors)
+            fragment.append(authorLink(clone, user.username, user.id));
+
+          setNotice(
+            status,
+            fragment.firstElementChild ? "" : "No contributors listed.",
+          );
+          records.replaceChildren(fragment);
+
+          return;
+        }
+
+        const revisions =
+          result.revisions.length < result.total
+            ? result.revisions.slice()
+            : result.revisions;
+        for (let page = 2; revisions.length < result.total; page++) {
+          const next = await ctx.get(`${path}?page=${page}`);
+
+          if (ctx.signal.aborted || ticket !== latest || !dialog.open) return;
+          if (!next.revisions.length) break;
+
+          revisions.push(...next.revisions);
+        }
+
+        for (const r of revisions) {
+          const section = clone("revision").firstElementChild;
+          section.querySelector("h3").textContent = r.title;
+          fillDate(
+            section.querySelector("time"),
+            r.published_at || r.created_at,
+          );
+          fillTeacher(section.querySelector("a"), r.author);
+          section.querySelector(".mp-meta span").textContent =
+            r.id === objective.current_revision_id ? "Current" : r.status;
+          optionalText(section.querySelector("p"), r.change_summary);
+          fragment.append(section);
+        }
+
+        setNotice(
+          status,
+          fragment.firstElementChild ? "" : "No revisions listed.",
+        );
+        records.replaceChildren(fragment);
+      } catch (error) {
+        if (ctx.signal.aborted || ticket !== latest) return;
+
+        setNotice(status, error.message, "error");
+      }
+    }
+
+    heading.append(dialog);
+
+    for (const kind of ["contributors", "revisions"]) {
+      heading
+        .querySelector(`[data-act="${kind}"]`)
+        .addEventListener("click", () => open(kind), { signal: ctx.signal });
+    }
+  }
+
+  provide("MapRecords", { bindRecords });
+</script>
+
+<style>
+  .mp-meta,
+  .mp-meta span,
+  :global(.mp-head) form {
+    display: flex;
+    align-items: center;
+  }
+
+  :global(.mp-head) form {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .mp-meta {
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: var(--meta-size);
+    color: var(--muted);
+  }
+
+  .mp-meta span {
+    gap: 6px;
+  }
+
+  :global(.mp-head) dialog {
+    width: min(460px, 92vw);
+    max-height: 75dvh;
+    padding: 0 20px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--control-radius);
+  }
+
+  :global(.mp-head) dialog::backdrop {
+    background: var(--veil);
+  }
+
+  :global(.mp-head) form {
+    padding-block: 10px;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+  }
+
+  .mp-records,
+  .mp-records section {
+    display: grid;
+    gap: 12px;
+  }
+
+  .mp-records {
+    padding-block: 12px 20px;
+  }
+
+  .mp-records section + section {
+    margin-top: 12px;
+  }
+
+  @container workspace (max-width: 810px) {
+    .mp-meta {
+      gap: 4px 12px;
+    }
+  }
+  @container workspace (max-width: 400px) {
+    .mp-meta {
+      gap: 4px 8px;
+    }
+  }
+</style>

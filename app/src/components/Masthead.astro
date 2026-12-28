@@ -1,17 +1,8 @@
 ---
-import {
-  LogIn,
-  LogOut,
-  Moon,
-  PenLine,
-  Search,
-  Sun,
-  User,
-  UserCheck,
-} from "@lucide/astro";
+import PersonalMenu from "./PersonalMenu.astro";
+import { Moon, PenLine, Search, Sun } from "@lucide/astro";
 import ActionLink from "../primitives/ActionLink.astro";
 import IconButton from "../primitives/IconButton.astro";
-import Notice from "../primitives/Notice.astro";
 import SignIn from "./SignIn.astro";
 ---
 
@@ -36,25 +27,7 @@ import SignIn from "./SignIn.astro";
         aria-hidden="true"
       />
     </IconButton>
-    <nav class="island" aria-label="Personal">
-      <details name="navigation">
-        <summary class="personal" aria-label="Personal" title="Personal">
-          <User size={19} aria-hidden="true" />
-          <UserCheck size={19} aria-hidden="true" />
-        </summary>
-        <div class="dock-links">
-          <p data-account-status role="status">Checking account…</p>
-          <button type="button" data-account-action hidden>
-            <LogIn size={18} aria-hidden="true" />
-            <LogOut size={18} aria-hidden="true" />
-            <span></span>
-          </button>
-          <Notice tone="error" data-sign-out-error />
-          <hr />
-          <div data-personal-links></div>
-        </div>
-      </details>
-    </nav>
+    <PersonalMenu />
     <ActionLink class="primary compose" href="/write/" aria-label="Write">
       <PenLine size={18} stroke-width={1.7} aria-hidden="true" />
       <span>Write</span>
@@ -62,3 +35,398 @@ import SignIn from "./SignIn.astro";
   </div>
 </header>
 <SignIn />
+
+<script type="module">
+  import { esc, href, icon } from "../../shared.js";
+  import { mountAccountDialog } from "../features/account-dialog.js";
+
+  const mapLabel = "Map";
+
+  import { mountNavigation } from "../../main.js";
+
+  mountNavigation(
+    ({ quick, labels, writeLocal }, { PersonalMenu }) => {
+      const $ = (selector) => document.querySelector(selector);
+      const theme = $("#theme");
+      const narrow = window.matchMedia("(max-width: 460px)");
+      const expandedMenu = matchMedia("(min-width: 1024px)");
+      const openGroup = () => $(".island details[open]");
+
+      let current;
+      const mapLink = href("map", "world");
+      let openRequests = 0;
+      const nav = (pageId, name, note = "") => {
+        const link = pageId === "world" ? mapLink : href(pageId);
+        const title = pageId === "world" ? mapLabel : labels[pageId];
+
+        return `<a href="${esc(link)}" ${current === link ? 'aria-current="page"' : ""}>${icon(name)}<span>${title}</span>${note}</a>`;
+      };
+
+      function renderMenus() {
+        const links =
+          nav("world", "map") +
+          nav("maps", "grid-2x2") +
+          nav("explore", "compass") +
+          nav(
+            "requests",
+            "messages-square",
+            openRequests ? `<small>${openRequests}</small>` : "",
+          );
+
+        const main = $('.island[aria-label="Main"]');
+        main.innerHTML = expandedMenu.matches
+          ? `<div class="dock-links">${links}</div>`
+          : `<details class="popover" name="navigation">
+          <summary>${icon("compass")}Menu${icon("chevron-down")}</summary>
+          <div class="dock-links">${links}</div>
+        </details>`;
+        positionTheme();
+      }
+
+      function renderNavigation({
+        page,
+        params,
+        subjects,
+        requests,
+        requestsUnavailable,
+        id,
+      }) {
+        const world = page === "map" && (!id || id === "world");
+        const group =
+          { guide: "explore", map: "explore", teacher: "teachers" }[page] ||
+          page;
+        const selected = params.get("subject");
+        const link = world ? mapLink : href(group);
+
+        if (link !== current) {
+          current = link;
+          for (const anchor of document.querySelectorAll(".island a")) {
+            if (anchor.getAttribute("href") === link)
+              anchor.setAttribute("aria-current", "page");
+            else anchor.removeAttribute("aria-current");
+          }
+        }
+
+        if (requests && !requestsUnavailable) {
+          openRequests = requests.filter(
+            (item) => item.status === "open",
+          ).length;
+          const anchor = $(`.island a[href="${href("requests")}"]`);
+          const count =
+            anchor.querySelector("small") || document.createElement("small");
+
+          if (openRequests) {
+            count.textContent = openRequests;
+            anchor.append(count);
+          } else count.remove();
+        }
+
+        const name =
+          subjects?.find((s) => s.slug === selected)?.name ||
+          (page === "teacher" ? id : "");
+        const label = world ? mapLabel : labels[group];
+        document.title = `${name || label} · Bluelearn`;
+      }
+
+      function positionTheme() {
+        const personal = $(".personal + .dock-links");
+
+        if (narrow.matches && personal) personal.append(theme);
+        else quick.after(theme);
+      }
+
+      function themeIndicator() {
+        const night = document.documentElement.dataset.theme === "night";
+        theme.title = night ? "Use light paper" : "Use dark paper";
+        theme.setAttribute("aria-label", theme.title);
+      }
+
+      function setTheme(value) {
+        document.documentElement.dataset.theme = value;
+        writeLocal("theme", value);
+        themeIndicator();
+        document.dispatchEvent(new Event("themechange"));
+      }
+
+      function dismiss(event) {
+        const group = openGroup();
+
+        if (
+          group &&
+          (!group.contains(event.target) ||
+            (event.type === "click" && event.target.closest("a")))
+        )
+          group.open = false;
+      }
+
+      renderMenus();
+      mountAccountDialog($("#sign-in"));
+      PersonalMenu(nav);
+      expandedMenu.addEventListener("change", renderMenus);
+      narrow.addEventListener("change", positionTheme);
+      document.addEventListener("click", dismiss);
+      document.addEventListener("focusin", dismiss);
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const group = openGroup();
+
+        if (!group) return;
+
+        group.open = false;
+        group.querySelector("summary").focus();
+      });
+      $(".skip").onclick = (event) => {
+        event.preventDefault();
+        $("#content").focus();
+      };
+      themeIndicator();
+      theme.onclick = () =>
+        setTheme(
+          document.documentElement.dataset.theme === "night" ? "day" : "night",
+        );
+
+      return { renderNavigation, setTheme };
+    },
+    ["PersonalMenu"],
+  );
+</script>
+
+<style is:global>
+  @layer system {
+    .mast,
+    .tools,
+    .dock-links a,
+    [data-account-action] {
+      display: flex;
+      align-items: center;
+    }
+    .mast {
+      position: sticky;
+      z-index: 60;
+      top: 0;
+      max-width: var(--page-width);
+      height: var(--mast-height);
+      margin: 0 auto;
+      padding: 0 var(--pad);
+      font-size: 13px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+    }
+    .brand-icon::before {
+      content: "";
+      width: 27px;
+      height: 27px;
+      background: var(--accent);
+      mask: url("/assets/logo/og/logo-og-pb.svg") left center / auto 100%
+        no-repeat;
+    }
+    .brand-icon:hover::before {
+      background: var(--ink);
+    }
+    .tools {
+      margin-left: auto;
+    }
+    .tools .compose {
+      font-size: inherit;
+      min-height: 37px;
+      margin-left: 4px;
+      padding-inline: var(--space-3);
+      border-radius: var(--control-radius);
+    }
+    :root[data-theme="night"] #theme .dark-paper,
+    :root:not([data-theme="night"]) #theme .light-paper {
+      display: none;
+    }
+    .dock-links hr {
+      margin: 6px 12px;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+    .dock-links a,
+    .dock-links #theme,
+    [data-account-action] {
+      gap: 12px;
+      min-height: 44px;
+      padding: 6px 12px;
+      font-weight: var(--weight-regular);
+      border-radius: var(--control-radius);
+    }
+    .dock-links #theme,
+    [data-account-action] {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .dock-links #theme::after {
+      content: attr(aria-label);
+    }
+    .dock-links svg {
+      color: var(--muted);
+    }
+    .dock-links a[aria-current] {
+      color: var(--accent);
+      font-weight: var(--weight-medium);
+      background: var(--tint);
+    }
+    .dock-links a[aria-current] svg {
+      color: inherit;
+    }
+    .dock-links a:hover,
+    [data-account-action][aria-disabled="false"]:hover {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 9%, transparent);
+    }
+    .dock-links small {
+      margin-left: auto;
+      color: var(--muted);
+      font: var(--weight-regular) 11px var(--mono);
+    }
+    .dock-links a:has(.beta) {
+      position: relative;
+    }
+    .dock-links .beta {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 0 4px;
+      border: 1px solid transparent;
+      border-radius: var(--small-radius);
+      background: var(--mark);
+      color: var(--paper);
+      font: var(--weight-strong) 10px/1.15 var(--mono);
+    }
+    .island,
+    .island summary {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .island {
+      margin-inline: var(--space-2);
+    }
+    .island::before,
+    .island > .dock-links:first-child::after {
+      content: "";
+      height: 18px;
+      border-inline-start: 1px solid var(--rule);
+      margin-inline: var(--space-1);
+    }
+    .island summary:not(.personal) svg:last-child {
+      width: 14px;
+    }
+    .island summary:not(.personal) svg:first-child,
+    .island > .dock-links svg {
+      width: 16px;
+      height: 16px;
+    }
+    .island .personal {
+      position: relative;
+      justify-content: center;
+      width: 42px;
+      min-height: 42px;
+      padding: 0;
+    }
+    .island .personal svg {
+      width: 19px;
+      height: 19px;
+    }
+    .island summary:hover,
+    .island details[open] summary,
+    .island details:has([aria-current]) summary {
+      color: var(--accent);
+      background: var(--tint);
+    }
+    .island > .dock-links {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .island > .dock-links a {
+      gap: 7px;
+      min-height: 37px;
+      padding-inline: 10px;
+    }
+    .island > .dock-links .beta {
+      right: -4px;
+      bottom: -5px;
+    }
+    details > .dock-links {
+      left: 50%;
+      transform: translateX(-50%);
+      width: 216px;
+    }
+    @media (max-width: 640px) {
+      .mast {
+        padding-inline: var(--space-1);
+      }
+      .brand-icon::before {
+        width: 23px;
+        height: 23px;
+      }
+      .island {
+        margin-inline: 2px;
+        gap: 0;
+      }
+      .island::before {
+        margin-inline: 2px;
+      }
+      .island .popover {
+        position: static;
+      }
+      .island summary {
+        min-height: 44px;
+        padding-inline: 7px;
+        gap: 2px;
+      }
+      details > .dock-links {
+        top: calc(100% + 6px);
+        width: min(100%, 310px);
+      }
+      .tools .compose {
+        padding: 0;
+        width: 42px;
+        height: 42px;
+        margin: 0;
+      }
+      .compose span {
+        display: none;
+      }
+    }
+    @media (max-width: 540px) {
+      .island summary:not(.personal) svg:last-child {
+        display: none;
+      }
+    }
+    @media (max-width: 420px) {
+      .island summary:not(.personal) svg:first-child {
+        display: none;
+      }
+    }
+    @media (max-width: 380px) {
+      .mast {
+        padding: 0 2px;
+      }
+      .island {
+        gap: var(--space-1);
+        margin: 0;
+      }
+      .island::before {
+        content: none;
+      }
+      .island summary {
+        padding-inline: 2px;
+      }
+      .brand-icon,
+      .island .personal,
+      .tools .compose,
+      .tools .icon-btn {
+        width: clamp(36px, 11.25vw, 42px);
+      }
+    }
+  }
+</style>

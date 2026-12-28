@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { KeyRound, X } from "@lucide/astro";
 import IconButton from "../primitives/IconButton.astro";
 import Notice from "../primitives/Notice.astro";
@@ -11,7 +12,7 @@ import Notice from "../primitives/Notice.astro";
   transition:persist="sign-in"
 >
   <form method="dialog" data-astro-reload>
-    <header class="grid-paper">
+    <header>
       <KeyRound size={25} aria-hidden="true" />
       <h2 id="sign-in-title">Sign in to Bluelearn</h2>
       <IconButton aria-label="Close sign in" data-close>
@@ -19,9 +20,7 @@ import Notice from "../primitives/Notice.astro";
       </IconButton>
     </header>
     <fieldset class="credentials">
-      <p id="sign-in-description">
-        Signing in won’t upload your browser data.
-      </p>
+      <p id="sign-in-description">Signing in won’t upload your browser data.</p>
       <label data-screens="verify" hidden>
         Username
         <input
@@ -97,7 +96,8 @@ import Notice from "../primitives/Notice.astro";
             rel="noreferrer"
           >
             Terms of Service
-          </a>{" and "}
+          </a>
+          {" and "}
           <a
             class="text-link"
             href="https://bluelearn.org/privacy"
@@ -111,18 +111,17 @@ import Notice from "../primitives/Notice.astro";
       </label>
       <Notice tone="error" />
       <footer>
-        <button
-          type="button"
-          class="btn plain"
+        <Button
+          class="plain"
           data-switch="signin"
           data-screens="signup recover verify reset"
           hidden
         >
           Back to sign in
-        </button>
-        <button type="submit" class="btn primary" aria-live="polite">
+        </Button>
+        <Button type="submit" class="primary" aria-live="polite">
           Sign in
-        </button>
+        </Button>
       </footer>
       <div class="alternatives" data-screens="signin recover verify reset">
         <button
@@ -179,10 +178,10 @@ import Notice from "../primitives/Notice.astro";
     max-height: calc(100dvh - 24px - var(--dock));
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: var(--panel-radius);
     color: var(--ink);
     background: var(--paper);
-    box-shadow: 0 12px 38px -10px var(--veil);
+    box-shadow: var(--shadow-overlay);
     overscroll-behavior: contain;
     font-size: var(--item-size);
   }
@@ -193,7 +192,7 @@ import Notice from "../primitives/Notice.astro";
   footer {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
   }
   header {
     border-bottom: 1px solid var(--line);
@@ -205,7 +204,7 @@ import Notice from "../primitives/Notice.astro";
   }
   h2 {
     flex: 1;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .credentials,
   label {
@@ -225,12 +224,12 @@ import Notice from "../primitives/Notice.astro";
   }
   label {
     gap: 6px;
-    font-weight: 520;
+    font-weight: var(--weight-medium);
   }
   .policies {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
-    font-size: 14px;
+    font-size: var(--meta-size);
   }
   .policies input {
     width: 18px;
@@ -245,7 +244,7 @@ import Notice from "../primitives/Notice.astro";
     border: 1px solid var(--strong);
     border-radius: var(--control-radius);
     background: var(--sheet);
-    font: 420 1rem/1.5 var(--sans);
+    font: var(--weight-regular) 1rem/1.5 var(--sans);
   }
   footer {
     justify-content: flex-end;
@@ -256,7 +255,7 @@ import Notice from "../primitives/Notice.astro";
     flex-wrap: wrap;
     gap: 0 16px;
     border-top: 1px solid var(--line);
-    font-size: 14px;
+    font-size: var(--meta-size);
   }
   .alternatives button {
     min-height: 42px;

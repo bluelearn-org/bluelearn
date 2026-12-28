@@ -1,4 +1,5 @@
 ---
+import Button from "../primitives/Button.astro";
 import { BookOpen, ChevronDown, Clock, Users } from "@lucide/astro";
 import Notice from "../primitives/Notice.astro";
 ---
@@ -32,9 +33,9 @@ import Notice from "../primitives/Notice.astro";
       </summary>
       <div class="team-credits">
         <Notice>
-          <button slot="action" class="btn" type="button" hidden>
+          <Button slot="action" hidden>
             Try again
-          </button>
+          </Button>
         </Notice>
         <ul role="list"></ul>
       </div>
@@ -69,3 +70,382 @@ import Notice from "../primitives/Notice.astro";
     <span></span>
   </a>
 </template>
+
+<script type="module">
+  import { provide } from "../../main.js";
+  import { setNotice } from "../primitives/notice.js";
+  import { portrait } from "../../previews.js";
+  import { count, href } from "../../shared.js";
+
+  const alphabet = new Intl.Collator(undefined, { sensitivity: "base" });
+  const template = (name) =>
+    document.getElementById(`teams-${name}-template`).content.cloneNode(true);
+
+  function person(name) {
+    const link = template("person").firstElementChild;
+    link.href = href("teacher", name);
+    link.firstElementChild.textContent = `@${name}`;
+    link.insertAdjacentHTML("afterbegin", portrait(name));
+
+    return link;
+  }
+
+  function setCurator(element, name) {
+    element.textContent = name ? "Curated by " : "Curator not credited";
+    if (name) element.append(person(name));
+  }
+
+  function setFaces(element, names) {
+    if (names.length) {
+      element.innerHTML = names.slice(0, 3).map(portrait).join("");
+    } else {
+      element.replaceChildren(template("faces-empty"));
+    }
+  }
+
+  function card(path, kind, palette, authorsBySlug) {
+    const authors = new Set();
+    for (const guide of path.featured_sub_objective || []) {
+      const name = authorsBySlug.get(guide.slug);
+
+      if (name) authors.add(name);
+    }
+
+    const tile = template("card").firstElementChild;
+    tile.dataset.palette = palette;
+
+    const link = tile.querySelector(".team-path");
+    link.href = href("map", path.slug);
+    link.prepend(template(`${kind}-poster`));
+    tile.querySelector(".team-meta").prepend(template(`${kind}-badge`));
+    tile.querySelector("[data-guide-count]").textContent = count(
+      path.guides_total,
+      "guide",
+    );
+
+    if (path.duration_minutes) {
+      const duration = tile.querySelector("[data-duration]");
+      duration.hidden = false;
+      duration.lastElementChild.textContent = `${path.duration_minutes} min`;
+    }
+
+    tile.querySelector(".bp-forward").textContent = path.title;
+    setCurator(tile.querySelector(".team-curator"), path.curator);
+
+    if (path.summary) {
+      const blurb = tile.querySelector(".team-blurb");
+      blurb.hidden = false;
+      blurb.textContent = path.summary;
+    }
+
+    setFaces(tile.querySelector(".team-faces"), [...authors]);
+
+    return tile;
+  }
+
+  function workLink(node, path) {
+    const link = template("work").firstElementChild;
+    link.href = href("guide", node.slug, { path, node: node.id });
+    link.lastElementChild.textContent = node.title;
+
+    return link;
+  }
+
+  function credit(name, works, path) {
+    const row = template("credit").firstElementChild;
+    row.prepend(person(name), workLink(works[0], path));
+
+    if (works.length > 1) {
+      const more = row.querySelector("details");
+      more.hidden = false;
+      more.querySelector("summary span").textContent = count(
+        works.length - 1,
+        "more guide",
+      );
+      for (let i = 1; i < works.length; i++)
+        more.append(workLink(works[i], path));
+    }
+
+    return row;
+  }
+
+  function bindCredits(
+    tile,
+    path,
+    authorsBySlug,
+    { get, signal },
+    refreshMedia,
+  ) {
+    const details = tile.querySelector(".team-authors");
+    const status = details.querySelector(".notice");
+    const retry = details.querySelector("button");
+    let loaded = false;
+    let pending = false;
+
+    async function loadAuthors() {
+      if (!details.open || loaded || pending || signal.aborted) return;
+
+      retry.hidden = true;
+      setNotice(status, "Loading guide authors…", "info");
+      pending = true;
+      let data;
+      try {
+        data = await get(`/objectives/${encodeURIComponent(path.slug)}`);
+      } catch {
+        if (signal.aborted) return;
+
+        setNotice(status, "Couldn’t load guide authors.", "error");
+        retry.hidden = false;
+        return;
+      } finally {
+        pending = false;
+      }
+
+      if (signal.aborted) return;
+
+      const { objective, snapshot } = data;
+      const works = new Map();
+      for (const node of snapshot.nodes) {
+        const name = authorsBySlug.get(node.slug);
+
+        if (!name || node.request_id) continue;
+
+        if (!works.has(name)) works.set(name, []);
+        works.get(name).push(node);
+      }
+
+      if (objective.curator !== path.curator) {
+        setCurator(tile.querySelector(".team-curator"), objective.curator);
+      }
+
+      const names = [...works.keys()].sort(alphabet.compare);
+      setFaces(details.querySelector(".team-faces"), names);
+
+      if (names.length)
+        details.querySelector(".team-byline").textContent = count(
+          names.length,
+          "guide author",
+        );
+
+      const list = details.querySelector("ul");
+      for (const name of names)
+        list.append(credit(name, works.get(name), path.slug));
+
+      setNotice(
+        status,
+        names.length ? "" : "No guide authors are credited in this path.",
+      );
+      loaded = true;
+      refreshMedia();
+    }
+
+    details.ontoggle = loadAuthors;
+    retry.onclick = () => {
+      details.querySelector("summary").focus();
+      loadAuthors();
+    };
+  }
+
+  provide("TeamCard", { card, bindCredits });
+</script>
+
+<style>
+  .team-meta,
+  .team-meta span,
+  .team-curator,
+  .team-person,
+  .team-authors summary,
+  .team-faces,
+  .team-work {
+    display: flex;
+    align-items: center;
+  }
+  .team-credits ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .team-card {
+    --inset: clamp(16px, 1.5cqw, 24px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .team-path {
+    display: block;
+  }
+
+  .team-path:focus-visible,
+  .team-authors > summary:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .team-card[data-palette="1"] :global(:is(.team-poster, .team-badge)) {
+    filter: hue-rotate(-48deg);
+  }
+
+  .team-card[data-palette="2"] :global(:is(.team-poster, .team-badge)) {
+    filter: hue-rotate(90deg);
+  }
+
+  .team-card[data-palette="3"] :global(:is(.team-poster, .team-badge)) {
+    filter: hue-rotate(175deg);
+  }
+
+  .team-meta {
+    position: relative;
+    gap: 14px;
+    padding-inline: var(--inset);
+    color: var(--muted);
+    font-size: var(--meta-size);
+  }
+
+  .team-meta :global(.team-badge) {
+    width: clamp(60px, 16cqw, 82px);
+    aspect-ratio: 1;
+    margin-top: max(-41px, min(-30px, -8cqw));
+    margin-right: auto;
+    padding: 6px;
+    border: 5px solid var(--sheet);
+    border-radius: var(--panel-radius);
+  }
+
+  .team-meta span {
+    gap: 6px;
+  }
+
+  .team-meta span :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .team-path h2 {
+    margin: 10px var(--inset) 0;
+    font-size: var(--heading-size);
+    line-height: 1.23;
+    font-weight: var(--weight-strong);
+  }
+
+  .team-path:hover h2,
+  .team-path:focus-visible h2 {
+    color: var(--accent);
+  }
+
+  .team-curator {
+    gap: 4px 9px;
+    flex-wrap: wrap;
+    margin: 9px var(--inset) 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .team-person {
+    --portrait-size: 28px;
+    width: fit-content;
+    min-height: 36px;
+    min-width: 0;
+    gap: 7px;
+    font-weight: var(--weight-medium);
+    color: var(--accent);
+  }
+
+  .team-person:hover span:last-child,
+  .team-work:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .team-blurb {
+    margin: 10px var(--inset) 0;
+    color: var(--muted);
+    font-size: var(--item-size);
+    line-height: 1.55;
+  }
+
+  .team-authors {
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: var(--meta-size);
+  }
+
+  .team-authors summary {
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: var(--weight-medium);
+    color: var(--accent);
+  }
+
+  .team-authors summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .team-authors > summary {
+    border-top: 1px solid var(--line);
+    min-height: 58px;
+    padding: 10px var(--inset);
+    color: var(--ink);
+  }
+
+  .team-authors > summary:hover,
+  .team-authors[open] > summary {
+    background: var(--tint);
+    color: var(--accent);
+  }
+
+  .team-authors > summary > :global(svg) {
+    margin-left: auto;
+  }
+
+  .team-authors[open] > summary > :global(svg),
+  .team-credits details[open] > summary > :global(svg) {
+    rotate: 180deg;
+  }
+
+  .team-faces {
+    --portrait-size: 29px;
+    color: var(--accent);
+  }
+
+  .team-faces :global(.bp-portrait + .bp-portrait) {
+    margin-left: -8px;
+    box-shadow: 0 0 0 2px var(--sheet);
+  }
+
+  .team-credits {
+    padding: 12px var(--inset) 16px;
+    color: var(--muted);
+  }
+
+  .team-credits li + li {
+    border-top: 1px solid var(--line);
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .team-credits summary,
+  .team-work {
+    min-height: 38px;
+    padding-block: 6px;
+    line-height: 1.4;
+  }
+
+  .team-work {
+    gap: 9px;
+    color: var(--ink);
+  }
+
+  .team-work :global(svg) {
+    color: var(--muted);
+    width: 16px;
+    height: 16px;
+  }
+
+  @container workspace (max-width: 365px) {
+    .team-meta {
+      gap: var(--space-2);
+    }
+  }
+</style>
